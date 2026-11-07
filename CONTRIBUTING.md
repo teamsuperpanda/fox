@@ -57,6 +57,9 @@ and fails if a test modified a tracked file.
 - Run `dart fix --apply` before committing
 - Run `flutter analyze` -- zero issues required
 - Run `dart format lib/ test/` to auto-format
+- Run `dart run tool/dcl_ratchet.dart` -- dart_code_linter findings are ratcheted against
+  `tool/dcl_baseline.json`; a new finding fails CI. Burn the baseline down with refactors, not by
+  running `--update`.
 
 ## Dependencies
 
