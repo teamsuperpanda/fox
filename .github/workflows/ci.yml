@@ -46,9 +46,17 @@ jobs:
       - name: Generate localization
         run: flutter gen-l10n
 
+<<<<<<< HEAD
       # The generated l10n files are formatter output, not contributor code.
       - name: Format generated localization
         run: dart format lib/l10n
+=======
+      - name: Check localization key parity
+        run: dart run tool/check_l10n.dart
+
+      - name: Format generated files
+        run: dart format lib/ test/
+>>>>>>> 23b37ee (fix: localisation key parity, a CI check and locale picker metadata (#107))
 
       # This is the real gate: it fails instead of rewriting the tree, so an
       # unformatted file cannot slip through.

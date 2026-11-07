@@ -65,9 +65,13 @@
   "language": "Jazyk",
   "accentColor": "Barva akcentu",
   "systemDefault": "Výchozí systémový",
-  "startupError": "Při spuštění Fox došlo k chybě.\n\nZkuste vymazat data aplikace nebo ji znovu nainstalovat.\n\nChyba: {error}",  "note": "Poznámka",
+  "note": "Poznámka",
   "emptyNoteDiscarded": "Prázdná poznámka zahozena",
-
-  "nativeName": "Čeština",
-  "saveFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu."
+  "saveFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

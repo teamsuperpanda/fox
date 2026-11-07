@@ -65,9 +65,13 @@
   "language": "Idioma",
   "accentColor": "Cor de destaque",
   "systemDefault": "Padrão do sistema",
-  "startupError": "Algo deu errado ao iniciar o Fox.\n\nTente limpar os dados do app ou reinstalá-lo.\n\nErro: {error}",  "note": "Nota",
+  "note": "Nota",
   "emptyNoteDiscarded": "Nota vazia descartada",
-
-  "nativeName": "Português (Brasil)",
-  "saveFailed": "Não foi possível guardar as alterações. Tente novamente."
+  "saveFailed": "Não foi possível guardar as alterações. Tente novamente.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

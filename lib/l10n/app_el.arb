@@ -65,9 +65,13 @@
   "language": "Γλώσσα",
   "accentColor": "Χρώμα Τονισμού",
   "systemDefault": "Προεπιλογή συστήματος",
-  "startupError": "Παρουσιάστηκε σφάλμα κατά την εκκίνηση του Fox.\n\nΔοκιμάστε να εκκαθαρίσετε τα δεδομένα εφαρμογής ή να επανεγκαταστήσετε.\n\nΣφάλμα: {error}",  "note": "Σημείωση",
+  "note": "Σημείωση",
   "emptyNoteDiscarded": "Η κενή σημείωση απορρίφθηκε",
-
-  "nativeName": "Ελληνικά",
-  "saveFailed": "Δεν ήταν δυνατή η αποθήκευση των αλλαγών σας. Δοκιμάστε ξανά."
+  "saveFailed": "Δεν ήταν δυνατή η αποθήκευση των αλλαγών σας. Δοκιμάστε ξανά.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

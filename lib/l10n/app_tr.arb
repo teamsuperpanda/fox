@@ -65,9 +65,13 @@
   "language": "Dil",
   "accentColor": "Vurgu Rengi",
   "systemDefault": "Sistem varsayılanı",
-  "startupError": "Fox başlatılırken bir sorun oluştu.\n\nUygulama verilerini temizlemeyi veya yeniden yüklemeyi deneyin.\n\nHata: {error}",  "note": "Not",
+  "note": "Not",
   "emptyNoteDiscarded": "Boş not atıldı",
-
-  "nativeName": "Türkçe",
-  "saveFailed": "Değişiklikleriniz kaydedilemedi. Lütfen tekrar deneyin."
+  "saveFailed": "Değişiklikleriniz kaydedilemedi. Lütfen tekrar deneyin.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

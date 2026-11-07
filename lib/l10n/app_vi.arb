@@ -65,9 +65,13 @@
   "language": "Ngôn ngữ",
   "accentColor": "Màu nhấn",
   "systemDefault": "Mặc định hệ thống",
-  "startupError": "Đã xảy ra lỗi khi khởi động Fox.\n\nHãy thử xóa dữ liệu ứng dụng hoặc cài đặt lại.\n\nLỗi: {error}",  "note": "Ghi chú",
+  "note": "Ghi chú",
   "emptyNoteDiscarded": "Ghi chú trống đã bị hủy",
-
-  "nativeName": "Tiếng Việt",
-  "saveFailed": "Không thể lưu thay đổi của bạn. Vui lòng thử lại."
+  "saveFailed": "Không thể lưu thay đổi của bạn. Vui lòng thử lại.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

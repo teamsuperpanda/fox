@@ -65,9 +65,13 @@
   "language": "Język",
   "accentColor": "Kolor akcentu",
   "systemDefault": "Domyślny systemowy",
-  "startupError": "Coś poszło nie tak podczas uruchamiania Fox.\n\nSpróbuj wyczyścić dane aplikacji lub zainstalować ją ponownie.\n\nBłąd: {error}",  "note": "Notatka",
+  "note": "Notatka",
   "emptyNoteDiscarded": "Pusta notatka odrzucona",
-
-  "nativeName": "Polski",
-  "saveFailed": "Nie udało się zapisać zmian. Spróbuj ponownie."
+  "saveFailed": "Nie udało się zapisać zmian. Spróbuj ponownie.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

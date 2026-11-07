@@ -65,9 +65,13 @@
   "language": "اللغة",
   "accentColor": "لون التمييز",
   "systemDefault": "الافتراضي للنظام",
-  "startupError": "حدث خطأ أثناء بدء تشغيل Fox.\n\nحاول مسح بيانات التطبيق أو إعادة تثبيته.\n\nخطأ: {error}",  "note": "ملاحظة",
+  "note": "ملاحظة",
   "emptyNoteDiscarded": "تم تجاهل الملاحظة الفارغة",
-
-  "nativeName": "العربية",
-  "saveFailed": "تعذر حفظ تغييراتك. يرجى المحاولة مرة أخرى."
+  "saveFailed": "تعذر حفظ تغييراتك. يرجى المحاولة مرة أخرى.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

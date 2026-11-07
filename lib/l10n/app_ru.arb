@@ -65,9 +65,13 @@
   "language": "Язык",
   "accentColor": "Цвет акцента",
   "systemDefault": "Системный по умолчанию",
-  "startupError": "Произошла ошибка при запуске Fox.\n\nПопробуйте очистить данные приложения или переустановить его.\n\nОшибка: {error}",  "note": "Заметка",
+  "note": "Заметка",
   "emptyNoteDiscarded": "Пустая заметка отброшена",
-
-  "nativeName": "Русский",
-  "saveFailed": "Не удалось сохранить изменения. Повторите попытку."
+  "saveFailed": "Не удалось сохранить изменения. Повторите попытку.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

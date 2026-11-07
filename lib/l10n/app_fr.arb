@@ -65,9 +65,13 @@
   "language": "Langue",
   "accentColor": "Couleur d'accentuation",
   "systemDefault": "Par défaut du système",
-  "startupError": "Une erreur est survenue au lancement de Fox.\n\nEssayez de vider les données de l'application ou de la réinstaller.\n\nErreur : {error}",  "note": "Note",
+  "note": "Note",
   "emptyNoteDiscarded": "Note vide abandonnée",
-
-  "nativeName": "Français",
-  "saveFailed": "Impossible d'enregistrer vos modifications. Réessayez."
+  "saveFailed": "Impossible d'enregistrer vos modifications. Réessayez.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

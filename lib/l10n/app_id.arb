@@ -65,9 +65,13 @@
   "language": "Bahasa",
   "accentColor": "Warna Aksen",
   "systemDefault": "Default sistem",
-  "startupError": "Terjadi kesalahan saat memulai Fox.\n\nCoba hapus data aplikasi atau instal ulang.\n\nKesalahan: {error}",  "note": "Catatan",
+  "note": "Catatan",
   "emptyNoteDiscarded": "Catatan kosong dibuang",
-
-  "nativeName": "Bahasa Indonesia",
-  "saveFailed": "Perubahan Anda tidak dapat disimpan. Coba lagi."
+  "saveFailed": "Perubahan Anda tidak dapat disimpan. Coba lagi.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

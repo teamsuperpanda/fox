@@ -65,9 +65,13 @@
   "language": "Sprache",
   "accentColor": "Akzentfarbe",
   "systemDefault": "Systemstandard",
-  "startupError": "Beim Starten von Fox ist ein Fehler aufgetreten.\n\nVersuche, die App-Daten zu löschen oder die App neu zu installieren.\n\nFehler: {error}",  "note": "Notiz",
+  "note": "Notiz",
   "emptyNoteDiscarded": "Leere Notiz verworfen",
-
-  "nativeName": "Deutsch",
-  "saveFailed": "Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut."
+  "saveFailed": "Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

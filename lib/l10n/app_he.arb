@@ -65,9 +65,13 @@
   "language": "שפה",
   "accentColor": "צבע הדגשה",
   "systemDefault": "ברירת מחדל של המערכת",
-  "startupError": "אירעה שגיאה בהפעלת Fox.\n\nנסה לנקות את נתוני האפליקציה או להתקין מחדש.\n\nשגיאה: {error}",  "note": "פתק",
+  "note": "פתק",
   "emptyNoteDiscarded": "פתק ריק נמחק",
-
-  "nativeName": "עברית",
-  "saveFailed": "לא ניתן לשמור את השינויים שלך. נסה שוב."
+  "saveFailed": "לא ניתן לשמור את השינויים שלך. נסה שוב.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

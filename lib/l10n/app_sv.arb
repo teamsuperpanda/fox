@@ -65,9 +65,13 @@
   "language": "Språk",
   "accentColor": "Accentfärg",
   "systemDefault": "Systemstandard",
-  "startupError": "Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: {error}",  "note": "Anteckning",
+  "note": "Anteckning",
   "emptyNoteDiscarded": "Tom anteckning kasserad",
-
-  "nativeName": "Svenska",
-  "saveFailed": "Dina ändringar kunde inte sparas. Försök igen."
+  "saveFailed": "Dina ändringar kunde inte sparas. Försök igen.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }

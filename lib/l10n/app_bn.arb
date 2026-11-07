@@ -65,9 +65,13 @@
   "language": "ভাষা",
   "accentColor": "অ্যাকসেন্ট রঙ",
   "systemDefault": "সিস্টেম ডিফল্ট",
-  "startupError": "Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: {error}",  "note": "নোট",
+  "note": "নোট",
   "emptyNoteDiscarded": "খালি নোট বাতিল করা হয়েছে",
-
-  "nativeName": "বাংলা",
-  "saveFailed": "আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।"
+  "saveFailed": "আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "startupFailed": "Startup failed: {error}"
 }
