@@ -126,5 +126,15 @@
       }
     }
   },
-  "startupError": "Er is iets misgegaan bij het starten van Fox.\n\nProbeer de app-gegevens te wissen of opnieuw te installeren.\n\nFout: {error}"
+  "startupError": "Er is iets misgegaan bij het starten van Fox.\n\nProbeer de app-gegevens te wissen of opnieuw te installeren.\n\nFout: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

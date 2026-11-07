@@ -36,6 +36,9 @@
     }
   },
   "undo": "Undo",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "create": "Create",
   "noteTitle": "Note Title...",
   "back": "Back",
   "folder": "Folder",
