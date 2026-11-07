@@ -64,8 +64,10 @@ jobs:
       - name: dart_code_linter ratchet
         run: dart run tool/dcl_ratchet.dart
 
+      # Store screenshots (tool/store_screenshots_test.dart) are a screenshot
+      # generator, not a regression gate, and live outside test/.
       - name: Run tests
-        run: flutter test --coverage --exclude-tags golden
+        run: flutter test --coverage
 
       # Fixtures live in the temp directory. If a test writes into the repo,
       # this fails instead of silently dirtying the tree.
@@ -74,6 +76,5 @@ jobs:
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "Tests modified tracked files:"
             git status --porcelain
-            git diff
             exit 1
           fi
