@@ -45,6 +45,14 @@ makes a directory under the system temp directory, and `deleteHiveTestDir()` clo
 only that directory and leaves the tree untouched. CI runs `git status --porcelain` after the tests
 and fails if a test modified a tracked file.
 
+**Coverage:** measured on hand-written app code only (`lib/l10n/**` and generated sources are
+stripped) and enforced at a 55% floor in CI:
+
+```bash
+flutter test --coverage --exclude-tags golden
+tool/coverage_gate.sh coverage/lcov.info
+```
+
 ## Architecture
 
 - `lib/data/` - Local persistence and data sources
