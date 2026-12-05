@@ -258,4 +258,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => 'Could not save your changes. Please try again.';
 }

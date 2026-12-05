@@ -259,4 +259,8 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed =>
+      'Změny se nepodařilo uložit. Zkuste to prosím znovu.';
 }

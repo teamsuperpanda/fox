@@ -259,4 +259,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => 'Không thể lưu thay đổi của bạn. Vui lòng thử lại.';
 }

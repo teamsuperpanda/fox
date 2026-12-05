@@ -260,4 +260,7 @@ class AppLocalizationsFi extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => 'Muutoksiasi ei voitu tallentaa. Yritä uudelleen.';
 }

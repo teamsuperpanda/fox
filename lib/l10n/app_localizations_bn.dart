@@ -258,4 +258,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed =>
+      'আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
 }

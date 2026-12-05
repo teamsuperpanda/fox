@@ -259,6 +259,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed =>
+      'No se pudieron guardar los cambios. Inténtalo de nuevo.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -453,4 +457,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get nativeName => 'Español (Latinoamérica)';
+
+  @override
+  String get saveFailed =>
+      'No se pudieron guardar los cambios. Inténtalo de nuevo.';
 }

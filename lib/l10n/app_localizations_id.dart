@@ -260,4 +260,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => 'Perubahan Anda tidak dapat disimpan. Coba lagi.';
 }

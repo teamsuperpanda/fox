@@ -258,4 +258,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => 'Не удалось сохранить изменения. Повторите попытку.';
 }

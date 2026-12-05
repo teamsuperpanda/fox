@@ -257,6 +257,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => '无法保存你的更改。请重试。';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -448,4 +451,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get nativeName => '中文（繁體）';
+
+  @override
+  String get saveFailed => '無法儲存你的變更。請再試一次。';
 }

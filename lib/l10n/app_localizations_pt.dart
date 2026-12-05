@@ -259,6 +259,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed =>
+      'Não foi possível guardar as alterações. Tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -452,4 +456,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get nativeName => 'Português (Portugal)';
+
+  @override
+  String get saveFailed =>
+      'Não foi possível guardar as alterações. Tente novamente.';
 }

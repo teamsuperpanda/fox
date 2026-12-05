@@ -258,4 +258,8 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed =>
+      'Değişiklikleriniz kaydedilemedi. Lütfen tekrar deneyin.';
 }

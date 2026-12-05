@@ -118,5 +118,6 @@
     }
   },
   "tagFilter": "Tag filter",
-  "clearTagFilter": "Clear tag filter"
+  "clearTagFilter": "Clear tag filter",
+  "saveFailed": "Could not save your changes. Please try again."
 }

@@ -5,14 +5,12 @@ import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 
 import 'test_helpers.dart';
 
 Widget _buildHome(NotesController controller) => HomePage(
       controller: controller,
-      settingsService: SettingsService(),
     );
 
 /// Dialogs need a [Scaffold] ancestor to show a snackbar.

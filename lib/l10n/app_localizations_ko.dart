@@ -257,4 +257,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => '변경 사항을 저장하지 못했습니다. 다시 시도해 주세요.';
 }

@@ -259,4 +259,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed => 'Dine ændringer kunne ikke gemmes. Prøv igen.';
 }

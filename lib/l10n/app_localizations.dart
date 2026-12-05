@@ -614,6 +614,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear tag filter'**
   String get clearTagFilter;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your changes. Please try again.'**
+  String get saveFailed;
 }
 
 class _AppLocalizationsDelegate
