@@ -260,11 +260,11 @@ void main() {
       await controller.addOrUpdate(title: 'apple', content: Document());
       await controller.addOrUpdate(title: 'Banana', content: Document());
 
-      controller.setSortBy(SortBy.titleAsc);
+      await controller.setSortBy(SortBy.titleAsc);
       expect(
           controller.notes.map((n) => n.title), ['apple', 'Banana', 'Zebra']);
 
-      controller.setSortBy(SortBy.titleDesc);
+      await controller.setSortBy(SortBy.titleDesc);
       expect(
           controller.notes.map((n) => n.title), ['Zebra', 'Banana', 'apple']);
     });
@@ -275,7 +275,7 @@ void main() {
       await controller.addOrUpdate(title: 'Éclair', content: Document());
       await controller.addOrUpdate(title: 'apple', content: Document());
 
-      controller.setSortBy(SortBy.titleAsc);
+      await controller.setSortBy(SortBy.titleAsc);
       expect(
           controller.notes.map((n) => n.title), ['apple', 'Éclair', 'Zebra']);
     });
@@ -285,10 +285,10 @@ void main() {
       for (var i = 0; i < 4; i++) {
         await controller.addOrUpdate(title: 'Same', content: Document());
       }
-      controller.setSortBy(SortBy.titleAsc);
+      await controller.setSortBy(SortBy.titleAsc);
       final first = controller.notes.map((n) => n.id).toList();
-      controller.setSortBy(SortBy.dateAsc);
-      controller.setSortBy(SortBy.titleAsc);
+      await controller.setSortBy(SortBy.dateAsc);
+      await controller.setSortBy(SortBy.titleAsc);
       expect(controller.notes.map((n) => n.id), first);
     });
 
