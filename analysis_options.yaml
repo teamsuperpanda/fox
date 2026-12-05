@@ -7,6 +7,10 @@ analyzer:
     inference_failure_on_collection_literal: ignore
     inference_failure_on_instance_creation: ignore
     inference_failure_on_function_return_type: ignore
+    # Flutter 3.47 deprecates package:flutter/material.dart in favor of
+    # package:material_ui. Silence the library-level deprecation until the
+    # material_ui migration is planned.
+    deprecated_member_use: ignore
     strict_raw_type: ignore
   exclude:
     - build/**
@@ -37,6 +41,9 @@ linter:
     eol_at_end_of_file: false
     sort_pub_dependencies: false
     prefer_constructors_over_static_methods: false
+    # very_good_analysis 11.1.0 flags every material.dart import. Opt out
+    # until the material_ui migration is planned.
+    migrate_design_widgets: false
 
 dart_code_linter:
   metrics:
