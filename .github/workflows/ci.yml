@@ -69,8 +69,10 @@ jobs:
       - name: Check runtime asset budget
         run: tool/asset_budget.sh
 
+      # Store screenshots (tool/store_screenshots_test.dart) are a screenshot
+      # generator, not a regression gate, and live outside test/.
       - name: Run tests
-        run: flutter test --coverage --exclude-tags golden
+        run: flutter test --coverage
 
       # Fixtures live in the temp directory. If a test writes into the repo,
       # this fails instead of silently dirtying the tree. It runs before the
