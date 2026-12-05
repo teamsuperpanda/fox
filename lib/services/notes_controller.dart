@@ -181,9 +181,14 @@ class NotesController extends ChangeNotifier {
     if (id == null) return;
     final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
     if (note != null) {
+      // The folder may have been deleted while the move sat in the undo slot.
+      final fromFolderId = _lastMoveFromFolderId != null &&
+              !_folders.any((f) => f.id == _lastMoveFromFolderId)
+          ? null
+          : _lastMoveFromFolderId;
       final restored = note.copyWith(
-        folderId: _lastMoveFromFolderId,
-        clearFolder: _lastMoveFromFolderId == null,
+        folderId: fromFolderId,
+        clearFolder: fromFolderId == null,
         updatedAt: _lastMoveFromUpdatedAt,
       );
       await _repo.upsert(restored);

@@ -100,6 +100,28 @@ void main() {
       expect(controller.find(note.id)?.folderId, work.id);
     });
 
+    test('undo after the previous folder is deleted unfiles the note',
+        () async {
+      await controller.load();
+      await controller.addFolder('Work');
+      await controller.addFolder('Personal');
+      final work = controller.folders.firstWhere((f) => f.name == 'Work');
+      final personal =
+          controller.folders.firstWhere((f) => f.name == 'Personal');
+      await controller.addOrUpdate(
+        title: 'File me',
+        content: Document(),
+        folderId: work.id,
+      );
+      final note = controller.notes.single;
+
+      await controller.moveToFolder(note.id, personal.id);
+      await controller.deleteFolder(work.id);
+      await controller.undoMove();
+
+      expect(controller.find(note.id)?.folderId, isNull);
+    });
+
     test('moving a note to unfiled clears its folder', () async {
       await controller.load();
       await controller.addFolder('Work');

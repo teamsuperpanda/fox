@@ -320,5 +320,42 @@ void main() {
           controller.childFolders(controller.rootFolders.single.id).single.name,
           'Recipes');
     });
+
+    testWidgets('rejects a duplicate subfolder name', (tester) async {
+      await controller.addFolder('Work');
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: controller),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Subfolder'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).last, 'work');
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text('A folder with this name already exists'), findsOneWidget);
+      expect(
+          controller.childFolders(controller.rootFolders.single.id), isEmpty);
+    });
   });
 }

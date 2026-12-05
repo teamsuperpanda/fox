@@ -83,7 +83,6 @@ class _FolderDropChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Semantics(
             label: '${l10n.moveToFolder}: $label',
-            button: true,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(

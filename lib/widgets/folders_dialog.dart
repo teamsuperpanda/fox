@@ -77,6 +77,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
       ),
     );
     if (!mounted || name == null || name.trim().isEmpty) return;
+    if (controller.folderNameExists(name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.folderAlreadyExists)),
+      );
+      return;
+    }
     await controller.addFolder(name, parentId: parent.id);
     if (!mounted) return;
     setState(() {});
