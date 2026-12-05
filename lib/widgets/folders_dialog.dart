@@ -80,29 +80,28 @@ class _FoldersDialogState extends State<FoldersDialog> {
 
   Future<void> _addSubfolder(Folder parent) async {
     final l10n = AppLocalizations.of(context);
-    final nameCtrl = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.subfolder),
-        content: TextField(
-          controller: nameCtrl,
-          autofocus: true,
-          decoration: InputDecoration(hintText: l10n.folderName),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(nameCtrl.text),
-            child: Text(l10n.create),
-          ),
-        ],
+      builder: (_) => _RenameFolderDialog(
+        initialName: '',
+        title: l10n.subfolder,
+        confirmLabel: l10n.create,
       ),
     );
     if (!mounted || name == null || name.trim().isEmpty) return;
+    if (name.trim().characters.length > AppConstants.maxFolderNameLength) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.tooLong(AppConstants.maxFolderNameLength))),
+      );
+      return;
+    }
+    // Match the top-level path: a duplicate name is rejected, not merged.
+    if (controller.folderNameExists(name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.folderAlreadyExists)),
+      );
+      return;
+    }
     await controller.addFolder(name, parentId: parent.id);
     if (!mounted) return;
     setState(() {});
@@ -291,8 +290,15 @@ class _FoldersDialogState extends State<FoldersDialog> {
 }
 
 class _RenameFolderDialog extends StatefulWidget {
-  const _RenameFolderDialog({required this.initialName});
+  const _RenameFolderDialog({
+    required this.initialName,
+    this.title,
+    this.confirmLabel,
+  });
+
   final String initialName;
+  final String? title;
+  final String? confirmLabel;
 
   @override
   State<_RenameFolderDialog> createState() => _RenameFolderDialogState();
@@ -314,7 +320,7 @@ class _RenameFolderDialogState extends State<_RenameFolderDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(l10n.renameFolder),
+      title: Text(widget.title ?? l10n.renameFolder),
       content: TextField(
         controller: _ctrl,
         autofocus: true,
@@ -330,7 +336,7 @@ class _RenameFolderDialogState extends State<_RenameFolderDialog> {
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(_ctrl.text),
-          child: Text(l10n.rename),
+          child: Text(widget.confirmLabel ?? l10n.rename),
         ),
       ],
     );

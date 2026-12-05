@@ -109,6 +109,26 @@ void main() {
       expect(controller.canUndoMove, isFalse);
     });
 
+    test('undo after the source folder was deleted leaves the note unfiled',
+        () async {
+      await controller.load();
+      await controller.addFolder('Work');
+      final work = controller.folders.single;
+      await controller.addOrUpdate(
+        title: 'File me',
+        content: Document(),
+        folderId: work.id,
+      );
+      final note = controller.notes.single;
+      final move = await controller.moveToFolder(note.id, null);
+
+      await controller.deleteFolder(work.id);
+      await controller.undoMove(move);
+
+      // The old folder is gone, so the note must not point at a ghost id.
+      expect(controller.find(note.id)?.folderId, isNull);
+    });
+
     test('moving a note to unfiled clears its folder', () async {
       await controller.load();
       await controller.addFolder('Work');

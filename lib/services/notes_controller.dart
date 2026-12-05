@@ -304,8 +304,13 @@ class NotesController extends ChangeNotifier {
         _unfilteredNotes.firstWhereOrNull((n) => n.id == target.noteId);
     // A newer move owns the note now: this stale snackbar must do nothing.
     if (note != null && note.folderId == target.toFolderId) {
+      // The source folder may have been deleted while the snackbar was up.
+      final fromFolderId = target.fromFolderId != null &&
+              !_folders.any((f) => f.id == target.fromFolderId)
+          ? null
+          : target.fromFolderId;
       final restored = note.copyWith(
-        folderId: target.fromFolderId,
+        folderId: fromFolderId,
         updatedAt: target.fromUpdatedAt,
       );
       await _repo.upsert(restored);
