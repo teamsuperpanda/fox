@@ -23,6 +23,15 @@
   "deleteNote": "ลบบันทึก?",
   "deleteNoteMessage": "คุณแน่ใจหรือไม่ว่าต้องการลบบันทึกนี้?",
   "noteDeleted": "ลบบันทึกแล้ว",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "เลิกทำ",
   "noteTitle": "ชื่อบันทึก...",
   "back": "กลับ",
@@ -59,5 +68,6 @@
   "startupError": "เกิดข้อผิดพลาดในการเริ่มต้น Fox\n\nกรุณาลองล้างข้อมูลแอปหรือติดตั้งใหม่\n\nข้อผิดพลาด: {error}",  "note": "บันทึก",
   "emptyNoteDiscarded": "บันทึกที่ว่างเปล่าถูกละทิ้ง",
 
-  "nativeName": "ภาษาไทย"
+  "nativeName": "ภาษาไทย",
+  "saveFailed": "ไม่สามารถบันทึกการเปลี่ยนแปลงของคุณได้ โปรดลองอีกครั้ง"
 }

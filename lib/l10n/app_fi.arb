@@ -23,6 +23,15 @@
   "deleteNote": "Poista muistiinpano?",
   "deleteNoteMessage": "Haluatko varmasti poistaa tämän muistiinpanon?",
   "noteDeleted": "Muistiinpano poistettu",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Kumoa",
   "noteTitle": "Muistiinpanon otsikko...",
   "back": "Takaisin",
@@ -59,5 +68,6 @@
   "startupError": "Fox-sovelluksen käynnistämisessä tapahtui virhe.\n\nYritä tyhjentää sovellustiedot tai asenna uudelleen.\n\nVirhe: {error}",  "note": "Muistiinpano",
   "emptyNoteDiscarded": "Tyhjä muistiinpano hylätty",
 
-  "nativeName": "Suomi"
+  "nativeName": "Suomi",
+  "saveFailed": "Muutoksiasi ei voitu tallentaa. Yritä uudelleen."
 }

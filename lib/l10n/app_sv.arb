@@ -23,6 +23,15 @@
   "deleteNote": "Ta bort anteckning?",
   "deleteNoteMessage": "Är du säker på att du vill ta bort denna anteckning?",
   "noteDeleted": "Anteckning borttagen",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Ångra",
   "noteTitle": "Anteckningstitel...",
   "back": "Tillbaka",
@@ -59,5 +68,6 @@
   "startupError": "Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: {error}",  "note": "Anteckning",
   "emptyNoteDiscarded": "Tom anteckning kasserad",
 
-  "nativeName": "Svenska"
+  "nativeName": "Svenska",
+  "saveFailed": "Dina ändringar kunde inte sparas. Försök igen."
 }

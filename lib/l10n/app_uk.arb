@@ -23,6 +23,15 @@
   "deleteNote": "Видалити нотатку?",
   "deleteNoteMessage": "Ви впевнені, що хочете видалити цю нотатку?",
   "noteDeleted": "Нотатку видалено",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Скасувати",
   "noteTitle": "Назва нотатки...",
   "back": "Назад",
@@ -59,5 +68,6 @@
   "startupError": "Помилка запуску Fox.\n\nСпробуйте очистити дані додатку або перевстановити.\n\nПомилка: {error}",  "note": "Нотатка",
   "emptyNoteDiscarded": "Порожню нотатку відхилено",
 
-  "nativeName": "Українська"
+  "nativeName": "Українська",
+  "saveFailed": "Не вдалося зберегти зміни. Спробуйте ще раз."
 }
