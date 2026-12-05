@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Dart-3.6+-blue?logo=dart" alt="Dart">
   <img src="https://img.shields.io/github/last-commit/teamsuperpanda/fox" alt="Last commit">
 </p>
@@ -14,9 +14,9 @@
   <a href="https://apps.apple.com/app/fox-list/id1625597940"><img src="https://img.shields.io/badge/App%20Store-0D96F6?logo=apple&logoColor=white" alt="App Store"></a>
 </p>
 
-**Free, open-source, local-first notes. No account. No cloud. No internet permission.**
+**Local-first notes. No account. No cloud. No internet permission.** Fox is free on Android.
 
-Fox is a notes app with rich text, folders, search, dark mode and 31 languages. Your notes live on your device and the release build requests no internet permission, so there is nothing to sign in to and nothing to sync. The source is on [GitHub](https://github.com/teamsuperpanda/fox) under the MIT licence.
+Fox is a notes app with rich text, folders, search, dark mode and 31 languages. Your notes live on your device and the release build requests no internet permission, so there is nothing to sign in to and nothing to sync. The source is on [GitHub](https://github.com/teamsuperpanda/fox) under the [PolyForm Noncommercial 1.0.0 licence](LICENSE).
 
 Built by [Team Super Panda](https://www.teamsuperpanda.com).
 
@@ -73,6 +73,8 @@ flutter test --coverage
 
 ## License
 
-Fox is free and open source. The code is [MIT licensed](LICENSE), so you can read it, build it and fork it, including commercially. The source lives at [github.com/teamsuperpanda/fox](https://github.com/teamsuperpanda/fox).
+The code is [PolyForm Noncommercial 1.0.0](LICENSE): free for personal and other
+noncommercial use, not for commercial use or resale. The source lives at
+[github.com/teamsuperpanda/fox](https://github.com/teamsuperpanda/fox).
 
-The Fox name, logo and brand assets are proprietary and are not covered by the MIT licence (see [ASSETS-LICENSE.md](ASSETS-LICENSE.md)).
+The Fox name, logo and brand assets are proprietary and are not covered by the code licence (see [ASSETS-LICENSE.md](ASSETS-LICENSE.md)).
