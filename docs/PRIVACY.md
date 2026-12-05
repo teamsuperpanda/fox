@@ -8,7 +8,6 @@ required-reason APIs the app and its plugins actually reach:
 |---|---|---|
 | `NSPrivacyAccessedAPICategoryFileTimestamp` | `C617.1` | Hive and `path_provider` read file timestamps when opening the database |
 | `NSPrivacyAccessedAPICategoryUserDefaults` | `CA92.1` | Flutter and platform plugins store small preference values |
-| `NSPrivacyAccessedAPICategoryDiskSpace` | `E174.1` | checking free space before writing Hive boxes |
 
 `NSPrivacyTracking` is `false`, `NSPrivacyTrackingDomains` is empty and
 `NSPrivacyCollectedDataTypes` is empty: nothing is collected.
