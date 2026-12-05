@@ -290,7 +290,7 @@ class NotesController extends ChangeNotifier {
 
   List<Note> _clearFolderFrom(List<Note> notes, String folderId) {
     return notes
-        .map((n) => n.folderId == folderId ? n.copyWith(clearFolder: true) : n)
+        .map((n) => n.folderId == folderId ? n.copyWith(folderId: null) : n)
         .toList();
   }
 
@@ -459,7 +459,7 @@ class NotesController extends ChangeNotifier {
     // The folder may have been deleted while the note sat in the undo slot.
     final note = stashed.folderId != null &&
             !_folders.any((f) => f.id == stashed.folderId)
-        ? stashed.copyWith(clearFolder: true)
+        ? stashed.copyWith(folderId: null)
         : stashed;
     await _repo.upsert(note);
     _removedNotes.remove(stashed);
