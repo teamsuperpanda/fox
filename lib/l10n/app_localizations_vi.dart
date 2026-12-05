@@ -152,6 +152,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get savingTitleOnly => 'Lưu ghi chú chỉ có tiêu đề';
 
   @override
+  String get retry => 'Retry';
+
+  @override
   String errorSavingNote(String error) {
     return 'Lỗi khi lưu: $error';
   }

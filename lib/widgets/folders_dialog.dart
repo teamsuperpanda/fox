@@ -27,12 +27,18 @@ class _FoldersDialogState extends State<FoldersDialog> {
 
   Future<void> _addFolder() async {
     final name = _folderNameCtrl.text.trim();
-    if (name.isNotEmpty) {
-      await controller.addFolder(name);
-      if (!mounted) return;
-      _folderNameCtrl.clear();
-      setState(() {});
+    if (name.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    if (controller.folderNameExists(name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.folderAlreadyExists)),
+      );
+      return;
     }
+    await controller.addFolder(name);
+    if (!mounted) return;
+    _folderNameCtrl.clear();
+    setState(() {});
   }
 
   Future<void> _renameFolder(String id, String currentName) async {
@@ -48,9 +54,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
     );
     if (!mounted) return;
     if (newName != null && newName.trim().isNotEmpty) {
-      final isDuplicate =
-          controller.folders.any((f) => f.name == newName.trim() && f.id != id);
-      if (isDuplicate) {
+      if (controller.folderNameExists(newName, exceptId: id)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.folderAlreadyExists)),
         );
@@ -132,47 +136,41 @@ class _FoldersDialogState extends State<FoldersDialog> {
                 onSubmitted: (_) => _addFolder(),
               ),
               const SizedBox(height: 16),
-              // "All Notes" option
-              Semantics(
-                label: l10n.allNotes,
-                child: ListTile(
-                  leading: Icon(
-                    Icons.folder_open,
-                    color: controller.selectedFolderId == null
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
-                  title: Text(l10n.allNotes),
-                  selected: controller.selectedFolderId == null,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  onTap: () {
-                    controller.setSelectedFolder(null);
-                    setState(() {});
-                  },
+              // "All Notes" option. The ListTile already speaks its title.
+              ListTile(
+                leading: Icon(
+                  Icons.folder_open,
+                  color: controller.selectedFolderId == null
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
                 ),
+                title: Text(l10n.allNotes),
+                selected: controller.selectedFolderId == null,
+                contentPadding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                onTap: () {
+                  controller.setSelectedFolder(null);
+                  setState(() {});
+                },
               ),
               // "Unfiled" option
-              Semantics(
-                label: l10n.unfiled,
-                child: ListTile(
-                  leading: Icon(
-                    Icons.notes,
-                    color: controller.selectedFolderId ==
-                            AppConstants.unfiledFolderId
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
-                  title: Text(l10n.unfiled),
-                  selected: controller.selectedFolderId ==
-                      AppConstants.unfiledFolderId,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  onTap: () {
-                    controller.setSelectedFolder(AppConstants.unfiledFolderId);
-                    setState(() {});
-                  },
+              ListTile(
+                leading: Icon(
+                  Icons.notes,
+                  color: controller.selectedFolderId ==
+                          AppConstants.unfiledFolderId
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
                 ),
+                title: Text(l10n.unfiled),
+                selected:
+                    controller.selectedFolderId == AppConstants.unfiledFolderId,
+                contentPadding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                onTap: () {
+                  controller.setSelectedFolder(AppConstants.unfiledFolderId);
+                  setState(() {});
+                },
               ),
               ..._folderTiles(context),
             ],
@@ -206,45 +204,42 @@ class _FoldersDialogState extends State<FoldersDialog> {
   }) {
     final l10n = AppLocalizations.of(context);
     final selected = controller.selectedFolderId == folder.id;
-    return Semantics(
-      label: 'Folder: ${controller.folderPath(folder.id)}',
-      child: Padding(
-        padding: EdgeInsets.only(left: depth * 16),
-        child: ListTile(
-          leading: Icon(
-            depth == 0 ? Icons.folder : Icons.subdirectory_arrow_right,
-            color: selected ? Theme.of(context).colorScheme.primary : null,
-          ),
-          title: Text(
-            depth == 0 ? folder.name : controller.folderPath(folder.id),
-          ),
-          selected: selected,
-          contentPadding: EdgeInsets.zero,
-          visualDensity: VisualDensity.compact,
-          onTap: () {
-            controller.setSelectedFolder(folder.id);
-            setState(() {});
+    return Padding(
+      padding: EdgeInsets.only(left: depth * 16),
+      child: ListTile(
+        leading: Icon(
+          depth == 0 ? Icons.folder : Icons.subdirectory_arrow_right,
+          color: selected ? Theme.of(context).colorScheme.primary : null,
+        ),
+        title: Text(
+          depth == 0 ? folder.name : controller.folderPath(folder.id),
+        ),
+        selected: selected,
+        contentPadding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        onTap: () {
+          controller.setSelectedFolder(folder.id);
+          setState(() {});
+        },
+        trailing: PopupMenuButton<String>(
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+            if (depth == 0)
+              PopupMenuItem(
+                value: 'subfolder',
+                child: Text(l10n.subfolder),
+              ),
+            PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+          ],
+          onSelected: (action) async {
+            if (action == 'rename') {
+              await _renameFolder(folder.id, folder.name);
+            } else if (action == 'subfolder') {
+              await _addSubfolder(folder);
+            } else if (action == 'delete') {
+              await _deleteFolder(folder.id);
+            }
           },
-          trailing: PopupMenuButton<String>(
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
-              if (depth == 0)
-                PopupMenuItem(
-                  value: 'subfolder',
-                  child: Text(l10n.subfolder),
-                ),
-              PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
-            ],
-            onSelected: (action) async {
-              if (action == 'rename') {
-                await _renameFolder(folder.id, folder.name);
-              } else if (action == 'subfolder') {
-                await _addSubfolder(folder);
-              } else if (action == 'delete') {
-                await _deleteFolder(folder.id);
-              }
-            },
-          ),
         ),
       ),
     );
