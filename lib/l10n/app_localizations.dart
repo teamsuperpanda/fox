@@ -615,6 +615,12 @@ abstract class AppLocalizations {
   /// **'Startup failed: {error}'**
   String startupFailed(String error);
 
+  /// No description provided for @tooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Too long: maximum {count} characters'**
+  String tooLong(int count);
+
   /// No description provided for @renameTag.
   ///
   /// In en, this message translates to:
