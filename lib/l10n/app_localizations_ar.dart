@@ -231,26 +231,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get systemDefault => 'الافتراضي للنظام';
 
   @override
-  String startupError(String error) {
-    return 'حدث خطأ أثناء بدء تشغيل Fox.\n\nحاول مسح بيانات التطبيق أو إعادة تثبيته.\n\nخطأ: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'تم تجاهل الملاحظة الفارغة';
-
-  @override
-  String get nativeName => 'العربية';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,8 +280,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'تعذر حفظ تغييراتك. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get saveFailed => 'تعذر حفظ تغييراتك. يرجى المحاولة مرة أخرى.';
+  String startupError(String error) {
+    return 'حدث خطأ أثناء بدء تشغيل Fox.\n\nحاول مسح بيانات التطبيق أو إعادة تثبيته.\n\nخطأ: $error';
+  }
 }

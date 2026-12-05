@@ -231,26 +231,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get systemDefault => 'ברירת מחדל של המערכת';
 
   @override
-  String startupError(String error) {
-    return 'אירעה שגיאה בהפעלת Fox.\n\nנסה לנקות את נתוני האפליקציה או להתקין מחדש.\n\nשגיאה: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'פתק ריק נמחק';
-
-  @override
-  String get nativeName => 'עברית';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,8 +280,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'לא ניתן לשמור את השינויים שלך. נסה שוב.';
 
   @override
-  String get saveFailed => 'לא ניתן לשמור את השינויים שלך. נסה שוב.';
+  String startupError(String error) {
+    return 'אירעה שגיאה בהפעלת Fox.\n\nנסה לנקות את נתוני האפליקציה או להתקין מחדש.\n\nשגיאה: $error';
+  }
 }

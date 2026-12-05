@@ -233,26 +233,13 @@ class AppLocalizationsEl extends AppLocalizations {
   String get systemDefault => 'Προεπιλογή συστήματος';
 
   @override
-  String startupError(String error) {
-    return 'Παρουσιάστηκε σφάλμα κατά την εκκίνηση του Fox.\n\nΔοκιμάστε να εκκαθαρίσετε τα δεδομένα εφαρμογής ή να επανεγκαταστήσετε.\n\nΣφάλμα: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Η κενή σημείωση απορρίφθηκε';
-
-  @override
-  String get nativeName => 'Ελληνικά';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -295,9 +282,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
-
-  @override
   String get saveFailed =>
       'Δεν ήταν δυνατή η αποθήκευση των αλλαγών σας. Δοκιμάστε ξανά.';
+
+  @override
+  String startupError(String error) {
+    return 'Παρουσιάστηκε σφάλμα κατά την εκκίνηση του Fox.\n\nΔοκιμάστε να εκκαθαρίσετε τα δεδομένα εφαρμογής ή να επανεγκαταστήσετε.\n\nΣφάλμα: $error';
+  }
 }

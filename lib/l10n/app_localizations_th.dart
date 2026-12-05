@@ -231,26 +231,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get systemDefault => 'ค่าเริ่มต้นระบบ';
 
   @override
-  String startupError(String error) {
-    return 'เกิดข้อผิดพลาดในการเริ่มต้น Fox\n\nกรุณาลองล้างข้อมูลแอปหรือติดตั้งใหม่\n\nข้อผิดพลาด: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'บันทึกที่ว่างเปล่าถูกละทิ้ง';
-
-  @override
-  String get nativeName => 'ภาษาไทย';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,9 +280,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
-
-  @override
   String get saveFailed =>
       'ไม่สามารถบันทึกการเปลี่ยนแปลงของคุณได้ โปรดลองอีกครั้ง';
+
+  @override
+  String startupError(String error) {
+    return 'เกิดข้อผิดพลาดในการเริ่มต้น Fox\n\nกรุณาลองล้างข้อมูลแอปหรือติดตั้งใหม่\n\nข้อผิดพลาด: $error';
+  }
 }

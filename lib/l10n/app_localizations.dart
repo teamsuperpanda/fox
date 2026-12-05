@@ -138,6 +138,7 @@ abstract class AppLocalizations {
     Locale('nl'),
     Locale('pl'),
     Locale('pt'),
+    Locale('pt', 'BR'),
     Locale('pt', 'PT'),
     Locale('ro'),
     Locale('ru'),
@@ -576,23 +577,11 @@ abstract class AppLocalizations {
   /// **'System Default'**
   String get systemDefault;
 
-  /// No description provided for @startupError.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
-  String startupError(String error);
-
   /// No description provided for @emptyNoteDiscarded.
   ///
   /// In en, this message translates to:
   /// **'Empty note discarded'**
   String get emptyNoteDiscarded;
-
-  /// No description provided for @nativeName.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get nativeName;
 
   /// No description provided for @folderAlreadyExists.
   ///
@@ -605,12 +594,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search languages'**
   String get searchLanguages;
-
-  /// No description provided for @startupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Startup failed: {error}'**
-  String startupFailed(String error);
 
   /// No description provided for @tooLong.
   ///
@@ -666,17 +649,17 @@ abstract class AppLocalizations {
   /// **'Tag filter'**
   String get tagFilter;
 
-  /// No description provided for @clearTagFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear tag filter'**
-  String get clearTagFilter;
-
   /// No description provided for @saveFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not save your changes. Please try again.'**
   String get saveFailed;
+
+  /// No description provided for @startupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
+  String startupError(String error);
 }
 
 class _AppLocalizationsDelegate
@@ -738,6 +721,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     case 'pt':
       {
         switch (locale.countryCode) {
+          case 'BR':
+            return AppLocalizationsPtBr();
           case 'PT':
             return AppLocalizationsPtPt();
         }

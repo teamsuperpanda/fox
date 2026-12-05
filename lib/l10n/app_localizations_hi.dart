@@ -231,26 +231,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get systemDefault => 'सिस्टम डिफ़ॉल्ट';
 
   @override
-  String startupError(String error) {
-    return 'Fox शुरू करते समय कुछ गलत हो गया।\n\nऐप डेटा साफ़ करने या पुनः इंस्टॉल करने का प्रयास करें।\n\nत्रुटि: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'खाली नोट हटा दिया गया';
-
-  @override
-  String get nativeName => 'हिन्दी';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,9 +280,11 @@ class AppLocalizationsHi extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
-
-  @override
   String get saveFailed =>
       'आपके परिवर्तन सहेजे नहीं जा सके। कृपया पुनः प्रयास करें।';
+
+  @override
+  String startupError(String error) {
+    return 'Fox शुरू करते समय कुछ गलत हो गया।\n\nऐप डेटा साफ़ करने या पुनः इंस्टॉल करने का प्रयास करें।\n\nत्रुटि: $error';
+  }
 }

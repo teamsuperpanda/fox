@@ -231,26 +231,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get systemDefault => 'Implicit sistem';
 
   @override
-  String startupError(String error) {
-    return 'A apărut o eroare la pornirea Fox.\n\nÎncercați să ștergeți datele aplicației sau să o reinstalați.\n\nEroare: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Nota goală a fost eliminată';
-
-  @override
-  String get nativeName => 'Română';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,9 +280,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
-
-  @override
   String get saveFailed =>
       'Modificările nu au putut fi salvate. Încearcă din nou.';
+
+  @override
+  String startupError(String error) {
+    return 'A apărut o eroare la pornirea Fox.\n\nÎncercați să ștergeți datele aplicației sau să o reinstalați.\n\nEroare: $error';
+  }
 }

@@ -231,26 +231,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get systemDefault => 'Системна за замовчуванням';
 
   @override
-  String startupError(String error) {
-    return 'Помилка запуску Fox.\n\nСпробуйте очистити дані додатку або перевстановити.\n\nПомилка: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Порожню нотатку відхилено';
-
-  @override
-  String get nativeName => 'Українська';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,8 +280,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Не вдалося зберегти зміни. Спробуйте ще раз.';
 
   @override
-  String get saveFailed => 'Не вдалося зберегти зміни. Спробуйте ще раз.';
+  String startupError(String error) {
+    return 'Помилка запуску Fox.\n\nСпробуйте очистити дані додатку або перевстановити.\n\nПомилка: $error';
+  }
 }
