@@ -6,6 +6,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/note_colors.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'test_helpers.dart';
@@ -24,6 +25,16 @@ class FailingDeleteRepository extends MockRepository {
   }
 }
 
+class CountingRepository extends MockRepository {
+  int upsertCount = 0;
+
+  @override
+  Future<void> upsert(Note note) async {
+    upsertCount++;
+    await super.upsert(note);
+  }
+}
+
 class DelayedRepository extends MockRepository {
   final Completer<void> upsertCompleter = Completer<void>();
   final Completer<void> deleteCompleter = Completer<void>();
@@ -38,6 +49,28 @@ class DelayedRepository extends MockRepository {
   Future<void> delete(String id) async {
     await deleteCompleter.future;
     await super.delete(id);
+  }
+}
+
+class GatedRepository extends MockRepository {
+  final List<Completer<void>> writes = [];
+
+  @override
+  Future<void> upsert(Note note) async {
+    final completer = Completer<void>();
+    writes.add(completer);
+    await completer.future;
+    await super.upsert(note);
+  }
+}
+
+class GatedUpsertRepository extends MockRepository {
+  final Completer<void> upsertCompleter = Completer<void>();
+
+  @override
+  Future<void> upsert(Note note) async {
+    await upsertCompleter.future;
+    await super.upsert(note);
   }
 }
 
@@ -164,6 +197,63 @@ void main() {
       expect(mockRepo.notes.length, 1);
     });
 
+    testWidgets('tints the editor for all eight note colours', (tester) async {
+      final tints = <Color>{};
+      for (final hex in noteColorOptions.skip(1)) {
+        final note = makeNote(id: 'colour', title: 'Colour', color: hex);
+        await tester.pumpWidget(
+          buildTestApp(
+            NoteDetailPage(
+              key: ValueKey(hex),
+              existing: note,
+              controller: controller,
+              showToolbar: false,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final tintFinder = find.byKey(const ValueKey('note-editor-tint'));
+        expect(tintFinder, findsOneWidget, reason: hex);
+        final container = tester.widget<AnimatedContainer>(tintFinder);
+        final tint = (container.decoration! as BoxDecoration).color!;
+        final theme = Theme.of(tester.element(tintFinder));
+        final scheme = theme.colorScheme;
+
+        expect(tint, isNot(theme.scaffoldBackgroundColor), reason: hex);
+        tints.add(tint);
+        expect(
+          contrastRatio(scheme.onSurface, tint),
+          greaterThanOrEqualTo(4.5),
+          reason: hex,
+        );
+
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(tints, hasLength(8),
+          reason: 'each colour must render its own tint');
+    });
+
+    testWidgets('default note editor matches the app scaffold surface',
+        (tester) async {
+      final note = makeNote(id: 'plain', title: 'Plain');
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+      await tester.pump();
+
+      final tintFinder = find.byKey(const ValueKey('note-editor-tint'));
+      final container = tester.widget<AnimatedContainer>(tintFinder);
+      final color = (container.decoration! as BoxDecoration).color!;
+
+      expect(
+          color, Theme.of(tester.element(tintFinder)).scaffoldBackgroundColor);
+
+      await tester.pump(const Duration(milliseconds: 300));
+    });
+
     testWidgets('pin button shows correct state', (tester) async {
       final note = makeNote(title: '');
 
@@ -231,7 +321,7 @@ void main() {
       expect(mockRepo.notes.first.tags, contains('another-tag'));
     });
 
-    testWidgets('save failure keeps user on page and shows error',
+    testWidgets('save failure keeps user on page and offers retry',
         (tester) async {
       final failingRepo = FailingSaveRepository();
       final failingController = NotesController(failingRepo);
@@ -239,15 +329,62 @@ void main() {
       await tester.pumpWidget(
         buildTestApp(NoteDetailPage(controller: failingController)),
       );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
 
       await tester.enterText(find.byType(TextField).first, 'Will Fail');
       await tester.pump();
 
       await tester.tap(find.byIcon(Icons.save));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.byType(NoteDetailPage), findsOneWidget);
       expect(failingRepo.notes, isEmpty);
+      expect(find.text(l10n.retry), findsOneWidget);
+      expect(
+        find.text(l10n.errorSavingNote('Exception: save failed')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text(l10n.retry));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.byType(NoteDetailPage), findsOneWidget);
+      expect(failingRepo.notes, isEmpty);
+    });
+
+    testWidgets('save in flight shows saving state and blocks extra pops',
+        (tester) async {
+      final delayedRepo = DelayedRepository();
+      final delayedController = NotesController(delayedRepo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: delayedController)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Still Saving');
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byIcon(Icons.save), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+
+      expect(find.byType(NoteDetailPage), findsOneWidget);
+
+      delayedRepo.upsertCompleter.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(delayedRepo.notes, hasLength(1));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('save pops only after awaited write success', (tester) async {
@@ -391,6 +528,262 @@ void main() {
       );
       expect((copyCall.arguments as Map)['text'], raw);
       expect(mockRepo.notes.single.content, raw);
+    });
+  });
+
+  group('NoteDetailPage - Autosave', () {
+    testWidgets('autosave persists a new note after the debounce', (
+      tester,
+    ) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Debounced');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(repo.upsertCount, 1);
+      expect(repo.notes, hasLength(1));
+      expect(repo.notes.single.title, 'Debounced');
+      expect(find.byTooltip(l10n.saved), findsOneWidget);
+    });
+
+    testWidgets('autosave fires once per debounce window', (tester) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      final titleField = find.byType(TextField).first;
+      await tester.enterText(titleField, 'A');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(titleField, 'AB');
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.enterText(titleField, 'ABC');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(repo.upsertCount, 1);
+      expect(repo.notes.single.title, 'ABC');
+    });
+
+    testWidgets('pausing the app flushes the open note', (tester) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Lifecycle Draft');
+      await tester.pump(const Duration(milliseconds: 100));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pumpAndSettle();
+
+      expect(repo.upsertCount, 1);
+      expect(repo.notes.single.title, 'Lifecycle Draft');
+    });
+
+    testWidgets('autosaved note is restored by a fresh controller', (
+      tester,
+    ) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Crash Draft');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      final relaunched = NotesController(repo);
+      await relaunched.load();
+
+      expect(relaunched.notes, hasLength(1));
+      expect(relaunched.notes.single.title, 'Crash Draft');
+    });
+
+    testWidgets('autosave plus save button does not duplicate the note', (
+      tester,
+    ) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Single Note');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(repo.notes, hasLength(1));
+
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(repo.notes, hasLength(1));
+      expect(repo.notes.single.title, 'Single Note');
+    });
+
+    testWidgets('discarding an emptied autosaved note removes the stored row', (
+      tester,
+    ) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      final titleField = find.byType(TextField).first;
+      await tester.enterText(titleField, 'Temp');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+      expect(repo.notes, hasLength(1));
+
+      await tester.enterText(titleField, '');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(repo.notes, isEmpty);
+
+      final reloaded = NotesController(repo);
+      await reloaded.load();
+      expect(reloaded.notes, isEmpty);
+    });
+
+    testWidgets('keystrokes during an in-flight write are still saved', (
+      tester,
+    ) async {
+      final repo = GatedRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      final titleField = find.byType(TextField).first;
+      await tester.enterText(titleField, 'First');
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(repo.writes, hasLength(1));
+
+      await tester.enterText(titleField, 'Second');
+      await tester.pump(const Duration(milliseconds: 700));
+
+      repo.writes[0].complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+
+      expect(repo.writes, hasLength(2));
+
+      repo.writes[1].complete();
+      await tester.pumpAndSettle();
+
+      expect(repo.notes.single.title, 'Second');
+    });
+
+    testWidgets('moving the caret does not mark the note dirty', (
+      tester,
+    ) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(controller: controller, showToolbar: false),
+        ),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Stable');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+      expect(repo.upsertCount, 1);
+      expect(find.byTooltip(l10n.saved), findsOneWidget);
+
+      // Selection changes notify the controller but are not text edits.
+      final quill =
+          tester.widget<QuillEditor>(find.byType(QuillEditor)).controller;
+      quill.updateSelection(
+        const TextSelection.collapsed(offset: 0),
+        ChangeSource.local,
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(repo.upsertCount, 1);
+      expect(find.byTooltip(l10n.saved), findsOneWidget);
+    });
+
+    testWidgets('delete cancels a pending autosave', (tester) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await controller.load();
+      await controller.addOrUpdate(title: 'Doomed', content: Document());
+      final existing = controller.notes.first;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(existing: existing, controller: controller),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Doomed edited');
+      await tester.tap(find.byIcon(Icons.delete));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+
+      expect(repo.notes, isEmpty);
+    });
+
+    testWidgets('discard waits for an in-flight write before removing', (
+      tester,
+    ) async {
+      final repo = GatedUpsertRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      final titleField = find.byType(TextField).first;
+      await tester.enterText(titleField, 'Draft');
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(repo.upsertCompleter.isCompleted, isFalse);
+
+      await tester.enterText(titleField, '');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(repo.notes, isEmpty);
+
+      repo.upsertCompleter.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(repo.notes, isEmpty);
     });
   });
 }

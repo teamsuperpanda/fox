@@ -25,8 +25,7 @@ class Note {
     this.tags = const [],
     this.folderId,
     this.color,
-  })  : _lowerTitle = title.toLowerCase(),
-        _lowerTags = tags.map((t) => t.toLowerCase()).toList(growable: false);
+  });
   final String id;
   final String title;
   final String content; // JSON string representing Quill Delta
@@ -38,11 +37,6 @@ class Note {
 
   String? _plainText;
   NoteContentStatus? _contentStatus;
-  final String _lowerTitle;
-  final List<String> _lowerTags;
-
-  String get lowerTitle => _lowerTitle;
-  List<String> get lowerTags => _lowerTags;
 
   // Create content JSON from a Document
   static String documentToContent(Document document) =>
