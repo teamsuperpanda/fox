@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/l10n/app_localizations.dart';
@@ -5,12 +7,15 @@ import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
+import 'package:uuid/uuid.dart';
 
 class NoteDetailResult {
   const NoteDetailResult({this.changed = false, this.deleted = false});
   final bool changed;
   final bool deleted;
 }
+
+enum _SaveState { editing, saving, saved, failed }
 
 class NoteDetailPage extends StatefulWidget {
   const NoteDetailPage({
@@ -27,10 +32,13 @@ class NoteDetailPage extends StatefulWidget {
   State<NoteDetailPage> createState() => _NoteDetailPageState();
 }
 
-class _NoteDetailPageState extends State<NoteDetailPage> {
+class _NoteDetailPageState extends State<NoteDetailPage>
+    with WidgetsBindingObserver {
   static const _snackBarDuration = Duration(seconds: 5);
+  static const _autosaveDebounce = Duration(milliseconds: 600);
   static const _heroTagDelete = 'delete';
   static const _heroTagSave = 'save';
+  static const Uuid _uuid = Uuid();
 
   late final TextEditingController _titleCtrl;
   late QuillController _contentCtrl;
@@ -39,11 +47,23 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   late List<String> _tags;
   late String? _folderId;
   late String? _color;
-  bool _saving = false;
+  late final String _noteId;
+  Timer? _autosaveTimer;
+  Future<void>? _inFlightWrite;
+  String _lastSavedTitle = '';
+  String _lastSavedContent = '';
+  bool _dirty = false;
+  bool _autoSaving = false;
+  bool _savedQuietly = false;
+  _SaveState _saveState = _SaveState.editing;
+  bool _hasPopped = false;
+
+  bool get _saving => _saveState == _SaveState.saving;
 
   @override
   void initState() {
     super.initState();
+    _noteId = widget.existing?.id ?? _uuid.v4();
     _titleCtrl = TextEditingController(text: widget.existing?.title ?? '');
     _contentCtrl = QuillController(
       document: widget.existing?.document ?? Document(),
@@ -54,13 +74,107 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     _tags = List.from(widget.existing?.tags ?? []);
     _folderId = widget.existing?.folderId;
     _color = widget.existing?.color;
+    _lastSavedTitle = (widget.existing?.title ?? '').trim();
+    _lastSavedContent = (widget.existing?.document.toPlainText() ?? '').trim();
+    _titleCtrl.addListener(_onEdited);
+    _contentCtrl.addListener(_onEdited);
+    WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
+    _autosaveTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _titleCtrl.dispose();
     _contentCtrl.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _autosaveTimer?.cancel();
+      unawaited(_autosave());
+    }
+  }
+
+  void _onEdited() {
+    // Quill notifies on selection changes too, so only a real text change
+    // counts as an edit worth autosaving.
+    final title = _titleCtrl.text.trim();
+    final content = _contentCtrl.document.toPlainText().trim();
+    if (title == _lastSavedTitle && content == _lastSavedContent) return;
+
+    _dirty = true;
+    if (_savedQuietly) {
+      setState(() => _savedQuietly = false);
+    }
+    _scheduleAutosave();
+  }
+
+  Future<void> _waitForInFlightWrite() async {
+    final pending = _inFlightWrite;
+    if (pending == null) return;
+    try {
+      await pending;
+    } catch (_) {
+      // The explicit save button surfaces errors; discard just waits it out.
+    }
+  }
+
+  void _scheduleAutosave() {
+    _autosaveTimer?.cancel();
+    _autosaveTimer = Timer(_autosaveDebounce, _autosave);
+  }
+
+  Future<bool> _persistNote() async {
+    final title = _titleCtrl.text.trim();
+    final content = _contentCtrl.document;
+    final plainText = content.toPlainText().trim();
+    if (title.isEmpty && plainText.isEmpty) return false;
+
+    await widget.controller.addOrUpdate(
+      id: _noteId,
+      title: title,
+      content: content,
+      pinned: _pinned,
+      tags: _tags,
+      folderId: _folderId,
+      color: _color,
+    );
+    _lastSavedTitle = title;
+    _lastSavedContent = plainText;
+    // Only clear if nothing changed while the write was in flight.
+    if (_titleCtrl.text.trim() == title &&
+        _contentCtrl.document.toPlainText().trim() == plainText) {
+      _dirty = false;
+    }
+    return true;
+  }
+
+  Future<void> _autosave() async {
+    if (!_dirty || _saving) return;
+    if (_autoSaving) {
+      _scheduleAutosave();
+      return;
+    }
+
+    _autoSaving = true;
+    final write = _persistNote();
+    _inFlightWrite = write;
+    try {
+      final saved = await write;
+      if (saved && mounted && !_savedQuietly) {
+        setState(() => _savedQuietly = true);
+      }
+    } catch (_) {
+      // Keep the note dirty. The explicit save button surfaces the error.
+    } finally {
+      _autoSaving = false;
+      if (identical(_inFlightWrite, write)) _inFlightWrite = null;
+    }
   }
 
   Future<void> _showTagsDialog() async {
@@ -177,9 +291,15 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     );
   }
 
+  void _popOnce(NavigatorState navigator, NoteDetailResult result) {
+    if (_hasPopped) return;
+    _hasPopped = true;
+    if (navigator.mounted) navigator.pop(result);
+  }
+
   Future<void> _saveAndPop() async {
-    if (_saving) return;
-    _saving = true;
+    if (_saving || _hasPopped) return;
+    _autosaveTimer?.cancel();
 
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -191,15 +311,28 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     final plainText = content.toPlainText().trim();
 
     if (title.isEmpty && plainText.isEmpty && widget.existing == null) {
+      await _waitForInFlightWrite();
+      if (!mounted) return;
+      try {
+        await widget.controller.remove(_noteId);
+      } catch (e) {
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(l10n.errorSavingNote(e.toString())),
+            backgroundColor: errorColor,
+          ),
+        );
+        return;
+      }
+      if (!mounted) return;
       messenger?.showSnackBar(
         SnackBar(content: Text(l10n.emptyNoteDiscarded)),
       );
-      navigator.pop(const NoteDetailResult());
+      _popOnce(navigator, const NoteDetailResult());
       return;
     }
 
     if (title.isEmpty && plainText.isEmpty && widget.existing != null) {
-      _saving = false;
       messenger?.showSnackBar(
         SnackBar(
           content: Text(l10n.noteCannotBeEmpty),
@@ -218,27 +351,40 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       );
     }
 
+    setState(() => _saveState = _SaveState.saving);
+
     try {
-      await widget.controller.addOrUpdate(
-        id: widget.existing?.id,
-        title: title,
-        content: content,
-        pinned: _pinned,
-        tags: _tags,
-        folderId: _folderId,
-        color: _color,
-      );
+      await _persistNote();
       if (!mounted) return;
-      navigator.pop(const NoteDetailResult(changed: true));
+      setState(() => _saveState = _SaveState.saved);
+      _popOnce(navigator, const NoteDetailResult(changed: true));
     } catch (e) {
-      _saving = false;
+      if (!mounted) return;
+      setState(() => _saveState = _SaveState.failed);
+      messenger?.hideCurrentSnackBar();
       messenger?.showSnackBar(
         SnackBar(
           content: Text(l10n.errorSavingNote(e.toString())),
           backgroundColor: errorColor,
+          action: SnackBarAction(
+            label: l10n.retry,
+            onPressed: _saveAndPop,
+          ),
         ),
       );
     }
+  }
+
+  Color _editorBackground(BuildContext context) {
+    final noteColor = parseHexColor(_color);
+    final theme = Theme.of(context);
+    final surface = theme.scaffoldBackgroundColor;
+    if (noteColor == null) return surface;
+    return noteEditorBackground(
+      noteColor: noteColor,
+      surface: surface,
+      onSurface: theme.colorScheme.onSurface,
+    );
   }
 
   @override
@@ -249,25 +395,24 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        final navigator = Navigator.of(context);
-        var timedOut = false;
-        try {
-          await _saveAndPop().timeout(_snackBarDuration);
-        } catch (_) {
-          timedOut = true;
-        }
-        if (timedOut && mounted) {
-          navigator.pop();
-        }
+        await _saveAndPop();
       },
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: _saveAndPop,
+            onPressed: _saving ? null : _saveAndPop,
             tooltip: l10n.back,
           ),
           actions: [
+            if (_savedQuietly)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Tooltip(
+                  message: l10n.saved,
+                  child: const Icon(Icons.check_circle_outline, size: 20),
+                ),
+              ),
             IconButton(
               tooltip: l10n.folder,
               icon: Icon(
@@ -322,6 +467,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
 
                     final confirmed = await showDeleteConfirmDialog(context);
                     if (confirmed != true || !context.mounted) return;
+                    _autosaveTimer?.cancel();
+                    await _waitForInFlightWrite();
                     try {
                       await widget.controller.remove(widget.existing!.id);
                       if (!context.mounted) return;
@@ -344,88 +491,107 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 ),
               FloatingActionButton(
                 heroTag: _heroTagSave,
-                onPressed: _saveAndPop,
-                child: const Icon(Icons.save),
+                onPressed: _saving ? null : _saveAndPop,
+                child: _saving
+                    ? SizedBox(
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      )
+                    : const Icon(Icons.save),
               ),
             ],
           ),
         ),
-        body: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              child: TextField(
-                controller: _titleCtrl,
-                decoration: InputDecoration(
-                  hintText: l10n.noteTitle,
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
+        body: AnimatedContainer(
+          key: const ValueKey('note-editor-tint'),
+          duration: (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+          curve: Curves.easeInOut,
+          color: _editorBackground(context),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: TextField(
+                  controller: _titleCtrl,
+                  decoration: InputDecoration(
+                    hintText: l10n.noteTitle,
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                  autofocus: widget.existing?.title.isEmpty ?? true,
                 ),
-                style: Theme.of(context).textTheme.headlineSmall,
-                autofocus: widget.existing?.title.isEmpty ?? true,
               ),
-            ),
-            const Divider(height: 1),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: Column(
-                  children: [
-                    if (_showToolbar)
-                      QuillSimpleToolbar(
-                        controller: _contentCtrl,
-                        config: QuillSimpleToolbarConfig(
-                          color: Theme.of(context).appBarTheme.backgroundColor,
-                          multiRowsDisplay: false,
-                          toolbarIconAlignment: WrapAlignment.start,
-                          showDividers: false,
-                          showFontFamily: false,
-                          showFontSize: false,
-                          showStrikeThrough: false,
-                          showInlineCode: false,
-                          showColorButton: false,
-                          showBackgroundColorButton: false,
-                          showLeftAlignment: false,
-                          showCenterAlignment: false,
-                          showRightAlignment: false,
-                          showJustifyAlignment: false,
-                          showHeaderStyle: false,
-                          showListCheck: false,
-                          showCodeBlock: false,
-                          showIndent: false,
-                          showLink: false,
-                          buttonOptions: QuillSimpleToolbarButtonOptions(
-                            base: QuillToolbarBaseButtonOptions(
-                              iconTheme: QuillIconTheme(
-                                iconButtonSelectedData: IconButtonData(
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(alpha: 0.1),
+              const Divider(height: 1),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  child: Column(
+                    children: [
+                      if (_showToolbar)
+                        QuillSimpleToolbar(
+                          controller: _contentCtrl,
+                          config: QuillSimpleToolbarConfig(
+                            color:
+                                Theme.of(context).appBarTheme.backgroundColor,
+                            multiRowsDisplay: false,
+                            toolbarIconAlignment: WrapAlignment.start,
+                            showDividers: false,
+                            showFontFamily: false,
+                            showFontSize: false,
+                            showStrikeThrough: false,
+                            showInlineCode: false,
+                            showColorButton: false,
+                            showBackgroundColorButton: false,
+                            showLeftAlignment: false,
+                            showCenterAlignment: false,
+                            showRightAlignment: false,
+                            showJustifyAlignment: false,
+                            showHeaderStyle: false,
+                            showListCheck: false,
+                            showCodeBlock: false,
+                            showIndent: false,
+                            showLink: false,
+                            buttonOptions: QuillSimpleToolbarButtonOptions(
+                              base: QuillToolbarBaseButtonOptions(
+                                iconTheme: QuillIconTheme(
+                                  iconButtonSelectedData: IconButtonData(
+                                    style: IconButton.styleFrom(
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .primary
+                                          .withValues(alpha: 0.1),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    if (_showToolbar) const SizedBox(height: 8),
-                    Expanded(
-                      child: QuillEditor.basic(
-                        controller: _contentCtrl,
-                        config: QuillEditorConfig(
-                          placeholder: l10n.startTyping,
-                          autoFocus: widget.existing?.title.isNotEmpty ?? false,
+                      if (_showToolbar) const SizedBox(height: 8),
+                      Expanded(
+                        child: QuillEditor.basic(
+                          controller: _contentCtrl,
+                          config: QuillEditorConfig(
+                            placeholder: l10n.startTyping,
+                            autoFocus:
+                                widget.existing?.title.isNotEmpty ?? false,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
