@@ -23,6 +23,15 @@
   "deleteNote": "Smazat poznámku?",
   "deleteNoteMessage": "Opravdu chcete smazat tuto poznámku?",
   "noteDeleted": "Poznámka smazána",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Zpět",
   "noteTitle": "Název poznámky...",
   "back": "Zpět",
@@ -59,5 +68,6 @@
   "startupError": "Při spuštění Fox došlo k chybě.\n\nZkuste vymazat data aplikace nebo ji znovu nainstalovat.\n\nChyba: {error}",  "note": "Poznámka",
   "emptyNoteDiscarded": "Prázdná poznámka zahozena",
 
-  "nativeName": "Čeština"
+  "nativeName": "Čeština",
+  "saveFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu."
 }
