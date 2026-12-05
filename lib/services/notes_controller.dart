@@ -193,6 +193,7 @@ class NotesController extends ChangeNotifier {
     final source = from.trim().toLowerCase();
     final target = to.trim().toLowerCase();
     if (source.isEmpty || target.isEmpty || source == target) return false;
+    _checkLength(target, AppConstants.maxTagLength, 'Tag');
 
     final previous = <Note>[];
     final updated = <Note>[];
