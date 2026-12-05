@@ -18,6 +18,8 @@ Fox is a notes app that stays out of your way. Rich text, dark mode, offline-fir
 
 Built by [Team Super Panda](https://www.teamsuperpanda.com).
 
+> **v3.0 is in development on `main`.** New work and fixes target `main`; the next release is 3.0.0.
+
 ---
 
 ## What it does
