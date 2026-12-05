@@ -163,4 +163,4 @@ Do this before either app adds more nullable fields, as the issue asks.
 
 - Fox #79, #80, #75, #76
 - Pandoo #49, #56, #36, #42, #44
-- Fox issue #79, with the reference implementation on the `verify-79` branch
+- Fox issue #79, with the reference implementation on the `issue-79-schema-versioning` branch
