@@ -40,7 +40,7 @@ fox/
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
-├── test/                   # Unit and widget tests (~28 test files)
+├── test/                   # Unit and widget tests (~25 test files)
 │   ├── flutter_test_config.dart    # Custom golden comparator, font preloading
 │   ├── golden_test.dart            # Store screenshot goldens
 │   ├── store_frame.dart            # Store listing screenshot frame widget
@@ -193,7 +193,7 @@ None. There are no network requests, no analytics and no telemetry at runtime.
 
 ## 9. Development and Testing
 
-- **Tests:** `flutter_test`. 20 test files, 209 tests. Golden screenshot tests are
+- **Tests:** `flutter_test`. 25 test files. Golden screenshot tests are
   tagged `golden` and excluded from the default run.
 - **Linting:** `very_good_analysis` + `dart_code_linter`
 - **Formatting:** `dart format lib/ test/`
