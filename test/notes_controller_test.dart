@@ -3,10 +3,18 @@ import 'dart:async';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/settings_service.dart';
 
 import 'test_helpers.dart';
+
+class _FailingSettingsService extends SettingsService {
+  @override
+  Future<void> save(Settings settings) =>
+      Future.error(StateError('write failed'));
+}
 
 class _FailingDeleteRepo extends MemoryRepo {
   bool failDeletes = false;
@@ -29,6 +37,12 @@ class _FailingFolderNoteUpdateRepo extends MemoryRepo {
   Future<void> deleteFolder(String id) async {
     deleteFolderCalled = true;
   }
+}
+
+class _FailingFolderDeleteRepo extends MemoryRepo {
+  @override
+  Future<void> deleteFolder(String id) =>
+      Future.error(StateError('folder delete failed'));
 }
 
 class _BlockingUpsertRepo extends MemoryRepo {
@@ -200,7 +214,7 @@ void main() {
       controller.setSearchTerm('a');
       expect(controller.notes.length, 3); // Apple, Banana, Car all contain 'a'
       expect(controller.notes.map((n) => n.title),
-          ['Car', 'Banana', 'Apple']); // sorted by date desc
+          ['Apple', 'Car', 'Banana']); // ranked: title prefix first
 
       controller.setSearchTerm('fruit');
       expect(controller.notes.length, 1);
@@ -208,6 +222,46 @@ void main() {
 
       controller.setSearchTerm('');
       expect(controller.notes.length, 3);
+    });
+
+    test('search matches raw content of unparseable notes', () async {
+      await controller.load();
+      await repo.upsert(
+        makeNote(
+          id: 'broken',
+          title: 'Garbled',
+          content: '{"ops":[{"insert":"needle in raw text"',
+        ),
+      );
+      await controller.load();
+
+      expect(controller.brokenNotes, hasLength(1));
+
+      controller.setSearchTerm('needle');
+      expect(controller.notes, hasLength(1));
+      expect(controller.notes.single.title, 'Garbled');
+
+      controller.setSearchTerm('');
+    });
+
+    test('addOrUpdate refuses to overwrite unparseable content', () async {
+      await controller.load();
+      await repo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+
+      await expectLater(
+        controller.addOrUpdate(
+          id: 'broken',
+          title: 'Garbled',
+          content: Document(),
+        ),
+        throwsStateError,
+      );
+
+      final stored = await repo.getAll();
+      expect(stored.single.content, '{"broken":');
     });
 
     test('search filters notes by tags', () async {
@@ -230,11 +284,89 @@ void main() {
       expect(controller.notes.length, 3);
     });
 
+    test('search is diacritic insensitive', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Café', content: Document());
+      await controller.addOrUpdate(title: 'Tea', content: Document());
+
+      controller.setSearchTerm('cafe');
+      expect(controller.notes.map((n) => n.title), ['Café']);
+
+      controller.setSearchTerm('CAFÉ');
+      expect(controller.notes.map((n) => n.title), ['Café']);
+    });
+
+    test('search requires every word in any order', () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Tax return',
+        content: Document.fromJson([
+          {'insert': 'filing for 2025\n'}
+        ]),
+      );
+      await controller.addOrUpdate(
+        title: 'Tax notes',
+        content: Document.fromJson([
+          {'insert': 'no year here\n'}
+        ]),
+      );
+
+      controller.setSearchTerm('tax 2025');
+      expect(controller.notes.map((n) => n.title), ['Tax return']);
+
+      controller.setSearchTerm('2025 tax');
+      expect(controller.notes.map((n) => n.title), ['Tax return']);
+    });
+
+    test('search tolerates a single typo in longer words', () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Shopping',
+        content: Document.fromJson([
+          {'insert': 'keep the receipt\n'}
+        ]),
+      );
+
+      controller.setSearchTerm('reciept');
+      expect(controller.notes.map((n) => n.title), ['Shopping']);
+    });
+
+    test('search ranks title, then tag, then body matches', () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Other',
+        content: Document.fromJson([
+          {'insert': 'apple\n'}
+        ]),
+      );
+      await controller.addOrUpdate(
+        title: 'Shopping list',
+        content: Document(),
+        tags: ['apple'],
+      );
+      await controller.addOrUpdate(title: 'Apple pie', content: Document());
+
+      controller.setSearchTerm('apple');
+      expect(
+        controller.notes.map((n) => n.title),
+        ['Apple pie', 'Shopping list', 'Other'],
+      );
+    });
+
+    test('search ranks title prefixes above title substrings', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Pineapple', content: Document());
+      await controller.addOrUpdate(title: 'Apple', content: Document());
+
+      controller.setSearchTerm('apple');
+      expect(controller.notes.map((n) => n.title), ['Apple', 'Pineapple']);
+    });
+
     test('sort by title ascending', () async {
       await controller.load();
       await controller.addOrUpdate(title: 'Zebra', content: Document());
       await controller.addOrUpdate(title: 'Apple', content: Document());
-      controller.setSortBy(SortBy.titleAsc);
+      await controller.setSortBy(SortBy.titleAsc);
       expect(controller.notes.map((n) => n.title), ['Apple', 'Zebra']);
     });
 
@@ -242,8 +374,46 @@ void main() {
       await controller.load();
       await controller.addOrUpdate(title: 'Apple', content: Document());
       await controller.addOrUpdate(title: 'Zebra', content: Document());
-      controller.setSortBy(SortBy.titleDesc);
+      await controller.setSortBy(SortBy.titleDesc);
       expect(controller.notes.map((n) => n.title), ['Zebra', 'Apple']);
+    });
+
+    test('title sort ignores case', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Zebra', content: Document());
+      await controller.addOrUpdate(title: 'apple', content: Document());
+      await controller.addOrUpdate(title: 'Banana', content: Document());
+
+      await controller.setSortBy(SortBy.titleAsc);
+      expect(
+          controller.notes.map((n) => n.title), ['apple', 'Banana', 'Zebra']);
+
+      await controller.setSortBy(SortBy.titleDesc);
+      expect(
+          controller.notes.map((n) => n.title), ['Zebra', 'Banana', 'apple']);
+    });
+
+    test('title sort folds accents onto their base letter', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Zebra', content: Document());
+      await controller.addOrUpdate(title: 'Éclair', content: Document());
+      await controller.addOrUpdate(title: 'apple', content: Document());
+
+      await controller.setSortBy(SortBy.titleAsc);
+      expect(
+          controller.notes.map((n) => n.title), ['apple', 'Éclair', 'Zebra']);
+    });
+
+    test('equal titles sort deterministically', () async {
+      await controller.load();
+      for (var i = 0; i < 4; i++) {
+        await controller.addOrUpdate(title: 'Same', content: Document());
+      }
+      await controller.setSortBy(SortBy.titleAsc);
+      final first = controller.notes.map((n) => n.id).toList();
+      await controller.setSortBy(SortBy.dateAsc);
+      await controller.setSortBy(SortBy.titleAsc);
+      expect(controller.notes.map((n) => n.id), first);
     });
 
     test('sort by date ascending', () async {
@@ -251,7 +421,7 @@ void main() {
       await controller.addOrUpdate(title: 'Old', content: Document());
       await Future<void>.delayed(const Duration(milliseconds: 5));
       await controller.addOrUpdate(title: 'New', content: Document());
-      controller.setSortBy(SortBy.dateAsc);
+      await controller.setSortBy(SortBy.dateAsc);
       expect(controller.notes.map((n) => n.title), ['Old', 'New']);
     });
 
@@ -355,6 +525,31 @@ void main() {
       expect(controller.lastRemovedNote, isNull);
     });
 
+    test('undoRemove restores a note as unfiled when its folder is gone',
+        () async {
+      await controller.load();
+      await controller.addFolder('Temp');
+      final folderId = controller.folders.single.id;
+      await controller.addOrUpdate(
+        title: 'Filed',
+        content: Document(),
+        folderId: folderId,
+      );
+      final noteId = controller.notes.single.id;
+
+      await controller.remove(noteId);
+      await controller.deleteFolder(folderId);
+      expect(controller.folders, isEmpty);
+
+      await controller.undoRemove();
+      final restored = controller.find(noteId);
+      expect(restored, isNotNull);
+      expect(restored!.folderId, isNull);
+
+      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      expect(controller.notes.map((n) => n.id), [noteId]);
+    });
+
     test('undoRemove does not clear a newer concurrent undo target', () async {
       final blockingRepo = _BlockingUpsertRepo();
       final blockingController = NotesController(blockingRepo);
@@ -408,7 +603,7 @@ void main() {
       await controller.load();
       var count = 0;
       controller.addListener(() => count++);
-      controller.setShowTags(false);
+      await controller.setShowTags(false);
       expect(controller.showTags, isFalse);
       expect(count, 1);
     });
@@ -417,7 +612,7 @@ void main() {
       await controller.load();
       var count = 0;
       controller.addListener(() => count++);
-      controller.setShowContent(false);
+      await controller.setShowContent(false);
       expect(controller.showContent, isFalse);
       expect(count, 1);
     });
@@ -426,7 +621,7 @@ void main() {
       await controller.load();
       var count = 0;
       controller.addListener(() => count++);
-      controller.setAlternatingColors(true);
+      await controller.setAlternatingColors(true);
       expect(controller.alternatingColors, isTrue);
       expect(count, 1);
     });
@@ -435,9 +630,50 @@ void main() {
       await controller.load();
       var count = 0;
       controller.addListener(() => count++);
-      controller.setFabAnimation(false);
+      await controller.setFabAnimation(false);
       expect(controller.fabAnimation, isFalse);
       expect(count, 1);
+    });
+
+    test('reads preferences from the settings service', () async {
+      final settings = SettingsService();
+      await settings.setSortBy('titleAsc');
+      await settings.setShowTags(false);
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: settings,
+      );
+
+      expect(controller.sortBy, SortBy.titleAsc);
+      expect(controller.showTags, isFalse);
+    });
+
+    test('failed preference write surfaces and keeps the old value', () async {
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+
+      await expectLater(
+        controller.setShowTags(false),
+        throwsA(isA<StateError>()),
+      );
+      expect(controller.showTags, isTrue);
+    });
+
+    test('failed sort write rolls back the view order', () async {
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+
+      await expectLater(
+        controller.setSortBy(SortBy.titleAsc),
+        throwsA(isA<StateError>()),
+      );
+      expect(controller.sortBy, SortBy.dateDesc);
     });
 
     // --- Folder CRUD ---
@@ -474,8 +710,7 @@ void main() {
       expect(controller.notes.first.folderId, isNull);
     });
 
-    test('deleteFolder clears selectedFolderId when deleting active filter',
-        () async {
+    test('deleteFolder moves the filter to Unfiled when deleting it', () async {
       await controller.load();
       await controller.addFolder('Active');
       final folderId = controller.folders.first.id;
@@ -483,7 +718,55 @@ void main() {
       expect(controller.selectedFolderId, folderId);
 
       await controller.deleteFolder(folderId);
-      expect(controller.selectedFolderId, isNull);
+      expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
+    });
+
+    test('deleteFolder keeps note timestamps', () async {
+      await controller.load();
+      await controller.addFolder('Keep Date');
+      final folderId = controller.folders.first.id;
+      await controller.addOrUpdate(
+        title: 'Filed note',
+        content: Document(),
+        folderId: folderId,
+      );
+      final before = controller.notes.single.updatedAt;
+
+      await controller.deleteFolder(folderId);
+
+      final after = controller.notes.single.updatedAt;
+      expect(after, before);
+      expect(controller.notes.single.folderId, isNull);
+    });
+
+    test('undoDeleteFolder restores the folder and its memberships', () async {
+      await controller.load();
+      await controller.addFolder('Undo Me');
+      final folderId = controller.folders.first.id;
+      await controller.addOrUpdate(
+        title: 'Filed',
+        content: Document(),
+        folderId: folderId,
+      );
+      await controller.addOrUpdate(title: 'Unfiled', content: Document());
+
+      await controller.deleteFolder(folderId);
+      expect(controller.folders, isEmpty);
+      expect(controller.lastDeletedFolder?.id, folderId);
+
+      await controller.undoDeleteFolder();
+
+      expect(controller.folders.single.id, folderId);
+      expect(controller.find(controller.notes.first.id), isNotNull);
+      final filed = controller.find(
+        controller.notes.firstWhere((n) => n.title == 'Filed').id,
+      );
+      expect(filed?.folderId, folderId);
+      final loose = controller.find(
+        controller.notes.firstWhere((n) => n.title == 'Unfiled').id,
+      );
+      expect(loose?.folderId, isNull);
+      expect(controller.lastDeletedFolder, isNull);
     });
 
     test('deleteFolder keeps folder when clearing note references fails',
@@ -514,8 +797,31 @@ void main() {
       );
     });
 
-    // --- Folder filter ---
+    test('deleteFolder rolls back note writes when the folder delete fails',
+        () async {
+      final failingRepo = _FailingFolderDeleteRepo();
+      final failingController = NotesController(failingRepo);
+      await failingController.load();
+      await failingController.addFolder('Doomed');
+      final folderId = failingController.folders.single.id;
+      await failingController.addOrUpdate(
+        title: 'Filed note',
+        content: Document(),
+        folderId: folderId,
+      );
 
+      await expectLater(
+        failingController.deleteFolder(folderId),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(failingController.folders.single.id, folderId);
+      expect(failingController.notes.single.folderId, folderId);
+      expect(failingRepo.getAll().then((n) => n.single.folderId),
+          completion(folderId));
+    });
+
+    // --- Folder filter ---
     test('setSelectedFolder filters notes by folder', () async {
       await controller.load();
       await controller.addFolder('A');
@@ -545,6 +851,25 @@ void main() {
       controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'Unfiled');
+    });
+
+    // --- folderNameExists ---
+
+    test('folderNameExists is case-insensitive and ignores whitespace',
+        () async {
+      await controller.load();
+      await controller.addFolder('Work');
+      expect(controller.folderNameExists('Work'), isTrue);
+      expect(controller.folderNameExists(' work '), isTrue);
+      expect(controller.folderNameExists('Work '), isTrue);
+      expect(controller.folderNameExists('Play'), isFalse);
+    });
+
+    test('folderNameExists ignores the folder being renamed', () async {
+      await controller.load();
+      await controller.addFolder('Work');
+      final id = controller.folders.single.id;
+      expect(controller.folderNameExists('Work', exceptId: id), isFalse);
     });
 
     // --- getFolderName ---
@@ -587,9 +912,9 @@ void main() {
 
     test('sorting empty list does not crash', () async {
       await controller.load();
-      controller.setSortBy(SortBy.titleAsc);
+      await controller.setSortBy(SortBy.titleAsc);
       expect(controller.notes, isEmpty);
-      controller.setSortBy(SortBy.dateAsc);
+      await controller.setSortBy(SortBy.dateAsc);
       expect(controller.notes, isEmpty);
     });
 
