@@ -143,6 +143,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get savingTitleOnly => 'Salvando nota apenas com título';
 
   @override
+  String get saved => 'Saved';
+
+  @override
   String get retry => 'Retry';
 
   @override
