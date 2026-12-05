@@ -241,11 +241,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
-
-  @override
   String tooLong(int count) {
     return 'Too long: maximum $count characters';
   }
@@ -286,8 +281,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Không thể lưu thay đổi của bạn. Vui lòng thử lại.';
 
   @override
-  String get saveFailed => 'Không thể lưu thay đổi của bạn. Vui lòng thử lại.';
+  String startupError(String error) {
+    return 'Đã xảy ra lỗi khi khởi động Fox.\n\nHãy thử xóa dữ liệu ứng dụng hoặc cài đặt lại.\n\nLỗi: $error';
+  }
 }

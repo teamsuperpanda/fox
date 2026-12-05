@@ -595,12 +595,6 @@ abstract class AppLocalizations {
   /// **'Search languages'**
   String get searchLanguages;
 
-  /// No description provided for @startupFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Startup failed: {error}'**
-  String startupFailed(String error);
-
   /// No description provided for @tooLong.
   ///
   /// In en, this message translates to:
@@ -655,17 +649,17 @@ abstract class AppLocalizations {
   /// **'Tag filter'**
   String get tagFilter;
 
-  /// No description provided for @clearTagFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear tag filter'**
-  String get clearTagFilter;
-
   /// No description provided for @saveFailed.
   ///
   /// In en, this message translates to:
   /// **'Could not save your changes. Please try again.'**
   String get saveFailed;
+
+  /// No description provided for @startupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
+  String startupError(String error);
 }
 
 class _AppLocalizationsDelegate

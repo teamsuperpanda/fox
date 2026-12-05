@@ -241,11 +241,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
-
-  @override
   String tooLong(int count) {
     return 'Too long: maximum $count characters';
   }
@@ -286,8 +281,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Dine ændringer kunne ikke gemmes. Prøv igen.';
 
   @override
-  String get saveFailed => 'Dine ændringer kunne ikke gemmes. Prøv igen.';
+  String startupError(String error) {
+    return 'Der opstod en fejl ved start af Fox.\n\nPrøv at rydde appdata eller geninstaller.\n\nFejl: $error';
+  }
 }

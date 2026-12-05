@@ -240,11 +240,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
-
-  @override
   String tooLong(int count) {
     return 'Too long: maximum $count characters';
   }
@@ -285,9 +280,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
-
-  @override
   String get saveFailed =>
       'আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String startupError(String error) {
+    return 'Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: $error';
+  }
 }

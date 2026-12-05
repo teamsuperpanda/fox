@@ -95,19 +95,11 @@
   "emptyNoteDiscarded": "Empty note discarded",
   "folderAlreadyExists": "A folder with this name already exists",
   "searchLanguages": "Search languages",
-  "startupFailed": "Startup failed: {error}",
   "tooLong": "Too long: maximum {count} characters",
   "@tooLong": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "@startupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
       }
     }
   },
@@ -133,6 +125,13 @@
     }
   },
   "tagFilter": "Tag filter",
-  "clearTagFilter": "Clear tag filter",
-  "saveFailed": "Could not save your changes. Please try again."
+  "saveFailed": "Could not save your changes. Please try again.",
+  "startupError": "Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

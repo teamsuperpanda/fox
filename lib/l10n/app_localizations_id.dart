@@ -242,11 +242,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
-
-  @override
   String tooLong(int count) {
     return 'Too long: maximum $count characters';
   }
@@ -287,8 +282,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Perubahan Anda tidak dapat disimpan. Coba lagi.';
 
   @override
-  String get saveFailed => 'Perubahan Anda tidak dapat disimpan. Coba lagi.';
+  String startupError(String error) {
+    return 'Terjadi kesalahan saat memulai Fox.\n\nCoba hapus data aplikasi atau instal ulang.\n\nKesalahan: $error';
+  }
 }
