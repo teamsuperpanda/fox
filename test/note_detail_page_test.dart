@@ -165,11 +165,13 @@ void main() {
     });
 
     testWidgets('tints the editor for all eight note colours', (tester) async {
+      final tints = <Color>{};
       for (final hex in noteColorOptions.skip(1)) {
         final note = makeNote(id: 'colour', title: 'Colour', color: hex);
         await tester.pumpWidget(
           buildTestApp(
             NoteDetailPage(
+              key: ValueKey(hex),
               existing: note,
               controller: controller,
               showToolbar: false,
@@ -186,6 +188,7 @@ void main() {
         final scheme = Theme.of(context).colorScheme;
 
         expect(tint, isNot(scheme.surface), reason: hex);
+        tints.add(tint);
         expect(
           contrastRatio(scheme.onSurface, tint),
           greaterThanOrEqualTo(4.5),
@@ -194,6 +197,8 @@ void main() {
 
         await tester.pump(const Duration(milliseconds: 300));
       }
+      expect(tints, hasLength(8),
+          reason: 'each colour must render its own tint');
     });
 
     testWidgets('pin button shows correct state', (tester) async {
