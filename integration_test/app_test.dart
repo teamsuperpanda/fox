@@ -15,6 +15,12 @@ void main() {
     app.main();
     await tester.pumpAndSettle();
 
+    // Storage initialises asynchronously, so wait for the home page to appear
+    // instead of assuming the first settled frame already has it.
+    for (var i = 0; i < 100 && find.byIcon(Icons.add).evaluate().isEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
     // The title is hidden on phone widths, so assert the create action instead.
     expect(find.byIcon(Icons.add), findsOneWidget);
 
