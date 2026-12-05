@@ -62,6 +62,16 @@ class GatedRepository extends MockRepository {
   }
 }
 
+class GatedUpsertRepository extends MockRepository {
+  final Completer<void> upsertCompleter = Completer<void>();
+
+  @override
+  Future<void> upsert(Note note) async {
+    await upsertCompleter.future;
+    await super.upsert(note);
+  }
+}
+
 void main() {
   group('NoteDetailPage - Basic Tests', () {
     test('Note copyWith updates pinned state', () {
@@ -562,6 +572,94 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(repo.notes.single.title, 'Second');
+    });
+
+    testWidgets('moving the caret does not mark the note dirty', (
+      tester,
+    ) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(controller: controller, showToolbar: false),
+        ),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Stable');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+      expect(repo.upsertCount, 1);
+      expect(find.byTooltip(l10n.saved), findsOneWidget);
+
+      // Selection changes notify the controller but are not text edits.
+      final quill =
+          tester.widget<QuillEditor>(find.byType(QuillEditor)).controller;
+      quill.updateSelection(
+        const TextSelection.collapsed(offset: 0),
+        ChangeSource.local,
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(repo.upsertCount, 1);
+      expect(find.byTooltip(l10n.saved), findsOneWidget);
+    });
+
+    testWidgets('delete cancels a pending autosave', (tester) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await controller.load();
+      await controller.addOrUpdate(title: 'Doomed', content: Document());
+      final existing = controller.notes.first;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(existing: existing, controller: controller),
+        ),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Doomed edited');
+      await tester.tap(find.byIcon(Icons.delete));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+
+      expect(repo.notes, isEmpty);
+    });
+
+    testWidgets('discard waits for an in-flight write before removing', (
+      tester,
+    ) async {
+      final repo = GatedUpsertRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      final titleField = find.byType(TextField).first;
+      await tester.enterText(titleField, 'Draft');
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(repo.upsertCompleter.isCompleted, isFalse);
+
+      await tester.enterText(titleField, '');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(repo.notes, isEmpty);
+
+      repo.upsertCompleter.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(repo.notes, isEmpty);
     });
   });
 }

@@ -49,6 +49,9 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   late String? _color;
   late final String _noteId;
   Timer? _autosaveTimer;
+  Future<void>? _inFlightWrite;
+  String _lastSavedTitle = '';
+  String _lastSavedContent = '';
   bool _dirty = false;
   bool _autoSaving = false;
   bool _savedQuietly = false;
@@ -71,6 +74,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     _tags = List.from(widget.existing?.tags ?? []);
     _folderId = widget.existing?.folderId;
     _color = widget.existing?.color;
+    _lastSavedTitle = (widget.existing?.title ?? '').trim();
+    _lastSavedContent = (widget.existing?.document.toPlainText() ?? '').trim();
     _titleCtrl.addListener(_onEdited);
     _contentCtrl.addListener(_onEdited);
     WidgetsBinding.instance.addObserver(this);
@@ -96,11 +101,27 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   }
 
   void _onEdited() {
+    // Quill notifies on selection changes too, so only a real text change
+    // counts as an edit worth autosaving.
+    final title = _titleCtrl.text.trim();
+    final content = _contentCtrl.document.toPlainText().trim();
+    if (title == _lastSavedTitle && content == _lastSavedContent) return;
+
     _dirty = true;
     if (_savedQuietly) {
       setState(() => _savedQuietly = false);
     }
     _scheduleAutosave();
+  }
+
+  Future<void> _waitForInFlightWrite() async {
+    final pending = _inFlightWrite;
+    if (pending == null) return;
+    try {
+      await pending;
+    } catch (_) {
+      // The explicit save button surfaces errors; discard just waits it out.
+    }
   }
 
   void _scheduleAutosave() {
@@ -123,6 +144,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       folderId: _folderId,
       color: _color,
     );
+    _lastSavedTitle = title;
+    _lastSavedContent = plainText;
     // Only clear if nothing changed while the write was in flight.
     if (_titleCtrl.text.trim() == title &&
         _contentCtrl.document.toPlainText().trim() == plainText) {
@@ -139,8 +162,10 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     }
 
     _autoSaving = true;
+    final write = _persistNote();
+    _inFlightWrite = write;
     try {
-      final saved = await _persistNote();
+      final saved = await write;
       if (saved && mounted && !_savedQuietly) {
         setState(() => _savedQuietly = true);
       }
@@ -148,6 +173,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       // Keep the note dirty. The explicit save button surfaces the error.
     } finally {
       _autoSaving = false;
+      if (identical(_inFlightWrite, write)) _inFlightWrite = null;
     }
   }
 
@@ -283,12 +309,14 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     final plainText = content.toPlainText().trim();
 
     if (title.isEmpty && plainText.isEmpty && widget.existing == null) {
+      await _waitForInFlightWrite();
+      if (!mounted) return;
       try {
         await widget.controller.remove(_noteId);
       } catch (e) {
         messenger?.showSnackBar(
           SnackBar(
-            content: Text(l10n.errorDeletingNote(e.toString())),
+            content: Text(l10n.errorSavingNote(e.toString())),
             backgroundColor: errorColor,
           ),
         );
@@ -425,6 +453,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
 
                     final confirmed = await showDeleteConfirmDialog(context);
                     if (confirmed != true || !context.mounted) return;
+                    _autosaveTimer?.cancel();
+                    await _waitForInFlightWrite();
                     try {
                       await widget.controller.remove(widget.existing!.id);
                       if (!context.mounted) return;
