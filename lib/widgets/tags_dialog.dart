@@ -26,8 +26,9 @@ class _TagsDialogState extends State<TagsDialog> {
     if (!mounted) return;
     if (newName == null || newName.trim().isEmpty) return;
 
-    await controller.renameTag(tag, newName);
+    final renamed = await controller.renameTag(tag, newName);
     if (!mounted) return;
+    if (!renamed) return;
     setState(() {});
     messenger?.showSnackBar(
       SnackBar(

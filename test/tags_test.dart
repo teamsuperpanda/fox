@@ -184,6 +184,8 @@ void main() {
       await controller.renameTag('missing', 'other');
 
       expect(controller.notes.single.updatedAt, before.updatedAt);
+      expect(await controller.renameTag('work', 'WORK'), isFalse);
+      expect(await controller.renameTag('work', 'job'), isTrue);
     });
 
     test('deleteTag removes the tag from every note', () async {
@@ -293,6 +295,45 @@ void main() {
       await tester.tap(find.text(l10n.undo));
       await tester.pumpAndSettle();
 
+      expect(controller.tagCounts, {'work': 2, 'home': 1});
+    });
+
+    testWidgets('no-op rename shows no snackbar and keeps the pending undo',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(tester.element(find.byType(TagsDialog)));
+
+      // A real rename first, then let its snackbar disappear.
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.rename));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'office');
+      await tester.tap(find.widgetWithText(TextButton, l10n.rename));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.tagRenamed('office')), findsOneWidget);
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.tagRenamed('office')), findsNothing);
+
+      // Submitting the prefilled name unchanged is a no-op.
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.rename));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, l10n.rename));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.tagRenamed('office')), findsNothing);
+
+      // The pending undo still reverts the first rename, not the no-op.
+      await controller.undoRenameTag();
+      await tester.pumpAndSettle();
       expect(controller.tagCounts, {'work': 2, 'home': 1});
     });
 

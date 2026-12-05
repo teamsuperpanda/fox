@@ -170,11 +170,12 @@ class NotesController extends ChangeNotifier {
   }
 
   /// Renames [from] to [to] across every note that carries it. Notes that
-  /// already have [to] are merged rather than duplicated.
-  Future<void> renameTag(String from, String to) async {
+  /// already have [to] are merged rather than duplicated. Returns whether any
+  /// note actually changed, so callers only offer undo after a real rename.
+  Future<bool> renameTag(String from, String to) async {
     final source = from.trim().toLowerCase();
     final target = to.trim().toLowerCase();
-    if (source.isEmpty || target.isEmpty || source == target) return;
+    if (source.isEmpty || target.isEmpty || source == target) return false;
 
     final previous = <Note>[];
     final updated = <Note>[];
@@ -188,7 +189,7 @@ class NotesController extends ChangeNotifier {
       previous.add(note);
       updated.add(note.copyWith(tags: tags, updatedAt: DateTime.now()));
     }
-    if (updated.isEmpty) return;
+    if (updated.isEmpty) return false;
 
     await _repo.upsertAll(updated);
     _lastTagRename = _TagRename(
@@ -203,6 +204,7 @@ class NotesController extends ChangeNotifier {
     if (_selectedTag == source) _selectedTag = target;
     _updateView();
     notifyListeners();
+    return true;
   }
 
   /// Reverses the last [renameTag], putting every affected note back.
