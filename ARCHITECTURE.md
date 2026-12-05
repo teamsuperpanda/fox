@@ -167,6 +167,9 @@ None. This is a fully offline, local-first application with no network dependenc
 - **Network:** No network requests, no telemetry, no analytics. The Android
   release manifest requests no `INTERNET` permission; the debug and profile
   manifests add it for the Flutter tool.
+- **iOS privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares the
+  required-reason APIs in use (file timestamp, user defaults), no
+  tracking and no collected data. See `docs/PRIVACY.md`.
 
 ## 9. Development & Testing
 
@@ -188,7 +191,7 @@ None. This is a fully offline, local-first application with no network dependenc
 
 **Repository URL:** https://github.com/teamsuperpanda/fox
 
-**License:** MIT for the code; the Fox name and brand assets are proprietary, see ASSETS-LICENSE.md
+**License:** PolyForm Noncommercial 1.0.0
 
 **Date of Last Update:** 2026-07-24
 

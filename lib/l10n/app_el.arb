@@ -23,6 +23,15 @@
   "deleteNote": "Διαγραφή σημείωσης;",
   "deleteNoteMessage": "Είστε σίγουροι ότι θέλετε να διαγράψετε αυτή τη σημείωση;",
   "noteDeleted": "Η σημείωση διαγράφηκε",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Αναίρεση",
   "noteTitle": "Τίτλος σημείωσης...",
   "back": "Πίσω",
@@ -59,5 +68,6 @@
   "startupError": "Παρουσιάστηκε σφάλμα κατά την εκκίνηση του Fox.\n\nΔοκιμάστε να εκκαθαρίσετε τα δεδομένα εφαρμογής ή να επανεγκαταστήσετε.\n\nΣφάλμα: {error}",  "note": "Σημείωση",
   "emptyNoteDiscarded": "Η κενή σημείωση απορρίφθηκε",
 
-  "nativeName": "Ελληνικά"
+  "nativeName": "Ελληνικά",
+  "saveFailed": "Δεν ήταν δυνατή η αποθήκευση των αλλαγών σας. Δοκιμάστε ξανά."
 }

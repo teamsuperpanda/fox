@@ -23,6 +23,15 @@
   "deleteNote": "Supprimer la note ?",
   "deleteNoteMessage": "Êtes-vous sûr de vouloir supprimer cette note ?",
   "noteDeleted": "Note supprimée",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Annuler",
   "noteTitle": "Titre de la note...",
   "back": "Retour",
@@ -59,5 +68,6 @@
   "startupError": "Une erreur est survenue au lancement de Fox.\n\nEssayez de vider les données de l'application ou de la réinstaller.\n\nErreur : {error}",  "note": "Note",
   "emptyNoteDiscarded": "Note vide abandonnée",
 
-  "nativeName": "Français"
+  "nativeName": "Français",
+  "saveFailed": "Impossible d'enregistrer vos modifications. Réessayez."
 }
