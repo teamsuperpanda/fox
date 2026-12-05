@@ -23,6 +23,15 @@
   "deleteNote": "Notiz löschen?",
   "deleteNoteMessage": "Bist du sicher, dass du diese Notiz löschen möchtest?",
   "noteDeleted": "Notiz gelöscht",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Rückgängig",
   "noteTitle": "Notiztitel...",
   "back": "Zurück",
@@ -59,5 +68,6 @@
   "startupError": "Beim Starten von Fox ist ein Fehler aufgetreten.\n\nVersuche, die App-Daten zu löschen oder die App neu zu installieren.\n\nFehler: {error}",  "note": "Notiz",
   "emptyNoteDiscarded": "Leere Notiz verworfen",
 
-  "nativeName": "Deutsch"
+  "nativeName": "Deutsch",
+  "saveFailed": "Änderungen konnten nicht gespeichert werden. Bitte versuche es erneut."
 }
