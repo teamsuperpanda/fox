@@ -254,6 +254,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
+  }
+
+  @override
   String get renameTag => 'Rename tag';
 
   @override

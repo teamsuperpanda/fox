@@ -28,7 +28,16 @@ class SettingsService {
     }
   }
 
-  Settings get settings => _pending ?? _box?.get(_key) ?? _memory;
+  Settings get settings {
+    try {
+      return _pending ?? _box?.get(_key) ?? _memory;
+    } catch (e) {
+      // A corrupt settings record must not block startup: fall back to the
+      // in-memory defaults.
+      debugPrint('SettingsService: unreadable settings, using defaults: $e');
+      return _pending ?? _memory;
+    }
+  }
 
   Future<void> save(Settings settings) async {
     _pending = settings;

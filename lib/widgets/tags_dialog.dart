@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/widgets/input_counter.dart';
 
 /// Lists every tag in use with its note count. Tapping a tag filters the note
 /// list, and each tag can be renamed (merging duplicates) or deleted.
@@ -25,6 +28,12 @@ class _TagsDialogState extends State<TagsDialog> {
     );
     if (!mounted) return;
     if (newName == null || newName.trim().isEmpty) return;
+    if (newName.trim().characters.length > AppConstants.maxTagLength) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.tooLong(AppConstants.maxTagLength))),
+      );
+      return;
+    }
 
     final renamed = await controller.renameTag(tag, newName);
     if (!mounted) return;
@@ -177,6 +186,9 @@ class _TagRenameDialogState extends State<_TagRenameDialog> {
         controller: _controller,
         autofocus: true,
         decoration: InputDecoration(hintText: l10n.tagName),
+        maxLength: AppConstants.maxTagLength,
+        maxLengthEnforcement: MaxLengthEnforcement.none,
+        buildCounter: inputCounter,
       ),
       actions: [
         TextButton(

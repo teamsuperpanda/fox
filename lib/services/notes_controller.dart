@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -27,6 +28,11 @@ class NotesController extends ChangeNotifier {
 
   bool _loading = false;
   bool get loading => _loading;
+
+  int _unreadableNotes = 0;
+
+  /// Notes and folders skipped because Hive could not decode them.
+  int get unreadableNotes => _unreadableNotes;
 
   SortBy get sortBy {
     final name = _settingsRepository.getSortBy();
@@ -112,6 +118,7 @@ class NotesController extends ChangeNotifier {
     await _repo.init();
     _unfilteredNotes = await _repo.getAll();
     _folders = await _repo.getAllFolders();
+    _unreadableNotes = _repo.unreadableRecords;
     _updateView();
     _loading = false;
     notifyListeners();
@@ -192,6 +199,7 @@ class NotesController extends ChangeNotifier {
     final source = from.trim().toLowerCase();
     final target = to.trim().toLowerCase();
     if (source.isEmpty || target.isEmpty || source == target) return false;
+    _checkLength(target, AppConstants.maxTagLength, 'Tag');
 
     final previous = <Note>[];
     final updated = <Note>[];
@@ -269,6 +277,7 @@ class NotesController extends ChangeNotifier {
   }
 
   Future<void> addFolder(String name) async {
+    _checkLength(name.trim(), AppConstants.maxFolderNameLength, 'Folder name');
     final folder = Folder(
       id: _uuid.v4(),
       name: name.trim(),
@@ -282,6 +291,8 @@ class NotesController extends ChangeNotifier {
   Future<void> renameFolder(String id, String newName) async {
     final folder = _folders.firstWhereOrNull((f) => f.id == id);
     if (folder == null) return;
+    _checkLength(
+        newName.trim(), AppConstants.maxFolderNameLength, 'Folder name');
     final updated = folder.copyWith(name: newName.trim());
     await _repo.upsertFolder(updated);
     _folders = _folders.map((f) => f.id == id ? updated : f).toList();
@@ -396,10 +407,20 @@ class NotesController extends ChangeNotifier {
       throw ArgumentError(
           'Note cannot be empty - title and content are both blank');
     }
+    _checkLength(trimmedTitle, AppConstants.maxTitleLength, 'Title');
 
     final existing = id == null
         ? null
         : _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
+    for (final tag in tags) {
+      final normalized = tag.trim();
+      // A tag stored before length limits existed stays editable; only a new
+      // or changed tag is length-checked.
+      final alreadyStored = existing?.tags.any((t) => t.trim() == normalized);
+      if (alreadyStored != true) {
+        _checkLength(normalized, AppConstants.maxTagLength, 'Tag');
+      }
+    }
     if (existing?.contentStatus == NoteContentStatus.unparseable) {
       throw StateError(
         'Cannot overwrite unparseable note content. Copy the raw data first.',
@@ -469,6 +490,14 @@ class NotesController extends ChangeNotifier {
   }
 
   Note? find(String id) => _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
+
+  /// Grapheme-aware length guard. Stored values are never truncated; a write
+  /// that would exceed the limit is rejected instead.
+  static void _checkLength(String value, int maxLength, String field) {
+    if (value.characters.length > maxLength) {
+      throw ArgumentError('$field cannot be longer than $maxLength characters');
+    }
+  }
 
   List<Note> _filterAndSort(List<Note> list) {
     final copy = [...list];

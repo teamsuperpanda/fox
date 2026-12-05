@@ -105,6 +105,14 @@
   "folderAlreadyExists": "A folder with this name already exists",
   "searchLanguages": "Search languages",
   "startupFailed": "Startup failed: {error}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@startupFailed": {
     "placeholders": {
       "error": {
@@ -112,6 +120,7 @@
       }
     }
   },
+  "retry": "Retry",
   "renameTag": "Rename tag",
   "tagName": "Tag name",
   "deleteTag": "Delete tag?",

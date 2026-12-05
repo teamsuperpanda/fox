@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/note_detail_page.dart';
+import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 
@@ -186,6 +187,23 @@ void main() {
       expect(await controller.renameTag('work', 'job'), isTrue);
     });
 
+    test('renameTag rejects a new name over the limit', () async {
+      await controller.addOrUpdate(
+        title: 'Note',
+        content: Document(),
+        tags: ['work'],
+      );
+      final before = controller.notes.single;
+
+      await expectLater(
+        controller.renameTag('work', 'a' * (AppConstants.maxTagLength + 1)),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      expect(controller.notes.single.tags, ['work']);
+      expect(controller.notes.single.updatedAt, before.updatedAt);
+    });
+
     test('deleteTag removes the tag from every note', () async {
       await controller.addOrUpdate(
         title: 'One',
@@ -329,6 +347,33 @@ void main() {
       await tester.tap(find.text(l10n.undo));
       await tester.pumpAndSettle();
 
+      expect(controller.tagCounts, {'work': 2, 'home': 1});
+    });
+
+    testWidgets('rename to an over-long name is rejected with a message',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(tester.element(find.byType(TagsDialog)));
+
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.rename));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byType(TextField).last,
+        'a' * (AppConstants.maxTagLength + 1),
+      );
+      await tester.tap(find.widgetWithText(TextButton, l10n.rename));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(l10n.tooLong(AppConstants.maxTagLength)),
+        findsOneWidget,
+      );
       expect(controller.tagCounts, {'work': 2, 'home': 1});
     });
 

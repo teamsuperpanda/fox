@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
+import 'package:fox/widgets/input_counter.dart';
 
 /// A dialog that lets the user manage folders: create, rename, delete, and
 /// select a folder filter.
@@ -29,6 +31,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
     final name = _folderNameCtrl.text.trim();
     if (name.isEmpty) return;
     final l10n = AppLocalizations.of(context);
+    if (name.characters.length > AppConstants.maxFolderNameLength) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.tooLong(AppConstants.maxFolderNameLength))),
+      );
+      return;
+    }
     if (controller.folderNameExists(name)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.folderAlreadyExists)),
@@ -49,6 +57,14 @@ class _FoldersDialogState extends State<FoldersDialog> {
     );
     if (!mounted) return;
     if (newName != null && newName.trim().isNotEmpty) {
+      if (newName.trim().characters.length > AppConstants.maxFolderNameLength) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.tooLong(AppConstants.maxFolderNameLength)),
+          ),
+        );
+        return;
+      }
       if (controller.folderNameExists(newName, exceptId: id)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.folderAlreadyExists)),
@@ -125,6 +141,9 @@ class _FoldersDialogState extends State<FoldersDialog> {
                   ),
                 ),
                 onSubmitted: (_) => _addFolder(),
+                maxLength: AppConstants.maxFolderNameLength,
+                maxLengthEnforcement: MaxLengthEnforcement.none,
+                buildCounter: inputCounter,
               ),
               const SizedBox(height: 16),
               // "All Notes" option. The ListTile already speaks its title.
@@ -239,6 +258,9 @@ class _RenameFolderDialogState extends State<_RenameFolderDialog> {
         controller: _ctrl,
         autofocus: true,
         decoration: InputDecoration(hintText: l10n.folderName),
+        maxLength: AppConstants.maxFolderNameLength,
+        maxLengthEnforcement: MaxLengthEnforcement.none,
+        buildCounter: inputCounter,
       ),
       actions: [
         TextButton(
