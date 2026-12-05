@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fox/app.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/providers/locale_provider.dart';
@@ -68,11 +69,16 @@ class FoxRoot extends StatefulWidget {
   const FoxRoot({
     required this.startup,
     this.appBuilder,
+    this.onStartupComplete,
     super.key,
   });
 
   final StartupTask startup;
   final Widget Function(StartupBundle bundle)? appBuilder;
+
+  /// Called once startup succeeds or fails, to clear the native splash.
+  /// Defaults to [FlutterNativeSplash.remove]; tests inject a spy.
+  final VoidCallback? onStartupComplete;
 
   @override
   State<FoxRoot> createState() => _FoxRootState();
@@ -103,6 +109,7 @@ class _FoxRootState extends State<FoxRoot> {
       if (!mounted) return;
       setState(() => _error = e);
     }
+    (widget.onStartupComplete ?? FlutterNativeSplash.remove)();
   }
 
   @override
@@ -126,7 +133,6 @@ class _FoxRootState extends State<FoxRoot> {
   Widget _defaultApp(StartupBundle bundle) {
     return FoxApp(
       notesController: bundle.notesController,
-      settingsService: bundle.settingsService,
       themeProvider: bundle.themeProvider,
       localeProvider: bundle.localeProvider,
     );

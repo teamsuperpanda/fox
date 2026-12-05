@@ -41,8 +41,13 @@ class HiveNoteRepository implements NoteAndFolderRepository {
     }
   }
 
-  /// Reads every record individually. One truncated or wrong-typed record is
-  /// skipped and counted instead of aborting the whole load.
+  /// Reads every record individually. A record stored under the notes box but
+  /// typed as something else is skipped and counted instead of aborting the
+  /// whole load.
+  ///
+  /// A corrupt frame (CRC mismatch) never reaches here: Hive decodes every
+  /// frame on `Hive.openBox` and truncates the file, so that record is gone
+  /// before the box is read.
   @override
   Future<List<Note>> getAll() async {
     _unreadable = 0;

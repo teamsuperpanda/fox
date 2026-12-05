@@ -23,6 +23,15 @@
   "deleteNote": "Not silinsin mi?",
   "deleteNoteMessage": "Bu notu silmek istediğinizden emin misiniz?",
   "noteDeleted": "Not silindi",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Geri Al",
   "noteTitle": "Not başlığı...",
   "back": "Geri",
@@ -59,5 +68,6 @@
   "startupError": "Fox başlatılırken bir sorun oluştu.\n\nUygulama verilerini temizlemeyi veya yeniden yüklemeyi deneyin.\n\nHata: {error}",  "note": "Not",
   "emptyNoteDiscarded": "Boş not atıldı",
 
-  "nativeName": "Türkçe"
+  "nativeName": "Türkçe",
+  "saveFailed": "Değişiklikleriniz kaydedilemedi. Lütfen tekrar deneyin."
 }

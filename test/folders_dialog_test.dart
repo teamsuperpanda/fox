@@ -129,6 +129,147 @@ void main() {
       expect(controller.selectedFolderId, isNull);
     });
 
+    testWidgets('delete folder offers undo that restores it', (tester) async {
+      await controller.addFolder('Temporary');
+      final folderId = controller.folders.first.id;
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: controller),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(PopupMenuButton<String>).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Folder deleted'), findsOneWidget);
+      expect(controller.folders, isEmpty);
+
+      // The snackbar sits behind the dialog barrier, so dismiss the dialog
+      // first, as a user would.
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(controller.folders.single.id, folderId);
+    });
+
+    testWidgets('announces each folder name once', (tester) async {
+      await controller.addFolder('Work');
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: controller),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      final labels = collectSemanticsLabels(tester, find.byType(AlertDialog));
+      expect(labels.where((label) => label.contains('Work')), hasLength(1));
+      expect(
+          labels.where((label) => label.contains('All Notes')), hasLength(1));
+      // The hardcoded English "Folder: ..." label must be gone.
+      expect(labels.where((label) => label.startsWith('Folder:')), isEmpty);
+
+      semantics.dispose();
+    });
+
+    testWidgets('rejects a duplicate folder name on create', (tester) async {
+      await controller.addFolder('Work');
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: controller),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField), ' work ');
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text('A folder with this name already exists'), findsOneWidget);
+      expect(controller.folders, hasLength(1));
+    });
+
+    testWidgets('rejects renaming a folder to an existing name',
+        (tester) async {
+      await controller.addFolder('Work');
+      await controller.addFolder('Play');
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: controller),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(PopupMenuButton<String>).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rename'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextField).last, 'WORK');
+      await tester.tap(find.widgetWithText(TextButton, 'Rename'));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text('A folder with this name already exists'), findsOneWidget);
+      expect(controller.folders.map((f) => f.name), ['Work', 'Play']);
+    });
+
     testWidgets('tapping Unfiled sets unfiled filter', (tester) async {
       await tester.pumpWidget(
         buildTestApp(

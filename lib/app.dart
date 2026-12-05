@@ -5,7 +5,6 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
@@ -13,14 +12,12 @@ import 'package:provider/provider.dart';
 class FoxApp extends StatelessWidget {
   const FoxApp({
     required this.notesController,
-    required this.settingsService,
     required this.themeProvider,
     required this.localeProvider,
     super.key,
   });
 
   final NotesController notesController;
-  final SettingsService settingsService;
   final ThemeProvider themeProvider;
   final LocaleProvider localeProvider;
 
@@ -32,22 +29,15 @@ class FoxApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: localeProvider),
         ChangeNotifierProvider.value(value: notesController),
       ],
-      child: MyApp(
-        notesController: notesController,
-        settingsService: settingsService,
-      ),
+      child: MyApp(notesController: notesController),
     );
   }
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({
-    required this.notesController,
-    required this.settingsService,
-    super.key,
-  });
+  const MyApp({required this.notesController, super.key});
+
   final NotesController notesController;
-  final SettingsService settingsService;
 
   @override
   Widget build(BuildContext context) {
@@ -66,8 +56,7 @@ class MyApp extends StatelessWidget {
       themeMode: themeProvider.themeMode,
       theme: AppTheme.light(themeProvider.accentColor),
       darkTheme: AppTheme.dark(themeProvider.accentColor),
-      home: HomePage(
-          controller: notesController, settingsService: settingsService),
+      home: HomePage(controller: notesController),
     );
   }
 }
