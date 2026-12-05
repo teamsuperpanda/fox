@@ -74,9 +74,11 @@ This app supports 31 locales via ARB files in `lib/l10n/`.
 
 ## Releasing
 
-Releases are tag driven. See [docs/PRIVACY.md](docs/PRIVACY.md) for the iOS
-privacy manifest, the Play Data safety notes and the release checklist item to
-re-audit both on every dependency bump.
+Releases are tag driven. See [docs/ANDROID_SIGNING.md](docs/ANDROID_SIGNING.md)
+for the upload keystore setup used by release builds, and
+[docs/PRIVACY.md](docs/PRIVACY.md) for the iOS privacy manifest, the Play Data
+safety notes and the release checklist item to re-audit both on every dependency
+bump.
 
 ## Release Screenshots
 
