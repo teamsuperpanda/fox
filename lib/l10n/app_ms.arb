@@ -23,6 +23,15 @@
   "deleteNote": "Padam nota?",
   "deleteNoteMessage": "Adakah anda pasti mahu memadamkan nota ini?",
   "noteDeleted": "Nota dipadam",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Buat asal",
   "noteTitle": "Tajuk nota...",
   "back": "Kembali",
@@ -59,5 +68,6 @@
   "startupError": "Ralat berlaku semasa memulakan Fox.\n\nSila cuba kosongkan data apl atau pasang semula.\n\nRalat: {error}",  "note": "Nota",
   "emptyNoteDiscarded": "Nota kosong dibuang",
 
-  "nativeName": "Bahasa Melayu"
+  "nativeName": "Bahasa Melayu",
+  "saveFailed": "Perubahan anda tidak dapat disimpan. Sila cuba lagi."
 }

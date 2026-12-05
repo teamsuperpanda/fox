@@ -8,19 +8,18 @@ import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
+import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
+import 'package:fox/widgets/tags_dialog.dart';
 import 'package:fox/widgets/view_options_sheet.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage(
-      {required this.controller, required this.settingsService, super.key});
+  const HomePage({required this.controller, super.key});
   final NotesController controller;
-  final SettingsService settingsService;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -53,6 +52,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _fabAnimation = Tween<double>(begin: -0.05, end: 0.05).animate(
       CurvedAnimation(parent: _fabController, curve: Curves.easeInOut),
     );
+    // Rest upright. The tween spans -0.05 to 0.05 rad, so 0 rad is 0.5. Without
+    // this the FAB stays tilted at -0.05 rad when the animation is disabled.
+    _fabController.value = 0.5;
 
     _searchController.addListener(() {
       _searchDebounce?.cancel();
@@ -103,10 +105,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Future<void> _addNote() async {
+    // Start the new note in the folder the list is currently filtered to, so
+    // it does not vanish from view as soon as it is saved.
+    final selected = controller.selectedFolderId;
     final result = await Navigator.of(context).push<NoteDetailResult>(
       MaterialPageRoute(
         builder: (_) => NoteDetailPage(
           controller: controller,
+          initialFolderId:
+              selected == AppConstants.unfiledFolderId ? null : selected,
         ),
       ),
     );
@@ -115,8 +122,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (result.deleted) {
         showUndoDeleteSnackBar(context, controller);
       }
+      // A leftover query would hide the note that was just created.
+      _clearSearch();
       setState(() {});
     }
+  }
+
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    controller.setSearchTerm('');
+    _isSearching = false;
   }
 
   Future<void> _openNote(Note note) async {
@@ -143,6 +159,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     setState(() {});
   }
 
+  Future<void> _showBrokenNotes() async {
+    await showBrokenNotesDialog(context, controller);
+  }
+
+  Future<void> _showTagsDialog() async {
+    await showDialog(
+      context: context,
+      builder: (context) => TagsDialog(controller: controller),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
   Future<void> _showViewOptions() async {
     await showModalBottomSheet(
       context: context,
@@ -152,7 +181,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       elevation: 0,
       builder: (_) => ViewOptionsSheet(
         controller: controller,
-        settingsService: widget.settingsService,
         accentColorOptions: accentColorOptions,
       ),
     );
@@ -195,11 +223,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           if (_isSearching)
             IconButton(
               icon: const Icon(Icons.clear),
-              onPressed: () {
-                _searchController.clear();
-                controller.setSearchTerm('');
-                setState(() => _isSearching = false);
-              },
+              onPressed: () => setState(_clearSearch),
             )
           else
             Semantics(
@@ -216,6 +240,27 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ),
               ),
             ),
+          AnimatedBuilder(
+            animation: controller,
+            builder: (context, _) {
+              if (controller.brokenNotes.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return IconButton(
+                icon: const Icon(Icons.report_outlined),
+                tooltip: l10n.repairNotes,
+                onPressed: _showBrokenNotes,
+              );
+            },
+          ),
+          Semantics(
+            label: l10n.manageTags,
+            child: IconButton(
+              icon: const Icon(Icons.label_outline),
+              onPressed: _showTagsDialog,
+              tooltip: l10n.manageTags,
+            ),
+          ),
           Semantics(
             label: l10n.folders,
             child: IconButton(
@@ -270,6 +315,30 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           return Column(
             children: [
+              // Tag filter chip row
+              if (controller.tagCounts.isNotEmpty)
+                Semantics(
+                  label: l10n.tagFilter,
+                  child: SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        for (final entry in controller.tagCounts.entries)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text('${entry.key} (${entry.value})'),
+                              selected: controller.selectedTag == entry.key,
+                              onSelected: (selected) => controller
+                                  .setSelectedTag(selected ? entry.key : null),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               // Folder filter chip bar
               if (controller.selectedFolderId != null)
                 Semantics(

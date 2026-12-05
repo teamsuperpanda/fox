@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/app.dart';
 import 'package:fox/l10n/app_localizations.dart';
-import 'package:fox/main.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
@@ -69,16 +69,10 @@ void main() {
       final localeProvider = LocaleProvider(settingsRepository: settings);
 
       await tester.pumpWidget(
-        MultiProvider(
-          providers: [
-            ChangeNotifierProvider.value(value: themeProvider),
-            ChangeNotifierProvider.value(value: localeProvider),
-            ChangeNotifierProvider.value(value: controller),
-          ],
-          child: MyApp(
-            notesController: controller,
-            settingsService: settings,
-          ),
+        FoxApp(
+          notesController: controller,
+          themeProvider: themeProvider,
+          localeProvider: localeProvider,
         ),
       );
       await tester.pump();
