@@ -8,6 +8,7 @@ import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folders_dialog.dart';
@@ -158,6 +159,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     setState(() {});
   }
 
+  Future<void> _showBrokenNotes() async {
+    await showBrokenNotesDialog(context, controller);
+  }
+
   Future<void> _showTagsDialog() async {
     await showDialog(
       context: context,
@@ -235,6 +240,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ),
               ),
             ),
+          AnimatedBuilder(
+            animation: controller,
+            builder: (context, _) {
+              if (controller.brokenNotes.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return IconButton(
+                icon: const Icon(Icons.report_outlined),
+                tooltip: l10n.repairNotes,
+                onPressed: _showBrokenNotes,
+              );
+            },
+          ),
           Semantics(
             label: l10n.manageTags,
             child: IconButton(

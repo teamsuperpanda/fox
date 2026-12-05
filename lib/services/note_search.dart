@@ -105,7 +105,7 @@ class _SearchDocument {
   _SearchDocument(Note note)
       : title = foldText(note.title),
         tags = note.tags.map(foldText).toList(growable: false),
-        body = foldText(note.plainText);
+        body = foldText(note.searchableText);
 
   final String title;
   final List<String> tags;
