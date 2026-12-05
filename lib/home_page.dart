@@ -136,8 +136,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Future<void> _moveNote(Note note, String? folderId) async {
-    await controller.moveToFolder(note.id, folderId);
-    if (!mounted) return;
+    final moved = await controller.moveToFolder(note.id, folderId);
+    if (!moved || !mounted) return;
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(

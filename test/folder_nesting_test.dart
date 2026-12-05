@@ -78,6 +78,28 @@ void main() {
       expect(controller.canUndoMove, isFalse);
     });
 
+    test('a redundant move is a no-op and keeps the pending undo', () async {
+      await controller.load();
+      await controller.addFolder('Work');
+      await controller.addFolder('Personal');
+      final work = controller.folders.firstWhere((f) => f.name == 'Work');
+      final personal =
+          controller.folders.firstWhere((f) => f.name == 'Personal');
+      await controller.addOrUpdate(
+        title: 'File me',
+        content: Document(),
+        folderId: work.id,
+      );
+      final note = controller.notes.single;
+
+      expect(await controller.moveToFolder(note.id, personal.id), isTrue);
+      expect(await controller.moveToFolder(note.id, personal.id), isFalse);
+      expect(controller.canUndoMove, isTrue);
+
+      await controller.undoMove();
+      expect(controller.find(note.id)?.folderId, work.id);
+    });
+
     test('moving a note to unfiled clears its folder', () async {
       await controller.load();
       await controller.addFolder('Work');

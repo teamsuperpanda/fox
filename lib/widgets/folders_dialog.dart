@@ -37,29 +37,15 @@ class _FoldersDialogState extends State<FoldersDialog> {
 
   Future<void> _renameFolder(String id, String currentName) async {
     final l10n = AppLocalizations.of(context);
-    final renameCtrl = TextEditingController(text: currentName);
     final newName = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.renameFolder),
-        content: TextField(
-          controller: renameCtrl,
-          autofocus: true,
-          decoration: InputDecoration(hintText: l10n.folderName),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(renameCtrl.text),
-            child: Text(l10n.rename),
-          ),
-        ],
+      builder: (_) => _FolderNameDialog(
+        title: l10n.renameFolder,
+        hintText: l10n.folderName,
+        confirmLabel: l10n.rename,
+        initialValue: currentName,
       ),
     );
-    renameCtrl.dispose();
     if (!mounted) return;
     if (newName != null && newName.trim().isNotEmpty) {
       final isDuplicate =
@@ -78,26 +64,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
 
   Future<void> _addSubfolder(Folder parent) async {
     final l10n = AppLocalizations.of(context);
-    final nameCtrl = TextEditingController();
     final name = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.subfolder),
-        content: TextField(
-          controller: nameCtrl,
-          autofocus: true,
-          decoration: InputDecoration(hintText: l10n.folderName),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(nameCtrl.text),
-            child: Text(l10n.create),
-          ),
-        ],
+      builder: (_) => _FolderNameDialog(
+        title: l10n.subfolder,
+        hintText: l10n.folderName,
+        confirmLabel: l10n.create,
       ),
     );
     if (!mounted || name == null || name.trim().isEmpty) return;
@@ -275,6 +247,59 @@ class _FoldersDialogState extends State<FoldersDialog> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// A one-field prompt whose text controller lives and dies with the dialog,
+/// so it is disposed when the route is removed rather than mid animation.
+class _FolderNameDialog extends StatefulWidget {
+  const _FolderNameDialog({
+    required this.title,
+    required this.hintText,
+    required this.confirmLabel,
+    this.initialValue = '',
+  });
+
+  final String title;
+  final String hintText;
+  final String confirmLabel;
+  final String initialValue;
+
+  @override
+  State<_FolderNameDialog> createState() => _FolderNameDialogState();
+}
+
+class _FolderNameDialogState extends State<_FolderNameDialog> {
+  late final TextEditingController _controller =
+      TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        decoration: InputDecoration(hintText: widget.hintText),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_controller.text),
+          child: Text(widget.confirmLabel),
+        ),
+      ],
     );
   }
 }

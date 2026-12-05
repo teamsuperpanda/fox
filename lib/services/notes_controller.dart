@@ -152,9 +152,12 @@ class NotesController extends ChangeNotifier {
   bool get canUndoMove => _lastMovedNoteId != null;
 
   /// Files a note into [folderId], or unfiles it when [folderId] is null.
-  Future<void> moveToFolder(String noteId, String? folderId) async {
+  ///
+  /// Returns whether the note actually moved. A note already in [folderId] is
+  /// left untouched and its previous move is kept for undo.
+  Future<bool> moveToFolder(String noteId, String? folderId) async {
     final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == noteId);
-    if (note == null || note.folderId == folderId) return;
+    if (note == null || note.folderId == folderId) return false;
     final updated = note.copyWith(
       folderId: folderId,
       clearFolder: folderId == null,
@@ -168,6 +171,7 @@ class NotesController extends ChangeNotifier {
         _unfilteredNotes.map((n) => n.id == noteId ? updated : n).toList();
     _updateView();
     notifyListeners();
+    return true;
   }
 
   /// Puts the last moved note back in its previous folder and position.
