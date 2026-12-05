@@ -143,6 +143,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get savingTitleOnly => 'Salvando nota apenas com título';
 
   @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
   String errorSavingNote(String error) {
     return 'Erro ao salvar nota: $error';
   }
@@ -215,6 +221,48 @@ class AppLocalizationsPt extends AppLocalizations {
   String startupFailed(String error) {
     return 'Startup failed: $error';
   }
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get clearTagFilter => 'Clear tag filter';
+
+  @override
+  String get saveFailed =>
+      'Não foi possível guardar as alterações. Tente novamente.';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -408,4 +456,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get nativeName => 'Português (Portugal)';
+
+  @override
+  String get saveFailed =>
+      'Não foi possível guardar as alterações. Tente novamente.';
 }

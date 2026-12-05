@@ -8,19 +8,17 @@ import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
+import 'package:fox/widgets/tags_dialog.dart';
 import 'package:fox/widgets/view_options_sheet.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage(
-      {required this.controller, required this.settingsService, super.key});
+  const HomePage({required this.controller, super.key});
   final NotesController controller;
-  final SettingsService settingsService;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -53,6 +51,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _fabAnimation = Tween<double>(begin: -0.05, end: 0.05).animate(
       CurvedAnimation(parent: _fabController, curve: Curves.easeInOut),
     );
+    // Rest upright. The tween spans -0.05 to 0.05 rad, so 0 rad is 0.5. Without
+    // this the FAB stays tilted at -0.05 rad when the animation is disabled.
+    _fabController.value = 0.5;
 
     _searchController.addListener(() {
       _searchDebounce?.cancel();
@@ -152,6 +153,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     setState(() {});
   }
 
+  Future<void> _showTagsDialog() async {
+    await showDialog(
+      context: context,
+      builder: (context) => TagsDialog(controller: controller),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
   Future<void> _showViewOptions() async {
     await showModalBottomSheet(
       context: context,
@@ -161,7 +171,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       elevation: 0,
       builder: (_) => ViewOptionsSheet(
         controller: controller,
-        settingsService: widget.settingsService,
         accentColorOptions: accentColorOptions,
       ),
     );
@@ -222,6 +231,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ),
             ),
           Semantics(
+            label: l10n.manageTags,
+            child: IconButton(
+              icon: const Icon(Icons.label_outline),
+              onPressed: _showTagsDialog,
+              tooltip: l10n.manageTags,
+            ),
+          ),
+          Semantics(
             label: l10n.folders,
             child: IconButton(
               icon: const Icon(Icons.folder_outlined),
@@ -275,6 +292,30 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           return Column(
             children: [
+              // Tag filter chip row
+              if (controller.tagCounts.isNotEmpty)
+                Semantics(
+                  label: l10n.tagFilter,
+                  child: SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        for (final entry in controller.tagCounts.entries)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text('${entry.key} (${entry.value})'),
+                              selected: controller.selectedTag == entry.key,
+                              onSelected: (selected) => controller
+                                  .setSelectedTag(selected ? entry.key : null),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               // Folder filter chip bar
               if (controller.selectedFolderId != null)
                 Semantics(
