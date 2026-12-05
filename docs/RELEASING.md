@@ -10,8 +10,8 @@ vMAJOR.MINOR.PATCH
 ```
 
 The build number stays in `pubspec.yaml` as `version: MAJOR.MINOR.PATCH+BUILD`.
-So `version: 2.1.1+20` is released with tag `v2.1.1`. A tag like `v2.1.1+20`,
-`2.1.1` or `v2.1.0` (mismatched version) fails the `Validate tag` job with a
+So `version: 3.0.0+21` is released with tag `v3.0.0`. A tag like `v3.0.0+21`,
+`3.0.0` or `v2.9.0` (mismatched version) fails the `Validate tag` job with a
 clear message before anything is built.
 
 ## Changelogs
@@ -37,7 +37,7 @@ Nothing is copied by hand. iOS metadata folders use region-qualified codes for
 ## Validate locally
 
 ```bash
-dart tool/release_notes.dart --tag v2.1.1
+dart tool/release_notes.dart --tag v3.0.0
 dart tool/release_notes.dart                  # regenerate store files
 ```
 
