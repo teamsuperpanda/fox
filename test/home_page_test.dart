@@ -6,16 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 
 import 'test_helpers.dart';
 
-Widget _buildHome(
-    {required NotesController controller, SettingsService? settingsService}) {
-  return HomePage(
-    controller: controller,
-    settingsService: settingsService ?? SettingsService(),
-  );
+Widget _buildHome({required NotesController controller}) {
+  return HomePage(controller: controller);
 }
 
 /// Rotation applied to the FAB, in radians, read from its [Transform].
@@ -102,7 +97,7 @@ void main() {
 
     testWidgets('FAB starts upright when its animation is disabled',
         (tester) async {
-      controller.setFabAnimation(false);
+      await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();

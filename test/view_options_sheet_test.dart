@@ -33,24 +33,30 @@ class _BlockingSettingsService extends SettingsService {
       _blockThenApply(() => super.setShowTags(show));
 }
 
+/// Settings service whose writes always fail.
+class _FailingSettingsService extends SettingsService {
+  @override
+  Future<void> setSortBy(String value) async => throw StateError('disk full');
+
+  @override
+  Future<void> setShowTags(bool show) async => throw StateError('disk full');
+}
+
 void main() {
   group('ViewOptionsSheet', () {
-    late NotesController controller;
-
-    setUp(() async {
-      controller = NotesController(MemoryRepo());
-      await controller.load();
-    });
-
     Future<void> openSheet(
       WidgetTester tester,
-      _BlockingSettingsService settings,
+      SettingsService settings,
     ) async {
+      final controller = NotesController(
+        MemoryRepo(),
+        settingsRepository: settings,
+      );
+      await controller.load();
       await tester.pumpWidget(
         buildTestApp(
           ViewOptionsSheet(
             controller: controller,
-            settingsService: settings,
             accentColorOptions: accentColorOptions,
           ),
         ),
@@ -95,6 +101,17 @@ void main() {
       await settings.started.future;
 
       await dismissDuringWrite(tester, settings);
+    });
+
+    testWidgets('a failed write shows the error banner inside the sheet',
+        (tester) async {
+      await openSheet(tester, _FailingSettingsService());
+
+      await tester.tap(find.text('Show Tags'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not save your changes. Please try again.'),
+          findsOneWidget);
     });
   });
 }

@@ -8,7 +8,6 @@ import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folders_dialog.dart';
@@ -17,10 +16,8 @@ import 'package:fox/widgets/view_options_sheet.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage(
-      {required this.controller, required this.settingsService, super.key});
+  const HomePage({required this.controller, super.key});
   final NotesController controller;
-  final SettingsService settingsService;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -155,7 +152,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       elevation: 0,
       builder: (_) => ViewOptionsSheet(
         controller: controller,
-        settingsService: widget.settingsService,
         accentColorOptions: accentColorOptions,
       ),
     );
