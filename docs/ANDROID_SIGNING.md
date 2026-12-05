@@ -27,7 +27,22 @@ environment variables for CI.
 
 ## CI
 
-The release workflow restores the keystore from the `KEYSTORE_BASE64` secret.
+There is no automated release workflow yet. `.github/workflows/ci.yml` is the
+only workflow: it runs `flutter analyze` and `flutter test` on `main` and on pull
+requests, never builds Android and never signs anything. Release builds are made
+locally, or on a machine that holds the keystore, from a git tag.
+
+The signing checks that exist today live in the Gradle build:
+
+- `bundleRelease` and `assembleRelease` fail before the build starts when
+  `storeFile`, `storePassword`, `keyAlias` or `keyPassword` is missing.
+- They also fail with the resolved path when the configured `storeFile` does not
+  exist, so a wrong or relative path names the file instead of surfacing as an
+  opaque signing error.
+
+A CI release workflow that restores the keystore from a secret is not built yet.
+When one is added it needs the four signing values as secrets, and this section
+has to be replaced with its actual job and secret names.
 
 ## Shrinking
 

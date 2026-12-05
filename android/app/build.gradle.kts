@@ -29,7 +29,9 @@ val releaseStoreFile = prop("storeFile") ?: prop("KEYSTORE_PATH")
 val releaseStorePassword = prop("storePassword") ?: prop("KEYSTORE_PASSWORD")
 val releaseKeyAlias = prop("keyAlias") ?: prop("KEY_ALIAS")
 val releaseKeyPassword = prop("keyPassword") ?: prop("KEY_PASSWORD")
-val hasReleaseSigning = releaseStoreFile != null &&
+// Resolved relative to android/app/, matching the docs.
+val releaseKeystoreFile = releaseStoreFile?.let { file(it) }
+val hasReleaseSigning = releaseKeystoreFile != null &&
     releaseStorePassword != null &&
     releaseKeyAlias != null &&
     releaseKeyPassword != null
@@ -64,7 +66,7 @@ android {
             // Only used when every value is present. No repo keystore is picked
             // up implicitly and the debug key is never used for a release.
             if (hasReleaseSigning) {
-                storeFile = file(releaseStoreFile!!)
+                storeFile = releaseKeystoreFile
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
@@ -106,6 +108,16 @@ tasks.matching {
                     "keyAlias and keyPassword to android/key.properties (gitignored), " +
                     "or set KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD. " +
                     "See docs/ANDROID_SIGNING.md."
+            )
+        }
+        // A storeFile that does not resolve is as unbuildable as a missing one,
+        // and Gradle would otherwise fail later with an opaque signing error.
+        val keystore = releaseKeystoreFile
+        if (keystore != null && !keystore.exists()) {
+            throw GradleException(
+                "Release keystore not found at ${keystore.absolutePath}. storeFile is " +
+                    "resolved relative to android/app/, so ../upload-keystore.jks means " +
+                    "android/upload-keystore.jks. See docs/ANDROID_SIGNING.md."
             )
         }
     }
