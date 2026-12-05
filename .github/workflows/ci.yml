@@ -199,8 +199,5 @@ jobs:
       - name: Generate localization
         run: flutter gen-l10n
 
-      - name: Install CocoaPods dependencies
-        run: pod install --project-directory=ios
-
       - name: Build iOS without codesigning
         run: flutter build ios --no-codesign
