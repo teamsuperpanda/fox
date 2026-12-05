@@ -75,6 +75,17 @@ class GatedUpsertRepository extends MockRepository {
   }
 }
 
+Document headingAndCodeDocument() => Document.fromJson([
+      {
+        'insert': 'Title\n',
+        'attributes': {'header': 1}
+      },
+      {
+        'insert': 'Code\n',
+        'attributes': {'code-block': true}
+      },
+    ]);
+
 void main() {
   group('NoteDetailPage - Basic Tests', () {
     test('Note copyWith updates pinned state', () {
@@ -581,6 +592,121 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(NoteDetailPage), findsNothing);
+    });
+
+    testWidgets('toolbar offers H1-H3 and a code block button', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+      await tester.pump();
+
+      final dropdown =
+          tester.widget<QuillToolbarSelectHeaderStyleDropdownButton>(
+        find.byType(QuillToolbarSelectHeaderStyleDropdownButton),
+      );
+      expect(
+        dropdown.options.attributes,
+        [Attribute.header, Attribute.h1, Attribute.h2, Attribute.h3],
+      );
+
+      final codeBlockButtons = tester
+          .widgetList<QuillToolbarToggleStyleButton>(
+            find.byType(QuillToolbarToggleStyleButton),
+          )
+          .where((button) => button.attribute == Attribute.codeBlock);
+      expect(codeBlockButtons, hasLength(1));
+    });
+
+    testWidgets('code blocks use a monospace style', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+      await tester.pump();
+
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      expect(editor.config.customStyles?.code?.style.fontFamily, 'monospace');
+    });
+
+    testWidgets('headings and code blocks survive a save', (tester) async {
+      final note = makeNote(
+        id: 'rich',
+        title: 'Rich',
+        content: Note.documentToContent(headingAndCodeDocument()),
+      );
+      mockRepo.notes.add(note);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(
+            existing: note,
+            controller: controller,
+            showToolbar: false,
+          ),
+        ),
+      );
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      final saved = mockRepo.notes.single;
+      final ops = saved.document.toDelta().toJson();
+      expect(ops.first['attributes'], {'header': 1});
+      expect(ops[1]['attributes'], {'code-block': true});
+      expect(saved.plainText, 'Title\nCode\n');
+    });
+
+    testWidgets('toolbar stays usable at 320 px and 200% text in dark mode',
+        (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final note = makeNote(
+        id: 'narrow',
+        title: 'Narrow',
+        content: Note.documentToContent(headingAndCodeDocument()),
+      );
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(existing: note, controller: controller),
+          themeMode: ThemeMode.dark,
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.getSize(find.byType(NoteDetailPage)).width, 320);
+      expect(
+        MediaQuery.textScalerOf(tester.element(find.byType(NoteDetailPage)))
+            .scale(10),
+        20,
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        find.byType(QuillToolbarSelectHeaderStyleDropdownButton),
+        findsOneWidget,
+      );
+      expect(find.byType(QuillEditor), findsOneWidget);
+
+      final codeBlockButton = find.byWidgetPredicate(
+        (widget) =>
+            widget is QuillToolbarToggleStyleButton &&
+            widget.attribute == Attribute.codeBlock,
+      );
+      expect(codeBlockButton, findsOneWidget);
+      for (final action in [
+        find.byType(QuillToolbarSelectHeaderStyleDropdownButton),
+        codeBlockButton,
+      ]) {
+        final rect = tester.getRect(action);
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(320));
+      }
+
+      // Pop the page so the editor and its caret blink timer are disposed.
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('unparseable note opens a read-only broken state',

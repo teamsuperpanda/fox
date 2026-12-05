@@ -48,6 +48,31 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   static const _heroTagSave = 'save';
   static const Uuid _uuid = Uuid();
 
+  /// Code blocks get a monospace style that reads in both themes. Only the
+  /// code style is returned here: Quill's editor merges it over its own
+  /// defaults, so paragraph and heading styles stay untouched.
+  static DefaultStyles _editorStyles(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return DefaultStyles(
+      code: DefaultTextBlockStyle(
+        TextStyle(
+          fontFamily: 'monospace',
+          fontFamilyFallback: const ['Courier New', 'Courier'],
+          fontSize: 14,
+          height: 1.4,
+          color: colorScheme.onSurface,
+        ),
+        const HorizontalSpacing(8, 8),
+        const VerticalSpacing(4, 4),
+        VerticalSpacing.zero,
+        BoxDecoration(
+          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+  }
+
   late final TextEditingController _titleCtrl;
   late QuillController _contentCtrl;
   late bool _pinned;
@@ -625,8 +650,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                           config: QuillSimpleToolbarConfig(
                             color:
                                 Theme.of(context).appBarTheme.backgroundColor,
-                            multiRowsDisplay: false,
-                            toolbarIconAlignment: WrapAlignment.start,
+                            // Default multi-row layout, so the toolbar wraps
+                            // instead of overflowing on a 320 px screen.
                             showDividers: false,
                             showFontFamily: false,
                             showFontSize: false,
@@ -638,11 +663,12 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                             showCenterAlignment: false,
                             showRightAlignment: false,
                             showJustifyAlignment: false,
-                            showHeaderStyle: false,
                             showListCheck: false,
-                            showCodeBlock: false,
                             showIndent: false,
                             showLink: false,
+                            // Headings stay H1-H3 and there is one code
+                            // block style: both are defaults, and the header
+                            // dropdown is restricted below.
                             buttonOptions: QuillSimpleToolbarButtonOptions(
                               base: QuillToolbarBaseButtonOptions(
                                 iconTheme: QuillIconTheme(
@@ -656,6 +682,17 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                                   ),
                                 ),
                               ),
+                              // H1-H3 only; the editor deliberately stays a
+                              // narrow set of block styles.
+                              selectHeaderStyleDropdownButton:
+                                  QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+                                attributes: const [
+                                  Attribute.header,
+                                  Attribute.h1,
+                                  Attribute.h2,
+                                  Attribute.h3,
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -667,6 +704,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                             placeholder: l10n.startTyping,
                             autoFocus:
                                 widget.existing?.title.isNotEmpty ?? false,
+                            customStyles: _editorStyles(context),
                           ),
                         ),
                       ),
