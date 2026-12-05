@@ -241,12 +241,13 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
 
   Color _editorBackground(BuildContext context) {
     final noteColor = parseHexColor(_color);
-    final scheme = Theme.of(context).colorScheme;
-    if (noteColor == null) return scheme.surface;
+    final theme = Theme.of(context);
+    final surface = theme.scaffoldBackgroundColor;
+    if (noteColor == null) return surface;
     return noteEditorBackground(
       noteColor: noteColor,
-      surface: scheme.surface,
-      onSurface: scheme.onSurface,
+      surface: surface,
+      onSurface: theme.colorScheme.onSurface,
     );
   }
 

@@ -184,10 +184,10 @@ void main() {
         expect(tintFinder, findsOneWidget, reason: hex);
         final container = tester.widget<AnimatedContainer>(tintFinder);
         final tint = (container.decoration! as BoxDecoration).color!;
-        final context = tester.element(tintFinder);
-        final scheme = Theme.of(context).colorScheme;
+        final theme = Theme.of(tester.element(tintFinder));
+        final scheme = theme.colorScheme;
 
-        expect(tint, isNot(scheme.surface), reason: hex);
+        expect(tint, isNot(theme.scaffoldBackgroundColor), reason: hex);
         tints.add(tint);
         expect(
           contrastRatio(scheme.onSurface, tint),
@@ -199,6 +199,26 @@ void main() {
       }
       expect(tints, hasLength(8),
           reason: 'each colour must render its own tint');
+    });
+
+    testWidgets('default note editor matches the app scaffold surface',
+        (tester) async {
+      final note = makeNote(id: 'plain', title: 'Plain');
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+      await tester.pump();
+
+      final tintFinder = find.byKey(const ValueKey('note-editor-tint'));
+      final container = tester.widget<AnimatedContainer>(tintFinder);
+      final color = (container.decoration! as BoxDecoration).color!;
+
+      expect(
+          color, Theme.of(tester.element(tintFinder)).scaffoldBackgroundColor);
+
+      await tester.pump(const Duration(milliseconds: 300));
     });
 
     testWidgets('pin button shows correct state', (tester) async {
