@@ -39,10 +39,7 @@ void main() async {
         ChangeNotifierProvider.value(value: localeProvider),
         ChangeNotifierProvider.value(value: notesController),
       ],
-      child: MyApp(
-        notesController: notesController,
-        settingsService: settingsService,
-      ),
+      child: MyApp(notesController: notesController),
     );
   } catch (e) {
     final l10n = lookupAppLocalizations(const Locale('en'));
@@ -60,13 +57,8 @@ void main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({
-    required this.notesController,
-    required this.settingsService,
-    super.key,
-  });
+  const MyApp({required this.notesController, super.key});
   final NotesController notesController;
-  final SettingsService settingsService;
 
   @override
   Widget build(BuildContext context) {
@@ -85,8 +77,7 @@ class MyApp extends StatelessWidget {
       themeMode: themeProvider.themeMode,
       theme: AppTheme.light(themeProvider.accentColor),
       darkTheme: AppTheme.dark(themeProvider.accentColor),
-      home: HomePage(
-          controller: notesController, settingsService: settingsService),
+      home: HomePage(controller: notesController),
     );
   }
 }

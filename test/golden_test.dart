@@ -92,7 +92,7 @@ Widget _buildApp({
               const FloatingActionButtonThemeData(elevation: 0),
         );
       }(),
-      home: HomePage(controller: controller, settingsService: settingsService),
+      home: HomePage(controller: controller),
     ),
   );
 }
