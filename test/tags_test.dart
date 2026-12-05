@@ -213,6 +213,42 @@ void main() {
       expect(controller.selectedTag, isNull);
       expect(controller.tagCounts, {'keep': 1});
     });
+
+    test('clears the tag filter when its tag disappears', () async {
+      await controller.addOrUpdate(
+        title: 'Work',
+        content: Document(),
+        tags: ['work'],
+      );
+      await controller.addOrUpdate(
+        title: 'Home',
+        content: Document(),
+        tags: ['home'],
+      );
+      controller.setSelectedTag('work');
+      expect(controller.notes.map((n) => n.title), ['Work']);
+
+      await controller.remove(controller.notes.single.id);
+
+      expect(controller.selectedTag, isNull);
+      expect(controller.notes.map((n) => n.title), ['Home']);
+    });
+
+    test('drops the pending rename undo after the note is deleted', () async {
+      await controller.addOrUpdate(
+        title: 'Note',
+        content: Document(),
+        tags: ['work'],
+      );
+      await controller.renameTag('work', 'job');
+      final id = controller.notes.single.id;
+
+      await controller.remove(id);
+      await controller.undoRenameTag();
+
+      expect(controller.notes, isEmpty);
+      expect(await repo.getAll(), isEmpty);
+    });
   });
 
   group('TagsDialog', () {
@@ -335,6 +371,47 @@ void main() {
       await controller.undoRenameTag();
       await tester.pumpAndSettle();
       expect(controller.tagCounts, {'work': 2, 'home': 1});
+    });
+
+    testWidgets('hides an older rename snackbar so undo targets the latest',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(tester.element(find.byType(TagsDialog)));
+
+      Future<void> renameTag(String tag, String to) async {
+        await tester.tap(
+          find.descendant(
+            of: find.widgetWithText(ListTile, tag),
+            matching: find.byIcon(Icons.more_vert),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(l10n.rename));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, to);
+        await tester.tap(find.widgetWithText(TextButton, l10n.rename));
+        await tester.pumpAndSettle();
+      }
+
+      // Rename work -> office, then home -> personal while office's snackbar
+      // is still on screen.
+      await renameTag('work', 'office');
+      expect(find.text(l10n.tagRenamed('office')), findsOneWidget);
+
+      await renameTag('home', 'personal');
+
+      // The stale office snackbar is gone, so only the latest can be undone.
+      expect(find.text(l10n.tagRenamed('office')), findsNothing);
+      expect(find.text(l10n.tagRenamed('personal')), findsOneWidget);
+
+      await tester.tap(find.text(l10n.undo));
+      await tester.pumpAndSettle();
+
+      // Only the personal rename is reverted; office is left untouched.
+      expect(controller.tagCounts, {'office': 2, 'home': 1});
     });
 
     testWidgets('delete removes the tag from every note', (tester) async {

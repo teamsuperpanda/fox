@@ -120,6 +120,10 @@ class NotesController extends ChangeNotifier {
   }
 
   void _updateView() {
+    // A selected tag that no longer exists would hide every note with no way
+    // back, so drop the filter once its tag disappears.
+    final tag = _selectedTag;
+    if (tag != null && !tagCounts.containsKey(tag)) _selectedTag = null;
     _visibleNotes = _filterAndSort(_unfilteredNotes);
   }
 
@@ -332,6 +336,7 @@ class NotesController extends ChangeNotifier {
     );
     await _repo.upsert(note);
     _lastRemovedNote = null;
+    _lastTagRename = null;
     _unfilteredNotes = [
       ...(_unfilteredNotes.where((n) => n.id != note.id)),
       note,
@@ -359,6 +364,7 @@ class NotesController extends ChangeNotifier {
     if (note == null) return;
     await _repo.delete(id);
     _lastRemovedNote = note;
+    _lastTagRename = null;
     _unfilteredNotes = _unfilteredNotes.where((n) => n.id != id).toList();
     _updateView();
     notifyListeners();

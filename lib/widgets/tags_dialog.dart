@@ -30,6 +30,8 @@ class _TagsDialogState extends State<TagsDialog> {
     if (!mounted) return;
     if (!renamed) return;
     setState(() {});
+    // Hide any earlier rename snackbar so its Undo cannot revert this rename.
+    messenger?.hideCurrentSnackBar();
     messenger?.showSnackBar(
       SnackBar(
         content: Text(l10n.tagRenamed(newName.trim().toLowerCase())),
