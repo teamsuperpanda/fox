@@ -102,7 +102,7 @@ void main() {
 
     testWidgets('FAB starts upright when its animation is disabled',
         (tester) async {
-      controller.setFabAnimation(false);
+      await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();

@@ -217,4 +217,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String startupFailed(String error) {
     return 'Startup failed: $error';
   }
+
+  @override
+  String get saveFailed => 'Не удалось сохранить изменения. Повторите попытку.';
 }
