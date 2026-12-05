@@ -45,6 +45,7 @@
   "noteCannotBeEmpty": "Note cannot be empty",
   "savingTitleOnly": "Saving note with title only",
   "saved": "Saved",
+  "retry": "Retry",
   "errorSavingNote": "Error saving note: {error}",
   "@errorSavingNote": {
     "placeholders": {

@@ -146,6 +146,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get saved => 'Saved';
 
   @override
+  String get retry => 'Retry';
+
+  @override
   String errorSavingNote(String error) {
     return 'Fel vid sparning: $error';
   }

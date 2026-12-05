@@ -144,6 +144,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get saved => 'Saved';
 
   @override
+  String get retry => 'Retry';
+
+  @override
   String errorSavingNote(String error) {
     return '저장 오류: $error';
   }

@@ -145,6 +145,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get saved => 'Saved';
 
   @override
+  String get retry => 'Retry';
+
+  @override
   String errorSavingNote(String error) {
     return 'Errore nel salvataggio: $error';
   }
