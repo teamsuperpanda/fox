@@ -246,6 +246,44 @@ void main() {
       expect(controller.notes.map((n) => n.title), ['Zebra', 'Apple']);
     });
 
+    test('title sort ignores case', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Zebra', content: Document());
+      await controller.addOrUpdate(title: 'apple', content: Document());
+      await controller.addOrUpdate(title: 'Banana', content: Document());
+
+      controller.setSortBy(SortBy.titleAsc);
+      expect(
+          controller.notes.map((n) => n.title), ['apple', 'Banana', 'Zebra']);
+
+      controller.setSortBy(SortBy.titleDesc);
+      expect(
+          controller.notes.map((n) => n.title), ['Zebra', 'Banana', 'apple']);
+    });
+
+    test('title sort folds accents onto their base letter', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Zebra', content: Document());
+      await controller.addOrUpdate(title: 'Éclair', content: Document());
+      await controller.addOrUpdate(title: 'apple', content: Document());
+
+      controller.setSortBy(SortBy.titleAsc);
+      expect(
+          controller.notes.map((n) => n.title), ['apple', 'Éclair', 'Zebra']);
+    });
+
+    test('equal titles sort deterministically', () async {
+      await controller.load();
+      for (var i = 0; i < 4; i++) {
+        await controller.addOrUpdate(title: 'Same', content: Document());
+      }
+      controller.setSortBy(SortBy.titleAsc);
+      final first = controller.notes.map((n) => n.id).toList();
+      controller.setSortBy(SortBy.dateAsc);
+      controller.setSortBy(SortBy.titleAsc);
+      expect(controller.notes.map((n) => n.id), first);
+    });
+
     test('sort by date ascending', () async {
       await controller.load();
       await controller.addOrUpdate(title: 'Old', content: Document());
@@ -300,6 +338,31 @@ void main() {
       await controller.load();
       await controller.undoRemove();
       expect(controller.notes, isEmpty);
+    });
+
+    test('undoRemove restores a note as unfiled when its folder is gone',
+        () async {
+      await controller.load();
+      await controller.addFolder('Temp');
+      final folderId = controller.folders.single.id;
+      await controller.addOrUpdate(
+        title: 'Filed',
+        content: Document(),
+        folderId: folderId,
+      );
+      final noteId = controller.notes.single.id;
+
+      await controller.remove(noteId);
+      await controller.deleteFolder(folderId);
+      expect(controller.folders, isEmpty);
+
+      await controller.undoRemove();
+      final restored = controller.find(noteId);
+      expect(restored, isNotNull);
+      expect(restored!.folderId, isNull);
+
+      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      expect(controller.notes.map((n) => n.id), [noteId]);
     });
 
     test('undoRemove does not clear a newer concurrent undo target', () async {
