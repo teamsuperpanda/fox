@@ -181,9 +181,7 @@ jobs:
       - name: Cache CocoaPods
         uses: actions/cache@v6
         with:
-          path: |
-            ~/Library/Caches/CocoaPods
-            ios/Pods
+          path: ~/Library/Caches/CocoaPods
           key: ${{ runner.os }}-pods-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile') }}
           restore-keys: |
             ${{ runner.os }}-pods-
@@ -200,6 +198,9 @@ jobs:
 
       - name: Generate localization
         run: flutter gen-l10n
+
+      - name: Install CocoaPods dependencies
+        run: pod install --project-directory=ios
 
       - name: Build iOS without codesigning
         run: flutter build ios --no-codesign
