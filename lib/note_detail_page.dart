@@ -118,7 +118,11 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       folderId: _folderId,
       color: _color,
     );
-    _dirty = false;
+    // Only clear if nothing changed while the write was in flight.
+    if (_titleCtrl.text.trim() == title &&
+        _contentCtrl.document.toPlainText().trim() == plainText) {
+      _dirty = false;
+    }
     return true;
   }
 
@@ -269,6 +273,19 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     final plainText = content.toPlainText().trim();
 
     if (title.isEmpty && plainText.isEmpty && widget.existing == null) {
+      try {
+        await widget.controller.remove(_noteId);
+      } catch (e) {
+        _saving = false;
+        messenger?.showSnackBar(
+          SnackBar(
+            content: Text(l10n.errorDeletingNote(e.toString())),
+            backgroundColor: errorColor,
+          ),
+        );
+        return;
+      }
+      if (!mounted) return;
       messenger?.showSnackBar(
         SnackBar(content: Text(l10n.emptyNoteDiscarded)),
       );

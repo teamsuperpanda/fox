@@ -50,6 +50,18 @@ class DelayedRepository extends MockRepository {
   }
 }
 
+class GatedRepository extends MockRepository {
+  final List<Completer<void>> writes = [];
+
+  @override
+  Future<void> upsert(Note note) async {
+    final completer = Completer<void>();
+    writes.add(completer);
+    await completer.future;
+    await super.upsert(note);
+  }
+}
+
 void main() {
   group('NoteDetailPage - Basic Tests', () {
     test('Note copyWith updates pinned state', () {
@@ -444,6 +456,65 @@ void main() {
       expect(find.byType(NoteDetailPage), findsNothing);
       expect(repo.notes, hasLength(1));
       expect(repo.notes.single.title, 'Single Note');
+    });
+
+    testWidgets('discarding an emptied autosaved note removes the stored row', (
+      tester,
+    ) async {
+      final repo = CountingRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      final titleField = find.byType(TextField).first;
+      await tester.enterText(titleField, 'Temp');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+      expect(repo.notes, hasLength(1));
+
+      await tester.enterText(titleField, '');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(repo.notes, isEmpty);
+
+      final reloaded = NotesController(repo);
+      await reloaded.load();
+      expect(reloaded.notes, isEmpty);
+    });
+
+    testWidgets('keystrokes during an in-flight write are still saved', (
+      tester,
+    ) async {
+      final repo = GatedRepository();
+      final controller = NotesController(repo);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+
+      final titleField = find.byType(TextField).first;
+      await tester.enterText(titleField, 'First');
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(repo.writes, hasLength(1));
+
+      await tester.enterText(titleField, 'Second');
+      await tester.pump(const Duration(milliseconds: 700));
+
+      repo.writes[0].complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+
+      expect(repo.writes, hasLength(2));
+
+      repo.writes[1].complete();
+      await tester.pumpAndSettle();
+
+      expect(repo.notes.single.title, 'Second');
     });
   });
 }
