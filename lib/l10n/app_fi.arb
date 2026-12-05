@@ -126,5 +126,15 @@
       }
     }
   },
-  "startupError": "Fox-sovelluksen käynnistämisessä tapahtui virhe.\n\nYritä tyhjentää sovellustiedot tai asenna uudelleen.\n\nVirhe: {error}"
+  "startupError": "Fox-sovelluksen käynnistämisessä tapahtui virhe.\n\nYritä tyhjentää sovellustiedot tai asenna uudelleen.\n\nVirhe: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

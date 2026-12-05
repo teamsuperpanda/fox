@@ -126,5 +126,15 @@
       }
     }
   },
-  "startupError": "เกิดข้อผิดพลาดในการเริ่มต้น Fox\n\nกรุณาลองล้างข้อมูลแอปหรือติดตั้งใหม่\n\nข้อผิดพลาด: {error}"
+  "startupError": "เกิดข้อผิดพลาดในการเริ่มต้น Fox\n\nกรุณาลองล้างข้อมูลแอปหรือติดตั้งใหม่\n\nข้อผิดพลาด: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

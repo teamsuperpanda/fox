@@ -126,5 +126,15 @@
       }
     }
   },
-  "startupError": "Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: {error}"
+  "startupError": "Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

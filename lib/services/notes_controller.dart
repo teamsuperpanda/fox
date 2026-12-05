@@ -73,6 +73,24 @@ class NotesController extends ChangeNotifier {
   List<Folder> _folders = const [];
   List<Folder> get folders => _folders;
 
+  /// Top-level folders, in creation order.
+  List<Folder> get rootFolders =>
+      _folders.where((f) => f.parentId == null).toList();
+
+  /// Children of [parentId], in creation order.
+  List<Folder> childFolders(String parentId) =>
+      _folders.where((f) => f.parentId == parentId).toList();
+
+  /// Folder name with its parent as a breadcrumb, e.g. "Work / Recipes".
+  String folderPath(String id) {
+    final folder = _folders.firstWhereOrNull((f) => f.id == id);
+    if (folder == null) return '';
+    final parent = folder.parentId == null
+        ? null
+        : _folders.firstWhereOrNull((f) => f.id == folder.parentId);
+    return parent == null ? folder.name : '${parent.name} / ${folder.name}';
+  }
+
   String? _selectedFolderId;
   String? get selectedFolderId => _selectedFolderId;
 
@@ -247,6 +265,64 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
+  NoteMove? _lastMove;
+
+  bool get canUndoMove => _lastMove != null;
+
+  /// Files a note into [folderId], or unfiles it when [folderId] is null.
+  ///
+  /// Returns the move so the caller can undo this exact move later; a stale
+  /// snackbar must not revert whatever happened most recently.
+  Future<NoteMove?> moveToFolder(String noteId, String? folderId) async {
+    final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == noteId);
+    if (note == null || note.folderId == folderId) return null;
+    final updated = note.copyWith(
+      folderId: folderId,
+      updatedAt: DateTime.now(),
+    );
+    await _repo.upsert(updated);
+    final move = NoteMove(
+      noteId: note.id,
+      fromFolderId: note.folderId,
+      toFolderId: folderId,
+      fromUpdatedAt: note.updatedAt,
+    );
+    _lastMove = move;
+    _unfilteredNotes =
+        _unfilteredNotes.map((n) => n.id == noteId ? updated : n).toList();
+    _updateView();
+    notifyListeners();
+    return move;
+  }
+
+  /// Puts [move] back in its previous folder and position. When no move is
+  /// given, undoes the most recent one.
+  Future<void> undoMove([NoteMove? move]) async {
+    final target = move ?? _lastMove;
+    if (target == null) return;
+    final note =
+        _unfilteredNotes.firstWhereOrNull((n) => n.id == target.noteId);
+    // A newer move owns the note now: this stale snackbar must do nothing.
+    if (note != null && note.folderId == target.toFolderId) {
+      // The source folder may have been deleted while the snackbar was up.
+      final fromFolderId = target.fromFolderId != null &&
+              !_folders.any((f) => f.id == target.fromFolderId)
+          ? null
+          : target.fromFolderId;
+      final restored = note.copyWith(
+        folderId: fromFolderId,
+        updatedAt: target.fromUpdatedAt,
+      );
+      await _repo.upsert(restored);
+      _unfilteredNotes = _unfilteredNotes
+          .map((n) => n.id == target.noteId ? restored : n)
+          .toList();
+      _updateView();
+    }
+    if (identical(_lastMove, target)) _lastMove = null;
+    notifyListeners();
+  }
+
   /// Removes [tag] from every note. The notes themselves are kept.
   Future<void> deleteTag(String tag) async {
     final target = tag.trim().toLowerCase();
@@ -276,12 +352,22 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addFolder(String name) async {
+  Future<void> addFolder(String name, {String? parentId}) async {
     _checkLength(name.trim(), AppConstants.maxFolderNameLength, 'Folder name');
+    if (parentId != null) {
+      final parent = _folders.firstWhereOrNull((f) => f.id == parentId);
+      if (parent == null) {
+        throw ArgumentError('Unknown parent folder: $parentId');
+      }
+      if (parent.parentId != null) {
+        throw ArgumentError('Folders can only nest one level deep');
+      }
+    }
     final folder = Folder(
       id: _uuid.v4(),
       name: name.trim(),
       createdAt: DateTime.now(),
+      parentId: parentId,
     );
     await _repo.upsertFolder(folder);
     _folders = [..._folders, folder];
@@ -299,52 +385,74 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Note> _clearFolderFrom(List<Note> notes, String folderId) {
-    return notes
-        .map((n) => n.folderId == folderId ? n.copyWith(folderId: null) : n)
-        .toList();
-  }
-
   Folder? _lastDeletedFolder;
   Folder? get lastDeletedFolder => _lastDeletedFolder;
   int _lastDeletedFolderIndex = 0;
   List<String> _lastDeletedFolderNoteIds = const [];
+  List<String> _lastDeletedFolderChildIds = const [];
 
-  /// Deletes [id] and unfiles its notes without touching their timestamps.
-  /// The folder and its memberships stay in memory so [undoDeleteFolder] can
-  /// put them back while the snackbar is visible.
+  /// Deletes [id], moves its child folders up to its parent, and unfiles the
+  /// notes in the folder and its children, without touching their timestamps.
+  /// The folder, its memberships and its children stay in memory so
+  /// [undoDeleteFolder] can put them back while the snackbar is visible.
   Future<void> deleteFolder(String id) async {
     final folder = _folders.firstWhereOrNull((f) => f.id == id);
     if (folder == null) return;
 
-    final members =
-        _unfilteredNotes.where((n) => n.folderId == id).toList(growable: false);
-    final unfiled = _clearFolderFrom(members, id);
+    // Children move up to the deleted folder's parent, never to a ghost id.
+    final children = _folders.where((f) => f.parentId == id).toList();
+    final reparented = [
+      for (final child in children)
+        child.copyWith(
+            parentId: folder.parentId, clearParent: folder.parentId == null),
+    ];
 
+    // Notes in the folder and in its children become unfiled.
+    final affectedIds = {id, ...children.map((c) => c.id)};
+    final members = _unfilteredNotes
+        .where((n) => n.folderId != null && affectedIds.contains(n.folderId))
+        .toList(growable: false);
+    final unfiled = [for (final note in members) note.copyWith(folderId: null)];
+
+    // Write the notes first: a failure here leaves the folders untouched, and
+    // the catch block only has to roll back what was actually written.
     try {
       if (unfiled.isNotEmpty) await _repo.upsertAll(unfiled);
+      for (final child in reparented) {
+        await _repo.upsertFolder(child);
+      }
       await _repo.deleteFolder(id);
     } catch (e) {
-      // Put the memberships back so a failed delete leaves state unchanged.
-      if (unfiled.isNotEmpty) {
+      try {
+        if (unfiled.isNotEmpty) await _repo.upsertAll(members);
+      } catch (_) {
+        // Nothing more we can do; the caller reports the original error.
+      }
+      for (final child in children) {
         try {
-          await _repo.upsertAll(members);
+          await _repo.upsertFolder(child);
         } catch (_) {
-          // Nothing more we can do; the caller reports the original error.
+          // Same: best effort rollback.
         }
       }
       rethrow;
     }
 
+    final index = _folders.indexWhere((f) => f.id == id);
     final unfiledById = {for (final n in unfiled) n.id: n};
     _unfilteredNotes = [
       for (final note in _unfilteredNotes) unfiledById[note.id] ?? note,
     ];
+    final reparentedById = {for (final f in reparented) f.id: f};
+    _folders = [
+      for (final f in _folders)
+        if (f.id != id) reparentedById[f.id] ?? f,
+    ];
     _lastDeletedFolder = folder;
-    _lastDeletedFolderIndex = _folders.indexWhere((f) => f.id == id);
-    _folders = _folders.where((f) => f.id != id).toList();
+    _lastDeletedFolderIndex = index;
     _lastDeletedFolderNoteIds = [for (final n in members) n.id];
-    if (_selectedFolderId == id) {
+    _lastDeletedFolderChildIds = [for (final c in children) c.id];
+    if (_selectedFolderId != null && affectedIds.contains(_selectedFolderId)) {
       // Land on the notes that just moved out of the folder.
       _selectedFolderId = AppConstants.unfiledFolderId;
     }
@@ -362,17 +470,29 @@ class NotesController extends ChangeNotifier {
         if (ids.contains(note.id)) note.copyWith(folderId: folder.id),
     ];
 
+    final childIds = _lastDeletedFolderChildIds.toSet();
+    final restoredChildren = [
+      for (final child in _folders)
+        if (childIds.contains(child.id)) child.copyWith(parentId: folder.id),
+    ];
+
     await _repo.upsertFolder(folder);
     if (restored.isNotEmpty) await _repo.upsertAll(restored);
+    for (final child in restoredChildren) {
+      await _repo.upsertFolder(child);
+    }
 
     final restoredById = {for (final n in restored) n.id: n};
     _unfilteredNotes = [
       for (final note in _unfilteredNotes) restoredById[note.id] ?? note,
     ];
-    _folders = [..._folders]
-      ..insert(_lastDeletedFolderIndex.clamp(0, _folders.length), folder);
+    final restoredChildrenById = {for (final f in restoredChildren) f.id: f};
+    _folders = [
+      for (final f in _folders) restoredChildrenById[f.id] ?? f,
+    ]..insert(_lastDeletedFolderIndex.clamp(0, _folders.length), folder);
     _lastDeletedFolder = null;
     _lastDeletedFolderNoteIds = const [];
+    _lastDeletedFolderChildIds = const [];
     _updateView();
     notifyListeners();
   }
@@ -597,6 +717,20 @@ String _titleSortKey(String title) {
 
 /// Snapshot of the notes touched by the last tag rename, kept so the rename
 /// can be undone from the snackbar.
+class NoteMove {
+  const NoteMove({
+    required this.noteId,
+    required this.fromFolderId,
+    required this.toFolderId,
+    required this.fromUpdatedAt,
+  });
+
+  final String noteId;
+  final String? fromFolderId;
+  final String? toFolderId;
+  final DateTime fromUpdatedAt;
+}
+
 class _TagRename {
   _TagRename({
     required this.previous,

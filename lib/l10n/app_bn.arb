@@ -126,5 +126,15 @@
       }
     }
   },
-  "startupError": "Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: {error}"
+  "startupError": "Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

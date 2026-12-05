@@ -100,6 +100,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get undo => 'Desfazer';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Título da nota...';
 
   @override
@@ -386,6 +395,15 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get undo => 'Desfazer';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Título da nota...';
 
   @override
@@ -669,6 +687,15 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get undo => 'Anular';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => 'Título da nota...';
