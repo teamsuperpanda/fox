@@ -66,6 +66,8 @@ jobs:
 
       - name: dart_code_linter ratchet
         run: dart run tool/dcl_ratchet.dart
+      - name: Check runtime asset budget
+        run: tool/asset_budget.sh
 
       - name: Run tests
         run: flutter test --coverage --exclude-tags golden
