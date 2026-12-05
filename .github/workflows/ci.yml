@@ -68,5 +68,6 @@ jobs:
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "Tests modified tracked files:"
             git status --porcelain
+            git diff
             exit 1
           fi
