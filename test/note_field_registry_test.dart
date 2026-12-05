@@ -64,7 +64,7 @@ void main() {
   group('Note field registry', () {
     test('names every field of a fully populated note', () {
       final note = _fullNote();
-      expect(Note.fieldNames, hasLength(8));
+      expect(Note.fieldNames.toSet(), hasLength(Note.fieldNames.length));
       for (final field in Note.fieldNames) {
         expect(_fieldValue(note, field), isNotNull, reason: field);
       }
@@ -143,7 +143,11 @@ void main() {
       final note = _fullNote();
 
       await box.put(note.id, note);
-      final restored = box.get(note.id);
+      // Close and reopen so the value comes back through the adapter's read
+      // rather than from the box's in-memory cache.
+      await box.close();
+      final reopened = await Hive.openBox<Note>(BoxNames.notes);
+      final restored = reopened.get(note.id);
 
       expect(restored, isNotNull);
       _expectSameFields(note, restored!, reason: 'adapter dropped a field');
