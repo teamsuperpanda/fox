@@ -15,7 +15,8 @@ void main() {
     app.main();
     await tester.pumpAndSettle();
 
-    expect(find.text('Fox'), findsWidgets);
+    // The title is hidden on phone widths, so assert the create action instead.
+    expect(find.byIcon(Icons.add), findsOneWidget);
 
     // Create.
     await tester.tap(find.byIcon(Icons.add));
