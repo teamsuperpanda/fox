@@ -44,6 +44,8 @@
   "note": "Note",
   "noteCannotBeEmpty": "Note cannot be empty",
   "savingTitleOnly": "Saving note with title only",
+  "saved": "Saved",
+  "retry": "Retry",
   "errorSavingNote": "Error saving note: {error}",
   "@errorSavingNote": {
     "placeholders": {
@@ -93,9 +95,29 @@
         "type": "String"
       }
     }
-  }
-
-
-
-
+  },
+  "renameTag": "Rename tag",
+  "tagName": "Tag name",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noTags": "No tags yet",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRenamed": "Tag renamed to {tag}",
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagFilter": "Tag filter",
+  "clearTagFilter": "Clear tag filter",
+  "saveFailed": "Could not save your changes. Please try again."
 }

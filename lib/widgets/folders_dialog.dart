@@ -26,44 +26,29 @@ class _FoldersDialogState extends State<FoldersDialog> {
 
   Future<void> _addFolder() async {
     final name = _folderNameCtrl.text.trim();
-    if (name.isNotEmpty) {
-      await controller.addFolder(name);
-      if (!mounted) return;
-      _folderNameCtrl.clear();
-      setState(() {});
+    if (name.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    if (controller.folderNameExists(name)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.folderAlreadyExists)),
+      );
+      return;
     }
+    await controller.addFolder(name);
+    if (!mounted) return;
+    _folderNameCtrl.clear();
+    setState(() {});
   }
 
   Future<void> _renameFolder(String id, String currentName) async {
     final l10n = AppLocalizations.of(context);
-    final renameCtrl = TextEditingController(text: currentName);
     final newName = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.renameFolder),
-        content: TextField(
-          controller: renameCtrl,
-          autofocus: true,
-          decoration: InputDecoration(hintText: l10n.folderName),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(renameCtrl.text),
-            child: Text(l10n.rename),
-          ),
-        ],
-      ),
+      builder: (_) => _RenameFolderDialog(initialName: currentName),
     );
-    renameCtrl.dispose();
     if (!mounted) return;
     if (newName != null && newName.trim().isNotEmpty) {
-      final isDuplicate =
-          controller.folders.any((f) => f.name == newName.trim() && f.id != id);
-      if (isDuplicate) {
+      if (controller.folderNameExists(newName, exceptId: id)) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.folderAlreadyExists)),
         );
@@ -129,81 +114,72 @@ class _FoldersDialogState extends State<FoldersDialog> {
                 onSubmitted: (_) => _addFolder(),
               ),
               const SizedBox(height: 16),
-              // "All Notes" option
-              Semantics(
-                label: l10n.allNotes,
-                child: ListTile(
-                  leading: Icon(
-                    Icons.folder_open,
-                    color: controller.selectedFolderId == null
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
-                  title: Text(l10n.allNotes),
-                  selected: controller.selectedFolderId == null,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  onTap: () {
-                    controller.setSelectedFolder(null);
-                    setState(() {});
-                  },
+              // "All Notes" option. The ListTile already speaks its title.
+              ListTile(
+                leading: Icon(
+                  Icons.folder_open,
+                  color: controller.selectedFolderId == null
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
                 ),
+                title: Text(l10n.allNotes),
+                selected: controller.selectedFolderId == null,
+                contentPadding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                onTap: () {
+                  controller.setSelectedFolder(null);
+                  setState(() {});
+                },
               ),
               // "Unfiled" option
-              Semantics(
-                label: l10n.unfiled,
-                child: ListTile(
+              ListTile(
+                leading: Icon(
+                  Icons.notes,
+                  color: controller.selectedFolderId ==
+                          AppConstants.unfiledFolderId
+                      ? Theme.of(context).colorScheme.primary
+                      : null,
+                ),
+                title: Text(l10n.unfiled),
+                selected:
+                    controller.selectedFolderId == AppConstants.unfiledFolderId,
+                contentPadding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+                onTap: () {
+                  controller.setSelectedFolder(AppConstants.unfiledFolderId);
+                  setState(() {});
+                },
+              ),
+              // The ListTile already exposes its name to screen readers, so no
+              // extra Semantics label here (it would read the name twice).
+              ...controller.folders.map((folder) {
+                return ListTile(
                   leading: Icon(
-                    Icons.notes,
-                    color: controller.selectedFolderId ==
-                            AppConstants.unfiledFolderId
+                    Icons.folder,
+                    color: controller.selectedFolderId == folder.id
                         ? Theme.of(context).colorScheme.primary
                         : null,
                   ),
-                  title: Text(l10n.unfiled),
-                  selected: controller.selectedFolderId ==
-                      AppConstants.unfiledFolderId,
+                  title: Text(folder.name),
+                  selected: controller.selectedFolderId == folder.id,
                   contentPadding: EdgeInsets.zero,
                   visualDensity: VisualDensity.compact,
                   onTap: () {
-                    controller.setSelectedFolder(AppConstants.unfiledFolderId);
+                    controller.setSelectedFolder(folder.id);
                     setState(() {});
                   },
-                ),
-              ),
-              ...controller.folders.map((folder) {
-                return Semantics(
-                  label: 'Folder: ${folder.name}',
-                  child: ListTile(
-                    leading: Icon(
-                      Icons.folder,
-                      color: controller.selectedFolderId == folder.id
-                          ? Theme.of(context).colorScheme.primary
-                          : null,
-                    ),
-                    title: Text(folder.name),
-                    selected: controller.selectedFolderId == folder.id,
-                    contentPadding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                    onTap: () {
-                      controller.setSelectedFolder(folder.id);
-                      setState(() {});
+                  trailing: PopupMenuButton<String>(
+                    itemBuilder: (_) => [
+                      PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
+                      PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
+                    ],
+                    onSelected: (action) async {
+                      if (action == 'rename') {
+                        await _renameFolder(folder.id, folder.name);
+                      } else if (action == 'delete') {
+                        await _deleteFolder(folder.id);
+                      }
                     },
-                    trailing: PopupMenuButton<String>(
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                            value: 'rename', child: Text(l10n.rename)),
-                        PopupMenuItem(
-                            value: 'delete', child: Text(l10n.delete)),
-                      ],
-                      onSelected: (action) async {
-                        if (action == 'rename') {
-                          await _renameFolder(folder.id, folder.name);
-                        } else if (action == 'delete') {
-                          await _deleteFolder(folder.id);
-                        }
-                      },
-                    ),
                   ),
                 );
               }),
@@ -215,6 +191,50 @@ class _FoldersDialogState extends State<FoldersDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.close),
+        ),
+      ],
+    );
+  }
+}
+
+class _RenameFolderDialog extends StatefulWidget {
+  const _RenameFolderDialog({required this.initialName});
+  final String initialName;
+
+  @override
+  State<_RenameFolderDialog> createState() => _RenameFolderDialogState();
+}
+
+class _RenameFolderDialogState extends State<_RenameFolderDialog> {
+  // Owned by the dialog so it is disposed with the route, not when the
+  // caller's await returns (the dialog is still animating out then).
+  late final TextEditingController _ctrl =
+      TextEditingController(text: widget.initialName);
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.renameFolder),
+      content: TextField(
+        controller: _ctrl,
+        autofocus: true,
+        decoration: InputDecoration(hintText: l10n.folderName),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(_ctrl.text),
+          child: Text(l10n.rename),
         ),
       ],
     );
