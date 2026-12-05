@@ -120,6 +120,7 @@
       }
     }
   },
+  "retry": "Retry",
   "renameTag": "Rename tag",
   "tagName": "Tag name",
   "deleteTag": "Delete tag?",
