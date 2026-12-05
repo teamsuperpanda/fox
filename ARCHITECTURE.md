@@ -80,7 +80,7 @@ Hive (key-value NoSQL) is the sole authoritative store. The app is fully offline
 
 **Name:** Fox
 
-**Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode, and 30+ languages. Zero cloud dependency.
+**Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
 **Technologies:** Flutter, Dart 3.6+, Provider, Hive, Flutter Quill
 
@@ -98,6 +98,8 @@ Hive (key-value NoSQL) is the sole authoritative store. The app is fully offline
 - `notes_db` — Note objects (UUID key, Quill Delta content, pinned, tags, folderId, color, timestamps)
 - `folders_db` — Folder objects (UUID key, name, timestamps)
 - `settings_db` — Single Settings object (theme, locale, view preferences, sort, accent color)
+
+**Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
 
 ### 3.3. Rich Text Editor
 
@@ -167,7 +169,12 @@ None. This is a fully offline, local-first application with no network dependenc
 - **Backups:** the iOS app excludes its Documents and Application Support
   directories from device backups (`NSURLIsExcludedFromBackupKey`), and Android
   sets `android:allowBackup="false"`. See `SECURITY.md`.
-- **Network:** No network requests. No telemetry. No analytics.
+- **Network:** No network requests, no telemetry, no analytics. The Android
+  release manifest requests no `INTERNET` permission; the debug and profile
+  manifests add it for the Flutter tool.
+- **iOS privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares the
+  required-reason APIs in use (file timestamp, user defaults), no
+  tracking and no collected data. See `docs/PRIVACY.md`.
 
 ## 9. Development & Testing
 

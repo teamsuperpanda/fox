@@ -23,6 +23,15 @@
   "deleteNote": "Eliminare nota?",
   "deleteNoteMessage": "Sei sicuro di voler eliminare questa nota?",
   "noteDeleted": "Nota eliminata",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Annulla",
   "noteTitle": "Titolo della nota...",
   "back": "Indietro",
@@ -59,5 +68,6 @@
   "startupError": "Qualcosa è andato storto all'avvio di Fox.\n\nProva a cancellare i dati dell'app o reinstallarla.\n\nErrore: {error}",  "note": "Nota",
   "emptyNoteDiscarded": "Nota vuota scartata",
 
-  "nativeName": "Italiano"
+  "nativeName": "Italiano",
+  "saveFailed": "Impossibile salvare le modifiche. Riprova."
 }
