@@ -28,6 +28,11 @@ class NotesController extends ChangeNotifier {
   bool _loading = false;
   bool get loading => _loading;
 
+  int _unreadableNotes = 0;
+
+  /// Notes and folders skipped because Hive could not decode them.
+  int get unreadableNotes => _unreadableNotes;
+
   SortBy get sortBy {
     final name = _settingsRepository.getSortBy();
     return SortBy.values.where((e) => e.name == name).firstOrNull ??
@@ -112,6 +117,7 @@ class NotesController extends ChangeNotifier {
     await _repo.init();
     _unfilteredNotes = await _repo.getAll();
     _folders = await _repo.getAllFolders();
+    _unreadableNotes = _repo.unreadableRecords;
     _updateView();
     _loading = false;
     notifyListeners();
