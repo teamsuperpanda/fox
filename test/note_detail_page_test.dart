@@ -5,6 +5,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/note_colors.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'test_helpers.dart';
@@ -161,6 +162,63 @@ void main() {
 
       expect(find.textContaining(l10n.noteCannotBeEmpty), findsOneWidget);
       expect(mockRepo.notes.length, 1);
+    });
+
+    testWidgets('tints the editor for all eight note colours', (tester) async {
+      final tints = <Color>{};
+      for (final hex in noteColorOptions.skip(1)) {
+        final note = makeNote(id: 'colour', title: 'Colour', color: hex);
+        await tester.pumpWidget(
+          buildTestApp(
+            NoteDetailPage(
+              key: ValueKey(hex),
+              existing: note,
+              controller: controller,
+              showToolbar: false,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final tintFinder = find.byKey(const ValueKey('note-editor-tint'));
+        expect(tintFinder, findsOneWidget, reason: hex);
+        final container = tester.widget<AnimatedContainer>(tintFinder);
+        final tint = (container.decoration! as BoxDecoration).color!;
+        final theme = Theme.of(tester.element(tintFinder));
+        final scheme = theme.colorScheme;
+
+        expect(tint, isNot(theme.scaffoldBackgroundColor), reason: hex);
+        tints.add(tint);
+        expect(
+          contrastRatio(scheme.onSurface, tint),
+          greaterThanOrEqualTo(4.5),
+          reason: hex,
+        );
+
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(tints, hasLength(8),
+          reason: 'each colour must render its own tint');
+    });
+
+    testWidgets('default note editor matches the app scaffold surface',
+        (tester) async {
+      final note = makeNote(id: 'plain', title: 'Plain');
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+      await tester.pump();
+
+      final tintFinder = find.byKey(const ValueKey('note-editor-tint'));
+      final container = tester.widget<AnimatedContainer>(tintFinder);
+      final color = (container.decoration! as BoxDecoration).color!;
+
+      expect(
+          color, Theme.of(tester.element(tintFinder)).scaffoldBackgroundColor);
+
+      await tester.pump(const Duration(milliseconds: 300));
     });
 
     testWidgets('pin button shows correct state', (tester) async {
