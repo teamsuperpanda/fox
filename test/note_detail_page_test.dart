@@ -74,6 +74,17 @@ class GatedUpsertRepository extends MockRepository {
   }
 }
 
+Document headingAndCodeDocument() => Document.fromJson([
+      {
+        'insert': 'Title\n',
+        'attributes': {'header': 1}
+      },
+      {
+        'insert': 'Code\n',
+        'attributes': {'code-block': true}
+      },
+    ]);
+
 void main() {
   group('NoteDetailPage - Basic Tests', () {
     test('Note copyWith updates pinned state', () {
@@ -533,20 +544,10 @@ void main() {
     });
 
     testWidgets('headings and code blocks survive a save', (tester) async {
-      final doc = Document.fromJson([
-        {
-          'insert': 'Title\n',
-          'attributes': {'header': 1}
-        },
-        {
-          'insert': 'Code\n',
-          'attributes': {'code-block': true}
-        },
-      ]);
       final note = makeNote(
         id: 'rich',
         title: 'Rich',
-        content: Note.documentToContent(doc),
+        content: Note.documentToContent(headingAndCodeDocument()),
       );
       mockRepo.notes.add(note);
 
@@ -571,42 +572,53 @@ void main() {
 
     testWidgets('toolbar stays usable at 320 px and 200% text in dark mode',
         (tester) async {
-      final doc = Document.fromJson([
-        {
-          'insert': 'Title\n',
-          'attributes': {'header': 1}
-        },
-        {
-          'insert': 'Code\n',
-          'attributes': {'code-block': true}
-        },
-      ]);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 640);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
       final note = makeNote(
         id: 'narrow',
         title: 'Narrow',
-        content: Note.documentToContent(doc),
+        content: Note.documentToContent(headingAndCodeDocument()),
       );
 
       await tester.pumpWidget(
         buildTestApp(
-          MediaQuery(
-            data: const MediaQueryData(
-              size: Size(320, 640),
-              textScaler: TextScaler.linear(2),
-            ),
-            child: NoteDetailPage(existing: note, controller: controller),
-          ),
+          NoteDetailPage(existing: note, controller: controller),
           themeMode: ThemeMode.dark,
         ),
       );
       await tester.pump();
 
+      expect(tester.getSize(find.byType(NoteDetailPage)).width, 320);
+      expect(
+        MediaQuery.textScalerOf(tester.element(find.byType(NoteDetailPage)))
+            .scale(10),
+        20,
+      );
       expect(tester.takeException(), isNull);
       expect(
         find.byType(QuillToolbarSelectHeaderStyleDropdownButton),
         findsOneWidget,
       );
       expect(find.byType(QuillEditor), findsOneWidget);
+
+      final codeBlockButton = find.byWidgetPredicate(
+        (widget) =>
+            widget is QuillToolbarToggleStyleButton &&
+            widget.attribute == Attribute.codeBlock,
+      );
+      expect(codeBlockButton, findsOneWidget);
+      for (final action in [
+        find.byType(QuillToolbarSelectHeaderStyleDropdownButton),
+        codeBlockButton,
+      ]) {
+        final rect = tester.getRect(action);
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(320));
+      }
 
       // Pop the page so the editor and its caret blink timer are disposed.
       await tester.tap(find.byIcon(Icons.arrow_back));
