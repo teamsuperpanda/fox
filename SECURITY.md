@@ -1,17 +1,17 @@
 # Security Policy
 
-Fox is a local-first notes app. Your notes stay on your device and the app makes
-no network requests, so the security surface is small. It is not zero, and
-reports are welcome.
+Fox is a local-first notes app. For what it stores, and its no-network and
+no-telemetry behaviour, see [docs/PRIVACY.md](docs/PRIVACY.md). The security
+surface is small but not zero, and reports are welcome.
 
 ## Supported versions
 
 | Version | Supported |
 |---|---|
-| 2.x | Yes |
-| 1.x | No |
+| 3.x | Yes |
+| 2.x | No |
 
-Security fixes ship on the latest 2.x release. Older 2.x releases do not get
+Security fixes ship on the latest 3.x release. Older 3.x releases do not get
 backports unless the issue is critical.
 
 ## Reporting a vulnerability
@@ -28,7 +28,7 @@ private channel, without disclosing the vulnerability itself.
 
 Include:
 
-- Fox version and platform (Android, iOS, or web build)
+- Fox version and platform (Android or iOS)
 - Device and OS version
 - Steps to reproduce, with a proof of concept if you have one
 - The impact you believe it has
@@ -49,9 +49,8 @@ reasonable window to ship a fix before publishing details.
 
 In scope:
 
-- The Flutter app on Android, iOS and web
+- The Flutter app on Android and iOS
 - Local storage and the Hive database format
-- Data import and export formats
 - The release pipeline and published build artifacts
 
 Out of scope:
@@ -78,12 +77,11 @@ What Fox does:
 What Fox does **not** do:
 
 - Encrypt data at rest. Notes are stored as plain Hive files. Anyone who can read
-  the app's data directory (a rooted or jailbroken device, a device backup, or
-  malware with the right permissions) can read the notes.
+  the app's data directory (a rooted or jailbroken device, an iOS device backup,
+  or malware with the right permissions) can read the notes.
 - Protect against a compromised OS, a malicious keyboard, or screen capture
 - Hide metadata such as note counts and timestamps from someone with file access
 - Provide a sync or account layer, so there is no server-side data to breach
-- Prevent a user from exporting their notes in clear text
 
 If you need encryption at rest, use full-disk encryption on the device.
 
