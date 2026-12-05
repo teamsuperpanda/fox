@@ -4,6 +4,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/note_search.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:uuid/uuid.dart';
@@ -27,20 +28,19 @@ class NotesController extends ChangeNotifier {
   bool _loading = false;
   bool get loading => _loading;
 
-  SortBy _sortBy = SortBy.dateDesc;
-  SortBy get sortBy => _sortBy;
+  SortBy get sortBy {
+    final name = _settingsRepository.getSortBy();
+    return SortBy.values.where((e) => e.name == name).firstOrNull ??
+        SortBy.dateDesc;
+  }
 
-  bool _showTags = true;
-  bool get showTags => _showTags;
+  bool get showTags => _settingsRepository.getShowTags();
 
-  bool _showContent = true;
-  bool get showContent => _showContent;
+  bool get showContent => _settingsRepository.getShowContent();
 
-  bool _alternatingColors = false;
-  bool get alternatingColors => _alternatingColors;
+  bool get alternatingColors => _settingsRepository.getAlternatingColors();
 
-  bool _fabAnimation = true;
-  bool get fabAnimation => _fabAnimation;
+  bool get fabAnimation => _settingsRepository.getFabAnimation();
 
   List<Note> _unfilteredNotes = const [];
   List<Note> _visibleNotes = const [];
@@ -48,8 +48,17 @@ class NotesController extends ChangeNotifier {
 
   bool get hasNotes => _unfilteredNotes.isNotEmpty;
 
-  Note? _lastRemovedNote;
-  Note? get lastRemovedNote => _lastRemovedNote;
+  List<Note> get allNotes => List.unmodifiable(_unfilteredNotes);
+
+  /// Notes whose stored content cannot be parsed and must not be overwritten.
+  List<Note> get brokenNotes => _unfilteredNotes
+      .where((note) => note.contentStatus == NoteContentStatus.unparseable)
+      .toList();
+
+  static const int _maxUndoDepth = 20;
+  final List<Note> _removedNotes = [];
+  Note? get lastRemovedNote =>
+      _removedNotes.isEmpty ? null : _removedNotes.last;
 
   String _searchTerm = '';
   String get searchTerm => _searchTerm;
@@ -61,29 +70,58 @@ class NotesController extends ChangeNotifier {
   String? _selectedFolderId;
   String? get selectedFolderId => _selectedFolderId;
 
+  String? _selectedTag;
+  String? get selectedTag => _selectedTag;
+
+  _TagRename? _lastTagRename;
+
+  /// Every tag in use, mapped to the number of notes carrying it. Ordered by
+  /// note count (descending) and then alphabetically, so the chip row and the
+  /// tag manager stay stable between rebuilds.
+  Map<String, int> get tagCounts {
+    final counts = <String, int>{};
+    for (final note in _unfilteredNotes) {
+      for (final tag in note.tags) {
+        counts[tag] = (counts[tag] ?? 0) + 1;
+      }
+    }
+    final entries = counts.entries.toList()
+      ..sort((a, b) {
+        final byCount = b.value.compareTo(a.value);
+        return byCount != 0 ? byCount : a.key.compareTo(b.key);
+      });
+    return {for (final entry in entries) entry.key: entry.value};
+  }
+
+  List<String> get allTags => tagCounts.keys.toList(growable: false);
+
+  /// Tag completions for [query]. Returns nothing until at least two
+  /// characters have been typed, and skips tags already in [exclude].
+  List<String> suggestTags(String query, {List<String> exclude = const []}) {
+    final needle = query.trim().toLowerCase();
+    if (needle.length < 2) return const [];
+    return allTags
+        .where((tag) => tag.startsWith(needle) && !exclude.contains(tag))
+        .take(5)
+        .toList(growable: false);
+  }
+
   Future<void> load() async {
     _loading = true;
     notifyListeners();
     await _repo.init();
     _unfilteredNotes = await _repo.getAll();
     _folders = await _repo.getAllFolders();
-    _loadSettings();
     _updateView();
     _loading = false;
     notifyListeners();
   }
 
-  void _loadSettings() {
-    _showTags = _settingsRepository.getShowTags();
-    _showContent = _settingsRepository.getShowContent();
-    _alternatingColors = _settingsRepository.getAlternatingColors();
-    _fabAnimation = _settingsRepository.getFabAnimation();
-    final sortStr = _settingsRepository.getSortBy();
-    final sort = SortBy.values.where((e) => e.name == sortStr).firstOrNull;
-    if (sort != null) _sortBy = sort;
-  }
-
   void _updateView() {
+    // A selected tag that no longer exists would hide every note with no way
+    // back, so drop the filter once its tag disappears.
+    final tag = _selectedTag;
+    if (tag != null && !tagCounts.containsKey(tag)) _selectedTag = null;
     _visibleNotes = _filterAndSort(_unfilteredNotes);
   }
 
@@ -95,34 +133,137 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSortBy(SortBy value) {
-    _sortBy = value;
+  /// Persists the sort order. The view updates with the pending value first,
+  /// so a caller that does not await still sees the new order; a failed write
+  /// rolls the view back and rethrows so the caller can surface it.
+  Future<void> setSortBy(SortBy value) async {
+    final write = _settingsRepository.setSortBy(value.name);
     _updateView();
     notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      _updateView();
+      notifyListeners();
+      rethrow;
+    }
   }
 
-  void setShowTags(bool value) {
-    _showTags = value;
-    notifyListeners();
-  }
+  Future<void> setShowTags(bool value) =>
+      _persistPreference(_settingsRepository.setShowTags(value));
 
-  void setShowContent(bool value) {
-    _showContent = value;
-    notifyListeners();
-  }
+  Future<void> setShowContent(bool value) =>
+      _persistPreference(_settingsRepository.setShowContent(value));
 
-  void setAlternatingColors(bool value) {
-    _alternatingColors = value;
-    notifyListeners();
-  }
+  Future<void> setAlternatingColors(bool value) =>
+      _persistPreference(_settingsRepository.setAlternatingColors(value));
 
-  void setFabAnimation(bool value) {
-    _fabAnimation = value;
+  Future<void> setFabAnimation(bool value) =>
+      _persistPreference(_settingsRepository.setFabAnimation(value));
+
+  /// Notifies with the pending value, then rolls back and rethrows when the
+  /// write fails so the UI never keeps a preference that was not saved.
+  Future<void> _persistPreference(Future<void> write) async {
     notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      notifyListeners();
+      rethrow;
+    }
   }
 
   void setSelectedFolder(String? folderId) {
     _selectedFolderId = folderId;
+    _updateView();
+    notifyListeners();
+  }
+
+  void setSelectedTag(String? tag) {
+    _selectedTag = tag?.trim().toLowerCase();
+    _updateView();
+    notifyListeners();
+  }
+
+  /// Renames [from] to [to] across every note that carries it. Notes that
+  /// already have [to] are merged rather than duplicated. Returns whether any
+  /// note actually changed, so callers only offer undo after a real rename.
+  Future<bool> renameTag(String from, String to) async {
+    final source = from.trim().toLowerCase();
+    final target = to.trim().toLowerCase();
+    if (source.isEmpty || target.isEmpty || source == target) return false;
+
+    final previous = <Note>[];
+    final updated = <Note>[];
+    for (final note in _unfilteredNotes) {
+      if (!note.tags.contains(source)) continue;
+      final tags = <String>[];
+      for (final tag in note.tags) {
+        final next = tag == source ? target : tag;
+        if (!tags.contains(next)) tags.add(next);
+      }
+      previous.add(note);
+      updated.add(note.copyWith(tags: tags, updatedAt: DateTime.now()));
+    }
+    if (updated.isEmpty) return false;
+
+    await _repo.upsertAll(updated);
+    _lastTagRename = _TagRename(
+      previous: previous,
+      previousSelectedTag: _selectedTag,
+    );
+    final updatedIds = updated.map((note) => note.id).toSet();
+    _unfilteredNotes = [
+      ..._unfilteredNotes.where((note) => !updatedIds.contains(note.id)),
+      ...updated,
+    ];
+    if (_selectedTag == source) _selectedTag = target;
+    _updateView();
+    notifyListeners();
+    return true;
+  }
+
+  /// Reverses the last [renameTag], putting every affected note back.
+  Future<void> undoRenameTag() async {
+    final rename = _lastTagRename;
+    if (rename == null) return;
+    await _repo.upsertAll(rename.previous);
+    final restoredIds = rename.previous.map((note) => note.id).toSet();
+    _unfilteredNotes = [
+      ..._unfilteredNotes.where((note) => !restoredIds.contains(note.id)),
+      ...rename.previous,
+    ];
+    _selectedTag = rename.previousSelectedTag;
+    if (identical(_lastTagRename, rename)) _lastTagRename = null;
+    _updateView();
+    notifyListeners();
+  }
+
+  /// Removes [tag] from every note. The notes themselves are kept.
+  Future<void> deleteTag(String tag) async {
+    final target = tag.trim().toLowerCase();
+    if (target.isEmpty) return;
+
+    final updated = <Note>[];
+    for (final note in _unfilteredNotes) {
+      if (!note.tags.contains(target)) continue;
+      updated.add(
+        note.copyWith(
+          tags: note.tags.where((t) => t != target).toList(growable: false),
+          updatedAt: DateTime.now(),
+        ),
+      );
+    }
+    if (updated.isEmpty) return;
+
+    await _repo.upsertAll(updated);
+    _lastTagRename = null;
+    final updatedIds = updated.map((note) => note.id).toSet();
+    _unfilteredNotes = [
+      ..._unfilteredNotes.where((note) => !updatedIds.contains(note.id)),
+      ...updated,
+    ];
+    if (_selectedTag == target) _selectedTag = null;
     _updateView();
     notifyListeners();
   }
@@ -147,28 +288,80 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Note> _clearFolderFrom(List<Note> notes, String folderId, DateTime now) {
+  List<Note> _clearFolderFrom(List<Note> notes, String folderId) {
     return notes
-        .map((n) => n.folderId == folderId
-            ? n.copyWith(folderId: null, updatedAt: now)
-            : n)
+        .map((n) => n.folderId == folderId ? n.copyWith(folderId: null) : n)
         .toList();
   }
 
+  Folder? _lastDeletedFolder;
+  Folder? get lastDeletedFolder => _lastDeletedFolder;
+  int _lastDeletedFolderIndex = 0;
+  List<String> _lastDeletedFolderNoteIds = const [];
+
+  /// Deletes [id] and unfiles its notes without touching their timestamps.
+  /// The folder and its memberships stay in memory so [undoDeleteFolder] can
+  /// put them back while the snackbar is visible.
   Future<void> deleteFolder(String id) async {
-    final now = DateTime.now();
-    final cleared = _clearFolderFrom(_unfilteredNotes, id, now);
-    final batch = [
-      for (var i = 0; i < cleared.length; i++)
-        if (_unfilteredNotes[i].folderId == id) cleared[i],
-    ];
-    if (batch.isNotEmpty) await _repo.upsertAll(batch);
-    await _repo.deleteFolder(id);
-    _folders = _folders.where((f) => f.id != id).toList();
-    if (_selectedFolderId == id) {
-      _selectedFolderId = null;
+    final folder = _folders.firstWhereOrNull((f) => f.id == id);
+    if (folder == null) return;
+
+    final members =
+        _unfilteredNotes.where((n) => n.folderId == id).toList(growable: false);
+    final unfiled = _clearFolderFrom(members, id);
+
+    try {
+      if (unfiled.isNotEmpty) await _repo.upsertAll(unfiled);
+      await _repo.deleteFolder(id);
+    } catch (e) {
+      // Put the memberships back so a failed delete leaves state unchanged.
+      if (unfiled.isNotEmpty) {
+        try {
+          await _repo.upsertAll(members);
+        } catch (_) {
+          // Nothing more we can do; the caller reports the original error.
+        }
+      }
+      rethrow;
     }
-    _unfilteredNotes = cleared;
+
+    final unfiledById = {for (final n in unfiled) n.id: n};
+    _unfilteredNotes = [
+      for (final note in _unfilteredNotes) unfiledById[note.id] ?? note,
+    ];
+    _lastDeletedFolder = folder;
+    _lastDeletedFolderIndex = _folders.indexWhere((f) => f.id == id);
+    _folders = _folders.where((f) => f.id != id).toList();
+    _lastDeletedFolderNoteIds = [for (final n in members) n.id];
+    if (_selectedFolderId == id) {
+      // Land on the notes that just moved out of the folder.
+      _selectedFolderId = AppConstants.unfiledFolderId;
+    }
+    _updateView();
+    notifyListeners();
+  }
+
+  /// Restores the folder deleted last, together with its memberships.
+  Future<void> undoDeleteFolder() async {
+    final folder = _lastDeletedFolder;
+    if (folder == null) return;
+    final ids = _lastDeletedFolderNoteIds.toSet();
+    final restored = [
+      for (final note in _unfilteredNotes)
+        if (ids.contains(note.id)) note.copyWith(folderId: folder.id),
+    ];
+
+    await _repo.upsertFolder(folder);
+    if (restored.isNotEmpty) await _repo.upsertAll(restored);
+
+    final restoredById = {for (final n in restored) n.id: n};
+    _unfilteredNotes = [
+      for (final note in _unfilteredNotes) restoredById[note.id] ?? note,
+    ];
+    _folders = [..._folders]
+      ..insert(_lastDeletedFolderIndex.clamp(0, _folders.length), folder);
+    _lastDeletedFolder = null;
+    _lastDeletedFolderNoteIds = const [];
     _updateView();
     notifyListeners();
   }
@@ -176,6 +369,15 @@ class NotesController extends ChangeNotifier {
   String? getFolderName(String? folderId) {
     if (folderId == null) return null;
     return _folders.firstWhereOrNull((f) => f.id == folderId)?.name;
+  }
+
+  /// True when a folder other than [exceptId] already uses [name], compared
+  /// trimmed and case-insensitively.
+  bool folderNameExists(String name, {String? exceptId}) {
+    final normalized = name.trim().toLowerCase();
+    return _folders.any(
+      (f) => f.id != exceptId && f.name.trim().toLowerCase() == normalized,
+    );
   }
 
   Future<void> addOrUpdate({
@@ -195,6 +397,15 @@ class NotesController extends ChangeNotifier {
           'Note cannot be empty - title and content are both blank');
     }
 
+    final existing = id == null
+        ? null
+        : _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
+    if (existing?.contentStatus == NoteContentStatus.unparseable) {
+      throw StateError(
+        'Cannot overwrite unparseable note content. Copy the raw data first.',
+      );
+    }
+
     final note = Note(
       id: id ?? _uuid.v4(),
       title: trimmedTitle,
@@ -206,7 +417,7 @@ class NotesController extends ChangeNotifier {
       color: color,
     );
     await _repo.upsert(note);
-    _lastRemovedNote = null;
+    _lastTagRename = null;
     _unfilteredNotes = [
       ...(_unfilteredNotes.where((n) => n.id != note.id)),
       note,
@@ -220,7 +431,6 @@ class NotesController extends ChangeNotifier {
     if (note == null) return;
     final updated = note.copyWith(pinned: pinned, updatedAt: DateTime.now());
     await _repo.upsert(updated);
-    _lastRemovedNote = null;
     _unfilteredNotes = [
       ...(_unfilteredNotes.where((n) => n.id != id)),
       updated,
@@ -233,29 +443,36 @@ class NotesController extends ChangeNotifier {
     final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
     if (note == null) return;
     await _repo.delete(id);
-    _lastRemovedNote = note;
+    _removedNotes.add(note);
+    if (_removedNotes.length > _maxUndoDepth) _removedNotes.removeAt(0);
+    _lastTagRename = null;
     _unfilteredNotes = _unfilteredNotes.where((n) => n.id != id).toList();
     _updateView();
     notifyListeners();
   }
 
+  /// Restores the most recently deleted note. A newer delete that happens
+  /// during the write stays on the stack and is restored next.
   Future<void> undoRemove() async {
-    final note = _lastRemovedNote;
-    if (note != null) {
-      await _repo.upsert(note);
-      _unfilteredNotes = [..._unfilteredNotes, note];
-      if (identical(_lastRemovedNote, note)) {
-        _lastRemovedNote = null;
-      }
-      _updateView();
-      notifyListeners();
-    }
+    if (_removedNotes.isEmpty) return;
+    final stashed = _removedNotes.last;
+    // The folder may have been deleted while the note sat in the undo slot.
+    final note = stashed.folderId != null &&
+            !_folders.any((f) => f.id == stashed.folderId)
+        ? stashed.copyWith(folderId: null)
+        : stashed;
+    await _repo.upsert(note);
+    _removedNotes.remove(stashed);
+    _unfilteredNotes = [..._unfilteredNotes, note];
+    _updateView();
+    notifyListeners();
   }
 
   Note? find(String id) => _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
 
   List<Note> _filterAndSort(List<Note> list) {
     final copy = [...list];
+    final sort = sortBy;
 
     if (_selectedFolderId != null) {
       if (_selectedFolderId == AppConstants.unfiledFolderId) {
@@ -265,24 +482,35 @@ class NotesController extends ChangeNotifier {
       }
     }
 
-    if (_searchTerm.isNotEmpty) {
-      final term = _searchTerm.toLowerCase();
-      copy.retainWhere(
-        (note) =>
-            note.lowerTitle.contains(term) ||
-            note.plainText.toLowerCase().contains(term) ||
-            note.lowerTags.any((t) => t.contains(term)),
-      );
+    if (_selectedTag != null) {
+      copy.retainWhere((note) => note.tags.contains(_selectedTag));
+    }
+
+    final query = SearchQuery(_searchTerm);
+    Map<String, int>? relevance;
+    if (!query.isEmpty) {
+      relevance = <String, int>{};
+      copy.retainWhere((note) {
+        final score = scoreNote(note, query);
+        if (score == null) return false;
+        relevance![note.id] = score;
+        return true;
+      });
     }
 
     copy.sort((a, b) {
       if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
 
-      switch (_sortBy) {
+      if (relevance != null) {
+        final byScore = relevance[b.id]!.compareTo(relevance[a.id]!);
+        if (byScore != 0) return byScore;
+      }
+
+      switch (sort) {
         case SortBy.titleAsc:
-          return a.title.compareTo(b.title);
+          return _compareTitles(a, b);
         case SortBy.titleDesc:
-          return b.title.compareTo(a.title);
+          return _compareTitles(b, a);
         case SortBy.dateAsc:
           return a.updatedAt.compareTo(b.updatedAt);
         case SortBy.dateDesc:
@@ -291,4 +519,61 @@ class NotesController extends ChangeNotifier {
     });
     return copy;
   }
+
+  /// Case-insensitive title ordering. Equal titles fall back to newest first,
+  /// then to id, so the order is deterministic.
+  static int _compareTitles(Note a, Note b) {
+    final byTitle = _titleSortKey(a.title).compareTo(_titleSortKey(b.title));
+    if (byTitle != 0) return byTitle;
+    final byDate = b.updatedAt.compareTo(a.updatedAt);
+    if (byDate != 0) return byDate;
+    return a.id.compareTo(b.id);
+  }
+}
+
+/// Latin letters whose diacritic variants fold onto the plain letter for
+/// sorting, so "Éclair" sorts with "Eclair" instead of after "Zebra".
+const Map<String, String> _diacriticGroups = {
+  'a': 'áàâäãåāăą',
+  'c': 'çćč',
+  'd': 'ď',
+  'e': 'éèêëēėęě',
+  'g': 'ğ',
+  'i': 'íìîïīį',
+  'l': 'ł',
+  'n': 'ñńň',
+  'o': 'óòôöõōőø',
+  'r': 'ř',
+  's': 'śšş',
+  't': 'ť',
+  'u': 'úùûüūůű',
+  'y': 'ýÿ',
+  'z': 'źżž',
+};
+
+final Map<int, String> _diacriticFolds = {
+  for (final group in _diacriticGroups.entries)
+    for (final rune in group.value.runes) rune: group.key,
+};
+
+/// Lower-cases [title] and folds the diacritics above so titles compare
+/// case-insensitively and accented letters sort with their base letter.
+String _titleSortKey(String title) {
+  final buffer = StringBuffer();
+  for (final rune in title.toLowerCase().runes) {
+    buffer.write(_diacriticFolds[rune] ?? String.fromCharCode(rune));
+  }
+  return buffer.toString();
+}
+
+/// Snapshot of the notes touched by the last tag rename, kept so the rename
+/// can be undone from the snackbar.
+class _TagRename {
+  _TagRename({
+    required this.previous,
+    required this.previousSelectedTag,
+  });
+
+  final List<Note> previous;
+  final String? previousSelectedTag;
 }
