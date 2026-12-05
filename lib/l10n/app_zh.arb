@@ -23,6 +23,15 @@
   "deleteNote": "删除笔记？",
   "deleteNoteMessage": "确定要删除此笔记吗？",
   "noteDeleted": "笔记已删除",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "撤销",
   "noteTitle": "笔记标题...",
   "back": "返回",
@@ -59,5 +68,6 @@
   "startupError": "Fox 启动时出现问题。\n\n请尝试清除应用数据或重新安装。\n\n错误：{error}",  "note": "笔记",
   "emptyNoteDiscarded": "空笔记已丢弃",
 
-  "nativeName": "中文（简体）"
+  "nativeName": "中文（简体）",
+  "saveFailed": "无法保存你的更改。请重试。"
 }
