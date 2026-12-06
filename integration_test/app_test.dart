@@ -13,10 +13,9 @@ void main() {
     const title = 'Integration note';
 
     app.main();
-    await tester.pumpAndSettle();
-
-    // Storage initialises asynchronously, so wait for the home page to appear
-    // instead of assuming the first settled frame already has it.
+    // No pumpAndSettle here: the home page keeps an animation running, so a
+    // settle would wait forever. Pump until the create action appears instead.
+    await tester.pump();
     for (var i = 0; i < 100 && find.byIcon(Icons.add).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
