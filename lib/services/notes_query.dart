@@ -51,7 +51,13 @@ class NotesQuery {
       });
     }
 
-    copy.sort((a, b) => _compare(a, b, sortBy, relevance));
+    // Folding a title decodes and normalises it, which is too much work to
+    // repeat twice per comparison: fold each once, before the sort.
+    final foldedTitles = sortBy == SortBy.titleAsc || sortBy == SortBy.titleDesc
+        ? {for (final note in copy) note.id: foldText(note.title)}
+        : const <String, String>{};
+
+    copy.sort((a, b) => _compare(a, b, sortBy, relevance, foldedTitles));
     return copy;
   }
 
@@ -60,6 +66,7 @@ class NotesQuery {
     Note b,
     SortBy sortBy,
     Map<String, int> relevance,
+    Map<String, String> foldedTitles,
   ) {
     if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
 
@@ -68,9 +75,9 @@ class NotesQuery {
 
     switch (sortBy) {
       case SortBy.titleAsc:
-        return _compareTitles(a, b);
+        return _compareTitles(a, b, foldedTitles);
       case SortBy.titleDesc:
-        return _compareTitles(b, a);
+        return _compareTitles(b, a, foldedTitles);
       case SortBy.dateAsc:
         return a.updatedAt.compareTo(b.updatedAt);
       case SortBy.dateDesc:
@@ -80,8 +87,12 @@ class NotesQuery {
 
   /// Case and diacritic insensitive title ordering. Equal titles fall back to
   /// newest first, then to id, so the order is deterministic.
-  static int _compareTitles(Note a, Note b) {
-    final byTitle = foldText(a.title).compareTo(foldText(b.title));
+  static int _compareTitles(
+    Note a,
+    Note b,
+    Map<String, String> foldedTitles,
+  ) {
+    final byTitle = foldedTitles[a.id]!.compareTo(foldedTitles[b.id]!);
     if (byTitle != 0) return byTitle;
     final byDate = b.updatedAt.compareTo(a.updatedAt);
     if (byDate != 0) return byDate;

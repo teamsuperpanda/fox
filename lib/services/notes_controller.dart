@@ -49,11 +49,41 @@ class NotesController extends ChangeNotifier {
 
   bool get fabAnimation => _settingsRepository.getFabAnimation();
 
-  List<Note> _unfilteredNotes = const [];
+  /// Notes in load order. Every whole-list write goes through
+  /// [_replaceNotes] so [_noteIndex] never drifts from it; a single note is
+  /// updated in place, which is what keeps [find] and pinning O(1).
+  List<Note> _unfilteredNotes = [];
+  final Map<String, int> _noteIndex = {};
   List<Note> _visibleNotes = const [];
   List<Note> get notes => _visibleNotes;
 
   bool get hasNotes => _unfilteredNotes.isNotEmpty;
+
+  /// Replaces the whole list and rebuilds the id index once.
+  void _replaceNotes(List<Note> notes) {
+    _unfilteredNotes = List<Note>.of(notes);
+    _noteIndex.clear();
+    for (var i = 0; i < _unfilteredNotes.length; i++) {
+      _noteIndex[_unfilteredNotes[i].id] = i;
+    }
+  }
+
+  /// Appends [note], keeping its id indexed.
+  void _appendNote(Note note) {
+    _noteIndex[note.id] = _unfilteredNotes.length;
+    _unfilteredNotes.add(note);
+  }
+
+  /// Swaps in an updated copy of a note that is already in the list. A note
+  /// that is not there yet is appended.
+  void _storeNote(Note note) {
+    final index = _noteIndex[note.id];
+    if (index == null) {
+      _appendNote(note);
+    } else {
+      _unfilteredNotes[index] = note;
+    }
+  }
 
   List<Note> get allNotes => List.unmodifiable(_unfilteredNotes);
 
@@ -135,7 +165,7 @@ class NotesController extends ChangeNotifier {
     _loading = true;
     notifyListeners();
     await _repo.init();
-    _unfilteredNotes = await _repo.getAll();
+    _replaceNotes(await _repo.getAll());
     _folders = await _repo.getAllFolders();
     _unreadableNotes = _repo.unreadableRecords;
     _updateView();
@@ -246,10 +276,10 @@ class NotesController extends ChangeNotifier {
       previousSelectedTag: _selectedTag,
     );
     final updatedIds = updated.map((note) => note.id).toSet();
-    _unfilteredNotes = [
+    _replaceNotes([
       ..._unfilteredNotes.where((note) => !updatedIds.contains(note.id)),
       ...updated,
-    ];
+    ]);
     if (_selectedTag == source) _selectedTag = target;
     _updateView();
     notifyListeners();
@@ -262,10 +292,10 @@ class NotesController extends ChangeNotifier {
     if (rename == null) return;
     await _repo.upsertAll(rename.previous);
     final restoredIds = rename.previous.map((note) => note.id).toSet();
-    _unfilteredNotes = [
+    _replaceNotes([
       ..._unfilteredNotes.where((note) => !restoredIds.contains(note.id)),
       ...rename.previous,
-    ];
+    ]);
     _selectedTag = rename.previousSelectedTag;
     if (identical(_lastTagRename, rename)) _lastTagRename = null;
     _updateView();
@@ -281,7 +311,7 @@ class NotesController extends ChangeNotifier {
   /// Returns the move so the caller can undo this exact move later; a stale
   /// snackbar must not revert whatever happened most recently.
   Future<NoteMove?> moveToFolder(String noteId, String? folderId) async {
-    final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == noteId);
+    final note = find(noteId);
     if (note == null || note.folderId == folderId) return null;
     final updated = note.copyWith(
       folderId: folderId,
@@ -295,8 +325,7 @@ class NotesController extends ChangeNotifier {
       fromUpdatedAt: note.updatedAt,
     );
     _lastMove = move;
-    _unfilteredNotes =
-        _unfilteredNotes.map((n) => n.id == noteId ? updated : n).toList();
+    _storeNote(updated);
     _updateView();
     notifyListeners();
     return move;
@@ -307,8 +336,7 @@ class NotesController extends ChangeNotifier {
   Future<void> undoMove([NoteMove? move]) async {
     final target = move ?? _lastMove;
     if (target == null) return;
-    final note =
-        _unfilteredNotes.firstWhereOrNull((n) => n.id == target.noteId);
+    final note = find(target.noteId);
     // A newer move owns the note now: this stale snackbar must do nothing.
     if (note != null && note.folderId == target.toFolderId) {
       // The source folder may have been deleted while the snackbar was up.
@@ -321,9 +349,7 @@ class NotesController extends ChangeNotifier {
         updatedAt: target.fromUpdatedAt,
       );
       await _repo.upsert(restored);
-      _unfilteredNotes = _unfilteredNotes
-          .map((n) => n.id == target.noteId ? restored : n)
-          .toList();
+      _storeNote(restored);
       _updateView();
     }
     if (identical(_lastMove, target)) _lastMove = null;
@@ -350,10 +376,10 @@ class NotesController extends ChangeNotifier {
     await _repo.upsertAll(updated);
     _lastTagRename = null;
     final updatedIds = updated.map((note) => note.id).toSet();
-    _unfilteredNotes = [
+    _replaceNotes([
       ..._unfilteredNotes.where((note) => !updatedIds.contains(note.id)),
       ...updated,
-    ];
+    ]);
     if (_selectedTag == target) _selectedTag = null;
     _updateView();
     notifyListeners();
@@ -447,9 +473,9 @@ class NotesController extends ChangeNotifier {
 
     final index = _folders.indexWhere((f) => f.id == id);
     final unfiledById = {for (final n in unfiled) n.id: n};
-    _unfilteredNotes = [
+    _replaceNotes([
       for (final note in _unfilteredNotes) unfiledById[note.id] ?? note,
-    ];
+    ]);
     final reparentedById = {for (final f in reparented) f.id: f};
     _folders = [
       for (final f in _folders)
@@ -490,9 +516,9 @@ class NotesController extends ChangeNotifier {
     }
 
     final restoredById = {for (final n in restored) n.id: n};
-    _unfilteredNotes = [
+    _replaceNotes([
       for (final note in _unfilteredNotes) restoredById[note.id] ?? note,
-    ];
+    ]);
     final restoredChildrenById = {for (final f in restoredChildren) f.id: f};
     _folders = [
       for (final f in _folders) restoredChildrenById[f.id] ?? f,
@@ -536,9 +562,7 @@ class NotesController extends ChangeNotifier {
     }
     _checkLength(trimmedTitle, AppConstants.maxTitleLength, 'Title');
 
-    final existing = id == null
-        ? null
-        : _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
+    final existing = id == null ? null : find(id);
     for (final tag in tags) {
       final normalized = tag.trim();
       // A tag stored before length limits existed stays editable; only a new
@@ -566,35 +590,35 @@ class NotesController extends ChangeNotifier {
     );
     await _repo.upsert(note);
     _lastTagRename = null;
-    _unfilteredNotes = [
-      ...(_unfilteredNotes.where((n) => n.id != note.id)),
-      note,
-    ];
+    _storeNote(note);
     _updateView();
     notifyListeners();
   }
 
   Future<void> setPinned(String id, bool pinned) async {
-    final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
+    final note = find(id);
     if (note == null) return;
     final updated = note.copyWith(pinned: pinned, updatedAt: DateTime.now());
     await _repo.upsert(updated);
-    _unfilteredNotes = [
-      ...(_unfilteredNotes.where((n) => n.id != id)),
-      updated,
-    ];
+    _storeNote(updated);
     _updateView();
     notifyListeners();
   }
 
   Future<void> remove(String id) async {
-    final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
+    final note = find(id);
     if (note == null) return;
     await _repo.delete(id);
     _removedNotes.add(note);
     if (_removedNotes.length > _maxUndoDepth) _removedNotes.removeAt(0);
     _lastTagRename = null;
-    _unfilteredNotes = _unfilteredNotes.where((n) => n.id != id).toList();
+    final index = _noteIndex.remove(id);
+    if (index != null) {
+      _unfilteredNotes.removeAt(index);
+      for (var i = index; i < _unfilteredNotes.length; i++) {
+        _noteIndex[_unfilteredNotes[i].id] = i;
+      }
+    }
     _updateView();
     notifyListeners();
   }
@@ -611,12 +635,15 @@ class NotesController extends ChangeNotifier {
         : stashed;
     await _repo.upsert(note);
     _removedNotes.remove(stashed);
-    _unfilteredNotes = [..._unfilteredNotes, note];
+    _appendNote(note);
     _updateView();
     notifyListeners();
   }
 
-  Note? find(String id) => _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
+  Note? find(String id) {
+    final index = _noteIndex[id];
+    return index == null ? null : _unfilteredNotes[index];
+  }
 
   /// Grapheme-aware length guard. Stored values are never truncated; a write
   /// that would exceed the limit is rejected instead.
