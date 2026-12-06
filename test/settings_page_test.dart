@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note_colors.dart';
@@ -18,24 +20,50 @@ import 'test_helpers.dart';
 
 Widget _scaffold(Widget child) => buildTestApp(Scaffold(body: child));
 
+/// Settings service whose writes stay pending until [finish] completes, so a
+/// test can dispose the section in the middle of a write.
+///
+/// Create it inside the test body: its completers must live in the test's
+/// fake-async zone or the continuations never run.
+class _BlockingSettingsService extends SettingsService {
+  final started = Completer<void>();
+  final finish = Completer<void>();
+
+  Future<void> _blockThenApply(Future<void> Function() apply) async {
+    if (!started.isCompleted) started.complete();
+    await finish.future;
+    await apply();
+  }
+
+  @override
+  Future<void> setSortBy(String value) =>
+      _blockThenApply(() => super.setSortBy(value));
+
+  @override
+  Future<void> setShowTags(bool show) =>
+      _blockThenApply(() => super.setShowTags(show));
+}
+
+/// Settings service whose writes always fail.
+class _FailingSettingsService extends SettingsService {
+  @override
+  Future<void> setSortBy(String value) async => throw StateError('disk full');
+
+  @override
+  Future<void> setShowTags(bool show) async => throw StateError('disk full');
+}
+
 void main() {
   group('SettingsPage', () {
     late NotesController controller;
-    late SettingsService settingsService;
 
     setUp(() {
       controller = NotesController(MockRepository());
-      settingsService = SettingsService();
     });
 
     testWidgets('shows every settings section', (tester) async {
       await tester.pumpWidget(
-        buildTestApp(
-          SettingsPage(
-            controller: controller,
-            settingsService: settingsService,
-          ),
-        ),
+        buildTestApp(SettingsPage(controller: controller)),
       );
 
       expect(find.text('Theme Color'), findsOneWidget);
@@ -75,76 +103,133 @@ void main() {
   });
 
   group('ViewSettingsSection', () {
+    late SettingsService settings;
     late NotesController controller;
-    late SettingsService settingsService;
 
     setUp(() {
-      controller = NotesController(MockRepository());
-      settingsService = SettingsService();
+      settings = SettingsService();
+      controller =
+          NotesController(MockRepository(), settingsRepository: settings);
     });
 
     testWidgets('toggling show tags updates controller and service',
         (tester) async {
       await tester.pumpWidget(
-        _scaffold(
-          ViewSettingsSection(
-            controller: controller,
-            settingsService: settingsService,
-          ),
-        ),
+        _scaffold(ViewSettingsSection(controller: controller)),
       );
 
       await tester.tap(find.text('Show Tags'));
       await tester.pumpAndSettle();
 
       expect(controller.showTags, isFalse);
-      expect(settingsService.getShowTags(), isFalse);
+      expect(settings.getShowTags(), isFalse);
     });
 
     testWidgets('toggling note previews persists the preference',
         (tester) async {
       await tester.pumpWidget(
-        _scaffold(
-          ViewSettingsSection(
-            controller: controller,
-            settingsService: settingsService,
-          ),
-        ),
+        _scaffold(ViewSettingsSection(controller: controller)),
       );
 
       await tester.tap(find.text('Show Note Previews'));
       await tester.pumpAndSettle();
 
       expect(controller.showContent, isFalse);
-      expect(settingsService.getShowContent(), isFalse);
+      expect(settings.getShowContent(), isFalse);
     });
   });
 
   group('SortSettingsSection', () {
+    late SettingsService settings;
     late NotesController controller;
-    late SettingsService settingsService;
 
     setUp(() {
-      controller = NotesController(MockRepository());
-      settingsService = SettingsService();
+      settings = SettingsService();
+      controller =
+          NotesController(MockRepository(), settingsRepository: settings);
     });
 
     testWidgets('selecting a sort order updates controller and service',
         (tester) async {
       await tester.pumpWidget(
-        _scaffold(
-          SortSettingsSection(
-            controller: controller,
-            settingsService: settingsService,
-          ),
-        ),
+        _scaffold(SortSettingsSection(controller: controller)),
       );
 
       await tester.tap(find.text('Title (A-Z)'));
       await tester.pumpAndSettle();
 
       expect(controller.sortBy, SortBy.titleAsc);
-      expect(settingsService.getSortBy(), 'titleAsc');
+      expect(settings.getSortBy(), 'titleAsc');
+    });
+  });
+
+  group('Save failures', () {
+    testWidgets('dismissing during a delayed switch write does not throw',
+        (tester) async {
+      final settings = _BlockingSettingsService();
+      final controller =
+          NotesController(MemoryRepo(), settingsRepository: settings);
+      await controller.load();
+      await tester.pumpWidget(
+        buildTestApp(
+            Scaffold(body: ViewSettingsSection(controller: controller))),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Tags'));
+      await tester.pump();
+      await settings.started.future;
+
+      await tester.pumpWidget(buildTestApp(const SizedBox.shrink()));
+      await tester.pump();
+
+      settings.finish.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('dismissing during a delayed sort write does not throw',
+        (tester) async {
+      final settings = _BlockingSettingsService();
+      final controller =
+          NotesController(MemoryRepo(), settingsRepository: settings);
+      await controller.load();
+      await tester.pumpWidget(
+        buildTestApp(
+            Scaffold(body: SortSettingsSection(controller: controller))),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Title (A-Z)'));
+      await tester.pump();
+      await settings.started.future;
+
+      await tester.pumpWidget(buildTestApp(const SizedBox.shrink()));
+      await tester.pump();
+
+      settings.finish.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a failed write reports the save error', (tester) async {
+      final controller = NotesController(
+        MemoryRepo(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+      await tester.pumpWidget(
+        buildTestApp(
+            Scaffold(body: ViewSettingsSection(controller: controller))),
+      );
+
+      await tester.tap(find.text('Show Tags'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Could not save your changes. Please try again.'),
+          findsOneWidget);
     });
   });
 

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/settings/about_settings_section.dart';
 import 'package:fox/widgets/settings/appearance_settings_section.dart';
 import 'package:fox/widgets/settings/language_settings_section.dart';
@@ -13,12 +12,10 @@ import 'package:fox/widgets/settings/view_settings_section.dart';
 class SettingsPage extends StatefulWidget {
   const SettingsPage({
     required this.controller,
-    required this.settingsService,
     super.key,
   });
 
   final NotesController controller;
-  final SettingsService settingsService;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -40,14 +37,8 @@ class _SettingsPageState extends State<SettingsPage> {
           AppearanceSettingsSection(
             accentColorOptions: accentColorOptions,
           ),
-          ViewSettingsSection(
-            controller: widget.controller,
-            settingsService: widget.settingsService,
-          ),
-          SortSettingsSection(
-            controller: widget.controller,
-            settingsService: widget.settingsService,
-          ),
+          ViewSettingsSection(controller: widget.controller),
+          SortSettingsSection(controller: widget.controller),
           LanguageSettingsSection(
             onLocaleChanged: () => setState(() {}),
           ),

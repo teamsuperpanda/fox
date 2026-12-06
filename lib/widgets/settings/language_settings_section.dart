@@ -103,9 +103,11 @@ class LanguageSettingsSection extends StatelessWidget {
     );
     if (selected == LanguagePickerDialog.sentinelSystemDefault) {
       await localeProvider.setLocale(null);
+      if (!context.mounted) return;
       onLocaleChanged();
     } else if (selected != null) {
       await localeProvider.setLocale(selected);
+      if (!context.mounted) return;
       onLocaleChanged();
     }
   }
