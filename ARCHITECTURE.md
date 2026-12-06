@@ -25,7 +25,8 @@ fox/
 │   │   ├── theme_provider.dart
 │   │   └── locale_provider.dart
 │   ├── services/            # Business logic layer
-│   │   ├── notes_controller.dart   # Central business logic + sort/filter/search
+│   │   ├── notes_controller.dart   # Controller state, composes NotesQuery for filter and sort
+│   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
