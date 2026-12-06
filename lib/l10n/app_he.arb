@@ -23,6 +23,15 @@
   "deleteNote": "למחוק פתק?",
   "deleteNoteMessage": "האם אתה בטוח שברצונך למחוק פתק זה?",
   "noteDeleted": "הפתק נמחק",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "בטל",
   "noteTitle": "כותרת הפתק...",
   "back": "חזרה",
@@ -43,6 +52,7 @@
   "errorSavingNote": "שגיאה בשמירה: {error}",
   "errorDeletingNote": "שגיאה במחיקה: {error}",
   "sortBy": "מיין לפי",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "תאריך (החדש ביותר)",
   "dateOldestFirst": "תאריך (הישן ביותר)",
   "titleAZ": "כותרת (א-ת)",
@@ -56,8 +66,76 @@
   "language": "שפה",
   "accentColor": "צבע הדגשה",
   "systemDefault": "ברירת מחדל של המערכת",
-  "startupError": "אירעה שגיאה בהפעלת Fox.\n\nנסה לנקות את נתוני האפליקציה או להתקין מחדש.\n\nשגיאה: {error}",  "note": "פתק",
+  "note": "פתק",
   "emptyNoteDiscarded": "פתק ריק נמחק",
-
-  "nativeName": "עברית"
+  "saveFailed": "לא ניתן לשמור את השינויים שלך. נסה שוב.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "אירעה שגיאה בהפעלת Fox.\n\nנסה לנקות את נתוני האפליקציה או להתקין מחדש.\n\nשגיאה: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

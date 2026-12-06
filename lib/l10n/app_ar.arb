@@ -23,6 +23,15 @@
   "deleteNote": "حذف الملاحظة؟",
   "deleteNoteMessage": "هل أنت متأكد من حذف هذه الملاحظة؟",
   "noteDeleted": "تم حذف الملاحظة",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "تراجع",
   "noteTitle": "عنوان الملاحظة...",
   "back": "رجوع",
@@ -43,6 +52,7 @@
   "errorSavingNote": "خطأ في الحفظ: {error}",
   "errorDeletingNote": "خطأ في الحذف: {error}",
   "sortBy": "ترتيب حسب",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "التاريخ (الأحدث أولاً)",
   "dateOldestFirst": "التاريخ (الأقدم أولاً)",
   "titleAZ": "العنوان (أ-ي)",
@@ -56,8 +66,76 @@
   "language": "اللغة",
   "accentColor": "لون التمييز",
   "systemDefault": "الافتراضي للنظام",
-  "startupError": "حدث خطأ أثناء بدء تشغيل Fox.\n\nحاول مسح بيانات التطبيق أو إعادة تثبيته.\n\nخطأ: {error}",  "note": "ملاحظة",
+  "note": "ملاحظة",
   "emptyNoteDiscarded": "تم تجاهل الملاحظة الفارغة",
-
-  "nativeName": "العربية"
+  "saveFailed": "تعذر حفظ تغييراتك. يرجى المحاولة مرة أخرى.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "حدث خطأ أثناء بدء تشغيل Fox.\n\nحاول مسح بيانات التطبيق أو إعادة تثبيته.\n\nخطأ: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
