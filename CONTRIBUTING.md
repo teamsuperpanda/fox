@@ -155,8 +155,8 @@ workflow in the repository.
 
 ## Branches, commits and pull requests
 
-- Branch from `v3`, the current development branch, and open pull requests
-  against `v3`.
+- Branch from `main`, the current development branch, and open pull requests
+  against `main`.
 - One logical change per pull request. Keep unrelated refactors out.
 - Commit messages follow conventional commits: `feat:`, `fix:`, `docs:`,
   `chore:`, `test:`, `refactor:`, with an optional scope, for example
@@ -169,7 +169,7 @@ workflow in the repository.
   translators.
 
 CI must be green before review. A maintainer merges; do not merge your own pull
-request or push to `v3` directly.
+request or push to `main` directly.
 
 ## Security
 

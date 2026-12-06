@@ -10,5 +10,5 @@ contact_links:
     url: https://github.com/teamsuperpanda/fox/security/advisories/new
     about: Report privately. Do not open a public issue for a vulnerability.
   - name: Contributing guide
-    url: https://github.com/teamsuperpanda/fox/blob/v3/CONTRIBUTING.md
+    url: https://github.com/teamsuperpanda/fox/blob/main/CONTRIBUTING.md
     about: Setup, checks, branch and commit rules.

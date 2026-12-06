@@ -14,7 +14,7 @@ Closes #
 
 ## Checklist
 
-- [ ] I read [CONTRIBUTING.md](../CONTRIBUTING.md) and the change follows the layer rules in [ARCHITECTURE.md](../ARCHITECTURE.md).
+- [ ] I read [CONTRIBUTING.md](https://github.com/teamsuperpanda/fox/blob/main/CONTRIBUTING.md) and the change follows the layer rules in [ARCHITECTURE.md](https://github.com/teamsuperpanda/fox/blob/main/ARCHITECTURE.md).
 - [ ] `dart format --output=none --set-exit-if-changed lib/ test/` passes.
 - [ ] `flutter analyze` reports no issues.
 - [ ] `flutter test --exclude-tags golden` passes.
