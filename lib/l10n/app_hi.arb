@@ -23,6 +23,15 @@
   "deleteNote": "नोट हटाएं?",
   "deleteNoteMessage": "क्या आप वाकई इस नोट को हटाना चाहते हैं?",
   "noteDeleted": "नोट हटाया गया",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "पूर्ववत करें",
   "noteTitle": "नोट शीर्षक...",
   "back": "वापस",
@@ -56,8 +65,79 @@
   "language": "भाषा",
   "accentColor": "एक्सेंट रंग",
   "systemDefault": "सिस्टम डिफ़ॉल्ट",
-  "startupError": "Fox शुरू करते समय कुछ गलत हो गया।\n\nऐप डेटा साफ़ करने या पुनः इंस्टॉल करने का प्रयास करें।\n\nत्रुटि: {error}",  "note": "नोट",
+  "note": "नोट",
   "emptyNoteDiscarded": "खाली नोट हटा दिया गया",
-
-  "nativeName": "हिन्दी"
+  "saveFailed": "आपके परिवर्तन सहेजे नहीं जा सके। कृपया पुनः प्रयास करें।",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "Fox शुरू करते समय कुछ गलत हो गया।\n\nऐप डेटा साफ़ करने या पुनः इंस्टॉल करने का प्रयास करें।\n\nत्रुटि: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}"
 }

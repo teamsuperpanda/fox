@@ -7,14 +7,14 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/data_export.dart';
 import 'package:fox/services/storage_service.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
 
 void main() {
   group('DataExport', () {
     setUp(() async {
-      await hiveTestSetup('./test/hive_data_export_test');
+      await hiveTestSetup();
       StorageService.registerAdapters();
       await Hive.openBox<Note>(BoxNames.notes);
       await Hive.openBox<Folder>(BoxNames.folders);

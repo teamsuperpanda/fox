@@ -88,7 +88,24 @@ class AppLocalizationsMs extends AppLocalizations {
   String get noteDeleted => 'Nota dipadam';
 
   @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
+  String errorDeletingFolder(String error) {
+    return 'Error deleting folder: $error';
+  }
+
+  @override
   String get undo => 'Buat asal';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => 'Tajuk nota...';
@@ -139,7 +156,36 @@ class AppLocalizationsMs extends AppLocalizations {
   String get noteCannotBeEmpty => 'Nota tidak boleh kosong';
 
   @override
+  String get brokenNoteTitle => 'This note could not be opened';
+
+  @override
+  String get brokenNoteMessage =>
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+
+  @override
+  String get copyRawContent => 'Copy raw content';
+
+  @override
+  String get rawContentCopied => 'Raw content copied';
+
+  @override
+  String get repairNotes => 'Repair notes';
+
+  @override
+  String get repairNotesMessage =>
+      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+
+  @override
+  String get noBrokenNotes => 'No notes need repair';
+
+  @override
   String get savingTitleOnly => 'Menyimpan nota dengan tajuk sahaja';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String errorSavingNote(String error) {
@@ -194,15 +240,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String get systemDefault => 'Lalai sistem';
 
   @override
-  String startupError(String error) {
-    return 'Ralat berlaku semasa memulakan Fox.\n\nSila cuba kosongkan data apl atau pasang semula.\n\nRalat: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Nota kosong dibuang';
-
-  @override
-  String get nativeName => 'Bahasa Melayu';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
@@ -211,12 +249,53 @@ class AppLocalizationsMs extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
   }
 
   @override
-  String get retry => 'Retry';
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get saveFailed =>
+      'Perubahan anda tidak dapat disimpan. Sila cuba lagi.';
+
+  @override
+  String startupError(String error) {
+    return 'Ralat berlaku semasa memulakan Fox.\n\nSila cuba kosongkan data apl atau pasang semula.\n\nRalat: $error';
+  }
 
   @override
   String get copyBackup => 'Copy backup to clipboard';

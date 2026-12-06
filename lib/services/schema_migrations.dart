@@ -1,7 +1,7 @@
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 /// Version of the on-disk schema. Bump it for every model or adapter change.
 ///
@@ -30,7 +30,10 @@ class SchemaBoxes {
 
   final Box<Note> notes;
   final Box<Folder> folders;
-  final Box<Settings> settings;
+
+  /// Null when the settings box could not be opened. Settings are not user
+  /// data, so a migration must tolerate their absence.
+  final Box<Settings>? settings;
 }
 
 /// One ordered migration step. Step `n` upgrades schema `n` to `n + 1`.

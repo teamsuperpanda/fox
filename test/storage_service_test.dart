@@ -3,14 +3,14 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/schema_migrations.dart';
 import 'package:fox/services/storage_service.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
 
 void main() {
   group('StorageService', () {
     setUp(() async {
-      await hiveTestSetup('./test/hive_storage_test');
+      await hiveTestSetup();
     });
 
     tearDown(() async {

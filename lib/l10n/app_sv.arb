@@ -23,6 +23,15 @@
   "deleteNote": "Ta bort anteckning?",
   "deleteNoteMessage": "Är du säker på att du vill ta bort denna anteckning?",
   "noteDeleted": "Anteckning borttagen",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Ångra",
   "noteTitle": "Anteckningstitel...",
   "back": "Tillbaka",
@@ -56,8 +65,79 @@
   "language": "Språk",
   "accentColor": "Accentfärg",
   "systemDefault": "Systemstandard",
-  "startupError": "Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: {error}",  "note": "Anteckning",
+  "note": "Anteckning",
   "emptyNoteDiscarded": "Tom anteckning kasserad",
-
-  "nativeName": "Svenska"
+  "saveFailed": "Dina ändringar kunde inte sparas. Försök igen.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}"
 }

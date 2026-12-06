@@ -7,14 +7,14 @@
 // - Bump currentSchemaVersion when a field is added or changed.
 import 'package:fox/models/adapter_utils.dart';
 import 'package:fox/models/folder.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 class FolderAdapter extends TypeAdapter<Folder> {
   @override
   final int typeId = 4;
 
   /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 3;
+  static const int fieldCount = 4;
 
   @override
   Folder read(BinaryReader reader) {
@@ -24,22 +24,26 @@ class FolderAdapter extends TypeAdapter<Folder> {
       final field = reader.readByte();
       fields[field] = reader.read();
     }
+    final parentId = readString(fields[3]);
     return Folder(
       id: readString(fields[0]) ?? '',
       name: readString(fields[1]) ?? '',
       createdAt: readDate(fields[2]) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      parentId: parentId,
     );
   }
 
   @override
   void write(BinaryWriter writer, Folder obj) {
-    writer.writeByte(fieldCount);
+    writer.writeByte(fieldCount); // Number of fields
     writer.writeByte(0);
     writer.write(obj.id);
     writer.writeByte(1);
     writer.write(obj.name);
     writer.writeByte(2);
     writer.write(obj.createdAt.millisecondsSinceEpoch);
+    writer.writeByte(3);
+    writer.write(obj.parentId);
   }
 
   @override

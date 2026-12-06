@@ -8,7 +8,7 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/schema_migrations.dart';
 import 'package:fox/services/storage_service.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 Future<Directory> _copyFixture() async {
   final dir = await Directory.systemTemp.createTemp('fox_schema_v1');

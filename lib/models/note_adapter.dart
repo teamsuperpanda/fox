@@ -7,7 +7,7 @@
 // - Bump currentSchemaVersion when a field is added or changed.
 import 'package:fox/models/adapter_utils.dart';
 import 'package:fox/models/note.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 class NoteAdapter extends TypeAdapter<Note> {
   @override

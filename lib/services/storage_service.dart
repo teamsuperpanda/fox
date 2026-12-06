@@ -7,20 +7,33 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/models/settings_adapter.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/schema_migrations.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 
 class StorageService {
   static bool _inited = false;
+
+  /// Whether [init] has completed successfully.
+  static bool get isInitialised => _inited;
 
   /// Initialize Hive, register adapters, open the boxes and run migrations.
   ///
   /// Throws [SchemaMigrationException] when the boxes cannot be brought up to
   /// [currentSchemaVersion]; the caller shows the recovery screen in that case.
-  static Future<void> init() async {
+  /// A failure anywhere leaves the service uninitialised so [init] can be
+  /// retried without restarting the process.
+  ///
+  /// [initFlutter] exists so tests can point Hive at a temporary directory
+  /// without the path_provider platform plugin.
+  static Future<void> init({Future<void> Function()? initFlutter}) async {
     if (_inited) return;
-    await Hive.initFlutter();
-    await openBoxes();
-    _inited = true;
+    try {
+      await (initFlutter ?? Hive.initFlutter)();
+      await openBoxes();
+      _inited = true;
+    } catch (e) {
+      _inited = false;
+      rethrow;
+    }
   }
 
   /// Registers the adapters and opens every box, running ordered migrations.
@@ -37,7 +50,17 @@ class StorageService {
     final schemaBox = await Hive.openBox<int>(BoxNames.schema);
     final notesBox = await Hive.openBox<Note>(BoxNames.notes);
     final foldersBox = await Hive.openBox<Folder>(BoxNames.folders);
-    final settingsBox = await Hive.openBox<Settings>(BoxNames.settings);
+
+    // Settings are not user data: a broken settings box must not stop the
+    // app from opening. SettingsService falls back to defaults when the box
+    // is unavailable.
+    Box<Settings>? settingsBox;
+    try {
+      settingsBox = await Hive.openBox<Settings>(BoxNames.settings);
+    } catch (e) {
+      debugPrint(
+          'StorageService: settings box unavailable, using defaults: $e');
+    }
 
     final storedVersion =
         schemaBox.get(schemaVersionKey) ?? legacySchemaVersion;
@@ -66,9 +89,9 @@ class StorageService {
     }
   }
 
-  /// Closes Hive so a failed startup can be retried from a clean slate.
-  static Future<void> reset() async {
+  /// Allows a retry after a failed [init] or a fresh start in tests.
+  @visibleForTesting
+  static void reset() {
     _inited = false;
-    await Hive.close();
   }
 }
