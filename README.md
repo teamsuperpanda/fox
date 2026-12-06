@@ -18,6 +18,10 @@
 
 Fox is a notes app with rich text, folders, search, dark mode and 31 languages. Your notes live on your device and the release build requests no internet permission, so there is nothing to sign in to and nothing to sync. The source is on [GitHub](https://github.com/teamsuperpanda/fox) under the [PolyForm Noncommercial 1.0.0 licence](LICENSE).
 
+<p align="center">
+  <a href="https://codecov.io/gh/teamsuperpanda/fox"><img src="https://codecov.io/gh/teamsuperpanda/fox/branch/main/graph/badge.svg" alt="App-only coverage"></a>
+</p>
+
 Built by [Team Super Panda](https://www.teamsuperpanda.com).
 
 > **v3.0 is in development on `main`.** New work and fixes target `main`; the next release is 3.0.0.
@@ -50,7 +54,10 @@ Fox is a Flutter app with a deliberately simple stack:
 | Editor | Flutter Quill |
 | Fonts | Inter (bundled, no network calls) |
 
-No backend. No sync. No analytics. No app data leaves your device.
+No backend. No sync. No analytics. No app data leaves your device, and device
+backups (Android Auto Backup and iCloud/iTunes) exclude the app database.
+
+See [SECURITY.md](SECURITY.md) for how that is enforced on each platform.
 
 ---
 

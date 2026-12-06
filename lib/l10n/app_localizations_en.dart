@@ -99,6 +99,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get undo => 'Undo';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Note Title...';
 
   @override
@@ -231,26 +240,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get systemDefault => 'System Default';
 
   @override
-  String startupError(String error) {
-    return 'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Empty note discarded';
-
-  @override
-  String get nativeName => 'English';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,8 +289,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Could not save your changes. Please try again.';
 
   @override
-  String get saveFailed => 'Could not save your changes. Please try again.';
+  String startupError(String error) {
+    return 'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: $error';
+  }
 }

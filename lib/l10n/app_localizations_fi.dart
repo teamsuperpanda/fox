@@ -101,6 +101,15 @@ class AppLocalizationsFi extends AppLocalizations {
   String get undo => 'Kumoa';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Muistiinpanon otsikko...';
 
   @override
@@ -233,26 +242,13 @@ class AppLocalizationsFi extends AppLocalizations {
   String get systemDefault => 'Järjestelmän oletus';
 
   @override
-  String startupError(String error) {
-    return 'Fox-sovelluksen käynnistämisessä tapahtui virhe.\n\nYritä tyhjentää sovellustiedot tai asenna uudelleen.\n\nVirhe: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Tyhjä muistiinpano hylätty';
-
-  @override
-  String get nativeName => 'Suomi';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -295,8 +291,10 @@ class AppLocalizationsFi extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Muutoksiasi ei voitu tallentaa. Yritä uudelleen.';
 
   @override
-  String get saveFailed => 'Muutoksiasi ei voitu tallentaa. Yritä uudelleen.';
+  String startupError(String error) {
+    return 'Fox-sovelluksen käynnistämisessä tapahtui virhe.\n\nYritä tyhjentää sovellustiedot tai asenna uudelleen.\n\nVirhe: $error';
+  }
 }

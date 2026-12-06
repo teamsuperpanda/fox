@@ -100,6 +100,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get undo => 'Hoàn tác';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Tiêu đề ghi chú...';
 
   @override
@@ -232,26 +241,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get systemDefault => 'Mặc định hệ thống';
 
   @override
-  String startupError(String error) {
-    return 'Đã xảy ra lỗi khi khởi động Fox.\n\nHãy thử xóa dữ liệu ứng dụng hoặc cài đặt lại.\n\nLỗi: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Ghi chú trống đã bị hủy';
-
-  @override
-  String get nativeName => 'Tiếng Việt';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -294,8 +290,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Không thể lưu thay đổi của bạn. Vui lòng thử lại.';
 
   @override
-  String get saveFailed => 'Không thể lưu thay đổi của bạn. Vui lòng thử lại.';
+  String startupError(String error) {
+    return 'Đã xảy ra lỗi khi khởi động Fox.\n\nHãy thử xóa dữ liệu ứng dụng hoặc cài đặt lại.\n\nLỗi: $error';
+  }
 }

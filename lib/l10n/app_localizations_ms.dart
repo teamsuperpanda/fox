@@ -99,6 +99,15 @@ class AppLocalizationsMs extends AppLocalizations {
   String get undo => 'Buat asal';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Tajuk nota...';
 
   @override
@@ -231,26 +240,13 @@ class AppLocalizationsMs extends AppLocalizations {
   String get systemDefault => 'Lalai sistem';
 
   @override
-  String startupError(String error) {
-    return 'Ralat berlaku semasa memulakan Fox.\n\nSila cuba kosongkan data apl atau pasang semula.\n\nRalat: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Nota kosong dibuang';
-
-  @override
-  String get nativeName => 'Bahasa Melayu';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,9 +289,11 @@ class AppLocalizationsMs extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
-
-  @override
   String get saveFailed =>
       'Perubahan anda tidak dapat disimpan. Sila cuba lagi.';
+
+  @override
+  String startupError(String error) {
+    return 'Ralat berlaku semasa memulakan Fox.\n\nSila cuba kosongkan data apl atau pasang semula.\n\nRalat: $error';
+  }
 }
