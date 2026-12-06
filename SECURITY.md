@@ -73,12 +73,15 @@ What Fox does:
 - Sends no analytics, telemetry or crash reports
 - Makes no network requests at runtime
 - Keeps optional language and theme preferences on device
+- Excludes the Hive database from device backups: iOS sets
+  `NSURLIsExcludedFromBackupKey` on Documents and Application Support before Hive
+  opens any box, and Android sets `android:allowBackup="false"`
 
 What Fox does **not** do:
 
 - Encrypt data at rest. Notes are stored as plain Hive files. Anyone who can read
-  the app's data directory (a rooted or jailbroken device, an iOS device backup,
-  or malware with the right permissions) can read the notes.
+  the app's data directory (a rooted or jailbroken device, or malware with the
+  right permissions) can read the notes.
 - Protect against a compromised OS, a malicious keyboard, or screen capture
 - Hide metadata such as note counts and timestamps from someone with file access
 - Provide a sync or account layer, so there is no server-side data to breach

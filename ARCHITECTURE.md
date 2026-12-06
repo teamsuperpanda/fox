@@ -184,6 +184,9 @@ None. There are no network requests, no analytics and no telemetry at runtime.
 ## 8. Security Considerations
 
 - **Data at rest:** Stored locally in Hive boxes via path_provider. No encryption.
+- **Backups:** the iOS app excludes its Documents and Application Support
+  directories from device backups (`NSURLIsExcludedFromBackupKey`), and Android
+  sets `android:allowBackup="false"`. See `SECURITY.md`.
 - **Network:** No network requests, no telemetry, no analytics. The Android
   release manifest requests no `INTERNET` permission; the debug and profile
   manifests add it for the Flutter tool.
