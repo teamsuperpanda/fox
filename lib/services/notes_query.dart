@@ -41,13 +41,12 @@ class NotesQuery {
     }
 
     final query = SearchQuery(searchTerm);
-    Map<String, int>? relevance;
+    final relevance = <String, int>{};
     if (!query.isEmpty) {
-      relevance = <String, int>{};
       copy.retainWhere((note) {
         final score = scoreNote(note, query);
         if (score == null) return false;
-        relevance![note.id] = score;
+        relevance[note.id] = score;
         return true;
       });
     }
@@ -60,14 +59,12 @@ class NotesQuery {
     Note a,
     Note b,
     SortBy sortBy,
-    Map<String, int>? relevance,
+    Map<String, int> relevance,
   ) {
     if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
 
-    if (relevance != null) {
-      final byScore = relevance[b.id]!.compareTo(relevance[a.id]!);
-      if (byScore != 0) return byScore;
-    }
+    final byScore = (relevance[b.id] ?? 0).compareTo(relevance[a.id] ?? 0);
+    if (byScore != 0) return byScore;
 
     switch (sortBy) {
       case SortBy.titleAsc:
