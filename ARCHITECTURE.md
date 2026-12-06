@@ -40,7 +40,7 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
-│       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
+│       └── settings/               # Settings screen sections, one per task
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
 │   ├── test_helpers.dart           # MemoryRepo, MockRepository
