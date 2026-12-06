@@ -12,7 +12,7 @@ void main() {
     late NotesController controller;
 
     setUp(() async {
-      await hiveTestSetup('./test/hive_folder_filter_test');
+      await hiveTestSetup();
       repo = MemoryRepo();
       settings = SettingsService();
       controller = NotesController(repo, settingsRepository: settings);

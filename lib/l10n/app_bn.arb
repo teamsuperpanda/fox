@@ -23,6 +23,15 @@
   "deleteNote": "নোট মুছবেন?",
   "deleteNoteMessage": "আপনি কি নিশ্চিত যে এই নোটটি মুছতে চান?",
   "noteDeleted": "নোট মুছে ফেলা হয়েছে",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "পূর্বাবস্থায় ফেরান",
   "noteTitle": "নোটের শিরোনাম...",
   "back": "পেছনে",
@@ -43,6 +52,7 @@
   "errorSavingNote": "সংরক্ষণে ত্রুটি: {error}",
   "errorDeletingNote": "মুছতে ত্রুটি: {error}",
   "sortBy": "সাজানোর ক্রম",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "তারিখ (নতুন আগে)",
   "dateOldestFirst": "তারিখ (পুরানো আগে)",
   "titleAZ": "শিরোনাম (অ-য)",
@@ -56,8 +66,76 @@
   "language": "ভাষা",
   "accentColor": "অ্যাকসেন্ট রঙ",
   "systemDefault": "সিস্টেম ডিফল্ট",
-  "startupError": "Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: {error}",  "note": "নোট",
+  "note": "নোট",
   "emptyNoteDiscarded": "খালি নোট বাতিল করা হয়েছে",
-
-  "nativeName": "বাংলা"
+  "saveFailed": "আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
