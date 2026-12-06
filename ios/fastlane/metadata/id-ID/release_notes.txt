@@ -1,4 +1,4 @@
-Yang baru di 2.1.1:
+Yang baru di 3.0.0:
 • Pencarian lebih cepat.
 • Memperbaiki crash saat menghapus folder.
 • Peningkatan keandalan startup.
