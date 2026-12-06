@@ -1,0 +1,5 @@
+Novidades na versão 3.0.0:
+• Pesquisa mais rápida.
+• Correção de falha ao excluir pastas.
+• Confiabilidade de inicialização melhorada.
+• Correções de bugs adicionais e melhorias de desempenho.

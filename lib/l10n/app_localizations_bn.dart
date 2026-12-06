@@ -88,7 +88,24 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noteDeleted => 'নোট মুছে ফেলা হয়েছে';
 
   @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
+  String errorDeletingFolder(String error) {
+    return 'Error deleting folder: $error';
+  }
+
+  @override
   String get undo => 'পূর্বাবস্থায় ফেরান';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => 'নোটের শিরোনাম...';
@@ -139,7 +156,36 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noteCannotBeEmpty => 'নোট খালি থাকতে পারে না';
 
   @override
+  String get brokenNoteTitle => 'This note could not be opened';
+
+  @override
+  String get brokenNoteMessage =>
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+
+  @override
+  String get copyRawContent => 'Copy raw content';
+
+  @override
+  String get rawContentCopied => 'Raw content copied';
+
+  @override
+  String get repairNotes => 'Repair notes';
+
+  @override
+  String get repairNotesMessage =>
+      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+
+  @override
+  String get noBrokenNotes => 'No notes need repair';
+
+  @override
   String get savingTitleOnly => 'শুধু শিরোনাম সহ নোট সংরক্ষণ করা হচ্ছে';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String errorSavingNote(String error) {
@@ -194,15 +240,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get systemDefault => 'সিস্টেম ডিফল্ট';
 
   @override
-  String startupError(String error) {
-    return 'Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'খালি নোট বাতিল করা হয়েছে';
-
-  @override
-  String get nativeName => 'বাংলা';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
@@ -211,7 +249,51 @@ class AppLocalizationsBn extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
+  }
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get saveFailed =>
+      'আপনার পরিবর্তনগুলি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String startupError(String error) {
+    return 'Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: $error';
   }
 }

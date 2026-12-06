@@ -11,12 +11,16 @@ class NoteFolderPickerDialog extends StatelessWidget {
     required this.folders,
     required this.selectedFolderId,
     required this.onSelected,
+    this.folderLabel,
     super.key,
   });
 
   final List<Folder> folders;
   final String? selectedFolderId;
   final ValueChanged<String?> onSelected;
+
+  /// Label shown for a folder, so nested folders can show their full path.
+  final String Function(Folder folder)? folderLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -27,43 +31,57 @@ class NoteFolderPickerDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: Icon(
-                Icons.notes,
-                color: selectedFolderId == null
-                    ? Theme.of(context).colorScheme.primary
-                    : null,
-              ),
-              title: Text(l10n.noFolder),
+            _FolderTile(
+              icon: Icons.notes,
+              label: l10n.noFolder,
               selected: selectedFolderId == null,
-              contentPadding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
               onTap: () {
                 onSelected(null);
                 Navigator.of(context).pop();
               },
             ),
-            ...folders.map((folder) {
-              return ListTile(
-                leading: Icon(
-                  Icons.folder,
-                  color: selectedFolderId == folder.id
-                      ? Theme.of(context).colorScheme.primary
-                      : null,
-                ),
-                title: Text(folder.name),
+            for (final folder in folders)
+              _FolderTile(
+                icon: Icons.folder,
+                label: folderLabel?.call(folder) ?? folder.name,
                 selected: selectedFolderId == folder.id,
-                contentPadding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
                 onTap: () {
                   onSelected(folder.id);
                   Navigator.of(context).pop();
                 },
-              );
-            }),
+              ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _FolderTile extends StatelessWidget {
+  const _FolderTile({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(
+        icon,
+        color: selected ? Theme.of(context).colorScheme.primary : null,
+      ),
+      title: Text(label),
+      selected: selected,
+      contentPadding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      onTap: onTap,
     );
   }
 }
