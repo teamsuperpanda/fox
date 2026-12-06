@@ -72,9 +72,18 @@ tool/coverage_gate.sh coverage/lcov.info
 Direct dependencies use caret ranges and `pubspec.lock` is committed. Patch and
 minor updates are grouped and merged after green CI; majors need a manual
 checklist: read the upstream changelog and migration notes, bump and resolve,
-run the full gate, exercise the affected feature, and record the new version.
-The flutter_quill upgrade runbook follows the same steps for every major upgrade,
-and any unfinished upgrade is reverted with its migration.
+run the full gate, exercise the affected feature, and record the new version in
+the table below. The flutter_quill upgrade runbook follows the same steps for
+every major upgrade, and any unfinished upgrade is reverted with its migration.
+
+## Dependency pinning
+
+Packages pinned deliberately, with the reason:
+
+| Package | Pinned version | Reason |
+| --- | --- | --- |
+| `flutter_quill` | ^11.6.0 | Editor and document model churn between majors; upgrades follow the migration runbook. |
+| `dart_code_linter` | ^4.4.5 | CI-gated ratchet against `tool/dcl_baseline.json`, so its finding set must stay stable. |
 
 ## Localization
 
@@ -103,19 +112,18 @@ This app supports 31 locales via ARB files in `lib/l10n/`.
 
 ## Releasing
 
-Releases are tag driven. Release builds need the upload keystore configured in
+Releases are tag driven: a `vMAJOR.MINOR.PATCH` tag matching the `pubspec.yaml`
+version runs `.github/workflows/release.yml`, which publishes to the Play
+internal track and TestFlight. It needs the upload keystore configured in
 android/key.properties (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`)
 or the matching `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
-`KEY_PASSWORD` environment variables; there is no debug-key fallback.
-Re-audit the iOS privacy manifest (`ios/Runner/PrivacyInfo.xcprivacy`) and the
-Play Data safety form on every dependency bump.
-
-## Releasing
-
-Releases are tag driven: a `vMAJOR.MINOR.PATCH` tag matching the `pubspec.yaml`
-version runs the release workflow, `release_notes.json` is the single source of
-store changelog copy, and the workflow needs the keystore and store or service
-account secrets.
+`KEY_PASSWORD` environment variables; there is no debug-key fallback. Gradle
+resolves `storeFile` relative to `android/app/`, so `../upload-keystore.jks`
+means a keystore at android/upload-keystore.jks. `release_notes.json` is the
+single source of store changelog copy. Re-audit the iOS privacy manifest
+(`ios/Runner/PrivacyInfo.xcprivacy`), which declares the required-reason codes
+`C617.1` and `CA92.1` and must keep `ITSAppUsesNonExemptEncryption` false, and
+the Play Data safety form on every dependency bump.
 
 ## Release Screenshots
 
@@ -127,8 +135,10 @@ flutter test tool/store_screenshots_test.dart --update-goldens
 ```
 
 The images are written to `assets/images/screenshots/`, which is gitignored and
-not committed. There is no release screenshot workflow; `ci.yml` is the only
-workflow in the repository.
+not committed. There are two workflows: `.github/workflows/ci.yml` runs
+`flutter analyze` and the test suite on every push and pull request, and
+`.github/workflows/release.yml` builds and publishes a tagged release; neither
+generates release screenshots.
 
 ## Security
 

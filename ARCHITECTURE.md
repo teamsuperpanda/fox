@@ -226,7 +226,7 @@ None. There are no network requests, no analytics and no telemetry at runtime.
 **License:** PolyForm Noncommercial 1.0.0 for the code; the Fox name and brand
 assets are proprietary and not covered by that licence.
 
-**Date of Last Update:** 2026-11-07
+**Date of Last Update:** 2026-12-06
 
 ## 12. Glossary
 
