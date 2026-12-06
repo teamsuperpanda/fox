@@ -9,7 +9,11 @@ import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
-import 'package:fox/widgets/input_counter.dart';
+import 'package:fox/widgets/note_action_bar.dart';
+import 'package:fox/widgets/note_color_picker_dialog.dart';
+import 'package:fox/widgets/note_editor_form.dart';
+import 'package:fox/widgets/note_folder_picker_dialog.dart';
+import 'package:fox/widgets/tags_dialog.dart';
 import 'package:uuid/uuid.dart';
 
 class NoteDetailResult {
@@ -44,8 +48,6 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     with WidgetsBindingObserver {
   static const _snackBarDuration = Duration(seconds: 5);
   static const _autosaveDebounce = Duration(milliseconds: 600);
-  static const _heroTagDelete = 'delete';
-  static const _heroTagSave = 'save';
   static const Uuid _uuid = Uuid();
 
   /// Code blocks get a monospace style that reads in both themes. Only the
@@ -216,7 +218,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   Future<void> _showTagsDialog() async {
     await showDialog<void>(
       context: context,
-      builder: (context) => _TagsDialog(
+      builder: (context) => NoteTagsDialog(
         tags: _tags,
         onChanged: (tags) => setState(() => _tags = tags),
         suggest: (query, exclude) =>
@@ -226,104 +228,24 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   }
 
   Future<void> _showColorPicker() async {
-    await showDialog(
+    await showDialog<void>(
       context: context,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context);
-        return AlertDialog(
-          title: Text(l10n.noteColour),
-          content: Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: noteColorOptions.map((hex) {
-              final isSelected = _color == hex;
-              final displayColor = parseHexColor(hex);
-              return GestureDetector(
-                onTap: () {
-                  setState(() => _color = hex.isEmpty ? null : hex);
-                  Navigator.of(context).pop();
-                },
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: displayColor ??
-                        Theme.of(context).colorScheme.surfaceContainerHighest,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: isSelected
-                          ? Theme.of(context).colorScheme.primary
-                          : Colors.transparent,
-                      width: 3,
-                    ),
-                  ),
-                  child: hex.isEmpty
-                      ? Icon(Icons.block,
-                          size: 20,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant)
-                      : isSelected
-                          ? const Icon(Icons.check,
-                              size: 20, color: Colors.white)
-                          : null,
-                ),
-              );
-            }).toList(),
-          ),
-        );
-      },
+      builder: (context) => NoteColorPickerDialog(
+        selected: _color,
+        onSelected: (color) => setState(() => _color = color),
+      ),
     );
   }
 
   Future<void> _showFolderPicker() async {
-    await showDialog(
+    await showDialog<void>(
       context: context,
-      builder: (context) {
-        final l10n = AppLocalizations.of(context);
-        return AlertDialog(
-          title: Text(l10n.moveToFolder),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ListTile(
-                  leading: Icon(
-                    Icons.notes,
-                    color: _folderId == null
-                        ? Theme.of(context).colorScheme.primary
-                        : null,
-                  ),
-                  title: Text(l10n.noFolder),
-                  selected: _folderId == null,
-                  contentPadding: EdgeInsets.zero,
-                  visualDensity: VisualDensity.compact,
-                  onTap: () {
-                    setState(() => _folderId = null);
-                    Navigator.of(context).pop();
-                  },
-                ),
-                ...widget.controller.folders.map((folder) {
-                  return ListTile(
-                    leading: Icon(
-                      Icons.folder,
-                      color: _folderId == folder.id
-                          ? Theme.of(context).colorScheme.primary
-                          : null,
-                    ),
-                    title: Text(widget.controller.folderPath(folder.id)),
-                    selected: _folderId == folder.id,
-                    contentPadding: EdgeInsets.zero,
-                    visualDensity: VisualDensity.compact,
-                    onTap: () {
-                      setState(() => _folderId = folder.id);
-                      Navigator.of(context).pop();
-                    },
-                  );
-                }),
-              ],
-            ),
-          ),
-        );
-      },
+      builder: (context) => NoteFolderPickerDialog(
+        folders: widget.controller.folders,
+        selectedFolderId: _folderId,
+        folderLabel: (folder) => widget.controller.folderPath(folder.id),
+        onSelected: (folderId) => setState(() => _folderId = folderId),
+      ),
     );
   }
 
@@ -425,6 +347,31 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     }
   }
 
+  Future<void> _confirmDelete() async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final errorColor = Theme.of(context).colorScheme.error;
+    final l10n = AppLocalizations.of(context);
+
+    final confirmed = await showDeleteConfirmDialog(context);
+    if (confirmed != true || !mounted) return;
+    _autosaveTimer?.cancel();
+    await _waitForInFlightWrite();
+    if (!mounted) return;
+    try {
+      await widget.controller.remove(widget.existing!.id);
+      if (!mounted) return;
+      navigator.pop(const NoteDetailResult(changed: true, deleted: true));
+    } catch (e) {
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(l10n.errorDeletingNote(e.toString())),
+          backgroundColor: errorColor,
+        ),
+      );
+    }
+  }
+
   Widget _buildBroken(BuildContext context, AppLocalizations l10n) {
     final raw = widget.existing?.content ?? '';
     return Scaffold(
@@ -504,113 +451,25 @@ class _NoteDetailPageState extends State<NoteDetailPage>
         await _saveAndPop();
       },
       child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: _saving ? null : _saveAndPop,
-            tooltip: l10n.back,
-          ),
-          actions: [
-            if (_savedQuietly)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Tooltip(
-                  message: l10n.saved,
-                  child: const Icon(Icons.check_circle_outline, size: 20),
-                ),
-              ),
-            IconButton(
-              tooltip: l10n.folder,
-              icon: Icon(
-                  _folderId != null ? Icons.folder : Icons.folder_outlined),
-              onPressed: _showFolderPicker,
-            ),
-            IconButton(
-              tooltip: l10n.tags,
-              icon: const Icon(Icons.label_outline),
-              onPressed: _showTagsDialog,
-            ),
-            IconButton(
-              tooltip: l10n.noteColour,
-              icon: _color != null
-                  ? Icon(Icons.circle, color: parseHexColor(_color))
-                  : const Icon(Icons.palette_outlined),
-              onPressed: _showColorPicker,
-            ),
-            IconButton(
-              tooltip: _showToolbar
-                  ? l10n.hideFormattingToolbar
-                  : l10n.showFormattingToolbar,
-              icon: Icon(_showToolbar
-                  ? Icons.text_format
-                  : Icons.text_format_outlined),
-              onPressed: () => setState(() => _showToolbar = !_showToolbar),
-            ),
-            IconButton(
-              tooltip: _pinned ? l10n.unpin : l10n.pin,
-              icon: Icon(_pinned ? Icons.push_pin : Icons.push_pin_outlined),
-              onPressed: () => setState(() => _pinned = !_pinned),
-            ),
-          ],
+        appBar: NoteEditorAppBar(
+          pinned: _pinned,
+          color: _color,
+          folderId: _folderId,
+          showToolbar: _showToolbar,
+          saved: _savedQuietly,
+          onBack: _saving ? null : _saveAndPop,
+          onFolder: _showFolderPicker,
+          onTags: _showTagsDialog,
+          onColor: _showColorPicker,
+          onToggleToolbar: () => setState(() => _showToolbar = !_showToolbar),
+          onTogglePin: () => setState(() => _pinned = !_pinned),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-        floatingActionButton: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: widget.existing != null
-                ? MainAxisAlignment.spaceBetween
-                : MainAxisAlignment.end,
-            children: [
-              if (widget.existing != null)
-                FloatingActionButton(
-                  heroTag: _heroTagDelete,
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                  onPressed: () async {
-                    final navigator = Navigator.of(context);
-                    final messenger = ScaffoldMessenger.maybeOf(context);
-                    final errorColor = Theme.of(context).colorScheme.error;
-                    final l10nLocal = AppLocalizations.of(context);
-
-                    final confirmed = await showDeleteConfirmDialog(context);
-                    if (confirmed != true || !context.mounted) return;
-                    _autosaveTimer?.cancel();
-                    await _waitForInFlightWrite();
-                    try {
-                      await widget.controller.remove(widget.existing!.id);
-                      if (!context.mounted) return;
-                      navigator.pop(
-                          const NoteDetailResult(changed: true, deleted: true));
-                    } catch (e) {
-                      messenger?.showSnackBar(
-                        SnackBar(
-                          content:
-                              Text(l10nLocal.errorDeletingNote(e.toString())),
-                          backgroundColor: errorColor,
-                        ),
-                      );
-                    }
-                  },
-                  child: Icon(
-                    Icons.delete,
-                    color: Theme.of(context).colorScheme.onError,
-                  ),
-                ),
-              FloatingActionButton(
-                heroTag: _heroTagSave,
-                onPressed: _saving ? null : _saveAndPop,
-                child: _saving
-                    ? SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Theme.of(context).colorScheme.onPrimary,
-                        ),
-                      )
-                    : const Icon(Icons.save),
-              ),
-            ],
-          ),
+        floatingActionButton: NoteActionBar(
+          showDelete: widget.existing != null,
+          saving: _saving,
+          onDelete: _confirmDelete,
+          onSave: _saveAndPop,
         ),
         body: AnimatedContainer(
           key: const ValueKey('note-editor-tint'),
@@ -619,224 +478,16 @@ class _NoteDetailPageState extends State<NoteDetailPage>
               : const Duration(milliseconds: 250),
           curve: Curves.easeInOut,
           color: _editorBackground(context),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                child: TextField(
-                  controller: _titleCtrl,
-                  decoration: InputDecoration(
-                    hintText: l10n.noteTitle,
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                  style: Theme.of(context).textTheme.headlineSmall,
-                  autofocus: widget.existing?.title.isEmpty ?? true,
-                  maxLength: AppConstants.maxTitleLength,
-                  maxLengthEnforcement: MaxLengthEnforcement.none,
-                  buildCounter: inputCounter,
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: Column(
-                    children: [
-                      if (_showToolbar)
-                        QuillSimpleToolbar(
-                          controller: _contentCtrl,
-                          config: QuillSimpleToolbarConfig(
-                            color:
-                                Theme.of(context).appBarTheme.backgroundColor,
-                            // Default multi-row layout, so the toolbar wraps
-                            // instead of overflowing on a 320 px screen.
-                            showDividers: false,
-                            showFontFamily: false,
-                            showFontSize: false,
-                            showStrikeThrough: false,
-                            showInlineCode: false,
-                            showColorButton: false,
-                            showBackgroundColorButton: false,
-                            showLeftAlignment: false,
-                            showCenterAlignment: false,
-                            showRightAlignment: false,
-                            showJustifyAlignment: false,
-                            showListCheck: false,
-                            showIndent: false,
-                            showLink: false,
-                            // Headings stay H1-H3 and there is one code
-                            // block style: both are defaults, and the header
-                            // dropdown is restricted below.
-                            buttonOptions: QuillSimpleToolbarButtonOptions(
-                              base: QuillToolbarBaseButtonOptions(
-                                iconTheme: QuillIconTheme(
-                                  iconButtonSelectedData: IconButtonData(
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: Theme.of(context)
-                                          .colorScheme
-                                          .primary
-                                          .withValues(alpha: 0.1),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              // H1-H3 only; the editor deliberately stays a
-                              // narrow set of block styles.
-                              selectHeaderStyleDropdownButton:
-                                  QuillToolbarSelectHeaderStyleDropdownButtonOptions(
-                                attributes: const [
-                                  Attribute.header,
-                                  Attribute.h1,
-                                  Attribute.h2,
-                                  Attribute.h3,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (_showToolbar) const SizedBox(height: 8),
-                      Expanded(
-                        child: QuillEditor.basic(
-                          controller: _contentCtrl,
-                          config: QuillEditorConfig(
-                            placeholder: l10n.startTyping,
-                            autoFocus:
-                                widget.existing?.title.isNotEmpty ?? false,
-                            customStyles: _editorStyles(context),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+          child: NoteEditorForm(
+            titleController: _titleCtrl,
+            contentController: _contentCtrl,
+            showToolbar: _showToolbar,
+            autofocusTitle: widget.existing?.title.isEmpty ?? true,
+            autofocusContent: widget.existing?.title.isNotEmpty ?? false,
+            contentStyles: _editorStyles(context),
           ),
         ),
       ),
-    );
-  }
-}
-
-class _TagsDialog extends StatefulWidget {
-  const _TagsDialog(
-      {required this.tags, required this.onChanged, this.suggest});
-  final List<String> tags;
-  final ValueChanged<List<String>> onChanged;
-  final List<String> Function(String query, List<String> exclude)? suggest;
-
-  @override
-  State<_TagsDialog> createState() => _TagsDialogState();
-}
-
-class _TagsDialogState extends State<_TagsDialog> {
-  final _tagCtrl = TextEditingController();
-  late List<String> _tags = List.of(widget.tags);
-  String _query = '';
-
-  @override
-  void dispose() {
-    _tagCtrl.dispose();
-    super.dispose();
-  }
-
-  List<String> get _suggestions =>
-      widget.suggest?.call(_query, _tags) ?? const [];
-
-  String? _normalizeTag(String raw) {
-    final normalized = raw.trim().toLowerCase();
-    if (normalized.isEmpty || _tags.contains(normalized)) return null;
-    if (normalized.characters.length > AppConstants.maxTagLength) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).tooLong(AppConstants.maxTagLength),
-          ),
-        ),
-      );
-      return null;
-    }
-    return normalized;
-  }
-
-  void _addTag(String? raw) {
-    final tag = _normalizeTag(raw ?? _tagCtrl.text);
-    if (tag == null) return;
-    _tags = [..._tags, tag];
-    widget.onChanged(_tags);
-    _tagCtrl.clear();
-    _query = '';
-    setState(() {});
-  }
-
-  void _removeTag(String tag) {
-    _tags = _tags.where((t) => t != tag).toList();
-    widget.onChanged(_tags);
-    setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final suggestions = _suggestions;
-    return AlertDialog(
-      title: Text(l10n.manageTags),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: _tagCtrl,
-              decoration: InputDecoration(
-                hintText: l10n.newTag,
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.add),
-                  onPressed: () => _addTag(null),
-                ),
-              ),
-              onChanged: (value) => setState(() => _query = value),
-              onSubmitted: _addTag,
-              maxLength: AppConstants.maxTagLength,
-              maxLengthEnforcement: MaxLengthEnforcement.none,
-              buildCounter: inputCounter,
-            ),
-            if (suggestions.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Wrap(
-                  spacing: 8,
-                  children: suggestions
-                      .map(
-                        (tag) => ActionChip(
-                          avatar: const Icon(Icons.label_outline, size: 16),
-                          label: Text(tag),
-                          onPressed: () => _addTag(tag),
-                        ),
-                      )
-                      .toList(),
-                ),
-              ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              children: _tags.map((tag) {
-                return Chip(
-                  label: Text(tag),
-                  onDeleted: () => _removeTag(tag),
-                );
-              }).toList(),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.close),
-        ),
-      ],
     );
   }
 }
