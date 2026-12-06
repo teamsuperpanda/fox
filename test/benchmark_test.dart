@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -49,6 +50,7 @@ class _BulkRepo implements NoteAndFolderRepository {
     folders.remove(id);
   }
 
+  @override
   int get unreadableRecords => 0;
 }
 
@@ -138,7 +140,7 @@ void main() {
     controller.setSearchTerm('');
 
     final sort = Stopwatch()..start();
-    controller.setSortBy(SortBy.titleAsc);
+    unawaited(controller.setSortBy(SortBy.titleAsc));
     sort.stop();
     debugPrint('bench sort: ${sort.elapsed.inMilliseconds}ms');
     expect(

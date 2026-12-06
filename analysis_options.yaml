@@ -45,6 +45,9 @@ linter:
     # until the material_ui migration is planned.
     migrate_design_widgets: false
 
+# dart_code_linter is a CI gate, not an analyzer plugin: the legacy analyzer
+# plugin mechanism is deprecated in Dart 3.13 and reports no diagnostics, so
+# tool/dcl_ratchet.dart runs the metrics CLI against tool/dcl_baseline.json.
 dart_code_linter:
   metrics:
     cyclomatic-complexity: 20
