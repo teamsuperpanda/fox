@@ -52,6 +52,7 @@
   "errorSavingNote": "Lỗi khi lưu: {error}",
   "errorDeletingNote": "Lỗi khi xóa: {error}",
   "sortBy": "Sắp xếp theo",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Ngày (mới nhất)",
   "dateOldestFirst": "Ngày (cũ nhất)",
   "titleAZ": "Tiêu đề (A-Z)",

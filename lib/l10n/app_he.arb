@@ -52,6 +52,7 @@
   "errorSavingNote": "שגיאה בשמירה: {error}",
   "errorDeletingNote": "שגיאה במחיקה: {error}",
   "sortBy": "מיין לפי",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "תאריך (החדש ביותר)",
   "dateOldestFirst": "תאריך (הישן ביותר)",
   "titleAZ": "כותרת (א-ת)",

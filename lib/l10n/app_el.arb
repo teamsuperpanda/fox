@@ -52,6 +52,7 @@
   "errorSavingNote": "Σφάλμα κατά την αποθήκευση: {error}",
   "errorDeletingNote": "Σφάλμα κατά τη διαγραφή: {error}",
   "sortBy": "Ταξινόμηση κατά",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Ημερομηνία (νεότερα πρώτα)",
   "dateOldestFirst": "Ημερομηνία (παλαιότερα πρώτα)",
   "titleAZ": "Τίτλος (Α-Ω)",

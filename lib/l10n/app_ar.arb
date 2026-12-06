@@ -52,6 +52,7 @@
   "errorSavingNote": "خطأ في الحفظ: {error}",
   "errorDeletingNote": "خطأ في الحذف: {error}",
   "sortBy": "ترتيب حسب",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "التاريخ (الأحدث أولاً)",
   "dateOldestFirst": "التاريخ (الأقدم أولاً)",
   "titleAZ": "العنوان (أ-ي)",

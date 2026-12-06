@@ -547,7 +547,7 @@ void main() {
       expect(restored, isNotNull);
       expect(restored!.folderId, isNull);
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.map((n) => n.id), [noteId]);
     });
 
@@ -715,7 +715,7 @@ void main() {
       await controller.load();
       await controller.addFolder('Active');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.selectedFolderId, folderId);
 
       await controller.deleteFolder(folderId);
@@ -782,7 +782,7 @@ void main() {
         content: Document(),
         folderId: folderId,
       );
-      failingController.setSelectedFolder(folderId);
+      await failingController.setSelectedFolder(folderId);
 
       await expectLater(
         failingController.deleteFolder(folderId),
@@ -919,11 +919,11 @@ void main() {
           title: 'InFolder', content: Document(), folderId: folderId);
       await controller.addOrUpdate(title: 'NoFolder', content: Document());
 
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'InFolder');
 
-      controller.setSelectedFolder(null);
+      await controller.setSelectedFolder(null);
       expect(controller.notes.length, 2);
     });
 
@@ -936,7 +936,7 @@ void main() {
           title: 'Filed', content: Document(), folderId: folderId);
       await controller.addOrUpdate(title: 'Unfiled', content: Document());
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'Unfiled');
     });
@@ -1017,7 +1017,7 @@ void main() {
     test('folder filter with no matching notes shows empty', () async {
       await controller.load();
       await controller.addOrUpdate(title: 'Note', content: Document());
-      controller.setSelectedFolder('nonexistent');
+      await controller.setSelectedFolder('nonexistent');
       expect(controller.notes, isEmpty);
     });
 

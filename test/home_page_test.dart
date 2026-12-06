@@ -158,7 +158,7 @@ void main() {
       await controller.load();
       await controller.addFolder('Work');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -188,7 +188,7 @@ void main() {
         (tester) async {
       await controller.load();
       await controller.addFolder('Work');
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));

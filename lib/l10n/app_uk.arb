@@ -52,6 +52,7 @@
   "errorSavingNote": "Помилка збереження: {error}",
   "errorDeletingNote": "Помилка видалення: {error}",
   "sortBy": "Сортувати за",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Дата (спочатку нові)",
   "dateOldestFirst": "Дата (спочатку старі)",
   "titleAZ": "Назва (А-Я)",

@@ -32,14 +32,28 @@ class NotesController extends ChangeNotifier {
 
   int _unreadableNotes = 0;
 
+  /// Sort for the current folder filter.
+  SortBy get sortBy => sortByFor(_selectedFolderId);
+
+  /// Sort used when the selected folder has no override.
+  SortBy get globalSortBy =>
+      _parseSort(_settingsRepository.getSortBy()) ?? SortBy.dateDesc;
+
+  /// Sort for [folderId], falling back to the global sort when the folder has
+  /// no override.
+  SortBy sortByFor(String? folderId) {
+    if (folderId == null || folderId == AppConstants.unfiledFolderId) {
+      return globalSortBy;
+    }
+    return _parseSort(_settingsRepository.getFolderSort(folderId)) ??
+        globalSortBy;
+  }
+
+  static SortBy? _parseSort(String? name) =>
+      SortBy.values.where((e) => e.name == name).firstOrNull;
+
   /// Notes and folders skipped because Hive could not decode them.
   int get unreadableNotes => _unreadableNotes;
-
-  SortBy get sortBy {
-    final name = _settingsRepository.getSortBy();
-    return SortBy.values.where((e) => e.name == name).firstOrNull ??
-        SortBy.dateDesc;
-  }
 
   bool get showTags => _settingsRepository.getShowTags();
 
@@ -138,9 +152,24 @@ class NotesController extends ChangeNotifier {
     _unfilteredNotes = await _repo.getAll();
     _folders = await _repo.getAllFolders();
     _unreadableNotes = _repo.unreadableRecords;
+    await _restoreFolderFilter();
     _updateView();
     _loading = false;
     notifyListeners();
+  }
+
+  Future<void> _restoreFolderFilter() async {
+    final stored = _settingsRepository.getSelectedFolderId();
+    if (stored == null) {
+      _selectedFolderId = null;
+      return;
+    }
+    final valid = stored == AppConstants.unfiledFolderId ||
+        _folders.any((f) => f.id == stored);
+    _selectedFolderId = valid ? stored : null;
+    if (!valid) {
+      await _settingsRepository.setSelectedFolderId(null);
+    }
   }
 
   void _updateView() {
@@ -165,11 +194,16 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Persists the sort order. The view updates with the pending value first,
-  /// so a caller that does not await still sees the new order; a failed write
-  /// rolls the view back and rethrows so the caller can surface it.
+  /// Persists the sort order. In a folder it writes that folder's override;
+  /// with no folder filter it changes the global sort. The view updates with
+  /// the pending value first, so a caller that does not await still sees the
+  /// new order; a failed write rolls the view back and rethrows so the caller
+  /// can surface it.
   Future<void> setSortBy(SortBy value) async {
-    final write = _settingsRepository.setSortBy(value.name);
+    final folderId = _selectedFolderId;
+    final write = folderId != null && folderId != AppConstants.unfiledFolderId
+        ? _settingsRepository.setFolderSort(folderId, value.name)
+        : _settingsRepository.setSortBy(value.name);
     _updateView();
     notifyListeners();
     try {
@@ -205,10 +239,11 @@ class NotesController extends ChangeNotifier {
     }
   }
 
-  void setSelectedFolder(String? folderId) {
+  Future<void> setSelectedFolder(String? folderId) async {
     _selectedFolderId = folderId;
     _updateView();
     notifyListeners();
+    await _settingsRepository.setSelectedFolderId(folderId);
   }
 
   void setSelectedTag(String? tag) {
@@ -459,6 +494,14 @@ class NotesController extends ChangeNotifier {
     _lastDeletedFolderIndex = index;
     _lastDeletedFolderNoteIds = [for (final n in members) n.id];
     _lastDeletedFolderChildIds = [for (final c in children) c.id];
+    // The stored filter and this folder's sort override both point at a folder
+    // that no longer exists, so reset them. A stored selection is cleared even
+    // when the in-memory filter points elsewhere.
+    await _settingsRepository.clearFolderSort(id);
+    final storedSelection = _settingsRepository.getSelectedFolderId();
+    if (storedSelection != null && affectedIds.contains(storedSelection)) {
+      await _settingsRepository.setSelectedFolderId(null);
+    }
     if (_selectedFolderId != null && affectedIds.contains(_selectedFolderId)) {
       // Land on the notes that just moved out of the folder.
       _selectedFolderId = AppConstants.unfiledFolderId;

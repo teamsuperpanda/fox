@@ -52,6 +52,7 @@
   "errorSavingNote": "Kaydetme hatası: {error}",
   "errorDeletingNote": "Silme hatası: {error}",
   "sortBy": "Sıralama",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Tarih (en yeni)",
   "dateOldestFirst": "Tarih (en eski)",
   "titleAZ": "Başlık (A-Z)",

@@ -52,6 +52,7 @@
   "errorSavingNote": "Erro ao salvar nota: {error}",
   "errorDeletingNote": "Erro ao excluir nota: {error}",
   "sortBy": "Ordenar por",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Data (mais recente)",
   "dateOldestFirst": "Data (mais antiga)",
   "titleAZ": "Título (A-Z)",

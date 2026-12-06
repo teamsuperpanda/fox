@@ -98,4 +98,31 @@ class SettingsService {
             ? settings.copyWith(clearLocale: true)
             : settings.copyWith(locale: value),
       );
+
+  String? getSelectedFolderId() => settings.selectedFolderId;
+
+  Future<void> setSelectedFolderId(String? value) => save(
+        value == null
+            ? settings.copyWith(clearSelectedFolder: true)
+            : settings.copyWith(selectedFolderId: value),
+      );
+
+  Map<String, String> getFolderSorts() => settings.folderSorts;
+
+  String? getFolderSort(String folderId) => settings.folderSorts[folderId];
+
+  Future<void> setFolderSort(String folderId, String sortBy) => save(
+        settings.copyWith(
+          folderSorts: {...settings.folderSorts, folderId: sortBy},
+        ),
+      );
+
+  Future<void> clearFolderSort(String folderId) => save(
+        settings.copyWith(
+          folderSorts: {
+            for (final entry in settings.folderSorts.entries)
+              if (entry.key != folderId) entry.key: entry.value,
+          },
+        ),
+      );
 }

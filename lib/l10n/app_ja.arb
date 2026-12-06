@@ -52,6 +52,7 @@
   "errorSavingNote": "保存エラー: {error}",
   "errorDeletingNote": "削除エラー: {error}",
   "sortBy": "並べ替え",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "日付（新しい順）",
   "dateOldestFirst": "日付（古い順）",
   "titleAZ": "タイトル (A-Z)",

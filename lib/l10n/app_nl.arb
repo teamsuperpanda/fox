@@ -52,6 +52,7 @@
   "errorSavingNote": "Fout bij opslaan: {error}",
   "errorDeletingNote": "Fout bij verwijderen: {error}",
   "sortBy": "Sorteren op",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Datum (nieuwste eerst)",
   "dateOldestFirst": "Datum (oudste eerst)",
   "titleAZ": "Titel (A-Z)",
