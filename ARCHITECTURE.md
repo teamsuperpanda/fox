@@ -85,7 +85,7 @@ with no sync, no accounts and no cloud dependency.
 
 **Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
-**Technologies:** Flutter, Dart 3.6+, Provider, Hive, Flutter Quill
+**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
@@ -169,6 +169,12 @@ no app code above it.
 **Purpose:** Authoritative store for all app data. Never bypassed.
 
 **Key Boxes:** `notes_db`, `folders_db`, `settings_db`
+
+**Version:** `hive_ce` 2.x / `hive_ce_flutter` 2.x (the maintained fork of
+Hive 2). Migrated from `hive` 2.2.3 / `hive_flutter` 1.1.0 with box names,
+adapter `typeId`s and field indices unchanged, so boxes written by 2.1.1 open
+as-is; `test/hive_ce_migration_test.dart` reads a committed 2.1.1 fixture to
+prove it.
 
 ## 6. External Integrations / APIs
 

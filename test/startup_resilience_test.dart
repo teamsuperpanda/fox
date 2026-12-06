@@ -17,7 +17,7 @@ import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/storage_service.dart';
 import 'package:fox/startup.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
 
