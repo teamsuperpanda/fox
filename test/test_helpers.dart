@@ -1,5 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
@@ -40,8 +44,45 @@ Widget buildTestApp(
   );
 }
 
-Future<void> hiveTestSetup(String dir) async {
-  Hive.init(dir);
+/// Collects every non-empty semantics label in the subtree of [root].
+///
+/// Requires `tester.ensureSemantics()` to have been called.
+List<String> collectSemanticsLabels(WidgetTester tester, Finder root) {
+  final labels = <String>[];
+  void visit(SemanticsNode node) {
+    if (node.label.isNotEmpty) labels.add(node.label);
+    node.visitChildren((SemanticsNode child) {
+      visit(child);
+      return true;
+    });
+  }
+
+  visit(tester.getSemantics(root));
+  return labels;
+}
+
+/// Creates a throwaway directory for a Hive test database.
+///
+/// Fixtures live in the system temp directory, never in the repository, so a
+/// test run can never modify or delete tracked files.
+Directory createHiveTestDir() =>
+    Directory.systemTemp.createTempSync('fox_hive_test_');
+
+/// Closes Hive, deletes its data from disk and removes [dir].
+///
+/// Only the directory this helper created is removed.
+Future<void> deleteHiveTestDir(Directory? dir) async {
+  await Hive.close();
+  await Hive.deleteFromDisk();
+  if (dir != null && dir.existsSync()) {
+    await dir.delete(recursive: true);
+  }
+}
+
+/// Opens the settings box in a fresh temp directory for [hiveTestTeardown].
+Future<void> hiveTestSetup() async {
+  hiveTestDir = createHiveTestDir();
+  Hive.init(hiveTestDir!.path);
   if (!Hive.isAdapterRegistered(2)) {
     Hive.registerAdapter(SettingsAdapter());
   }
@@ -49,9 +90,12 @@ Future<void> hiveTestSetup(String dir) async {
   await Hive.box<Settings>(BoxNames.settings).clear();
 }
 
+/// The temp directory created by the most recent [hiveTestSetup].
+Directory? hiveTestDir;
+
 Future<void> hiveTestTeardown() async {
-  await Hive.close();
-  await Hive.deleteFromDisk();
+  await deleteHiveTestDir(hiveTestDir);
+  hiveTestDir = null;
 }
 
 Note makeNote({
@@ -80,6 +124,9 @@ class MemoryRepo implements NoteAndFolderRepository {
   final List<Note> _data = [];
   final List<Folder> _folders = [];
   bool _inited = false;
+
+  @override
+  int get unreadableRecords => 0;
 
   @override
   Future<void> init() async {
@@ -129,6 +176,9 @@ class MemoryRepo implements NoteAndFolderRepository {
 class MockRepository implements NoteAndFolderRepository {
   final List<Note> notes = [];
   final List<Folder> folders = [];
+
+  @override
+  int get unreadableRecords => 0;
 
   @override
   Future<void> init() async {}

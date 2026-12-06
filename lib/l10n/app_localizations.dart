@@ -104,8 +104,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -113,9 +112,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -141,6 +138,7 @@ abstract class AppLocalizations {
     Locale('nl'),
     Locale('pl'),
     Locale('pt'),
+    Locale('pt', 'BR'),
     Locale('pt', 'PT'),
     Locale('ro'),
     Locale('ru'),
@@ -309,11 +307,41 @@ abstract class AppLocalizations {
   /// **'Note deleted'**
   String get noteDeleted;
 
+  /// No description provided for @folderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder deleted'**
+  String get folderDeleted;
+
+  /// No description provided for @errorDeletingFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting folder: {error}'**
+  String errorDeletingFolder(String error);
+
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
+
+  /// No description provided for @noteMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note moved'**
+  String get noteMoved;
+
+  /// No description provided for @subfolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolder'**
+  String get subfolder;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
 
   /// No description provided for @noteTitle.
   ///
@@ -411,11 +439,65 @@ abstract class AppLocalizations {
   /// **'Note cannot be empty'**
   String get noteCannotBeEmpty;
 
+  /// No description provided for @brokenNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This note could not be opened'**
+  String get brokenNoteTitle;
+
+  /// No description provided for @brokenNoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.'**
+  String get brokenNoteMessage;
+
+  /// No description provided for @copyRawContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy raw content'**
+  String get copyRawContent;
+
+  /// No description provided for @rawContentCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw content copied'**
+  String get rawContentCopied;
+
+  /// No description provided for @repairNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair notes'**
+  String get repairNotes;
+
+  /// No description provided for @repairNotesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'These notes contain content Fox cannot read. Copy the raw data out before deleting them.'**
+  String get repairNotesMessage;
+
+  /// No description provided for @noBrokenNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes need repair'**
+  String get noBrokenNotes;
+
   /// No description provided for @savingTitleOnly.
   ///
   /// In en, this message translates to:
   /// **'Saving note with title only'**
   String get savingTitleOnly;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 
   /// No description provided for @errorSavingNote.
   ///
@@ -513,23 +595,11 @@ abstract class AppLocalizations {
   /// **'System Default'**
   String get systemDefault;
 
-  /// No description provided for @startupError.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
-  String startupError(String error);
-
   /// No description provided for @emptyNoteDiscarded.
   ///
   /// In en, this message translates to:
   /// **'Empty note discarded'**
   String get emptyNoteDiscarded;
-
-  /// No description provided for @nativeName.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get nativeName;
 
   /// No description provided for @folderAlreadyExists.
   ///
@@ -543,11 +613,71 @@ abstract class AppLocalizations {
   /// **'Search languages'**
   String get searchLanguages;
 
-  /// No description provided for @startupFailed.
+  /// No description provided for @tooLong.
   ///
   /// In en, this message translates to:
-  /// **'Startup failed: {error}'**
-  String startupFailed(String error);
+  /// **'Too long: maximum {count} characters'**
+  String tooLong(int count);
+
+  /// No description provided for @renameTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename tag'**
+  String get renameTag;
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @deleteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag?'**
+  String get deleteTag;
+
+  /// No description provided for @deleteTagMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the tag from every note. The notes themselves are kept.'**
+  String get deleteTagMessage;
+
+  /// No description provided for @noTags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet'**
+  String get noTags;
+
+  /// No description provided for @tagNoteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 note} other{{count} notes}}'**
+  String tagNoteCount(int count);
+
+  /// No description provided for @tagRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag renamed to {tag}'**
+  String tagRenamed(String tag);
+
+  /// No description provided for @tagFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag filter'**
+  String get tagFilter;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your changes. Please try again.'**
+  String get saveFailed;
+
+  /// No description provided for @startupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
+  String startupError(String error);
 }
 
 class _AppLocalizationsDelegate
@@ -609,6 +739,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     case 'pt':
       {
         switch (locale.countryCode) {
+          case 'BR':
+            return AppLocalizationsPtBr();
           case 'PT':
             return AppLocalizationsPtPt();
         }
