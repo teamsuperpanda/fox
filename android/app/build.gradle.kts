@@ -108,7 +108,7 @@ tasks.matching {
                 "Release signing is not configured. Add storeFile, storePassword, " +
                     "keyAlias and keyPassword to android/key.properties (gitignored), " +
                     "or set KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD. " +
-                    "See docs/ANDROID_SIGNING.md."
+                    "See CONTRIBUTING.md."
             )
         }
         // A storeFile that does not resolve is as unbuildable as a missing one,
@@ -118,7 +118,7 @@ tasks.matching {
             throw GradleException(
                 "Release keystore not found at ${keystore.absolutePath}. storeFile is " +
                     "resolved relative to android/app/, so ../upload-keystore.jks means " +
-                    "android/upload-keystore.jks. See docs/ANDROID_SIGNING.md."
+                    "android/upload-keystore.jks. See CONTRIBUTING.md."
             )
         }
     }

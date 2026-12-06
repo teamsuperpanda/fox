@@ -59,7 +59,7 @@ fox/
 ├── pubspec.yaml            # Project manifest
 ├── analysis_options.yaml   # very_good_analysis + dart_code_linter
 ├── l10n.yaml               # Localization config
-└── README.md, CONTRIBUTING.md, SECURITY.md, ASSETS-LICENSE.md, ARCHITECTURE.md
+└── README.md, CONTRIBUTING.md, ARCHITECTURE.md
 ```
 
 There is no `web/` directory in the repository. `.gitignore` ignores `web/`
@@ -193,13 +193,13 @@ None. There are no network requests, no analytics and no telemetry at runtime.
 - **Data at rest:** Stored locally in Hive boxes via path_provider. No encryption.
 - **Backups:** the iOS app excludes its Documents and Application Support
   directories from device backups (`NSURLIsExcludedFromBackupKey`), and Android
-  sets `android:allowBackup="false"`. See `SECURITY.md`.
+  sets `android:allowBackup="false"`.
 - **Network:** No network requests, no telemetry, no analytics. The Android
   release manifest requests no `INTERNET` permission; the debug and profile
   manifests add it for the Flutter tool.
 - **iOS privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares the
   required-reason APIs in use (file timestamp, user defaults), no
-  tracking and no collected data. See `docs/PRIVACY.md`.
+  tracking and no collected data.
 
 ## 9. Development and Testing
 
@@ -224,9 +224,9 @@ None. There are no network requests, no analytics and no telemetry at runtime.
 **Repository URL:** https://github.com/teamsuperpanda/fox
 
 **License:** PolyForm Noncommercial 1.0.0 for the code; the Fox name and brand
-assets are proprietary, see `ASSETS-LICENSE.md`.
+assets are proprietary and not covered by that licence.
 
-**Date of Last Update:** 2026-11-07
+**Date of Last Update:** 2026-12-06
 
 ## 12. Glossary
 
