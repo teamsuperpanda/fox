@@ -26,7 +26,19 @@
   "deleteNote": "Delete Note?",
   "deleteNoteMessage": "Are you sure you want to delete this note?",
   "noteDeleted": "Note deleted",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Undo",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "create": "Create",
   "noteTitle": "Note Title...",
   "back": "Back",
   "folder": "Folder",
@@ -43,7 +55,16 @@
   "noFolder": "No Folder",
   "note": "Note",
   "noteCannotBeEmpty": "Note cannot be empty",
+  "brokenNoteTitle": "This note could not be opened",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "copyRawContent": "Copy raw content",
+  "rawContentCopied": "Raw content copied",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "noBrokenNotes": "No notes need repair",
   "savingTitleOnly": "Saving note with title only",
+  "saved": "Saved",
+  "retry": "Retry",
   "errorSavingNote": "Error saving note: {error}",
   "@errorSavingNote": {
     "placeholders": {
@@ -74,6 +95,40 @@
   "language": "Language",
   "accentColor": "Theme Color",
   "systemDefault": "System Default",
+  "emptyNoteDiscarded": "Empty note discarded",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "searchLanguages": "Search languages",
+  "tooLong": "Too long: maximum {count} characters",
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameTag": "Rename tag",
+  "tagName": "Tag name",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noTags": "No tags yet",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRenamed": "Tag renamed to {tag}",
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagFilter": "Tag filter",
+  "saveFailed": "Could not save your changes. Please try again.",
   "startupError": "Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}",
   "@startupError": {
     "placeholders": {
@@ -81,21 +136,5 @@
         "type": "String"
       }
     }
-  },
-  "emptyNoteDiscarded": "Empty note discarded",
-  "nativeName": "English",
-  "folderAlreadyExists": "A folder with this name already exists",
-  "searchLanguages": "Search languages",
-  "startupFailed": "Startup failed: {error}",
-  "@startupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
   }
-
-
-
-
 }
