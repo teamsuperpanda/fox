@@ -5,24 +5,25 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/constants.dart';
-import 'package:fox/services/note_search.dart';
+import 'package:fox/services/notes_query.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:uuid/uuid.dart';
 
-enum SortBy {
-  titleAsc,
-  titleDesc,
-  dateAsc,
-  dateDesc,
-}
+export 'package:fox/services/notes_query.dart' show SortBy;
 
 class NotesController extends ChangeNotifier {
-  NotesController(this._repo, {SettingsService? settingsRepository})
-      : _settingsRepository = settingsRepository ?? SettingsService();
+  NotesController(
+    this._repo, {
+    SettingsService? settingsRepository,
+    NotesQuery? query,
+  })  : _settingsRepository = settingsRepository ?? SettingsService(),
+        _query = query ?? const NotesQuery();
   final NoteAndFolderRepository _repo;
 
   final SettingsService _settingsRepository;
+
+  final NotesQuery _query;
 
   static const Uuid _uuid = Uuid();
 
@@ -147,7 +148,13 @@ class NotesController extends ChangeNotifier {
     // back, so drop the filter once its tag disappears.
     final tag = _selectedTag;
     if (tag != null && !tagCounts.containsKey(tag)) _selectedTag = null;
-    _visibleNotes = _filterAndSort(_unfilteredNotes);
+    _visibleNotes = _query.apply(
+      _unfilteredNotes,
+      folderId: _selectedFolderId,
+      tag: _selectedTag,
+      searchTerm: _searchTerm,
+      sortBy: sortBy,
+    );
   }
 
   void setSearchTerm(String term) {
@@ -618,101 +625,6 @@ class NotesController extends ChangeNotifier {
       throw ArgumentError('$field cannot be longer than $maxLength characters');
     }
   }
-
-  List<Note> _filterAndSort(List<Note> list) {
-    final copy = [...list];
-    final sort = sortBy;
-
-    if (_selectedFolderId != null) {
-      if (_selectedFolderId == AppConstants.unfiledFolderId) {
-        copy.retainWhere((note) => note.folderId == null);
-      } else {
-        copy.retainWhere((note) => note.folderId == _selectedFolderId);
-      }
-    }
-
-    if (_selectedTag != null) {
-      copy.retainWhere((note) => note.tags.contains(_selectedTag));
-    }
-
-    final query = SearchQuery(_searchTerm);
-    Map<String, int>? relevance;
-    if (!query.isEmpty) {
-      relevance = <String, int>{};
-      copy.retainWhere((note) {
-        final score = scoreNote(note, query);
-        if (score == null) return false;
-        relevance![note.id] = score;
-        return true;
-      });
-    }
-
-    copy.sort((a, b) {
-      if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
-
-      if (relevance != null) {
-        final byScore = relevance[b.id]!.compareTo(relevance[a.id]!);
-        if (byScore != 0) return byScore;
-      }
-
-      switch (sort) {
-        case SortBy.titleAsc:
-          return _compareTitles(a, b);
-        case SortBy.titleDesc:
-          return _compareTitles(b, a);
-        case SortBy.dateAsc:
-          return a.updatedAt.compareTo(b.updatedAt);
-        case SortBy.dateDesc:
-          return b.updatedAt.compareTo(a.updatedAt);
-      }
-    });
-    return copy;
-  }
-
-  /// Case-insensitive title ordering. Equal titles fall back to newest first,
-  /// then to id, so the order is deterministic.
-  static int _compareTitles(Note a, Note b) {
-    final byTitle = _titleSortKey(a.title).compareTo(_titleSortKey(b.title));
-    if (byTitle != 0) return byTitle;
-    final byDate = b.updatedAt.compareTo(a.updatedAt);
-    if (byDate != 0) return byDate;
-    return a.id.compareTo(b.id);
-  }
-}
-
-/// Latin letters whose diacritic variants fold onto the plain letter for
-/// sorting, so "Éclair" sorts with "Eclair" instead of after "Zebra".
-const Map<String, String> _diacriticGroups = {
-  'a': 'áàâäãåāăą',
-  'c': 'çćč',
-  'd': 'ď',
-  'e': 'éèêëēėęě',
-  'g': 'ğ',
-  'i': 'íìîïīį',
-  'l': 'ł',
-  'n': 'ñńň',
-  'o': 'óòôöõōőø',
-  'r': 'ř',
-  's': 'śšş',
-  't': 'ť',
-  'u': 'úùûüūůű',
-  'y': 'ýÿ',
-  'z': 'źżž',
-};
-
-final Map<int, String> _diacriticFolds = {
-  for (final group in _diacriticGroups.entries)
-    for (final rune in group.value.runes) rune: group.key,
-};
-
-/// Lower-cases [title] and folds the diacritics above so titles compare
-/// case-insensitively and accented letters sort with their base letter.
-String _titleSortKey(String title) {
-  final buffer = StringBuffer();
-  for (final rune in title.toLowerCase().runes) {
-    buffer.write(_diacriticFolds[rune] ?? String.fromCharCode(rune));
-  }
-  return buffer.toString();
 }
 
 /// Snapshot of the notes touched by the last tag rename, kept so the rename
