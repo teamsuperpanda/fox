@@ -99,6 +99,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get undo => 'Отменить';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Заголовок заметки...';
 
   @override
@@ -231,26 +240,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get systemDefault => 'Системный по умолчанию';
 
   @override
-  String startupError(String error) {
-    return 'Произошла ошибка при запуске Fox.\n\nПопробуйте очистить данные приложения или переустановить его.\n\nОшибка: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Пустая заметка отброшена';
-
-  @override
-  String get nativeName => 'Русский';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -293,8 +289,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Не удалось сохранить изменения. Повторите попытку.';
 
   @override
-  String get saveFailed => 'Не удалось сохранить изменения. Повторите попытку.';
+  String startupError(String error) {
+    return 'Произошла ошибка при запуске Fox.\n\nПопробуйте очистить данные приложения или переустановить его.\n\nОшибка: $error';
+  }
 }

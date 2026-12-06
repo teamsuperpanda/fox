@@ -98,6 +98,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get undo => '元に戻す';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'ノートのタイトル...';
 
   @override
@@ -230,26 +239,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get systemDefault => 'システムのデフォルト';
 
   @override
-  String startupError(String error) {
-    return 'Foxの起動中にエラーが発生しました。\n\nアプリデータを消去するか再インストールしてください。\n\nエラー: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => '空のノートは破棄されました';
-
-  @override
-  String get nativeName => '日本語';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -292,8 +288,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => '変更を保存できませんでした。もう一度お試しください。';
 
   @override
-  String get saveFailed => '変更を保存できませんでした。もう一度お試しください。';
+  String startupError(String error) {
+    return 'Foxの起動中にエラーが発生しました。\n\nアプリデータを消去するか再インストールしてください。\n\nエラー: $error';
+  }
 }

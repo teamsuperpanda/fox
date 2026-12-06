@@ -101,6 +101,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get undo => 'Ongedaan maken';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Notitietitel...';
 
   @override
@@ -233,26 +242,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get systemDefault => 'Systeemstandaard';
 
   @override
-  String startupError(String error) {
-    return 'Er is iets misgegaan bij het starten van Fox.\n\nProbeer de app-gegevens te wissen of opnieuw te installeren.\n\nFout: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Lege notitie weggegooid';
-
-  @override
-  String get nativeName => 'Nederlands';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -295,9 +291,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
-
-  @override
   String get saveFailed =>
       'Je wijzigingen konden niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String startupError(String error) {
+    return 'Er is iets misgegaan bij het starten van Fox.\n\nProbeer de app-gegevens te wissen of opnieuw te installeren.\n\nFout: $error';
+  }
 }

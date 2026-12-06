@@ -11,6 +11,7 @@ import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
+import 'package:fox/widgets/folder_drop_bar.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
 import 'package:fox/widgets/tags_dialog.dart';
@@ -148,6 +149,23 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     if (result != null && result.deleted) {
       showUndoDeleteSnackBar(context, controller);
     }
+  }
+
+  Future<void> _moveNote(Note note, String? folderId) async {
+    final move = await controller.moveToFolder(note.id, folderId);
+    if (move == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(l10n.noteMoved),
+        action: SnackBarAction(
+          label: l10n.undo,
+          // Undo this move, not whatever moved most recently: snackbars for
+          // earlier moves can still be on screen.
+          onPressed: () => controller.undoMove(move),
+        ),
+      ),
+    );
   }
 
   Future<void> _showFoldersDialog() async {
@@ -315,6 +333,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           return Column(
             children: [
+              FolderDropBar(
+                controller: controller,
+                onMove: _moveNote,
+              ),
               // Tag filter chip row
               if (controller.tagCounts.isNotEmpty)
                 Semantics(

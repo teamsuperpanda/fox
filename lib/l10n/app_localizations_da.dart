@@ -100,6 +100,15 @@ class AppLocalizationsDa extends AppLocalizations {
   String get undo => 'Fortryd';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Notetitel...';
 
   @override
@@ -232,26 +241,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get systemDefault => 'Systemstandard';
 
   @override
-  String startupError(String error) {
-    return 'Der opstod en fejl ved start af Fox.\n\nPrøv at rydde appdata eller geninstaller.\n\nFejl: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Tom note kasseret';
-
-  @override
-  String get nativeName => 'Dansk';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -294,8 +290,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Dine ændringer kunne ikke gemmes. Prøv igen.';
 
   @override
-  String get saveFailed => 'Dine ændringer kunne ikke gemmes. Prøv igen.';
+  String startupError(String error) {
+    return 'Der opstod en fejl ved start af Fox.\n\nPrøv at rydde appdata eller geninstaller.\n\nFejl: $error';
+  }
 }

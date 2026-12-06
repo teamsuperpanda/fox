@@ -1,4 +1,4 @@
-Có gì mới trong 2.1.1:
+Có gì mới trong 3.0.0:
 • Tìm kiếm nhanh hơn.
 • Sửa lỗi treo khi xóa thư mục.
 • Cải thiện độ tin cậy khi khởi động.

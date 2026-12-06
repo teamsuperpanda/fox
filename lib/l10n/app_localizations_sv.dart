@@ -100,6 +100,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get undo => 'Ångra';
 
   @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
+
+  @override
   String get noteTitle => 'Anteckningstitel...';
 
   @override
@@ -232,26 +241,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get systemDefault => 'Systemstandard';
 
   @override
-  String startupError(String error) {
-    return 'Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Tom anteckning kasserad';
-
-  @override
-  String get nativeName => 'Svenska';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
-
-  @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
-  }
 
   @override
   String tooLong(int count) {
@@ -294,8 +290,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get tagFilter => 'Tag filter';
 
   @override
-  String get clearTagFilter => 'Clear tag filter';
+  String get saveFailed => 'Dina ändringar kunde inte sparas. Försök igen.';
 
   @override
-  String get saveFailed => 'Dina ändringar kunde inte sparas. Försök igen.';
+  String startupError(String error) {
+    return 'Något gick fel vid start av Fox.\n\nFörsök rensa appdata eller installera om.\n\nFel: $error';
+  }
 }

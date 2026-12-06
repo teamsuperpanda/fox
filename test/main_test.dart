@@ -47,9 +47,16 @@ void main() {
           resolveAppLocale(const Locale('he'), supported), const Locale('he'));
     });
 
-    test('a language-only request matches its supported variant', () {
+    test('an exact regional match wins over its language', () {
       expect(resolveAppLocale(const Locale('pt', 'BR'), supported),
-          const Locale('pt'));
+          const Locale('pt', 'BR'));
+      expect(resolveAppLocale(const Locale('pt', 'PT'), supported),
+          const Locale('pt', 'PT'));
+    });
+
+    test('a language-only request matches its supported variant', () {
+      expect(
+          resolveAppLocale(const Locale('pt'), supported), const Locale('pt'));
       expect(resolveAppLocale(const Locale('es', 'MX'), supported),
           const Locale('es'));
     });

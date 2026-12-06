@@ -36,6 +36,9 @@
     }
   },
   "undo": "Undo",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "create": "Create",
   "noteTitle": "Note Title...",
   "back": "Back",
   "folder": "Folder",
@@ -92,19 +95,9 @@
   "language": "Language",
   "accentColor": "Theme Color",
   "systemDefault": "System Default",
-  "startupError": "Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}",
-  "@startupError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
   "emptyNoteDiscarded": "Empty note discarded",
-  "nativeName": "English",
   "folderAlreadyExists": "A folder with this name already exists",
   "searchLanguages": "Search languages",
-  "startupFailed": "Startup failed: {error}",
   "tooLong": "Too long: maximum {count} characters",
   "@tooLong": {
     "placeholders": {
@@ -113,14 +106,6 @@
       }
     }
   },
-  "@startupFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "retry": "Retry",
   "renameTag": "Rename tag",
   "tagName": "Tag name",
   "deleteTag": "Delete tag?",
@@ -143,6 +128,13 @@
     }
   },
   "tagFilter": "Tag filter",
-  "clearTagFilter": "Clear tag filter",
-  "saveFailed": "Could not save your changes. Please try again."
+  "saveFailed": "Could not save your changes. Please try again.",
+  "startupError": "Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
