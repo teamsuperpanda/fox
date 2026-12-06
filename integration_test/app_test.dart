@@ -25,7 +25,13 @@ void main() {
       }
       await tester.pump(step);
     }
-    fail('Timed out after $timeout waiting for ${reason ?? finder.toString()}');
+    final texts = tester
+        .widgetList<Text>(find.byType(Text))
+        .map((text) => text.data ?? text.textSpan?.toPlainText() ?? '')
+        .where((text) => text.isNotEmpty)
+        .join(' | ');
+    fail('Timed out after $timeout waiting for ${reason ?? finder.toString()}. '
+        'Visible text: $texts');
   }
 
   Future<void> pumpFrames(WidgetTester tester, {int count = 10}) async {
@@ -88,12 +94,17 @@ void main() {
         reason: 'the delete confirmation');
 
     await tester.tap(find.text('Delete'));
+    // The undo snackbar is shown once the delete has resolved, so waiting for
+    // it is more reliable than a fixed number of frames after the pop.
+    await pumpUntilVisible(tester, find.text('Note deleted'),
+        reason: 'the delete snackbar');
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
         reason: 'the home page after deleting');
-    await pumpFrames(tester);
 
     expect(find.text(title), findsNothing);
-    expect(find.text('Note deleted'), findsOneWidget);
+
+    // Let the snackbar finish sliding in before tapping its action.
+    await pumpFrames(tester, count: 5);
 
     // Undo restores the note.
     await tester.tap(find.text('Undo'));
@@ -110,9 +121,10 @@ void main() {
         reason: 'the final delete confirmation');
 
     await tester.tap(find.text('Delete'));
+    await pumpUntilVisible(tester, find.text('Note deleted'),
+        reason: 'the final delete snackbar');
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
         reason: 'the home page after the final delete');
-    await pumpFrames(tester);
 
     expect(find.text(title), findsNothing);
   });
