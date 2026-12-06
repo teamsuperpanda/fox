@@ -12,9 +12,6 @@ docs=(
   README.md
   CONTRIBUTING.md
   ARCHITECTURE.md
-  SECURITY.md
-  ASSETS-LICENSE.md
-  TRADEMARKS.md
 )
 
 fail=0

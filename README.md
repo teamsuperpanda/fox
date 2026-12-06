@@ -56,8 +56,8 @@ Fox is a Flutter app with a deliberately simple stack:
 
 No backend. No sync. No analytics. No app data leaves your device, and device
 backups (Android Auto Backup and iCloud/iTunes) exclude the app database.
-
-See [SECURITY.md](SECURITY.md) for how that is enforced on each platform.
+Android sets `android:allowBackup="false"`; iOS excludes the app data directories
+from backups.
 
 ---
 
@@ -81,7 +81,9 @@ flutter test --coverage
 ## Security
 
 Fox stores your notes on your device and sends nothing anywhere. Found a
-vulnerability? Report it privately, not in a public issue. See [SECURITY.md](SECURITY.md).
+vulnerability? Report it privately through
+[GitHub private vulnerability reporting](https://github.com/teamsuperpanda/fox/security/advisories/new),
+not in a public issue.
 
 ---
 
@@ -91,4 +93,4 @@ The code is [PolyForm Noncommercial 1.0.0](LICENSE): free for personal and other
 noncommercial use, not for commercial use or resale. The source lives at
 [github.com/teamsuperpanda/fox](https://github.com/teamsuperpanda/fox).
 
-The Fox name, logo and brand assets are proprietary and are not covered by the code licence (see [ASSETS-LICENSE.md](ASSETS-LICENSE.md)).
+The Fox name, logo and brand assets are proprietary and are not covered by the code licence: they may only be used as part of the Fox application.
