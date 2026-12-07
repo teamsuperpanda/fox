@@ -448,6 +448,33 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
     );
   }
 
+  String _accentColorLabel(AppLocalizations l10n, Color color) {
+    switch (color.toARGB32()) {
+      case 0xFF8B9A6B:
+        return l10n.accentColourSageGreen;
+      case 0xFF5B8DBE:
+        return l10n.accentColourSteelBlue;
+      case 0xFFD4845A:
+        return l10n.accentColourTerracotta;
+      case 0xFF9B6B9E:
+        return l10n.accentColourPlum;
+      case 0xFFCB4B4B:
+        return l10n.accentColourCrimson;
+      case 0xFF4A9B8E:
+        return l10n.accentColourTeal;
+      case 0xFFD4A843:
+        return l10n.accentColourAmberGold;
+      case 0xFF6B7B8D:
+        return l10n.accentColourSlate;
+      case 0xFFE07BA0:
+        return l10n.accentColourRose;
+      case 0xFF5C6BC0:
+        return l10n.accentColourIndigo;
+      default:
+        return l10n.accentColor;
+    }
+  }
+
   Widget _buildAccentColorPicker(
     BuildContext context,
     ThemeProvider themeProvider,
@@ -481,16 +508,17 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           return Semantics(
             button: true,
             selected: isSelected,
-            label: l10n.accentColor,
-            child: SizedBox(
-              width: 48,
-              height: 48,
-              child: Center(
-                child: GestureDetector(
-                  onTap: () {
-                    themeProvider.setAccentColor(color);
-                    setDialogState(() {});
-                  },
+            label: _accentColorLabel(l10n, color),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                themeProvider.setAccentColor(color);
+                setDialogState(() {});
+              },
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     width: isSelected ? 42 : 36,

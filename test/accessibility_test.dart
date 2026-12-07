@@ -5,11 +5,14 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/models/note_colors.dart';
+import 'package:fox/note_detail_page.dart';
+import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
 import 'package:fox/widgets/view_options_sheet.dart';
+import 'package:provider/provider.dart';
 
 import 'test_helpers.dart';
 
@@ -175,10 +178,15 @@ void main() {
       expect(size.height, greaterThanOrEqualTo(48));
     });
 
-    testWidgets('accent swatches are at least 48x48', (tester) async {
+    testWidgets('accent swatches are at least 48x48 and distinct', (
+      tester,
+    ) async {
       final controller = NotesController(MockRepository());
       await controller.load();
       final handle = tester.ensureSemantics();
+      tester.view.physicalSize = const Size(400, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
 
       await tester.pumpWidget(
         buildTestApp(
@@ -192,15 +200,75 @@ void main() {
       );
       await tester.pump();
 
+      final provider = Provider.of<ThemeProvider>(
+        tester.element(find.byType(ViewOptionsSheet)),
+        listen: false,
+      );
+      final second = find.byType(AnimatedContainer).at(1);
       final swatch = find
-          .ancestor(
-            of: find.byType(AnimatedContainer).first,
-            matching: find.byType(SizedBox),
-          )
+          .ancestor(of: second, matching: find.byType(GestureDetector))
           .first;
       final size = tester.getSize(swatch);
       expect(size.width, greaterThanOrEqualTo(48));
       expect(size.height, greaterThanOrEqualTo(48));
+
+      await tester.tapAt(tester.getTopLeft(swatch) + const Offset(3, 3));
+      await tester.pump();
+      expect(provider.accentColor, accentColorOptions[1]);
+
+      for (final label in const [
+        'Sage green',
+        'Steel blue',
+        'Terracotta',
+        'Plum',
+        'Crimson',
+        'Teal',
+        'Amber gold',
+        'Slate',
+        'Rose',
+        'Indigo',
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+      }
+      handle.dispose();
+    });
+
+    testWidgets('note colour swatches are 48x48 and distinctly labelled', (
+      tester,
+    ) async {
+      final controller = NotesController(MockRepository());
+      await controller.load();
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Note Colour'));
+      await tester.pumpAndSettle();
+
+      for (final label in const [
+        'No colour',
+        'Red',
+        'Deep orange',
+        'Amber',
+        'Green',
+        'Blue',
+        'Purple',
+        'Brown',
+        'Blue grey',
+      ]) {
+        expect(find.bySemanticsLabel(label), findsOneWidget);
+      }
+
+      final swatch = find.bySemanticsLabel('Red');
+      final size = tester.getSize(swatch);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+
+      await tester.tapAt(tester.getTopLeft(swatch) + const Offset(3, 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
       handle.dispose();
     });
   });

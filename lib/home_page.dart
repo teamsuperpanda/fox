@@ -35,6 +35,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late Animation<double> _fabAnimation;
   bool _isSearching = false;
   bool _reduceMotion = false;
+  bool _fabWiggleStarted = false;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -67,7 +68,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // Kick off the FAB wiggle after the first frame so it doesn't block
     // pumpAndSettle in tests (a repeating animation never "settles").
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncFabAnimation();
+      if (!mounted) return;
+      _fabWiggleStarted = true;
+      _syncFabAnimation();
     });
   }
 
@@ -75,7 +78,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
-    _syncFabAnimation();
+    if (_fabWiggleStarted) _syncFabAnimation();
   }
 
   @override
@@ -241,19 +244,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 ? null
                 : Text(l10n.appTitle),
         centerTitle: true,
-        leading: Semantics(
-          button: true,
-          label: l10n.appTitle,
-          child: GestureDetector(
-            onTap: _toggleRotation,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 16),
-              child: RotationTransition(
-                turns: Tween<double>(begin: 0, end: 1)
-                    .animate(_animationController),
-                child:
-                    Image.asset('assets/images/icon/icon.png', cacheWidth: 64),
-              ),
+        leading: GestureDetector(
+          excludeFromSemantics: true,
+          onTap: _toggleRotation,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16),
+            child: RotationTransition(
+              turns:
+                  Tween<double>(begin: 0, end: 1).animate(_animationController),
+              child: Image.asset('assets/images/icon/icon.png', cacheWidth: 64),
             ),
           ),
         ),
