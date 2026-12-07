@@ -23,6 +23,15 @@
   "deleteNote": "Poista muistiinpano?",
   "deleteNoteMessage": "Haluatko varmasti poistaa tämän muistiinpanon?",
   "noteDeleted": "Muistiinpano poistettu",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Kumoa",
   "noteTitle": "Muistiinpanon otsikko...",
   "back": "Takaisin",
@@ -51,13 +60,117 @@
   "showNotePreviews": "Näytä esikatselut",
   "alternatingRowColors": "Vuorottelevat rivivärit",
   "animateAddButton": "Animoi lisäyspainike",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Nimetön)",
   "today": "Tänään",
   "language": "Kieli",
   "accentColor": "Korostusväri",
   "systemDefault": "Järjestelmän oletus",
-  "startupError": "Fox-sovelluksen käynnistämisessä tapahtui virhe.\n\nYritä tyhjentää sovellustiedot tai asenna uudelleen.\n\nVirhe: {error}",  "note": "Muistiinpano",
+  "note": "Muistiinpano",
   "emptyNoteDiscarded": "Tyhjä muistiinpano hylätty",
-
-  "nativeName": "Suomi"
+  "saveFailed": "Muutoksiasi ei voitu tallentaa. Yritä uudelleen.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "Fox-sovelluksen käynnistämisessä tapahtui virhe.\n\nYritä tyhjentää sovellustiedot tai asenna uudelleen.\n\nVirhe: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "clearSearch": "Clear search",
+  "addFolder": "Add folder",
+  "folderActions": "Folder actions",
+  "noColour": "No colour",
+  "saveNote": "Save note",
+  "noteColourRed": "Red",
+  "noteColourDeepOrange": "Deep orange",
+  "noteColourAmber": "Amber",
+  "noteColourGreen": "Green",
+  "noteColourBlue": "Blue",
+  "noteColourPurple": "Purple",
+  "noteColourBrown": "Brown",
+  "noteColourBlueGrey": "Blue grey",
+  "accentColourSageGreen": "Sage green",
+  "accentColourSteelBlue": "Steel blue",
+  "accentColourTerracotta": "Terracotta",
+  "accentColourPlum": "Plum",
+  "accentColourCrimson": "Crimson",
+  "accentColourTeal": "Teal",
+  "accentColourAmberGold": "Amber gold",
+  "accentColourSlate": "Slate",
+  "accentColourRose": "Rose",
+  "accentColourIndigo": "Indigo",
+  "about": "About",
+  "aboutTagline": "A simple, local-first notes app.",
+  "versionBuild": "Version {version} ({build})",
+  "openSourceLine": "Fox is free and open source.",
+  "repository": "Source code",
+  "licence": "Licence",
+  "privacy": "Privacy",
+  "privacyStatement": "Everything stays on this device. No accounts, no analytics, no network requests.",
+  "madeBy": "Made by {team}",
+  "openSourceLicences": "Open source licences",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied"
 }

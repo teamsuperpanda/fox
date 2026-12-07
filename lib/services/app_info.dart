@@ -7,8 +7,8 @@ class AppInfo {
   const AppInfo._();
 
   static const name = 'Fox';
-  static const version = '2.1.1';
-  static const buildNumber = '20';
+  static const version = '3.0.0';
+  static const buildNumber = '21';
   static const repositoryUrl = 'https://github.com/teamsuperpanda/fox';
   static const licenseName = 'PolyForm Noncommercial 1.0.0';
   static const teamName = 'Team Super Panda';

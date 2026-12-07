@@ -1,4 +1,4 @@
-Neu in Version 2.1.1:
+Neu in Version 3.0.0:
 • Schnellere Suche.
 • Absturz beim Löschen von Ordnern behoben.
 • Verbesserte Startzuverlässigkeit.

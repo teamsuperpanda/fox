@@ -6,7 +6,6 @@ import 'package:fox/about_page.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/app_info.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/view_options_sheet.dart';
 
 import 'test_helpers.dart';
@@ -99,7 +98,6 @@ void main() {
                     isScrollControlled: true,
                     builder: (_) => ViewOptionsSheet(
                       controller: controller,
-                      settingsService: SettingsService(),
                       accentColorOptions: accentColorOptions,
                     ),
                   );
