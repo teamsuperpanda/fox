@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
@@ -46,6 +48,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   static const _autosaveDebounce = Duration(milliseconds: 600);
   static const _heroTagDelete = 'delete';
   static const _heroTagSave = 'save';
+  static const _codec = NoteContentCodec();
   static const Uuid _uuid = Uuid();
 
   /// Code blocks get a monospace style that reads in both themes. Only the
@@ -102,7 +105,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     _noteId = widget.existing?.id ?? _uuid.v4();
     _titleCtrl = TextEditingController(text: widget.existing?.title ?? '');
     _contentCtrl = QuillController(
-      document: widget.existing?.document ?? Document(),
+      document: _codec.toDocument(widget.existing?.content ?? ''),
       selection: const TextSelection.collapsed(offset: 0),
     );
     _pinned = widget.existing?.pinned ?? false;
@@ -111,7 +114,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     _folderId = widget.existing?.folderId ?? widget.initialFolderId;
     _color = widget.existing?.color;
     _lastSavedTitle = (widget.existing?.title ?? '').trim();
-    _lastSavedContent = (widget.existing?.document.toPlainText() ?? '').trim();
+    _lastSavedContent = _contentSignature();
     _titleCtrl.addListener(_onEdited);
     _contentCtrl.addListener(_onEdited);
     WidgetsBinding.instance.addObserver(this);
@@ -137,10 +140,12 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   }
 
   void _onEdited() {
-    // Quill notifies on selection changes too, so only a real text change
-    // counts as an edit worth autosaving.
+    // Quill notifies on selection changes too, so only a real content change
+    // counts as an edit worth autosaving. Compare the Delta, not the plain
+    // text: ticking a checkbox only changes attributes, and that must
+    // autosave.
     final title = _titleCtrl.text.trim();
-    final content = _contentCtrl.document.toPlainText().trim();
+    final content = _contentSignature();
     if (title == _lastSavedTitle && content == _lastSavedContent) return;
 
     _dirty = true;
@@ -160,6 +165,11 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     }
   }
 
+  /// Canonical content fingerprint: the Delta as JSON, so attribute-only
+  /// changes (a ticked checkbox) differ from the saved state.
+  String _contentSignature() =>
+      jsonEncode(_contentCtrl.document.toDelta().toJson());
+
   void _scheduleAutosave() {
     _autosaveTimer?.cancel();
     _autosaveTimer = Timer(_autosaveDebounce, _autosave);
@@ -167,8 +177,9 @@ class _NoteDetailPageState extends State<NoteDetailPage>
 
   Future<bool> _persistNote() async {
     final title = _titleCtrl.text.trim();
-    final content = _contentCtrl.document;
-    final plainText = content.toPlainText().trim();
+    final content = _codec.fromDocument(_contentCtrl.document);
+    final plainText = content.plainText.trim();
+    final signature = _contentSignature();
     if (title.isEmpty && plainText.isEmpty) return false;
 
     await widget.controller.addOrUpdate(
@@ -181,10 +192,9 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       color: _color,
     );
     _lastSavedTitle = title;
-    _lastSavedContent = plainText;
+    _lastSavedContent = signature;
     // Only clear if nothing changed while the write was in flight.
-    if (_titleCtrl.text.trim() == title &&
-        _contentCtrl.document.toPlainText().trim() == plainText) {
+    if (_titleCtrl.text.trim() == title && _contentSignature() == signature) {
       _dirty = false;
     }
     return true;
@@ -347,8 +357,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     final l10n = AppLocalizations.of(context);
 
     final title = _titleCtrl.text.trim();
-    final content = _contentCtrl.document;
-    final plainText = content.toPlainText().trim();
+    final content = _codec.fromDocument(_contentCtrl.document);
+    final plainText = content.plainText.trim();
 
     if (title.isEmpty && plainText.isEmpty && widget.existing == null) {
       await _waitForInFlightWrite();
@@ -663,7 +673,6 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                             showCenterAlignment: false,
                             showRightAlignment: false,
                             showJustifyAlignment: false,
-                            showListCheck: false,
                             showIndent: false,
                             showLink: false,
                             // Headings stay H1-H3 and there is one code

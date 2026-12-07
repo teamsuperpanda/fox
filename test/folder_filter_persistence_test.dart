@@ -1,4 +1,3 @@
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/settings_service.dart';
@@ -33,7 +32,7 @@ void main() {
       final work = controller.folders.firstWhere((f) => f.name == 'Work');
       await controller.addOrUpdate(
         title: 'Work note',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       await controller.setSelectedFolder(work.id);

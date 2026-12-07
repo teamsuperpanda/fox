@@ -61,6 +61,7 @@
   "showNotePreviews": "แสดงตัวอย่างบันทึก",
   "alternatingRowColors": "สีแถวสลับ",
   "animateAddButton": "เคลื่อนไหวปุ่มเพิ่ม",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(ไม่มีชื่อ)",
   "today": "วันนี้",
   "language": "ภาษา",

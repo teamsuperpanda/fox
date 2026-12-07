@@ -61,6 +61,7 @@
   "showNotePreviews": "Показать предпросмотр",
   "alternatingRowColors": "Чередующиеся цвета строк",
   "animateAddButton": "Анимация кнопки добавления",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Без заголовка)",
   "today": "Сегодня",
   "language": "Язык",

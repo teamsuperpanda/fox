@@ -61,6 +61,7 @@
   "showNotePreviews": "पूर्वावलोकन दिखाएं",
   "alternatingRowColors": "वैकल्पिक पंक्ति रंग",
   "animateAddButton": "जोड़ें बटन एनिमेट करें",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(शीर्षकहीन)",
   "today": "आज",
   "language": "भाषा",

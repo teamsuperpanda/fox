@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
@@ -33,12 +32,12 @@ void main() {
     test('tagCounts counts notes per tag, highest first', () async {
       await controller.addOrUpdate(
         title: 'One',
-        content: Document(),
+        content: noteContent(),
         tags: ['work', 'urgent'],
       );
       await controller.addOrUpdate(
         title: 'Two',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
 
@@ -47,19 +46,19 @@ void main() {
     });
 
     test('tagCounts is empty when no note has tags', () async {
-      await controller.addOrUpdate(title: 'Plain', content: Document());
+      await controller.addOrUpdate(title: 'Plain', content: noteContent());
       expect(controller.tagCounts, isEmpty);
     });
 
     test('setSelectedTag filters the list and notifies', () async {
       await controller.addOrUpdate(
         title: 'Work note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       await controller.addOrUpdate(
         title: 'Home note',
-        content: Document(),
+        content: noteContent(),
         tags: ['home'],
       );
       var notifications = 0;
@@ -80,18 +79,18 @@ void main() {
       final folderId = controller.folders.single.id;
       await controller.addOrUpdate(
         title: 'Filed work',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
         folderId: folderId,
       );
       await controller.addOrUpdate(
         title: 'Unfiled work',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       await controller.addOrUpdate(
         title: 'Filed home',
-        content: Document(),
+        content: noteContent(),
         tags: ['home'],
         folderId: folderId,
       );
@@ -105,7 +104,7 @@ void main() {
     test('suggestTags needs two characters and matches prefixes', () async {
       await controller.addOrUpdate(
         title: 'Tagged',
-        content: Document(),
+        content: noteContent(),
         tags: ['work', 'workshop', 'home'],
       );
 
@@ -121,12 +120,12 @@ void main() {
     test('renameTag merges duplicates across notes', () async {
       await controller.addOrUpdate(
         title: 'One',
-        content: Document(),
+        content: noteContent(),
         tags: ['work', 'keep'],
       );
       await controller.addOrUpdate(
         title: 'Two',
-        content: Document(),
+        content: noteContent(),
         tags: ['work', 'wrk'],
       );
 
@@ -144,7 +143,7 @@ void main() {
     test('renameTag moves an active tag filter to the new name', () async {
       await controller.addOrUpdate(
         title: 'Note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       controller.setSelectedTag('work');
@@ -158,7 +157,7 @@ void main() {
     test('undoRenameTag restores the previous tags', () async {
       await controller.addOrUpdate(
         title: 'Note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
 
@@ -173,7 +172,7 @@ void main() {
     test('renaming to the same name or an empty name is a no-op', () async {
       await controller.addOrUpdate(
         title: 'Note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       final before = controller.notes.single;
@@ -190,7 +189,7 @@ void main() {
     test('renameTag rejects a new name over the limit', () async {
       await controller.addOrUpdate(
         title: 'Note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       final before = controller.notes.single;
@@ -207,12 +206,12 @@ void main() {
     test('deleteTag removes the tag from every note', () async {
       await controller.addOrUpdate(
         title: 'One',
-        content: Document(),
+        content: noteContent(),
         tags: ['work', 'keep'],
       );
       await controller.addOrUpdate(
         title: 'Two',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       controller.setSelectedTag('work');
@@ -233,12 +232,12 @@ void main() {
     test('clears the tag filter when its tag disappears', () async {
       await controller.addOrUpdate(
         title: 'Work',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       await controller.addOrUpdate(
         title: 'Home',
-        content: Document(),
+        content: noteContent(),
         tags: ['home'],
       );
       controller.setSelectedTag('work');
@@ -253,7 +252,7 @@ void main() {
     test('drops the pending rename undo after the note is deleted', () async {
       await controller.addOrUpdate(
         title: 'Note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       await controller.renameTag('work', 'job');
@@ -277,12 +276,12 @@ void main() {
       await controller.load();
       await controller.addOrUpdate(
         title: 'One',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       await controller.addOrUpdate(
         title: 'Two',
-        content: Document(),
+        content: noteContent(),
         tags: ['work', 'home'],
       );
     });
@@ -483,12 +482,12 @@ void main() {
       await controller.load();
       await controller.addOrUpdate(
         title: 'Work note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
       await controller.addOrUpdate(
         title: 'Home note',
-        content: Document(),
+        content: noteContent(),
         tags: ['home'],
       );
 
@@ -510,7 +509,7 @@ void main() {
       await controller.load();
       await controller.addOrUpdate(
         title: 'Note',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
 
@@ -532,7 +531,7 @@ void main() {
       await controller.load();
       await controller.addOrUpdate(
         title: 'Existing',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
 

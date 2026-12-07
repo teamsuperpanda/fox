@@ -231,6 +231,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get animateAddButton => 'Animar botón de añadir';
 
   @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get untitled => '(Sin título)';
 
   @override
@@ -530,6 +535,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get animateAddButton => 'Animar botón de agregar';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
 
   @override
   String get untitled => '(Sin título)';

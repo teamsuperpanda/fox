@@ -61,6 +61,7 @@
   "showNotePreviews": "Zobrazit náhled",
   "alternatingRowColors": "Střídavé barvy řádků",
   "animateAddButton": "Animovat tlačítko přidání",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Bez názvu)",
   "today": "Dnes",
   "language": "Jazyk",

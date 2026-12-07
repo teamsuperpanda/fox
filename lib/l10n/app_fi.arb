@@ -61,6 +61,7 @@
   "showNotePreviews": "Näytä esikatselut",
   "alternatingRowColors": "Vuorottelevat rivivärit",
   "animateAddButton": "Animoi lisäyspainike",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Nimetön)",
   "today": "Tänään",
   "language": "Kieli",

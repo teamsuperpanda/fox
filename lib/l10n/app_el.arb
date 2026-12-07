@@ -61,6 +61,7 @@
   "showNotePreviews": "Εμφάνιση προεπισκόπησης",
   "alternatingRowColors": "Εναλλασσόμενα χρώματα γραμμών",
   "animateAddButton": "Κινούμενο κουμπί προσθήκης",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Χωρίς τίτλο)",
   "today": "Σήμερα",
   "language": "Γλώσσα",

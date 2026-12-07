@@ -61,6 +61,7 @@
   "showNotePreviews": "显示预览",
   "alternatingRowColors": "交替行颜色",
   "animateAddButton": "添加按钮动画",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "（无标题）",
   "today": "今天",
   "language": "语言",

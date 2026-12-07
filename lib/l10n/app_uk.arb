@@ -61,6 +61,7 @@
   "showNotePreviews": "Показувати попередній перегляд",
   "alternatingRowColors": "Чергування кольорів рядків",
   "animateAddButton": "Анімація кнопки додавання",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Без назви)",
   "today": "Сьогодні",
   "language": "Мова",

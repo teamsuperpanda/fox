@@ -1,4 +1,3 @@
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -60,7 +59,7 @@ void main() {
           controller.folders.firstWhere((f) => f.name == 'Personal');
       await controller.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
@@ -89,7 +88,7 @@ void main() {
           controller.folders.firstWhere((f) => f.name == 'Personal');
       await controller.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
@@ -116,7 +115,7 @@ void main() {
       final work = controller.folders.single;
       await controller.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
@@ -135,7 +134,7 @@ void main() {
       final work = controller.folders.single;
       await controller.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
@@ -179,7 +178,7 @@ void main() {
       await controller.addFolder('Recipes', parentId: work.id);
       await controller.addOrUpdate(
         title: 'In parent',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
 

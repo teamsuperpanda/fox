@@ -229,6 +229,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get animateAddButton => '添加按钮动画';
 
   @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get untitled => '（无标题）';
 
   @override
@@ -524,6 +529,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get animateAddButton => '新增按鈕動畫';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
 
   @override
   String get untitled => '（無標題）';
