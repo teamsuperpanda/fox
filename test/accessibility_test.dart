@@ -6,7 +6,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
@@ -141,10 +140,7 @@ void main() {
     testWidgets('home page actions are labelled', (tester) async {
       await tester.pumpWidget(
         buildTestApp(
-          HomePage(
-            controller: controller,
-            settingsService: SettingsService(),
-          ),
+          HomePage(controller: controller),
         ),
       );
       await tester.pump();
@@ -165,10 +161,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestApp(
-          HomePage(
-            controller: controller,
-            settingsService: SettingsService(),
-          ),
+          HomePage(controller: controller),
         ),
       );
       await tester.pump();
@@ -192,7 +185,6 @@ void main() {
           Scaffold(
             body: ViewOptionsSheet(
               controller: controller,
-              settingsService: SettingsService(),
               accentColorOptions: accentColorOptions,
             ),
           ),
@@ -226,22 +218,21 @@ void main() {
       controller.setSelectedFolder(folderId);
       await controller.addOrUpdate(
         title: 'A note with a very long title that should wrap instead of clip',
-        content: Document.fromJson([
-          {
-            'insert':
-                'Body copy that is long enough to fill the preview line.\n'
-          }
-        ]),
+        content: contentOf(
+          Document.fromJson([
+            {
+              'insert':
+                  'Body copy that is long enough to fill the preview line.\n'
+            }
+          ]),
+        ),
         folderId: folderId,
         tags: const ['work', 'a-very-long-tag-that-should-wrap'],
       );
 
       await tester.pumpWidget(
         buildTestApp(
-          HomePage(
-            controller: controller,
-            settingsService: SettingsService(),
-          ),
+          HomePage(controller: controller),
           textScaler: const TextScaler.linear(2),
         ),
       );
@@ -262,17 +253,16 @@ void main() {
       await controller.load();
       await controller.addOrUpdate(
         title: 'ملاحظة',
-        content: Document.fromJson([
-          {'insert': 'مرحبا\n'}
-        ]),
+        content: contentOf(
+          Document.fromJson([
+            {'insert': 'مرحبا\n'}
+          ]),
+        ),
       );
 
       await tester.pumpWidget(
         buildTestApp(
-          HomePage(
-            controller: controller,
-            settingsService: SettingsService(),
-          ),
+          HomePage(controller: controller),
           locale: const Locale('ar'),
         ),
       );
@@ -293,10 +283,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestApp(
-          HomePage(
-            controller: controller,
-            settingsService: SettingsService(),
-          ),
+          HomePage(controller: controller),
           disableAnimations: true,
         ),
       );
