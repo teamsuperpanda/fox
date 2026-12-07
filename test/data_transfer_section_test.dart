@@ -2,14 +2,12 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/data_transfer_section.dart';
 
 import 'test_helpers.dart';
@@ -49,7 +47,7 @@ void main() {
     await controller.load();
     await controller.addOrUpdate(
       title: 'One',
-      content: Document()..insert(0, 'hello'),
+      content: noteContent('hello'),
     );
 
     File? shared;
@@ -70,7 +68,6 @@ void main() {
           body: SingleChildScrollView(
             child: DataTransferSection(
               controller: controller,
-              settingsService: SettingsService(),
               exporter: exporter,
               outputDirectoryProvider: () async => tempDir,
               shareFile: (f) async => shared = f,
@@ -101,7 +98,6 @@ void main() {
           body: SingleChildScrollView(
             child: DataTransferSection(
               controller: controller,
-              settingsService: SettingsService(),
               exporter: exporter,
               outputDirectoryProvider: () async => tempDir,
               shareFile: (_) async {},

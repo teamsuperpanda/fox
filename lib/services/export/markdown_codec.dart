@@ -27,8 +27,9 @@ class MarkdownCodec {
         'tags: [${note.tags.map(_yamlString).join(', ')}]',
       );
     }
-    if (note.color != null) {
-      buffer.writeln('color: ${_yamlString(note.color!)}');
+    final color = note.color;
+    if (color != null) {
+      buffer.writeln('color: ${_yamlString(color)}');
     }
     if (folderName != null) {
       buffer.writeln('folder: ${_yamlString(folderName)}');
@@ -45,47 +46,9 @@ class MarkdownCodec {
   /// Renders a note's Delta as Markdown, without front matter.
   static String deltaToMarkdown(Note note) {
     final ops = _decodeOps(note.content);
-    if (ops.isEmpty) return '';
-
-    final lines = <String>[];
-    var current = StringBuffer();
-    var blockAttributes = const <String, Object?>{};
-
-    for (final op in ops) {
-      if (op is! Map) continue;
-      final insert = op['insert'];
-      if (insert is! String) continue; // Embedded objects are not exported.
-      final attributes = op['attributes'];
-      final attrs = attributes is Map
-          ? attributes.cast<String, Object?>()
-          : const <String, Object?>{};
-
-      final segments = insert.split('\n');
-      for (var i = 0; i < segments.length; i++) {
-        if (i > 0) {
-          // Quill normally stores line attributes on the newline op, but some
-          // documents carry them on the text op instead.
-          final lineAttributes =
-              _hasBlockAttributes(attrs) ? attrs : blockAttributes;
-          lines.add(_renderLine(current.toString(), lineAttributes));
-          current = StringBuffer();
-          blockAttributes = const <String, Object?>{};
-        } else if (current.isEmpty && _hasBlockAttributes(attrs)) {
-          blockAttributes = attrs;
-        }
-        if (segments[i].isNotEmpty) {
-          current.write(_inline(segments[i], attrs));
-        }
-      }
-    }
-    if (current.isNotEmpty) {
-      lines.add(_renderLine(current.toString(), blockAttributes));
-    }
-
-    while (lines.isNotEmpty && lines.last.trim().isEmpty) {
-      lines.removeLast();
-    }
-    return lines.join('\n');
+    final builder = _MarkdownBuilder();
+    ops.forEach(builder.addOp);
+    return builder.finish();
   }
 
   /// Converts plain text (Markdown or `.txt`) into Quill Delta JSON.
@@ -172,5 +135,55 @@ class MarkdownCodec {
     } on FormatException {
       return const [];
     }
+  }
+}
+
+/// Accumulates Markdown lines while walking a Quill Delta's ops.
+class _MarkdownBuilder {
+  final List<String> _lines = [];
+  StringBuffer _current = StringBuffer();
+  Map<String, Object?> _blockAttributes = const {};
+
+  void addOp(Object? op) {
+    if (op is! Map) return;
+    final insert = op['insert'];
+    if (insert is! String) return; // Embedded objects are not exported.
+    final attributes = op['attributes'];
+    final attrs = attributes is Map
+        ? attributes.cast<String, Object?>()
+        : const <String, Object?>{};
+
+    final segments = insert.split('\n');
+    for (var i = 0; i < segments.length; i++) {
+      if (i > 0) {
+        _endLine(attrs);
+      } else if (_current.isEmpty && MarkdownCodec._hasBlockAttributes(attrs)) {
+        _blockAttributes = attrs;
+      }
+      if (segments[i].isNotEmpty) {
+        _current.write(MarkdownCodec._inline(segments[i], attrs));
+      }
+    }
+  }
+
+  /// Quill normally stores line attributes on the newline op, but some
+  /// documents carry them on the text op instead.
+  void _endLine(Map<String, Object?> attrs) {
+    final lineAttributes =
+        MarkdownCodec._hasBlockAttributes(attrs) ? attrs : _blockAttributes;
+    _lines.add(MarkdownCodec._renderLine(_current.toString(), lineAttributes));
+    _current = StringBuffer();
+    _blockAttributes = const {};
+  }
+
+  String finish() {
+    if (_current.isNotEmpty) {
+      _lines.add(
+          MarkdownCodec._renderLine(_current.toString(), _blockAttributes));
+    }
+    while (_lines.isNotEmpty && _lines.last.trim().isEmpty) {
+      _lines.removeLast();
+    }
+    return _lines.join('\n');
   }
 }

@@ -10,7 +10,7 @@ import 'package:fox/services/export/markdown_codec.dart';
 
 /// App version written into an export envelope. Kept in sync with
 /// `pubspec.yaml`; the envelope is versioned separately by schemaVersion.
-const String foxAppVersion = '2.1.1+20';
+const String foxAppVersion = '3.0.0+21';
 
 /// Raised when an export cannot be written.
 class ExportException implements Exception {
@@ -79,15 +79,36 @@ class FoxExporter {
     if (!outputDirectory.existsSync()) {
       await outputDirectory.create(recursive: true);
     }
-
     final now = _clock();
-    final baseName = 'fox-export-${_stamp(now)}';
-    final archiveFiles = <ArchiveFile>[];
+    final files = _archiveFiles(
+      notes: notes,
+      folders: folders,
+      settings: settings,
+      now: now,
+      onProgress: onProgress,
+    );
+    final bytes =
+        await _writeZip(files, outputDirectory, now, notes.length, onProgress);
 
+    return ExportResult(
+      archive: File('${outputDirectory.path}/fox-export-${_stamp(now)}.zip'),
+      noteCount: notes.length,
+      folderCount: folders.length,
+      bytes: bytes,
+    );
+  }
+
+  /// The JSON envelope, the Markdown tree and the README, in zip order.
+  List<ArchiveFile> _archiveFiles({
+    required List<Note> notes,
+    required List<Folder> folders,
+    required Settings settings,
+    required DateTime now,
+    ValueChanged<ExportProgress>? onProgress,
+  }) {
     final folderNames = <String, String>{
       for (final folder in folders) folder.id: folder.name,
     };
-
     final envelope = FoxExportArchive(
       exportedAt: now,
       appVersion: appVersion,
@@ -95,37 +116,52 @@ class FoxExporter {
       folders: folders,
       settings: settings,
     );
-    archiveFiles.add(
+    return <ArchiveFile>[
+      ArchiveFile.string(FoxExportArchive.jsonFileName, envelope.encode()),
+      ..._markdownFiles(notes, folderNames, onProgress),
       ArchiveFile.string(
-        FoxExportArchive.jsonFileName,
-        envelope.encode(),
+        'README.txt',
+        _readme(now: now, notes: notes.length, folders: folders.length),
       ),
-    );
+    ];
+  }
 
+  Future<Uint8List> _writeZip(
+    List<ArchiveFile> files,
+    Directory outputDirectory,
+    DateTime now,
+    int noteCount,
+    ValueChanged<ExportProgress>? onProgress,
+  ) async {
+    onProgress?.call(
+      ExportProgress(completed: noteCount, total: noteCount, stage: 'zip'),
+    );
+    final archive = Archive();
+    files.forEach(archive.add);
+    final bytes = ZipEncoder().encodeBytes(archive);
+    final file = File('${outputDirectory.path}/fox-export-${_stamp(now)}.zip');
+    await file.writeAsBytes(bytes, flush: true);
+    onProgress?.call(
+      ExportProgress(completed: noteCount, total: noteCount, stage: 'done'),
+    );
+    return bytes;
+  }
+
+  /// One Markdown file per note, in a folder named after the note's folder.
+  List<ArchiveFile> _markdownFiles(
+    List<Note> notes,
+    Map<String, String> folderNames,
+    ValueChanged<ExportProgress>? onProgress,
+  ) {
+    final files = <ArchiveFile>[];
+    final usedNames = <String>{};
     onProgress?.call(
       ExportProgress(completed: 0, total: notes.length, stage: 'markdown'),
     );
 
-    final usedNames = <String>{};
     for (var i = 0; i < notes.length; i++) {
       final note = notes[i];
-      final folderName = folderNames[note.folderId];
-      final directory = folderName == null
-          ? 'markdown/Unfiled'
-          : 'markdown/${_safeSegment(folderName)}';
-      final fileName = MarkdownCodec.safeFileName(note.title);
-      var candidate = '$directory/$fileName.md';
-      var suffix = 2;
-      while (!usedNames.add(candidate)) {
-        candidate = '$directory/$fileName ($suffix).md';
-        suffix++;
-      }
-      archiveFiles.add(
-        ArchiveFile.string(
-          candidate,
-          MarkdownCodec.noteToMarkdown(note, folderName: folderName),
-        ),
-      );
+      files.add(_markdownFile(note, folderNames[note.folderId], usedNames));
       if (i % 25 == 0 || i == notes.length - 1) {
         onProgress?.call(
           ExportProgress(
@@ -136,39 +172,33 @@ class FoxExporter {
         );
       }
     }
+    return files;
+  }
 
-    archiveFiles.add(
-      ArchiveFile.string(
-        'README.txt',
-        _readme(now: now, notes: notes.length, folders: folders.length),
-      ),
+  static ArchiveFile _markdownFile(
+    Note note,
+    String? folderName,
+    Set<String> usedNames,
+  ) {
+    final directory = folderName == null
+        ? 'markdown/Unfiled'
+        : 'markdown/${_safeSegment(folderName)}';
+    return ArchiveFile.string(
+      _uniqueName(usedNames, directory, MarkdownCodec.safeFileName(note.title)),
+      MarkdownCodec.noteToMarkdown(note, folderName: folderName),
     );
+  }
 
-    onProgress?.call(
-      ExportProgress(
-          completed: notes.length, total: notes.length, stage: 'zip'),
-    );
-
-    final archive = Archive();
-    archiveFiles.forEach(archive.add);
-    final bytes = ZipEncoder().encodeBytes(archive);
-    final file = File('${outputDirectory.path}/$baseName.zip');
-    await file.writeAsBytes(bytes, flush: true);
-
-    onProgress?.call(
-      ExportProgress(
-        completed: notes.length,
-        total: notes.length,
-        stage: 'done',
-      ),
-    );
-
-    return ExportResult(
-      archive: file,
-      noteCount: notes.length,
-      folderCount: folders.length,
-      bytes: bytes,
-    );
+  /// Adds a ` (2)`, ` (3)` suffix until two note titles stop colliding.
+  static String _uniqueName(
+      Set<String> usedNames, String directory, String base) {
+    var candidate = '$directory/$base.md';
+    var suffix = 2;
+    while (!usedNames.add(candidate)) {
+      candidate = '$directory/$base ($suffix).md';
+      suffix++;
+    }
+    return candidate;
   }
 
   static String _stamp(DateTime time) {

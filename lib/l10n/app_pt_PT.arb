@@ -23,6 +23,15 @@
   "deleteNote": "Eliminar nota?",
   "deleteNoteMessage": "Tem a certeza de que pretende eliminar esta nota?",
   "noteDeleted": "Nota eliminada",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Anular",
   "noteTitle": "Título da nota...",
   "back": "Voltar",
@@ -51,13 +60,88 @@
   "showNotePreviews": "Mostrar pré-visualização",
   "alternatingRowColors": "Cores de linha alternadas",
   "animateAddButton": "Animar botão de adicionar",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Sem título)",
   "today": "Hoje",
   "language": "Idioma",
   "accentColor": "Cor de destaque",
   "systemDefault": "Predefinição do sistema",
-  "startupError": "Algo correu mal ao iniciar o Fox.\n\nTente limpar os dados da aplicação ou reinstalá-la.\n\nErro: {error}",  "note": "Nota",
+  "note": "Nota",
   "emptyNoteDiscarded": "Nota vazia descartada",
-
-  "nativeName": "Português (Portugal)"
+  "saveFailed": "Não foi possível guardar as alterações. Tente novamente.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "Algo correu mal ao iniciar o Fox.\n\nTente limpar os dados da aplicação ou reinstalá-la.\n\nErro: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "Exported {count} notes",
+  "exportFailed": "Export failed: {error}"
 }

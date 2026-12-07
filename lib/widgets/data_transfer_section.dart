@@ -6,7 +6,6 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -17,7 +16,6 @@ import 'package:share_plus/share_plus.dart';
 class DataTransferSection extends StatefulWidget {
   const DataTransferSection({
     required this.controller,
-    required this.settingsService,
     this.exporter,
     this.outputDirectoryProvider,
     this.shareFile,
@@ -25,7 +23,6 @@ class DataTransferSection extends StatefulWidget {
   });
 
   final NotesController controller;
-  final SettingsService settingsService;
   final FoxExporter? exporter;
   final Future<Directory> Function()? outputDirectoryProvider;
   final Future<void> Function(File file)? shareFile;
@@ -38,16 +35,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
   bool _exporting = false;
   ExportProgress? _progress;
 
-  Settings get _settingsSnapshot => Settings(
-        themeMode: widget.settingsService.getThemeMode().name,
-        locale: widget.settingsService.getLocale(),
-        showTags: widget.settingsService.getShowTags(),
-        showContent: widget.settingsService.getShowContent(),
-        alternatingColors: widget.settingsService.getAlternatingColors(),
-        fabAnimation: widget.settingsService.getFabAnimation(),
-        sortBy: widget.settingsService.getSortBy(),
-        accentColor: widget.settingsService.getAccentColor(),
-      );
+  Settings get _settingsSnapshot => widget.controller.settings;
 
   Future<Directory> _defaultOutputDirectory() async {
     final documents = await getApplicationDocumentsDirectory();
@@ -57,10 +45,6 @@ class _DataTransferSectionState extends State<DataTransferSection> {
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final exporter = widget.exporter ?? FoxExporter();
-    final directoryProvider =
-        widget.outputDirectoryProvider ?? _defaultOutputDirectory;
-
     setState(() {
       _exporting = true;
       _progress = const ExportProgress(
@@ -71,16 +55,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     });
 
     try {
-      final directory = await directoryProvider();
-      final result = await exporter.export(
-        notes: widget.controller.allNotes,
-        folders: widget.controller.folders,
-        settings: _settingsSnapshot,
-        outputDirectory: directory,
-        onProgress: (progress) {
-          if (mounted) setState(() => _progress = progress);
-        },
-      );
+      final result = await _runExport();
       if (!mounted) return;
       setState(() => _exporting = false);
       await _share(result.archive);
@@ -90,19 +65,39 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _exporting = false);
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          content: Text(l10n.exportFailed('$e')),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(MaterialLocalizations.of(context).okButtonLabel),
-            ),
-          ],
-        ),
-      );
+      await _showFailure(l10n.exportFailed('$e'));
     }
+  }
+
+  Future<ExportResult> _runExport() async {
+    final exporter = widget.exporter ?? FoxExporter();
+    final directoryProvider =
+        widget.outputDirectoryProvider ?? _defaultOutputDirectory;
+    final directory = await directoryProvider();
+    return await exporter.export(
+      notes: widget.controller.allNotes,
+      folders: widget.controller.folders,
+      settings: _settingsSnapshot,
+      outputDirectory: directory,
+      onProgress: (progress) {
+        if (mounted) setState(() => _progress = progress);
+      },
+    );
+  }
+
+  Future<void> _showFailure(String message) {
+    return showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(MaterialLocalizations.of(context).okButtonLabel),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _share(File file) async {
@@ -141,36 +136,42 @@ class _DataTransferSectionState extends State<DataTransferSection> {
           color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
           child: Column(
             children: [
-              ListTile(
-                leading:
-                    Icon(Icons.archive_outlined, color: colorScheme.primary),
-                title: Text(l10n.exportNotes),
-                subtitle: Text(
-                  _exporting ? l10n.exportInProgress : l10n.exportNotesSubtitle,
-                ),
-                trailing: _exporting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.chevron_right),
-                onTap: _exporting ? null : _export,
-              ),
+              _buildExportTile(l10n, colorScheme),
               if (_exporting)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: LinearProgressIndicator(
-                    value: _progress == null || _progress!.total == 0
-                        ? null
-                        : _progress!.fraction,
-                  ),
+                  child: LinearProgressIndicator(value: _progressFraction),
                 ),
             ],
           ),
         ),
       ],
     );
+  }
+
+  ListTile _buildExportTile(AppLocalizations l10n, ColorScheme colorScheme) {
+    return ListTile(
+      leading: Icon(Icons.archive_outlined, color: colorScheme.primary),
+      title: Text(l10n.exportNotes),
+      subtitle: Text(
+        _exporting ? l10n.exportInProgress : l10n.exportNotesSubtitle,
+      ),
+      trailing: _exporting
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.chevron_right),
+      onTap: _exporting ? null : _export,
+    );
+  }
+
+  /// Null until the exporter reports a note count, so the bar stays busy.
+  double? get _progressFraction {
+    final progress = _progress;
+    if (progress == null || progress.total == 0) return null;
+    return progress.fraction;
   }
 }
 

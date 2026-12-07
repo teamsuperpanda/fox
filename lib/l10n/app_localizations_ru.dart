@@ -88,7 +88,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noteDeleted => 'Заметка удалена';
 
   @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
+  String errorDeletingFolder(String error) {
+    return 'Error deleting folder: $error';
+  }
+
+  @override
   String get undo => 'Отменить';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => 'Заголовок заметки...';
@@ -139,7 +156,36 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noteCannotBeEmpty => 'Заметка не может быть пустой';
 
   @override
+  String get brokenNoteTitle => 'This note could not be opened';
+
+  @override
+  String get brokenNoteMessage =>
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+
+  @override
+  String get copyRawContent => 'Copy raw content';
+
+  @override
+  String get rawContentCopied => 'Raw content copied';
+
+  @override
+  String get repairNotes => 'Repair notes';
+
+  @override
+  String get repairNotesMessage =>
+      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+
+  @override
+  String get noBrokenNotes => 'No notes need repair';
+
+  @override
   String get savingTitleOnly => 'Сохранение заметки только с заголовком';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String errorSavingNote(String error) {
@@ -179,6 +225,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get animateAddButton => 'Анимация кнопки добавления';
 
   @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get untitled => '(Без заголовка)';
 
   @override
@@ -194,15 +245,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get systemDefault => 'Системный по умолчанию';
 
   @override
-  String startupError(String error) {
-    return 'Произошла ошибка при запуске Fox.\n\nПопробуйте очистить данные приложения или переустановить его.\n\nОшибка: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Пустая заметка отброшена';
-
-  @override
-  String get nativeName => 'Русский';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
@@ -211,8 +254,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
+  }
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get saveFailed => 'Не удалось сохранить изменения. Повторите попытку.';
+
+  @override
+  String startupError(String error) {
+    return 'Произошла ошибка при запуске Fox.\n\nПопробуйте очистить данные приложения или переустановить его.\n\nОшибка: $error';
   }
 
   @override
@@ -236,7 +322,4 @@ class AppLocalizationsRu extends AppLocalizations {
   String exportFailed(String error) {
     return 'Export failed: $error';
   }
-
-  @override
-  String get shareExport => 'Share export';
 }

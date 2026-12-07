@@ -81,8 +81,27 @@ class FoxExportArchive {
   }
 
   static FoxExportArchive fromJson(Map<String, dynamic> json) {
-    final format = json['format'];
-    if (format != formatId) {
+    final version = _schemaVersion(json);
+    final notes = _notesFromJson(json['notes']);
+    final folders = _foldersFromJson(json['folders']);
+    _verifyManifest(json['manifest'], notes.length, folders.length);
+    final rawSettings = json['settings'];
+
+    return FoxExportArchive(
+      exportedAt: _parseDate(json['exportedAt'], 'exportedAt'),
+      appVersion: _stringOr(json['appVersion'], 'unknown'),
+      notes: notes,
+      folders: folders,
+      settings: rawSettings is Map<String, dynamic>
+          ? _settingsFromJson(rawSettings)
+          : Settings(themeMode: 'system'),
+      schemaVersion: version,
+    );
+  }
+
+  /// Validates the envelope identity and version, returning the schema version.
+  static int _schemaVersion(Map<String, dynamic> json) {
+    if (json['format'] != formatId) {
       throw const ExportFormatException(
         'This file is not a Fox backup (missing "format": "fox-backup").',
       );
@@ -102,60 +121,50 @@ class FoxExportArchive {
       throw ExportFormatException(
           'Unsupported backup schema version $version.');
     }
+    return version;
+  }
 
-    final exportedAt = _parseDate(json['exportedAt'], 'exportedAt');
-    final appVersion = _stringOr(json['appVersion'], 'unknown');
-
-    final rawNotes = json['notes'];
+  static List<Note> _notesFromJson(Object? rawNotes) {
     if (rawNotes is! List) {
       throw const ExportFormatException('Backup has no notes list.');
     }
-    final notes = <Note>[
+    return <Note>[
       for (var i = 0; i < rawNotes.length; i++)
         _noteFromJson(rawNotes[i], 'notes[$i]'),
     ];
+  }
 
-    final rawFolders = json['folders'];
+  static List<Folder> _foldersFromJson(Object? rawFolders) {
     if (rawFolders is! List) {
       throw const ExportFormatException('Backup has no folders list.');
     }
-    final folders = <Folder>[
+    return <Folder>[
       for (var i = 0; i < rawFolders.length; i++)
         _folderFromJson(rawFolders[i], 'folders[$i]'),
     ];
+  }
 
-    final rawSettings = json['settings'];
-    final settings = rawSettings is Map<String, dynamic>
-        ? _settingsFromJson(rawSettings)
-        : Settings(themeMode: 'system');
-
-    // A manifest that disagrees with the payload means a truncated export.
-    final manifest = json['manifest'];
-    if (manifest is Map) {
-      final expectedNotes = manifest['notes'];
-      final expectedFolders = manifest['folders'];
-      if (expectedNotes is int && expectedNotes != notes.length) {
-        throw ExportFormatException(
-          'Backup is incomplete: manifest lists $expectedNotes notes but '
-          '${notes.length} were found.',
-        );
-      }
-      if (expectedFolders is int && expectedFolders != folders.length) {
-        throw ExportFormatException(
-          'Backup is incomplete: manifest lists $expectedFolders folders but '
-          '${folders.length} were found.',
-        );
-      }
+  /// A manifest that disagrees with the payload means a truncated export.
+  static void _verifyManifest(
+    Object? rawManifest,
+    int noteCount,
+    int folderCount,
+  ) {
+    if (rawManifest is! Map) return;
+    final expectedNotes = rawManifest['notes'];
+    final expectedFolders = rawManifest['folders'];
+    if (expectedNotes is int && expectedNotes != noteCount) {
+      throw ExportFormatException(
+        'Backup is incomplete: manifest lists $expectedNotes notes but '
+        '$noteCount were found.',
+      );
     }
-
-    return FoxExportArchive(
-      exportedAt: exportedAt,
-      appVersion: appVersion,
-      notes: notes,
-      folders: folders,
-      settings: settings,
-      schemaVersion: version,
-    );
+    if (expectedFolders is int && expectedFolders != folderCount) {
+      throw ExportFormatException(
+        'Backup is incomplete: manifest lists $expectedFolders folders but '
+        '$folderCount were found.',
+      );
+    }
   }
 
   static Map<String, Object?> noteToJson(Note note) {

@@ -5,7 +5,6 @@ import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/widgets/data_transfer_section.dart';
 import 'package:fox/widgets/language_picker_dialog.dart';
@@ -14,13 +13,11 @@ import 'package:provider/provider.dart';
 class ViewOptionsSheet extends StatefulWidget {
   const ViewOptionsSheet({
     required this.controller,
-    required this.settingsService,
     required this.accentColorOptions,
     super.key,
   });
 
   final NotesController controller;
-  final SettingsService settingsService;
   final List<Color> accentColorOptions;
 
   @override
@@ -29,6 +26,10 @@ class ViewOptionsSheet extends StatefulWidget {
 
 class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
   Map<String, String> _localeNames = const {};
+
+  /// The sheet covers the page's ScaffoldMessenger, so a failure is reported
+  /// in a banner here instead of a SnackBar the user would never see.
+  bool _saveFailed = false;
 
   @override
   void initState() {
@@ -75,6 +76,8 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
                       children: [
                         _buildHandle(colorScheme),
                         _buildHeader(context, l10n, colorScheme),
+                        if (_saveFailed)
+                          _buildSaveFailedBanner(context, l10n, colorScheme),
                         const SizedBox(height: 16),
                         Expanded(
                           child: SingleChildScrollView(
@@ -93,7 +96,6 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
                                 const SizedBox(height: 24),
                                 DataTransferSection(
                                   controller: widget.controller,
-                                  settingsService: widget.settingsService,
                                 ),
                                 const SizedBox(height: 16),
                               ],
@@ -146,10 +148,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.showTags,
           value: widget.controller.showTags,
-          onChanged: (val) async {
-            widget.controller.setShowTags(val);
-            await widget.settingsService.setShowTags(val);
-          },
+          onChanged: (val) => widget.controller.setShowTags(val),
         ),
         _buildDivider(context),
         _prefSwitchTile(
@@ -157,10 +156,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.showNotePreviews,
           value: widget.controller.showContent,
-          onChanged: (val) async {
-            widget.controller.setShowContent(val);
-            await widget.settingsService.setShowContent(val);
-          },
+          onChanged: (val) => widget.controller.setShowContent(val),
         ),
         _buildDivider(context),
         _prefSwitchTile(
@@ -168,10 +164,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.alternatingRowColors,
           value: widget.controller.alternatingColors,
-          onChanged: (val) async {
-            widget.controller.setAlternatingColors(val);
-            await widget.settingsService.setAlternatingColors(val);
-          },
+          onChanged: (val) => widget.controller.setAlternatingColors(val),
         ),
         _buildDivider(context),
         _prefSwitchTile(
@@ -179,10 +172,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.animateAddButton,
           value: widget.controller.fabAnimation,
-          onChanged: (val) async {
-            widget.controller.setFabAnimation(val);
-            await widget.settingsService.setFabAnimation(val);
-          },
+          onChanged: (val) => widget.controller.setFabAnimation(val),
         ),
       ]),
     ];
@@ -218,6 +208,48 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
         setDialogState,
       ),
     ];
+  }
+
+  void _showSaveFailed() {
+    if (!mounted) return;
+    setState(() => _saveFailed = true);
+  }
+
+  void _clearSaveFailed() {
+    if (!mounted || !_saveFailed) return;
+    setState(() => _saveFailed = false);
+  }
+
+  Widget _buildSaveFailedBanner(
+    BuildContext context,
+    AppLocalizations l10n,
+    ColorScheme colorScheme,
+  ) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 20,
+            color: colorScheme.onErrorContainer,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.saveFailed,
+              style: TextStyle(color: colorScheme.onErrorContainer),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildHandle(ColorScheme colorScheme) {
@@ -324,12 +356,14 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
       value: value,
       groupValue: widget.controller.sortBy,
       onChanged: (val) async {
+        _clearSaveFailed();
         try {
-          widget.controller.setSortBy(val);
-          await widget.settingsService.setSortBy(val.name);
+          await widget.controller.setSortBy(val);
         } catch (e) {
+          _showSaveFailed();
           debugPrint('ViewOptionsSheet: failed to persist sortBy: $e');
         }
+        if (!mounted) return;
         setDialogState(() {});
       },
     );
@@ -347,11 +381,14 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
       title: title,
       value: value,
       onChanged: (val) async {
+        _clearSaveFailed();
         try {
           await onChanged(val);
         } catch (e) {
+          _showSaveFailed();
           debugPrint('ViewOptionsSheet: failed to persist preference: $e');
         }
+        if (!mounted) return;
         setDialogState(() {});
       },
     );
@@ -537,9 +574,11 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
             );
             if (selected == LanguagePickerDialog.sentinelSystemDefault) {
               await localeProvider.setLocale(null);
+              if (!mounted) return;
               setDialogState(() {});
             } else if (selected != null) {
               await localeProvider.setLocale(selected);
+              if (!mounted) return;
               setDialogState(() {});
             }
           },
