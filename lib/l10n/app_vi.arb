@@ -60,6 +60,7 @@
   "showNotePreviews": "Hiện xem trước",
   "alternatingRowColors": "Màu hàng xen kẽ",
   "animateAddButton": "Hiệu ứng nút thêm",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Chưa đặt tên)",
   "today": "Hôm nay",
   "language": "Ngôn ngữ",

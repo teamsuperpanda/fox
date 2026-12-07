@@ -60,6 +60,7 @@
   "showNotePreviews": "Mostrar pré-visualização",
   "alternatingRowColors": "Cores de linha alternadas",
   "animateAddButton": "Animar botão de adicionar",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Sem título)",
   "today": "Hoje",
   "language": "Idioma",

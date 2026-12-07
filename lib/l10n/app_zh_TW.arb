@@ -60,6 +60,7 @@
   "showNotePreviews": "顯示預覽",
   "alternatingRowColors": "交替列顏色",
   "animateAddButton": "新增按鈕動畫",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "（無標題）",
   "today": "今天",
   "language": "語言",

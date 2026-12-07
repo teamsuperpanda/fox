@@ -60,6 +60,7 @@
   "showNotePreviews": "Afișează previzualizarea",
   "alternatingRowColors": "Culori alternante ale rândurilor",
   "animateAddButton": "Animează butonul de adăugare",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Fără titlu)",
   "today": "Astăzi",
   "language": "Limbă",

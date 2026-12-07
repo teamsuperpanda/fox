@@ -60,6 +60,7 @@
   "showNotePreviews": "미리보기 표시",
   "alternatingRowColors": "행 색상 교대",
   "animateAddButton": "추가 버튼 애니메이션",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(제목 없음)",
   "today": "오늘",
   "language": "언어",

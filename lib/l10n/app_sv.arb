@@ -60,6 +60,7 @@
   "showNotePreviews": "Visa förhandsvisningar",
   "alternatingRowColors": "Alternerande radfärger",
   "animateAddButton": "Animera lägg till-knapp",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Namnlös)",
   "today": "Idag",
   "language": "Språk",

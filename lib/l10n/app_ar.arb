@@ -60,6 +60,7 @@
   "showNotePreviews": "إظهار المعاينات",
   "alternatingRowColors": "ألوان صفوف متبادلة",
   "animateAddButton": "تحريك زر الإضافة",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(بدون عنوان)",
   "today": "اليوم",
   "language": "اللغة",

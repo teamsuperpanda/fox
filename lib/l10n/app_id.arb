@@ -60,6 +60,7 @@
   "showNotePreviews": "Tampilkan pratinjau",
   "alternatingRowColors": "Warna baris bergantian",
   "animateAddButton": "Animasi tombol tambah",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Tanpa judul)",
   "today": "Hari ini",
   "language": "Bahasa",

@@ -60,6 +60,7 @@
   "showNotePreviews": "Vis forhåndsvisning",
   "alternatingRowColors": "Skiftende rækkefarver",
   "animateAddButton": "Animer tilføj-knap",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Uden titel)",
   "today": "I dag",
   "language": "Sprog",

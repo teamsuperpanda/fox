@@ -60,6 +60,7 @@
   "showNotePreviews": "Voorbeelden tonen",
   "alternatingRowColors": "Afwisselende rijkleuren",
   "animateAddButton": "Toevoegknop animeren",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Naamloos)",
   "today": "Vandaag",
   "language": "Taal",
