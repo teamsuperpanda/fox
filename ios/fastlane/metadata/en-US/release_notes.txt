@@ -1,4 +1,4 @@
-What's new in 2.1.1:
+What's new in 3.0.0:
 • Faster search.
 • Fixed a crash when deleting folders.
 • Improved startup reliability.

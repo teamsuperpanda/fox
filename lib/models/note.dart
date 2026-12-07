@@ -1,5 +1,19 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:fox/editor/quill_codec.dart';
+
+/// Whether a note's stored Delta JSON can be read back into an editor.
+enum NoteContentStatus {
+  /// A valid Quill Delta that can be opened and edited.
+  valid,
+
+  /// No content, or an empty Delta.
+  empty,
+
+  /// Content that cannot be parsed. It must never be replaced by an empty
+  /// document.
+  unparseable,
+}
 
 class Note {
   Note({
@@ -11,8 +25,7 @@ class Note {
     this.tags = const [],
     this.folderId,
     this.color,
-  })  : _lowerTitle = title.toLowerCase(),
-        _lowerTags = tags.map((t) => t.toLowerCase()).toList(growable: false);
+  });
   final String id;
   final String title;
   final String content; // JSON string representing Quill Delta
@@ -22,14 +35,132 @@ class Note {
   final String? folderId;
   final String? color; // Hex string e.g. '#FF5252'
 
-  String? _plainText;
-  final String _lowerTitle;
-  final List<String> _lowerTags;
+  /// Every stored field, in one place.
+  ///
+  /// Adding a field to [Note] means adding its name here and to the field
+  /// switch in `test/note_field_registry_test.dart`; that test then checks
+  /// `copyWith`, the adapter and the map codec for the new field.
+  static const List<String> fieldNames = [
+    'id',
+    'title',
+    'content',
+    'pinned',
+    'updatedAt',
+    'tags',
+    'folderId',
+    'color',
+  ];
 
-  String get lowerTitle => _lowerTitle;
-  List<String> get lowerTags => _lowerTags;
+  /// Sentinel for a nullable field that was not passed to [copyWith].
+  static const Object _unset = Object();
+
+  String? _plainText;
+  NoteContentStatus? _contentStatus;
+  ({int done, int total})? _checklistProgress;
+
+  /// Checked and total checklist items in the note. Both are zero when the
+  /// note has no checklist. Cached after the first access.
+  ({int done, int total}) get checklistProgress {
+    final cached = _checklistProgress;
+    if (cached != null) return cached;
+    var done = 0;
+    var total = 0;
+    for (final state in _checklistLineStates()) {
+      if (state == null) continue;
+      total++;
+      if (state == 'checked') done++;
+    }
+    final progress = (done: done, total: total);
+    _checklistProgress = progress;
+    return progress;
+  }
+
+  /// One entry per line: `checked`, `unchecked` or `null`.
+  Iterable<String?> _checklistLineStates() sync* {
+    String? current;
+    for (final op in _decodeOps(content)) {
+      if (op is! Map) continue;
+      final attrs = op['attributes'];
+      if (attrs is Map) {
+        final list = attrs['list'];
+        if (list == 'checked' || list == 'unchecked') current = list as String;
+      }
+      final insert = op['insert'];
+      if (insert is String && insert.contains('\n')) {
+        final breaks = '\n'.allMatches(insert).length;
+        for (var i = 0; i < breaks; i++) {
+          yield current;
+          current = null;
+        }
+      }
+    }
+  }
 
   static const NoteContentCodec _codec = NoteContentCodec();
+
+  /// The parse state of [content]. Cached after the first access.
+  NoteContentStatus get contentStatus {
+    final cached = _contentStatus;
+    if (cached != null) return cached;
+    final status = _classifyContent(content);
+    _contentStatus = status;
+    if (status == NoteContentStatus.unparseable) {
+      // Note id only, never the content.
+      debugPrint('Fox: unparseable note content (note $id)');
+    }
+    return status;
+  }
+
+  /// Text used by search. Unparseable notes fall back to the raw stored
+  /// content so they stay findable instead of disappearing from search.
+  String get searchableText =>
+      contentStatus == NoteContentStatus.unparseable ? content : plainText;
+
+  static NoteContentStatus _classifyContent(String content) {
+    final trimmed = content.trim();
+    if (trimmed.isEmpty) return NoteContentStatus.empty;
+
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(trimmed);
+    } catch (_) {
+      return NoteContentStatus.unparseable;
+    }
+
+    final List<dynamic> ops;
+    if (decoded is List) {
+      ops = decoded;
+    } else if (decoded is Map) {
+      if (!decoded.containsKey('ops')) {
+        return decoded.isEmpty
+            ? NoteContentStatus.empty
+            : NoteContentStatus.unparseable;
+      }
+      final rawOps = decoded['ops'];
+      if (rawOps is! List) return NoteContentStatus.unparseable;
+      ops = rawOps;
+    } else {
+      return NoteContentStatus.unparseable;
+    }
+
+    if (ops.isEmpty) return NoteContentStatus.empty;
+    if (!ops.every(_isValidOp)) return NoteContentStatus.unparseable;
+
+    return _codec.isValidOps(ops)
+        ? NoteContentStatus.valid
+        : NoteContentStatus.unparseable;
+  }
+
+  static bool _isValidOp(Object? op) {
+    if (op is! Map) return false;
+    final insert = op['insert'];
+    if (insert is String) return true;
+    if (insert is Map) {
+      // A single string key identifies an embed. Anything else is malformed.
+      return insert.length == 1 && insert.keys.single is String;
+    }
+    return false;
+  }
 
   // Get plain text from the stored content for search/display.
   // Computed lazily and cached after the first access.
@@ -41,6 +172,17 @@ class Note {
     return computed;
   }
 
+  static List<dynamic> _decodeOps(String content) {
+    if (content.isEmpty) return const [];
+    try {
+      final decoded = jsonDecode(content);
+      final ops = decoded is Map ? decoded['ops'] ?? [] : decoded;
+      return ops is List ? ops : const [];
+    } catch (e) {
+      return const [];
+    }
+  }
+
   Note copyWith({
     String? id,
     String? title,
@@ -48,10 +190,8 @@ class Note {
     bool? pinned,
     DateTime? updatedAt,
     List<String>? tags,
-    String? folderId,
-    String? color,
-    bool clearFolder = false,
-    bool clearColor = false,
+    Object? folderId = _unset,
+    Object? color = _unset,
   }) {
     return Note(
       id: id ?? this.id,
@@ -60,8 +200,9 @@ class Note {
       pinned: pinned ?? this.pinned,
       updatedAt: updatedAt ?? this.updatedAt,
       tags: tags ?? this.tags,
-      folderId: clearFolder ? null : (folderId ?? this.folderId),
-      color: clearColor ? null : (color ?? this.color),
+      folderId:
+          identical(folderId, _unset) ? this.folderId : folderId as String?,
+      color: identical(color, _unset) ? this.color : color as String?,
     );
   }
 

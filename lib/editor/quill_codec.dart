@@ -37,6 +37,17 @@ class NoteContentCodec {
     }
   }
 
+  /// Whether [ops] open as an editor document. Backs
+  /// `NoteContentStatus.valid` without exposing `Document` to model code.
+  bool isValidOps(List<dynamic> ops) {
+    try {
+      Document.fromJson(ops);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Extracts plain text from stored Delta JSON.
   String plainTextOf(String deltaJson) {
     final ops = _decodeOps(deltaJson);
