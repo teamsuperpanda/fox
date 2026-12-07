@@ -7,6 +7,8 @@ typedef LinkLauncher = Future<bool> Function(Uri uri);
 Future<bool> _launchExternal(Uri uri) =>
     launchUrl(uri, mode: LaunchMode.externalApplication);
 
+bool _isWeb(Uri uri) => uri.scheme == 'http' || uri.scheme == 'https';
+
 /// Opens a link from a note. Web links open directly; any other scheme asks
 /// for confirmation first. No network request is made inside the app.
 Future<void> openNoteLink({
@@ -18,34 +20,10 @@ Future<void> openNoteLink({
   final messenger = ScaffoldMessenger.maybeOf(context);
   final uri = Uri.tryParse(rawUrl.trim());
   if (uri == null || uri.scheme.isEmpty) {
-    messenger?.showSnackBar(
-      SnackBar(content: Text(l10n.invalidUrl)),
-    );
+    messenger?.showSnackBar(SnackBar(content: Text(l10n.invalidUrl)));
     return;
   }
-
-  final isWeb = uri.scheme == 'http' || uri.scheme == 'https';
-  if (!isWeb) {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.openLinkTitle),
-        content: Text(l10n.openLinkConfirm(rawUrl)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.openLinkAction),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-  }
-
+  if (!_isWeb(uri) && !await _confirm(context, l10n, rawUrl)) return;
   try {
     await (launcher ?? _launchExternal)(uri);
   } catch (e) {
@@ -53,4 +31,29 @@ Future<void> openNoteLink({
       SnackBar(content: Text(l10n.errorOpeningLink(e.toString()))),
     );
   }
+}
+
+Future<bool> _confirm(
+  BuildContext context,
+  AppLocalizations l10n,
+  String rawUrl,
+) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.openLinkTitle),
+      content: Text(l10n.openLinkConfirm(rawUrl)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.openLinkAction),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
 }

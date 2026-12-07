@@ -1,4 +1,4 @@
-Nouveautés de la version 2.1.1 :
+Nouveautés de la version 3.0.0 :
 • Recherche plus rapide.
 • Correction d'un plantage lors de la suppression de dossiers.
 • Fiabilité améliorée au démarrage.
