@@ -409,6 +409,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -816,4 +819,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
 }

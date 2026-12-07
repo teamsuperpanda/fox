@@ -414,4 +414,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
 }

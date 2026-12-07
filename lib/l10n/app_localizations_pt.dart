@@ -412,6 +412,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -821,6 +824,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1231,4 +1237,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
 }

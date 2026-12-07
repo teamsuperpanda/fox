@@ -1,15 +1,18 @@
+import 'package:package_info_plus/package_info_plus.dart';
+
 /// App identity and version information shown on the About screen.
 ///
-/// The version and build are the values in `pubspec.yaml`; there is no
-/// generated constant in this project, and a test asserts the two stay in
-/// step.
+/// Flutter fills [PackageInfo] from the `version:` field in `pubspec.yaml`
+/// when it builds the app, so the version and build cannot drift from
+/// pubspec and no constant has to be kept in step by hand.
 class AppInfo {
   const AppInfo._();
 
   static const name = 'Fox';
-  static const version = '3.0.0';
-  static const buildNumber = '21';
   static const repositoryUrl = 'https://github.com/teamsuperpanda/fox';
   static const licenseName = 'PolyForm Noncommercial 1.0.0';
   static const teamName = 'Team Super Panda';
+
+  /// The version and build number of the running build.
+  static Future<PackageInfo> version() => PackageInfo.fromPlatform();
 }

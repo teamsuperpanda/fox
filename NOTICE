@@ -15,16 +15,18 @@ License 1.0.0. See `LICENSE` for the full text.
 
 ## Bundled software
 
+The table lists the runtime packages `pubspec.yaml` declares, which are the
+ones the app bundles.
+
 | Component | Licence |
 | --- | --- |
 | Flutter SDK and `flutter_localizations` (The Flutter Authors) | BSD-3-Clause |
+| `characters` (Dart project authors) | BSD-3-Clause |
 | `collection` (Dart project authors) | BSD-3-Clause |
 | `intl` (Dart project authors) | BSD-3-Clause |
-| `path` (Dart project authors) | BSD-3-Clause |
-| `path_provider` (The Flutter Authors) | BSD-3-Clause |
-| `image_picker` (The Flutter Authors) | BSD-3-Clause |
+| `package_info_plus` (Flutter Community) | BSD-3-Clause |
 | `provider` (Remi Rousselet) | MIT |
-| `hive`, `hive_flutter` (Simon Leier and contributors) | Apache-2.0 |
+| `hive_ce`, `hive_ce_flutter` (Aaron DeLory, Hive Community Edition) | BSD-3-Clause |
 | `uuid` (Yulian Kuncheff) | MIT |
 | `flutter_quill` (Flutter Quill project and contributors) | MIT |
 | `flutter_native_splash` (Jon Hanson) | MIT |
@@ -35,11 +37,11 @@ linked packages and is authoritative.
 
 ## Assets
 
-All application assets, including icons in `assets/images/icon/`, launch
-screen images in `assets/images/launchscreen/`, logos and branding, are
-copyright 2026 teamsuperpanda and are not covered by the PolyForm licence.
-They may be used only as part of the Fox application. See
-`ASSETS-LICENSE.md` for the full terms.
+The Fox name, the application icons in `assets/images/icon/`, the launch
+screen images in `assets/images/launchscreen/`, and the logos and branding are
+copyright 2026 teamsuperpanda. They are proprietary and are not covered by the
+PolyForm Noncommercial License that covers the source code. They may be used
+only as part of the Fox application.
 
 The Inter font family in `assets/fonts/` is by Rasmus Andersson and is
 licensed under the SIL Open Font License, Version 1.1.

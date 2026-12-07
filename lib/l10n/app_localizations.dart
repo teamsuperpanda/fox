@@ -894,6 +894,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link copied'**
   String get linkCopied;
+
+  /// No description provided for @linkCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the link'**
+  String get linkCopyFailed;
 }
 
 class _AppLocalizationsDelegate

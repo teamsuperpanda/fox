@@ -172,5 +172,6 @@
   "madeBy": "Made by {team}",
   "openSourceLicences": "Open source licences",
   "copyLink": "Copy link",
-  "linkCopied": "Link copied"
+  "linkCopied": "Link copied",
+  "linkCopyFailed": "Could not copy the link"
 }

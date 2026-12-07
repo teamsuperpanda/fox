@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/app_info.dart';
+import 'package:fox/widgets/app_version_text.dart';
 
 /// Local About screen: version, licence, source code and the bundled licence
 /// registry. Nothing here makes a network request; the licence list comes
@@ -58,10 +59,7 @@ class _AboutHeading extends StatelessWidget {
         const SizedBox(height: 12),
         Text(AppInfo.name, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
-        Text(
-          l10n.versionBuild(AppInfo.version, AppInfo.buildNumber),
-          style: muted,
-        ),
+        AppVersionText(style: muted),
         const SizedBox(height: 4),
         Text(
           l10n.aboutTagline,
@@ -91,7 +89,7 @@ class _ProjectInfoCard extends StatelessWidget {
           trailing: IconButton(
             tooltip: l10n.copyLink,
             icon: const Icon(Icons.copy, size: 20),
-            onPressed: () => _copyRepositoryLink(context, l10n.linkCopied),
+            onPressed: () => unawaited(_copyRepositoryLink(context)),
           ),
         ),
         const Divider(height: 1),
@@ -115,19 +113,19 @@ class _ProjectInfoCard extends StatelessWidget {
     );
   }
 
-  void _copyRepositoryLink(BuildContext context, String confirmation) {
+  Future<void> _copyRepositoryLink(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
+    var message = l10n.linkCopied;
     // Clipboard access can be unavailable; the link is still on screen to
-    // copy by hand.
-    unawaited(
-      Clipboard.setData(const ClipboardData(text: AppInfo.repositoryUrl))
-          .catchError(
-        (Object error) => debugPrint(
-          'AboutPage: clipboard unavailable: $error',
-        ),
-      ),
-    );
-    messenger?.showSnackBar(SnackBar(content: Text(confirmation)));
+    // copy by hand, so the message must say which outcome happened.
+    try {
+      await Clipboard.setData(const ClipboardData(text: AppInfo.repositoryUrl));
+    } catch (error) {
+      debugPrint('AboutPage: clipboard unavailable: $error');
+      message = l10n.linkCopyFailed;
+    }
+    messenger?.showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
@@ -143,13 +141,16 @@ class _LicencesTile extends StatelessWidget {
       title: Text(l10n.openSourceLicences),
       trailing: const Icon(Icons.chevron_right),
       contentPadding: EdgeInsets.zero,
-      onTap: () => showLicensePage(
-        context: context,
-        applicationName: AppInfo.name,
-        applicationVersion: '${AppInfo.version} (${AppInfo.buildNumber})',
-        applicationLegalese: 'PolyForm Noncommercial 1.0.0, '
-            '${AppInfo.teamName}',
-      ),
+      onTap: () async {
+        final info = await AppInfo.version();
+        if (!context.mounted) return;
+        showLicensePage(
+          context: context,
+          applicationName: AppInfo.name,
+          applicationVersion: '${info.version} (${info.buildNumber})',
+          applicationLegalese: '${AppInfo.licenseName}, ${AppInfo.teamName}',
+        );
+      },
     );
   }
 }

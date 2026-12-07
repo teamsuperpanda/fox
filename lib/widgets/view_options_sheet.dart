@@ -3,10 +3,10 @@ import 'package:fox/data/locale_display_names.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
-import 'package:fox/services/app_info.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
+import 'package:fox/widgets/app_version_text.dart';
 import 'package:fox/widgets/language_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
@@ -460,9 +460,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
     return ListTile(
       leading: const Icon(Icons.info_outline),
       title: Text(l10n.about),
-      subtitle: Text(
-        l10n.versionBuild(AppInfo.version, AppInfo.buildNumber),
-      ),
+      subtitle: const AppVersionText(),
       trailing: const Icon(Icons.chevron_right),
       contentPadding: EdgeInsets.zero,
       onTap: () => Navigator.of(context).pop(ViewOptionsSheet.aboutRequest),
