@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart' show FileImage;
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fox/models/note.dart';
+import 'package:fox/models/note_content.dart';
 import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:path/path.dart' as p;
@@ -22,14 +22,15 @@ Document _documentWithImages(List<String> images) {
   ]);
 }
 
-String _contentWithImages(List<String> images) =>
-    Note.documentToContent(_documentWithImages(images));
+NoteContent _contentWithImages(List<String> images) =>
+    contentOf(_documentWithImages(images));
 
 void main() {
   group('Note.embeddedImagePaths', () {
     test('returns every image embed path', () {
       final note = makeNote(
-        content: _contentWithImages(['attachments/a.jpg', 'attachments/b.png']),
+        content: _contentWithImages(['attachments/a.jpg', 'attachments/b.png'])
+            .deltaJson,
       );
       expect(note.embeddedImagePaths, [
         'attachments/a.jpg',
@@ -163,13 +164,15 @@ void main() {
       final relative = p.join('attachments', 'a.jpg');
       await controller.addOrUpdate(
         title: 'With image',
-        content: Document.fromJson([
-          {'insert': 'text\n'},
-          {
-            'insert': {'image': relative},
-          },
-          {'insert': '\n'},
-        ]),
+        content: contentOf(
+          Document.fromJson([
+            {'insert': 'text\n'},
+            {
+              'insert': {'image': relative},
+            },
+            {'insert': '\n'},
+          ]),
+        ),
       );
       final id = controller.notes.single.id;
 
@@ -187,9 +190,10 @@ void main() {
       final firstImage = await attachment('first.jpg');
       await controller.addOrUpdate(
         title: 'First',
-        content: _documentWithImages(['attachments/first.jpg']),
+        content: _contentWithImages(['attachments/first.jpg']),
       );
-      await controller.addOrUpdate(title: 'Second', content: Document());
+      await controller.addOrUpdate(
+          title: 'Second', content: contentOf(Document()));
 
       final first = controller.notes.firstWhere((n) => n.title == 'First');
       final second = controller.notes.firstWhere((n) => n.title == 'Second');
@@ -205,13 +209,14 @@ void main() {
       final shared = await attachment('shared.jpg');
       await controller.addOrUpdate(
         title: 'First',
-        content: _documentWithImages(['attachments/shared.jpg']),
+        content: _contentWithImages(['attachments/shared.jpg']),
       );
       await controller.addOrUpdate(
         title: 'Second',
-        content: _documentWithImages(['attachments/shared.jpg']),
+        content: _contentWithImages(['attachments/shared.jpg']),
       );
-      await controller.addOrUpdate(title: 'Third', content: Document());
+      await controller.addOrUpdate(
+          title: 'Third', content: contentOf(Document()));
 
       final first = controller.notes.firstWhere((n) => n.title == 'First');
       final third = controller.notes.firstWhere((n) => n.title == 'Third');
@@ -226,16 +231,18 @@ void main() {
       final image = await attachment('removed.jpg');
       await controller.addOrUpdate(
         title: 'Edited',
-        content: _documentWithImages(['attachments/removed.jpg']),
+        content: _contentWithImages(['attachments/removed.jpg']),
       );
       final id = controller.notes.single.id;
 
       await controller.addOrUpdate(
         id: id,
         title: 'Edited',
-        content: Document.fromJson([
-          {'insert': 'text only\n'},
-        ]),
+        content: contentOf(
+          Document.fromJson([
+            {'insert': 'text only\n'},
+          ]),
+        ),
       );
 
       expect(image.existsSync(), isFalse);
@@ -243,13 +250,14 @@ void main() {
 
     test('adding an image keeps the file', () async {
       final image = await attachment('added.jpg');
-      await controller.addOrUpdate(title: 'New', content: Document());
+      await controller.addOrUpdate(
+          title: 'New', content: contentOf(Document()));
       final id = controller.notes.single.id;
 
       await controller.addOrUpdate(
         id: id,
         title: 'New',
-        content: _documentWithImages(['attachments/added.jpg']),
+        content: _contentWithImages(['attachments/added.jpg']),
       );
 
       expect(image.existsSync(), isTrue);

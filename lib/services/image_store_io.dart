@@ -22,6 +22,14 @@ class ImageStore {
 
   String? _rootPath;
 
+  String get _root {
+    final root = _rootPath;
+    if (root == null) {
+      throw StateError('ImageStore.init() has not completed');
+    }
+    return root;
+  }
+
   bool get isSupported => true;
 
   bool get isReady => _rootPath != null;
@@ -35,7 +43,7 @@ class ImageStore {
 
   Future<Directory> _attachmentsDir() async {
     await init();
-    final dir = Directory(p.join(_rootPath!, attachmentsDirectory));
+    final dir = Directory(p.join(_root, attachmentsDirectory));
     if (!dir.existsSync()) {
       await dir.create(recursive: true);
     }
@@ -52,7 +60,7 @@ class ImageStore {
     return p.join(attachmentsDirectory, name);
   }
 
-  File _fileFor(String relativePath) => File(p.join(_rootPath!, relativePath));
+  File _fileFor(String relativePath) => File(p.join(_root, relativePath));
 
   ImageProvider? imageProvider(String relativePath) {
     final root = _rootPath;

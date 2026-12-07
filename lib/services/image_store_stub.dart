@@ -17,7 +17,7 @@ class ImageStore {
 
   bool get isReady => false;
 
-  Future<void> init() async {}
+  Future<void> init() => Future<void>.value();
 
   Future<String> save(String sourcePath) async {
     throw UnsupportedError('Image attachments are not available on the web');
@@ -28,5 +28,6 @@ class ImageStore {
   Future<void> deleteUnreferenced(
     Iterable<String> candidates, {
     Iterable<String> stillReferenced = const [],
-  }) async {}
+  }) =>
+      Future<void>.value();
 }

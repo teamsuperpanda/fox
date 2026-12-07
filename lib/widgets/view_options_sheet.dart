@@ -5,7 +5,6 @@ import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/widgets/language_picker_dialog.dart';
 import 'package:provider/provider.dart';
@@ -13,13 +12,11 @@ import 'package:provider/provider.dart';
 class ViewOptionsSheet extends StatefulWidget {
   const ViewOptionsSheet({
     required this.controller,
-    required this.settingsService,
     required this.accentColorOptions,
     super.key,
   });
 
   final NotesController controller;
-  final SettingsService settingsService;
   final List<Color> accentColorOptions;
 
   @override
@@ -28,6 +25,10 @@ class ViewOptionsSheet extends StatefulWidget {
 
 class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
   Map<String, String> _localeNames = const {};
+
+  /// The sheet covers the page's ScaffoldMessenger, so a failure is reported
+  /// in a banner here instead of a SnackBar the user would never see.
+  bool _saveFailed = false;
 
   @override
   void initState() {
@@ -74,6 +75,8 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
                       children: [
                         _buildHandle(colorScheme),
                         _buildHeader(context, l10n, colorScheme),
+                        if (_saveFailed)
+                          _buildSaveFailedBanner(context, l10n, colorScheme),
                         const SizedBox(height: 16),
                         Expanded(
                           child: SingleChildScrollView(
@@ -140,10 +143,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.showTags,
           value: widget.controller.showTags,
-          onChanged: (val) async {
-            widget.controller.setShowTags(val);
-            await widget.settingsService.setShowTags(val);
-          },
+          onChanged: (val) => widget.controller.setShowTags(val),
         ),
         _buildDivider(context),
         _prefSwitchTile(
@@ -151,10 +151,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.showNotePreviews,
           value: widget.controller.showContent,
-          onChanged: (val) async {
-            widget.controller.setShowContent(val);
-            await widget.settingsService.setShowContent(val);
-          },
+          onChanged: (val) => widget.controller.setShowContent(val),
         ),
         _buildDivider(context),
         _prefSwitchTile(
@@ -162,10 +159,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.alternatingRowColors,
           value: widget.controller.alternatingColors,
-          onChanged: (val) async {
-            widget.controller.setAlternatingColors(val);
-            await widget.settingsService.setAlternatingColors(val);
-          },
+          onChanged: (val) => widget.controller.setAlternatingColors(val),
         ),
         _buildDivider(context),
         _prefSwitchTile(
@@ -173,10 +167,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           setDialogState: setDialogState,
           title: l10n.animateAddButton,
           value: widget.controller.fabAnimation,
-          onChanged: (val) async {
-            widget.controller.setFabAnimation(val);
-            await widget.settingsService.setFabAnimation(val);
-          },
+          onChanged: (val) => widget.controller.setFabAnimation(val),
         ),
       ]),
     ];
@@ -214,6 +205,48 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
     ];
   }
 
+  void _showSaveFailed() {
+    if (!mounted) return;
+    setState(() => _saveFailed = true);
+  }
+
+  void _clearSaveFailed() {
+    if (!mounted || !_saveFailed) return;
+    setState(() => _saveFailed = false);
+  }
+
+  Widget _buildSaveFailedBanner(
+    BuildContext context,
+    AppLocalizations l10n,
+    ColorScheme colorScheme,
+  ) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 20,
+            color: colorScheme.onErrorContainer,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.saveFailed,
+              style: TextStyle(color: colorScheme.onErrorContainer),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildHandle(ColorScheme colorScheme) {
     return Container(
       width: 48,
@@ -247,6 +280,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           ),
           IconButton(
             icon: const Icon(Icons.close),
+            tooltip: l10n.close,
             onPressed: () => Navigator.of(context).pop(),
             style: IconButton.styleFrom(
               backgroundColor:
@@ -260,7 +294,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
 
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.only(left: 8, bottom: 8),
+      padding: const EdgeInsetsDirectional.only(start: 8, bottom: 8),
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -318,12 +352,14 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
       value: value,
       groupValue: widget.controller.sortBy,
       onChanged: (val) async {
+        _clearSaveFailed();
         try {
-          widget.controller.setSortBy(val);
-          await widget.settingsService.setSortBy(val.name);
+          await widget.controller.setSortBy(val);
         } catch (e) {
+          _showSaveFailed();
           debugPrint('ViewOptionsSheet: failed to persist sortBy: $e');
         }
+        if (!mounted) return;
         setDialogState(() {});
       },
     );
@@ -341,11 +377,14 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
       title: title,
       value: value,
       onChanged: (val) async {
+        _clearSaveFailed();
         try {
           await onChanged(val);
         } catch (e) {
+          _showSaveFailed();
           debugPrint('ViewOptionsSheet: failed to persist preference: $e');
         }
+        if (!mounted) return;
         setDialogState(() {});
       },
     );
@@ -409,6 +448,33 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
     );
   }
 
+  String _accentColorLabel(AppLocalizations l10n, Color color) {
+    switch (color.toARGB32()) {
+      case 0xFF8B9A6B:
+        return l10n.accentColourSageGreen;
+      case 0xFF5B8DBE:
+        return l10n.accentColourSteelBlue;
+      case 0xFFD4845A:
+        return l10n.accentColourTerracotta;
+      case 0xFF9B6B9E:
+        return l10n.accentColourPlum;
+      case 0xFFCB4B4B:
+        return l10n.accentColourCrimson;
+      case 0xFF4A9B8E:
+        return l10n.accentColourTeal;
+      case 0xFFD4A843:
+        return l10n.accentColourAmberGold;
+      case 0xFF6B7B8D:
+        return l10n.accentColourSlate;
+      case 0xFFE07BA0:
+        return l10n.accentColourRose;
+      case 0xFF5C6BC0:
+        return l10n.accentColourIndigo;
+      default:
+        return l10n.accentColor;
+    }
+  }
+
   Widget _buildAccentColorPicker(
     BuildContext context,
     ThemeProvider themeProvider,
@@ -441,45 +507,54 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           final isSelected = color.toARGB32() == currentColor.toARGB32();
           return Semantics(
             button: true,
-            label: l10n.accentColor,
+            selected: isSelected,
+            label: _accentColorLabel(l10n, color),
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () {
                 themeProvider.setAccentColor(color);
                 setDialogState(() {});
               },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: isSelected ? 42 : 36,
-                height: isSelected ? 42 : 36,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.4),
-                            blurRadius: 8,
-                            spreadRadius: 2,
-                          ),
-                        ]
-                      : null,
-                  border: isSelected
-                      ? Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 2.5,
-                        )
-                      : null,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: isSelected ? 42 : 36,
+                    height: isSelected ? 42 : 36,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: color.withValues(alpha: 0.4),
+                                blurRadius: 8,
+                                spreadRadius: 2,
+                              ),
+                            ]
+                          : null,
+                      border: isSelected
+                          ? Border.all(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              width: 2.5,
+                            )
+                          : null,
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check,
+                            size: 20,
+                            color:
+                                ThemeData.estimateBrightnessForColor(color) ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : Colors.black,
+                          )
+                        : null,
+                  ),
                 ),
-                child: isSelected
-                    ? Icon(
-                        Icons.check,
-                        size: 20,
-                        color: ThemeData.estimateBrightnessForColor(color) ==
-                                Brightness.dark
-                            ? Colors.white
-                            : Colors.black,
-                      )
-                    : null,
               ),
             ),
           );
@@ -531,9 +606,11 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
             );
             if (selected == LanguagePickerDialog.sentinelSystemDefault) {
               await localeProvider.setLocale(null);
+              if (!mounted) return;
               setDialogState(() {});
             } else if (selected != null) {
               await localeProvider.setLocale(selected);
+              if (!mounted) return;
               setDialogState(() {});
             }
           },

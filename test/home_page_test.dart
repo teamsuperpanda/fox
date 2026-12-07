@@ -1,19 +1,30 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/note_detail_page.dart';
+import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 
 import 'test_helpers.dart';
 
-Widget _buildHome(
-    {required NotesController controller, SettingsService? settingsService}) {
-  return HomePage(
-    controller: controller,
-    settingsService: settingsService ?? SettingsService(),
+Widget _buildHome({required NotesController controller}) {
+  return HomePage(controller: controller);
+}
+
+/// Rotation applied to the FAB, in radians, read from its [Transform].
+double _fabAngle(WidgetTester tester) {
+  final transform = tester.widget<Transform>(
+    find
+        .ancestor(
+          of: find.byType(FloatingActionButton),
+          matching: find.byType(Transform),
+        )
+        .first,
   );
+  final matrix = transform.transform;
+  return math.atan2(matrix.entry(1, 0), matrix.entry(0, 0));
 }
 
 void main() {
@@ -34,7 +45,7 @@ void main() {
 
     testWidgets('shows note in list when note exists', (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test Note', content: Document());
+      await controller.addOrUpdate(title: 'Test Note', content: noteContent());
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -55,7 +66,7 @@ void main() {
     testWidgets('Search icon toggles search bar when notes exist',
         (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test', content: Document());
+      await controller.addOrUpdate(title: 'Test', content: noteContent());
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -82,6 +93,150 @@ void main() {
       await tester.pump();
 
       expect(find.byIcon(Icons.tune), findsOneWidget);
+    });
+    testWidgets('creating a note clears an active search', (tester) async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Tax return', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      // Open the search bar and search for something the new note won't match.
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField).first, 'tax');
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(controller.searchTerm, 'tax');
+      expect(controller.notes.map((n) => n.title), ['Tax return']);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(NoteDetailPage),
+              matching: find.byType(TextField),
+            )
+            .first,
+        'Groceries',
+      );
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      expect(controller.searchTerm, isEmpty);
+      expect(find.byType(TextField), findsNothing); // search bar closed
+      expect(find.text('Groceries'), findsOneWidget);
+      expect(find.text('Tax return'), findsOneWidget);
+    });
+
+    testWidgets('repair action lists unparseable notes', (tester) async {
+      await controller.load();
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.report_outlined), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.report_outlined));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Repair notes'), findsOneWidget);
+      expect(find.text('Garbled'), findsWidgets);
+    });
+
+    testWidgets('note created under a folder filter is filed in that folder',
+        (tester) async {
+      await controller.load();
+      await controller.addFolder('Work');
+      final folderId = controller.folders.first.id;
+      controller.setSelectedFolder(folderId);
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        tester
+            .widget<NoteDetailPage>(find.byType(NoteDetailPage))
+            .initialFolderId,
+        folderId,
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Filed note');
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes.single.title, 'Filed note');
+      expect(controller.notes.single.folderId, folderId);
+      expect(find.text('Filed note'), findsOneWidget);
+    });
+
+    testWidgets('note created under the Unfiled filter has no folder',
+        (tester) async {
+      await controller.load();
+      await controller.addFolder('Work');
+      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        tester
+            .widget<NoteDetailPage>(find.byType(NoteDetailPage))
+            .initialFolderId,
+        isNull,
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Loose note');
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes.single.folderId, isNull);
+      expect(find.text('Loose note'), findsOneWidget);
+    });
+
+    testWidgets('FAB starts upright when its animation is disabled',
+        (tester) async {
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(_fabAngle(tester), closeTo(0, 1e-6));
+
+      // It must stay upright while idle as well.
+      await tester.pump(const Duration(seconds: 2));
+      expect(_fabAngle(tester), closeTo(0, 1e-6));
+    });
+
+    testWidgets('FAB animates from upright when its animation is enabled',
+        (tester) async {
+      expect(controller.fabAnimation, isTrue);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      expect(_fabAngle(tester), closeTo(0, 1e-6));
+
+      // The repeating ticker records its zero point on the following frame.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(_fabAngle(tester).abs(), greaterThan(0.01));
     });
   });
 }
