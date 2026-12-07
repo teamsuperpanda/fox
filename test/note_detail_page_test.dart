@@ -974,6 +974,46 @@ void main() {
       expect(repo.notes.single.title, 'Second');
     });
 
+    testWidgets('ticking a checklist box marks the note dirty and autosaves', (
+      tester,
+    ) async {
+      const content = '{"ops":['
+          '{"insert":"Milk"},'
+          r'{"insert":"\n","attributes":{"list":"checked"}},'
+          '{"insert":"Eggs"},'
+          r'{"insert":"\n","attributes":{"list":"unchecked"}}'
+          ']}';
+      final repo = CountingRepository();
+      repo.notes.add(
+        makeNote(id: 'checklist', title: 'Shopping', content: content),
+      );
+      final controller = NotesController(repo);
+      await controller.load();
+      final existing = controller.find('checklist')!;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(existing: existing, controller: controller),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final boxes = tester
+          .widgetList<QuillCheckboxPoint>(find.byType(QuillCheckboxPoint));
+      final unchecked = boxes.toList().indexWhere((box) => !box.value);
+      expect(unchecked, greaterThanOrEqualTo(0));
+
+      // A checkbox tap only changes attributes, never the plain text.
+      await tester.tap(find.byType(QuillCheckboxPoint).at(unchecked));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(repo.upsertCount, 1);
+      expect(repo.notes.single.checklistProgress, (done: 2, total: 2));
+    });
+
     testWidgets('moving the caret does not mark the note dirty', (
       tester,
     ) async {

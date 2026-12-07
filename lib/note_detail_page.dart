@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -111,7 +112,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     _folderId = widget.existing?.folderId ?? widget.initialFolderId;
     _color = widget.existing?.color;
     _lastSavedTitle = (widget.existing?.title ?? '').trim();
-    _lastSavedContent = (widget.existing?.document.toPlainText() ?? '').trim();
+    _lastSavedContent = _contentSignature();
     _titleCtrl.addListener(_onEdited);
     _contentCtrl.addListener(_onEdited);
     WidgetsBinding.instance.addObserver(this);
@@ -137,10 +138,12 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   }
 
   void _onEdited() {
-    // Quill notifies on selection changes too, so only a real text change
-    // counts as an edit worth autosaving.
+    // Quill notifies on selection changes too, so only a real content change
+    // counts as an edit worth autosaving. Compare the Delta, not the plain
+    // text: ticking a checkbox only changes attributes, and that must
+    // autosave.
     final title = _titleCtrl.text.trim();
-    final content = _contentCtrl.document.toPlainText().trim();
+    final content = _contentSignature();
     if (title == _lastSavedTitle && content == _lastSavedContent) return;
 
     _dirty = true;
@@ -160,6 +163,11 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     }
   }
 
+  /// Canonical content fingerprint: the Delta as JSON, so attribute-only
+  /// changes (a ticked checkbox) differ from the saved state.
+  String _contentSignature() =>
+      jsonEncode(_contentCtrl.document.toDelta().toJson());
+
   void _scheduleAutosave() {
     _autosaveTimer?.cancel();
     _autosaveTimer = Timer(_autosaveDebounce, _autosave);
@@ -169,6 +177,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     final title = _titleCtrl.text.trim();
     final content = _contentCtrl.document;
     final plainText = content.toPlainText().trim();
+    final signature = _contentSignature();
     if (title.isEmpty && plainText.isEmpty) return false;
 
     await widget.controller.addOrUpdate(
@@ -181,10 +190,9 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       color: _color,
     );
     _lastSavedTitle = title;
-    _lastSavedContent = plainText;
+    _lastSavedContent = signature;
     // Only clear if nothing changed while the write was in flight.
-    if (_titleCtrl.text.trim() == title &&
-        _contentCtrl.document.toPlainText().trim() == plainText) {
+    if (_titleCtrl.text.trim() == title && _contentSignature() == signature) {
       _dirty = false;
     }
     return true;

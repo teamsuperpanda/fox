@@ -56,10 +56,13 @@ class Note {
 
   String? _plainText;
   NoteContentStatus? _contentStatus;
+  ({int done, int total})? _checklistProgress;
 
   /// Checked and total checklist items in the note. Both are zero when the
-  /// note has no checklist.
+  /// note has no checklist. Cached after the first access.
   ({int done, int total}) get checklistProgress {
+    final cached = _checklistProgress;
+    if (cached != null) return cached;
     var done = 0;
     var total = 0;
     for (final state in _checklistLineStates()) {
@@ -67,7 +70,9 @@ class Note {
       total++;
       if (state == 'checked') done++;
     }
-    return (done: done, total: total);
+    final progress = (done: done, total: total);
+    _checklistProgress = progress;
+    return progress;
   }
 
   /// One entry per line: `checked`, `unchecked` or `null`.
