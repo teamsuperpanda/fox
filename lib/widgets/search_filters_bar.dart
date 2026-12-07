@@ -26,49 +26,54 @@ class SearchFiltersBar extends StatelessWidget {
 
   Widget _buildBar(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final filters = controller.filters;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 40,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: [
-              if (controller.selectedFolderId != null) ...[
-                _scopeChip(l10n),
-                const SizedBox(width: 8),
-              ],
-              _pinnedChip(l10n, filters),
-              const SizedBox(width: 8),
-              _tagChip(l10n, filters),
-              const SizedBox(width: 8),
-              _colorChip(context, l10n, filters),
-              const SizedBox(width: 8),
-              _dateChip(context, l10n, filters),
-              if (filters.isActive) ...[
-                const SizedBox(width: 8),
-                ActionChip(
-                  avatar: const Icon(Icons.filter_alt_off_outlined, size: 16),
-                  label: Text(l10n.clearFilters),
-                  onPressed: controller.clearFilters,
-                ),
-              ],
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
-          child: Text(
-            l10n.searchResultCount(controller.notes.length),
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-          ),
-        ),
+        SizedBox(height: 40, child: _chips(context, l10n)),
+        _resultCount(context, l10n),
       ],
+    );
+  }
+
+  Widget _chips(BuildContext context, AppLocalizations l10n) {
+    final filters = controller.filters;
+    return ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        if (controller.selectedFolderId != null) ...[
+          _scopeChip(l10n),
+          const SizedBox(width: 8),
+        ],
+        _pinnedChip(l10n, filters),
+        const SizedBox(width: 8),
+        _tagChip(l10n, filters),
+        const SizedBox(width: 8),
+        _colorChip(context, l10n, filters),
+        const SizedBox(width: 8),
+        _dateChip(context, l10n, filters),
+        if (filters.isActive) ...[
+          const SizedBox(width: 8),
+          ActionChip(
+            avatar: const Icon(Icons.filter_alt_off_outlined, size: 16),
+            label: Text(l10n.clearFilters),
+            onPressed: controller.clearFilters,
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _resultCount(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+      child: Text(
+        l10n.searchResultCount(controller.notes.length),
+        style: theme.textTheme.labelMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
+      ),
     );
   }
 
@@ -180,22 +185,9 @@ class SearchFiltersBar extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                for (final hex
-                    in noteColorOptions.where((color) => color.isNotEmpty))
-                  InkWell(
-                    onTap: () => Navigator.of(context).pop(hex),
-                    customBorder: const CircleBorder(),
-                    child: Semantics(
-                      button: true,
-                      label: l10n.filterColor,
-                      child: _ColorDot(hex: hex, size: 32),
-                    ),
-                  ),
-              ],
+            child: _ColorGrid(
+              label: l10n.filterColor,
+              onPick: (hex) => Navigator.of(context).pop(hex),
             ),
           ),
         ],
@@ -230,6 +222,36 @@ class SearchFiltersBar extends StatelessWidget {
           999,
         ),
       ),
+    );
+  }
+}
+
+class _ColorGrid extends StatelessWidget {
+  const _ColorGrid({required this.label, required this.onPick});
+
+  final String label;
+  final ValueChanged<String> onPick;
+
+  static final List<String> _colors =
+      noteColorOptions.where((color) => color.isNotEmpty).toList();
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 16,
+      runSpacing: 16,
+      children: [
+        for (final hex in _colors)
+          InkWell(
+            onTap: () => onPick(hex),
+            customBorder: const CircleBorder(),
+            child: Semantics(
+              button: true,
+              label: label,
+              child: _ColorDot(hex: hex, size: 32),
+            ),
+          ),
+      ],
     );
   }
 }

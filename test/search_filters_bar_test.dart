@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/search_filters.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -28,8 +27,8 @@ void main() {
     }
 
     testWidgets('shows the result count and filter chips', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: Document());
-      await controller.addOrUpdate(title: 'Two', content: Document());
+      await controller.addOrUpdate(title: 'One', content: noteContent());
+      await controller.addOrUpdate(title: 'Two', content: noteContent());
 
       await pumpBar(tester);
 
@@ -41,8 +40,8 @@ void main() {
     });
 
     testWidgets('result count follows the query', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: Document());
-      await controller.addOrUpdate(title: 'Two', content: Document());
+      await controller.addOrUpdate(title: 'One', content: noteContent());
+      await controller.addOrUpdate(title: 'Two', content: noteContent());
 
       await pumpBar(tester);
       expect(find.text('2 results'), findsOneWidget);
@@ -57,8 +56,8 @@ void main() {
     });
 
     testWidgets('tapping the pinned chip filters the list', (tester) async {
-      await controller.addOrUpdate(title: 'Pinned', content: Document());
-      await controller.addOrUpdate(title: 'Loose', content: Document());
+      await controller.addOrUpdate(title: 'Pinned', content: noteContent());
+      await controller.addOrUpdate(title: 'Loose', content: noteContent());
       final pinned = controller.notes.firstWhere((n) => n.title == 'Pinned');
       await controller.setPinned(pinned.id, true);
 
@@ -73,7 +72,7 @@ void main() {
     testWidgets('active filters are removable one by one', (tester) async {
       await controller.addOrUpdate(
         title: 'Tagged',
-        content: Document(),
+        content: noteContent(),
         tags: ['work'],
       );
 
@@ -95,7 +94,7 @@ void main() {
     });
 
     testWidgets('clear filters chip removes every filter', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: Document());
+      await controller.addOrUpdate(title: 'One', content: noteContent());
       controller.setFilters(const SearchFilters(pinnedOnly: true));
       await pumpBar(tester);
 
@@ -126,7 +125,7 @@ void main() {
     });
 
     testWidgets('scope chip is hidden without a folder filter', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: Document());
+      await controller.addOrUpdate(title: 'One', content: noteContent());
       await pumpBar(tester);
 
       expect(find.text('All notes'), findsNothing);

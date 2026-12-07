@@ -1,4 +1,4 @@
-Co nowego w wersji 2.1.1:
+Co nowego w wersji 3.0.0:
 • Szybsze wyszukiwanie.
 • Naprawiono awarię podczas usuwania folderów.
 • Poprawiona niezawodność uruchamiania.
