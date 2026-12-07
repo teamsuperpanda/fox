@@ -1,7 +1,15 @@
 import 'dart:convert';
+
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/models/note.dart';
+
+/// The stored content string for an editor document.
+String _contentOf(Document document) =>
+    const NoteContentCodec().fromDocument(document).deltaJson;
+
+const NoteContentCodec _codec = NoteContentCodec();
 
 void main() {
   group('Note Model', () {
@@ -138,27 +146,6 @@ void main() {
       expect(recreated.updatedAt, equals(note.updatedAt));
     });
 
-    test('document getter parses valid JSON content', () {
-      final document = note.document;
-      expect(document, isA<Document>());
-    });
-
-    test('document getter returns empty Document for empty content', () {
-      final emptyNote = note.copyWith(content: '');
-      final document = emptyNote.document;
-
-      expect(document, isA<Document>());
-      expect(document.isEmpty(), isTrue);
-    });
-
-    test('document getter handles corrupted JSON gracefully', () {
-      final corruptedNote = note.copyWith(content: '{invalid json}');
-      final document = corruptedNote.document;
-
-      expect(document, isA<Document>());
-      expect(document.isEmpty(), isTrue);
-    });
-
     test('plainText extracts text from document', () {
       final plainText = note.plainText;
       expect(plainText, isA<String>());
@@ -188,9 +175,7 @@ void main() {
           'attributes': {'code-block': true}
         },
       ]);
-      final headingNote = note.copyWith(
-        content: Note.documentToContent(doc),
-      );
+      final headingNote = note.copyWith(content: _contentOf(doc));
 
       // Headings lose their marker, code block lines keep their own newlines.
       expect(
@@ -215,14 +200,14 @@ void main() {
           'attributes': {'header': 3}
         },
       ]);
-      final headingNote = note.copyWith(content: Note.documentToContent(doc));
+      final headingNote = note.copyWith(content: _contentOf(doc));
 
       expect(headingNote.plainText, 'One\nTwo\nThree\n');
     });
 
     test('documentToContent creates valid JSON string', () {
       final doc = Document();
-      final content = Note.documentToContent(doc);
+      final content = _contentOf(doc);
 
       expect(content, isA<String>());
       // Should be valid JSON that can be decoded
@@ -294,18 +279,16 @@ void main() {
 
     // --- document with ops wrapped in Map ---
 
-    test('document getter handles content with ops key', () {
+    test('plainText handles content with ops key', () {
       final n = note.copyWith(
         content: r'{"ops":[{"insert":"wrapped\n"}]}',
       );
-      final doc = n.document;
-      expect(doc.toPlainText(), contains('wrapped'));
+      expect(n.plainText, contains('wrapped'));
     });
 
-    test('document getter handles empty ops list', () {
+    test('plainText is empty for an empty ops list', () {
       final n = note.copyWith(content: '{"ops":[]}');
-      final doc = n.document;
-      expect(doc.isEmpty(), isTrue);
+      expect(n.plainText, '');
     });
 
     test('checklist progress counts checked and unchecked lines', () {
@@ -357,7 +340,7 @@ void main() {
     test('truncated JSON is unparseable and is not blanked', () {
       final n = withContent('{"ops":[{"insert":"Truncated');
       expect(n.contentStatus, NoteContentStatus.unparseable);
-      expect(n.document.isEmpty(), isTrue);
+      expect(_codec.toDocument(n.content).isEmpty(), isTrue);
       expect(n.plainText, isEmpty);
       expect(n.searchableText, contains('Truncated'));
       expect(n.content, '{"ops":[{"insert":"Truncated');

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
@@ -47,6 +48,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   static const _autosaveDebounce = Duration(milliseconds: 600);
   static const _heroTagDelete = 'delete';
   static const _heroTagSave = 'save';
+  static const _codec = NoteContentCodec();
   static const Uuid _uuid = Uuid();
 
   /// Code blocks get a monospace style that reads in both themes. Only the
@@ -103,7 +105,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     _noteId = widget.existing?.id ?? _uuid.v4();
     _titleCtrl = TextEditingController(text: widget.existing?.title ?? '');
     _contentCtrl = QuillController(
-      document: widget.existing?.document ?? Document(),
+      document: _codec.toDocument(widget.existing?.content ?? ''),
       selection: const TextSelection.collapsed(offset: 0),
     );
     _pinned = widget.existing?.pinned ?? false;
@@ -175,8 +177,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
 
   Future<bool> _persistNote() async {
     final title = _titleCtrl.text.trim();
-    final content = _contentCtrl.document;
-    final plainText = content.toPlainText().trim();
+    final content = _codec.fromDocument(_contentCtrl.document);
+    final plainText = content.plainText.trim();
     final signature = _contentSignature();
     if (title.isEmpty && plainText.isEmpty) return false;
 
@@ -355,8 +357,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     final l10n = AppLocalizations.of(context);
 
     final title = _titleCtrl.text.trim();
-    final content = _contentCtrl.document;
-    final plainText = content.toPlainText().trim();
+    final content = _codec.fromDocument(_contentCtrl.document);
+    final plainText = content.plainText.trim();
 
     if (title.isEmpty && plainText.isEmpty && widget.existing == null) {
       await _waitForInFlightWrite();
