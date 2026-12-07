@@ -107,5 +107,31 @@ void main() {
 
       expect(find.text(l10n.invalidUrl), findsOneWidget);
     });
+
+    testWidgets('reports a link nothing on the device can open',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => openNoteLink(
+                  context: context,
+                  rawUrl: 'https://example.com/notes',
+                  launcher: (uri) async => false,
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      final l10n = AppLocalizations.of(tester.element(find.text('open')));
+
+      await tester.tap(find.text('open'));
+      await tester.pump();
+
+      expect(find.text(l10n.linkUnavailable), findsOneWidget);
+    });
   });
 }

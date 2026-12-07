@@ -13,6 +13,7 @@ import 'package:fox/services/note_links.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/input_counter.dart';
+import 'package:fox/widgets/link_dialog.dart';
 import 'package:uuid/uuid.dart';
 
 class NoteDetailResult {
@@ -30,6 +31,7 @@ class NoteDetailPage extends StatefulWidget {
     this.existing,
     this.initialFolderId,
     this.showToolbar = true,
+    this.linkLauncher,
   });
   final Note? existing;
 
@@ -38,6 +40,9 @@ class NoteDetailPage extends StatefulWidget {
   final String? initialFolderId;
   final NotesController controller;
   final bool showToolbar;
+
+  /// Overrides how links are opened. Tests inject one to observe the launch.
+  final LinkLauncher? linkLauncher;
 
   @override
   State<NoteDetailPage> createState() => _NoteDetailPageState();
@@ -240,6 +245,27 @@ class _NoteDetailPageState extends State<NoteDetailPage>
             widget.controller.suggestTags(query, exclude: exclude),
       ),
     );
+  }
+
+  /// Adds, edits, removes or visits the link on the current selection. A visit
+  /// goes through `openNoteLink`, so non-web schemes are confirmed first.
+  Future<void> _editLink() async {
+    final initial = QuillTextLink.prepare(_contentCtrl);
+    final result = await showDialog<LinkDialogResult>(
+      context: context,
+      builder: (_) => LinkDialog(initialLink: initial.link),
+    );
+    if (result == null || !mounted) return;
+    if (result.action == LinkEditAction.visit) {
+      await openNoteLink(
+        context: context,
+        rawUrl: result.link,
+        launcher: widget.linkLauncher,
+      );
+      return;
+    }
+    final link = result.action == LinkEditAction.remove ? null : result.link;
+    QuillTextLink(initial.text, link).submit(_contentCtrl);
   }
 
   String _noteColorLabel(AppLocalizations l10n, String hex) {
@@ -728,7 +754,10 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                             showRightAlignment: false,
                             showJustifyAlignment: false,
                             showIndent: false,
-                            linkStyleType: LinkStyleType.alternative,
+                            // The library's link button is replaced below by a
+                            // custom one: its edit dialog launches links itself
+                            // and skips the confirmation openNoteLink applies.
+                            showLink: false,
                             // Headings stay H1-H3 and there is one code
                             // block style: both are defaults, and the header
                             // dropdown is restricted below.
@@ -756,16 +785,14 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                                   Attribute.h3,
                                 ],
                               ),
-                              linkStyle2: QuillToolbarLinkStyleButton2Options(
-                                addLinkLabel: l10n.linkAddLabel,
-                                editLinkLabel: l10n.linkEditLabel,
-                                validationMessage: l10n.invalidUrl,
-                                linkColor:
-                                    Theme.of(context).colorScheme.primary,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
-                              ),
                             ),
+                            customButtons: [
+                              QuillToolbarCustomButtonOptions(
+                                icon: const Icon(Icons.link),
+                                tooltip: l10n.linkTooltip,
+                                onPressed: _editLink,
+                              ),
+                            ],
                           ),
                         ),
                       if (_showToolbar) const SizedBox(height: 8),
@@ -779,6 +806,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                             onLaunchUrl: (url) => openNoteLink(
                               context: context,
                               rawUrl: url,
+                              launcher: widget.linkLauncher,
                             ),
                             customStyles: _editorStyles(context),
                           ),

@@ -529,6 +529,30 @@ abstract class AppLocalizations {
   /// **'Could not open link: {error}'**
   String errorOpeningLink(String error);
 
+  /// No description provided for @linkTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or edit link'**
+  String get linkTooltip;
+
+  /// No description provided for @linkApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get linkApply;
+
+  /// No description provided for @removeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get removeLink;
+
+  /// No description provided for @linkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot open that link.'**
+  String get linkUnavailable;
+
   /// No description provided for @saved.
   ///
   /// In en, this message translates to:

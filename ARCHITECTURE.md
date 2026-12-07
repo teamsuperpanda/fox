@@ -31,6 +31,7 @@ fox/
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
 │   │   ├── box_names.dart          # Hive box name constants
+│   │   ├── note_links.dart         # Link launch policy: confirm non-web schemes, report failures
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   └── app_theme.dart
@@ -40,6 +41,7 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
+│       ├── link_dialog.dart        # Add, edit, remove or visit a link
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
@@ -115,9 +117,14 @@ files. Note content is stored as Quill Delta JSON.
 **Name:** Flutter Quill integration
 
 **Description:** A Quill Delta-based editor embedded in `NoteDetailPage`, with
-bold, italic, bullet and ordered lists and a formatting toolbar.
+bold, italic, bullet and ordered lists and a formatting toolbar. Links are added
+through the app's own dialog (`widgets/link_dialog.dart`) rather than the
+library's, because the library's visit button launches straight away. Every
+launch goes through `services/note_links.dart`: web links open directly, any
+other scheme is confirmed first, and a launch the device cannot handle reports
+an error instead of failing silently.
 
-**Technologies:** flutter_quill ^11.6.0
+**Technologies:** flutter_quill ^11.6.0, url_launcher ^6.3.2
 
 ### 3.4. State Management
 
@@ -178,7 +185,13 @@ prove it.
 
 ## 6. External Integrations / APIs
 
-None. There are no network requests, no analytics and no telemetry at runtime.
+**OS link handling (`url_launcher`).** The only outbound hand-off is a link from
+a note: `services/note_links.dart` asks the platform to open `http`/`https` (and,
+after confirmation, any other scheme such as `tel:` or `mailto:`) in the app the
+user has registered for it. The app itself makes no request and receives nothing
+back beyond "opened" or "not opened".
+
+There are no network requests, no analytics and no telemetry at runtime.
 
 ## 7. Deployment and Infrastructure
 

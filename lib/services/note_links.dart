@@ -25,7 +25,12 @@ Future<void> openNoteLink({
   }
   if (!_isWeb(uri) && !await _confirm(context, l10n, rawUrl)) return;
   try {
-    await (launcher ?? _launchExternal)(uri);
+    final opened = await (launcher ?? _launchExternal)(uri);
+    if (!opened) {
+      messenger?.showSnackBar(
+        SnackBar(content: Text(l10n.linkUnavailable)),
+      );
+    }
   } catch (e) {
     messenger?.showSnackBar(
       SnackBar(content: Text(l10n.errorOpeningLink(e.toString()))),

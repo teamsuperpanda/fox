@@ -348,6 +348,124 @@ void main() {
 
       expect(find.text(l10n.linkAddLabel), findsOneWidget);
       expect(find.text(l10n.invalidUrl), findsNothing);
+      // Nothing to visit or remove before a link has been added.
+      expect(find.text(l10n.openLinkAction), findsNothing);
+      expect(find.text(l10n.removeLink), findsNothing);
+    });
+
+    testWidgets('a link added in the dialog is stored and survives a save',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      editor.controller.replaceText(
+        0,
+        0,
+        'Fox site',
+        const TextSelection.collapsed(offset: 8),
+      );
+      editor.controller.updateSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 8),
+        ChangeSource.local,
+      );
+
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(TextFormField), 'https://fox.example');
+      await tester.tap(find.text(l10n.linkApply));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await tester.enterText(find.byType(TextField).first, 'Linked note');
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      final stored = jsonDecode(mockRepo.notes.single.content) as List;
+      expect(
+        stored.any(
+          (op) =>
+              op is Map &&
+              (op['attributes'] as Map?)?['link'] == 'https://fox.example',
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets(
+        'visiting a non-web link from the dialog asks first and then '
+        'launches through the injected launcher', (tester) async {
+      final launched = <Uri>[];
+      final note = makeNote(
+        id: 'tel',
+        title: 'Call',
+        content: const NoteContentCodec()
+            .fromDocument(
+              Document.fromJson([
+                {
+                  'insert': 'Call us',
+                  'attributes': {'link': 'tel:12345'},
+                },
+                {'insert': '\n'},
+              ]),
+            )
+            .deltaJson,
+      );
+      mockRepo.notes.add(note);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(
+            existing: note,
+            controller: controller,
+            linkLauncher: (uri) async {
+              launched.add(uri);
+              return true;
+            },
+          ),
+        ),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      editor.controller.updateSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 3),
+        ChangeSource.local,
+      );
+
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(l10n.linkEditLabel), findsOneWidget);
+
+      await tester.tap(find.text(l10n.openLinkAction));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(l10n.openLinkConfirm('tel:12345')), findsOneWidget);
+      expect(launched, isEmpty);
+
+      await tester.tap(find.text(l10n.cancel));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(launched, isEmpty);
+
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(l10n.openLinkAction));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text(l10n.openLinkAction).last);
+      await tester.pump();
+
+      expect(launched, hasLength(1));
+      expect(launched.single.scheme, 'tel');
     });
 
     testWidgets('renders checklist items and keeps them on save',

@@ -207,6 +207,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get linkTooltip => 'Add or edit link';
+
+  @override
+  String get linkApply => 'Apply';
+
+  @override
+  String get removeLink => 'Remove link';
+
+  @override
+  String get linkUnavailable => 'This device cannot open that link.';
+
+  @override
   String get saved => 'Saved';
 
   @override

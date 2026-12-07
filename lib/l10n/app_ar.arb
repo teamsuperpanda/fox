@@ -167,5 +167,9 @@
   "openLinkTitle": "Open link",
   "openLinkAction": "Open",
   "openLinkConfirm": "Open this link?\n\n{url}",
-  "errorOpeningLink": "Could not open link: {error}"
+  "errorOpeningLink": "Could not open link: {error}",
+  "linkTooltip": "Add or edit link",
+  "linkApply": "Apply",
+  "removeLink": "Remove link",
+  "linkUnavailable": "This device cannot open that link."
 }
