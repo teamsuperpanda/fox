@@ -240,10 +240,18 @@ class NotesController extends ChangeNotifier {
   }
 
   Future<void> setSelectedFolder(String? folderId) async {
+    final previous = _selectedFolderId;
     _selectedFolderId = folderId;
     _updateView();
     notifyListeners();
-    await _settingsRepository.setSelectedFolderId(folderId);
+    try {
+      await _settingsRepository.setSelectedFolderId(folderId);
+    } catch (e) {
+      _selectedFolderId = previous;
+      _updateView();
+      notifyListeners();
+      rethrow;
+    }
   }
 
   void setSelectedTag(String? tag) {
@@ -432,6 +440,8 @@ class NotesController extends ChangeNotifier {
   int _lastDeletedFolderIndex = 0;
   List<String> _lastDeletedFolderNoteIds = const [];
   List<String> _lastDeletedFolderChildIds = const [];
+  String? _lastDeletedFolderFilter;
+  String? _lastDeletedFolderSort;
 
   /// Deletes [id], moves its child folders up to its parent, and unfiles the
   /// notes in the folder and its children, without touching their timestamps.
@@ -494,17 +504,27 @@ class NotesController extends ChangeNotifier {
     _lastDeletedFolderIndex = index;
     _lastDeletedFolderNoteIds = [for (final n in members) n.id];
     _lastDeletedFolderChildIds = [for (final c in children) c.id];
+    _lastDeletedFolderFilter = _selectedFolderId;
+    _lastDeletedFolderSort = _settingsRepository.getFolderSort(id);
     // The stored filter and this folder's sort override both point at a folder
     // that no longer exists, so reset them. A stored selection is cleared even
     // when the in-memory filter points elsewhere.
-    await _settingsRepository.clearFolderSort(id);
     final storedSelection = _settingsRepository.getSelectedFolderId();
-    if (storedSelection != null && affectedIds.contains(storedSelection)) {
-      await _settingsRepository.setSelectedFolderId(null);
-    }
-    if (_selectedFolderId != null && affectedIds.contains(_selectedFolderId)) {
+    final filterTouched =
+        _selectedFolderId != null && affectedIds.contains(_selectedFolderId);
+    if (filterTouched) {
       // Land on the notes that just moved out of the folder.
       _selectedFolderId = AppConstants.unfiledFolderId;
+    }
+    try {
+      await _settingsRepository.clearFolderSort(id);
+      if (filterTouched ||
+          (storedSelection != null && affectedIds.contains(storedSelection))) {
+        await _settingsRepository.setSelectedFolderId(_selectedFolderId);
+      }
+    } catch (_) {
+      // The filter is a convenience; a failed settings write must not leave
+      // the in-memory view stale.
     }
     _updateView();
     notifyListeners();
@@ -540,9 +560,28 @@ class NotesController extends ChangeNotifier {
     _folders = [
       for (final f in _folders) restoredChildrenById[f.id] ?? f,
     ]..insert(_lastDeletedFolderIndex.clamp(0, _folders.length), folder);
+    final filter = _lastDeletedFolderFilter;
+    final sort = _lastDeletedFolderSort;
+    if (filter != null) {
+      _selectedFolderId = filter;
+      try {
+        await _settingsRepository.setSelectedFolderId(filter);
+      } catch (_) {
+        // Best effort, matching the delete path.
+      }
+    }
+    if (sort != null) {
+      try {
+        await _settingsRepository.setFolderSort(folder.id, sort);
+      } catch (_) {
+        // Best effort, matching the delete path.
+      }
+    }
     _lastDeletedFolder = null;
     _lastDeletedFolderNoteIds = const [];
     _lastDeletedFolderChildIds = const [];
+    _lastDeletedFolderFilter = null;
+    _lastDeletedFolderSort = null;
     _updateView();
     notifyListeners();
   }

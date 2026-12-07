@@ -158,7 +158,39 @@ void main() {
       await controller.deleteFolder(work.id);
 
       expect(settings.getFolderSort(work.id), isNull);
-      expect(settings.getSelectedFolderId(), isNull);
+      expect(settings.getSelectedFolderId(), '__unfiled__');
+    });
+
+    test('deleting the filtered folder persists the Unfiled filter', () async {
+      await addFolders();
+      final work = controller.folders.firstWhere((f) => f.name == 'Work');
+      await controller.setSelectedFolder(work.id);
+
+      await controller.deleteFolder(work.id);
+
+      expect(controller.selectedFolderId, '__unfiled__');
+      expect(settings.getSelectedFolderId(), '__unfiled__');
+
+      final restarted = NotesController(repo, settingsRepository: settings);
+      await restarted.load();
+      expect(restarted.selectedFolderId, '__unfiled__');
+    });
+
+    test('undoDeleteFolder restores the filter and the folder sort', () async {
+      await addFolders();
+      final work = controller.folders.firstWhere((f) => f.name == 'Work');
+      await controller.setSelectedFolder(work.id);
+      await controller.setSortBy(SortBy.titleDesc);
+
+      await controller.deleteFolder(work.id);
+      expect(controller.selectedFolderId, '__unfiled__');
+      expect(settings.getFolderSort(work.id), isNull);
+
+      await controller.undoDeleteFolder();
+
+      expect(controller.selectedFolderId, work.id);
+      expect(settings.getSelectedFolderId(), work.id);
+      expect(settings.getFolderSort(work.id), SortBy.titleDesc.name);
     });
 
     test('a global sort is kept as the fallback', () async {

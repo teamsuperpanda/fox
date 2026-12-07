@@ -207,12 +207,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final activeFilter = controller.selectedFolderId == null
-        ? null
-        : controller.selectedFolderId == AppConstants.unfiledFolderId
-            ? l10n.unfiled
-            : controller.getFolderName(controller.selectedFolderId) ??
-                l10n.unknown;
 
     return Scaffold(
       appBar: AppBar(
@@ -228,10 +222,23 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ),
                 ),
               )
-            : MediaQuery.of(context).size.width <= _searchBreakWidth &&
-                    activeFilter == null
-                ? null
-                : Text(activeFilter ?? l10n.appTitle),
+            : AnimatedBuilder(
+                animation: controller,
+                builder: (context, _) {
+                  if (MediaQuery.of(context).size.width <= _searchBreakWidth) {
+                    return const SizedBox.shrink();
+                  }
+                  final activeFilter = controller.selectedFolderId == null
+                      ? null
+                      : controller.selectedFolderId ==
+                              AppConstants.unfiledFolderId
+                          ? l10n.unfiled
+                          : controller
+                                  .getFolderName(controller.selectedFolderId) ??
+                              l10n.unknown;
+                  return Text(activeFilter ?? l10n.appTitle);
+                },
+              ),
         centerTitle: true,
         leading: GestureDetector(
           onTap: _toggleRotation,
@@ -392,20 +399,23 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          controller.selectedFolderId ==
-                                  AppConstants.unfiledFolderId
-                              ? l10n.unfiled
-                              : controller.getFolderName(
-                                    controller.selectedFolderId,
-                                  ) ??
-                                  l10n.unknown,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
+                        Flexible(
+                          child: Text(
+                            controller.selectedFolderId ==
+                                    AppConstants.unfiledFolderId
+                                ? l10n.unfiled
+                                : controller.getFolderName(
+                                      controller.selectedFolderId,
+                                    ) ??
+                                    l10n.unknown,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                          ),
                         ),
                         const SizedBox(width: 4),
                         IconButton(

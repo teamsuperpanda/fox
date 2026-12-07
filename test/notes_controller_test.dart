@@ -677,6 +677,20 @@ void main() {
       expect(controller.sortBy, SortBy.dateDesc);
     });
 
+    test('failed folder filter write rolls back the filter', () async {
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+
+      await expectLater(
+        controller.setSelectedFolder(AppConstants.unfiledFolderId),
+        throwsA(isA<StateError>()),
+      );
+      expect(controller.selectedFolderId, isNull);
+    });
+
     // --- Folder CRUD ---
 
     test('addFolder creates a folder', () async {
@@ -720,6 +734,27 @@ void main() {
 
       await controller.deleteFolder(folderId);
       expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
+    });
+
+    test('deleteFolder updates the view when the settings write fails',
+        () async {
+      final failingController = NotesController(
+        MemoryRepo(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await failingController.load();
+      await failingController.addFolder('Doomed');
+      final folderId = failingController.folders.single.id;
+      await failingController.addOrUpdate(
+        title: 'Filed',
+        content: Document(),
+        folderId: folderId,
+      );
+
+      await failingController.deleteFolder(folderId);
+
+      expect(failingController.folders, isEmpty);
+      expect(failingController.notes.single.folderId, isNull);
     });
 
     test('deleteFolder keeps note timestamps', () async {

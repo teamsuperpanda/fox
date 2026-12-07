@@ -239,5 +239,32 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(_fabAngle(tester).abs(), greaterThan(0.01));
     });
+
+    testWidgets('clearing the folder filter updates the title', (tester) async {
+      await controller.load();
+      await controller.addFolder('Work');
+      await controller.setSelectedFolder(controller.folders.first.id);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Work')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(ActionChip, 'All Notes'));
+      await tester.pump();
+
+      expect(controller.selectedFolderId, isNull);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Work')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Fox')),
+        findsOneWidget,
+      );
+    });
   });
 }
