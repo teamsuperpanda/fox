@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// Filters applied on top of the note list and search results.
 @immutable
 class SearchFilters {
   const SearchFilters({
@@ -11,7 +10,6 @@ class SearchFilters {
     this.to,
   });
 
-  /// Tag to match. Comparison is case insensitive.
   final String? tag;
   final bool pinnedOnly;
 
@@ -19,10 +17,7 @@ class SearchFilters {
   /// that have no colour.
   final String? color;
 
-  /// Inclusive start of the last-updated range.
   final DateTime? from;
-
-  /// Inclusive end of the last-updated range.
   final DateTime? to;
 
   bool get isActive =>

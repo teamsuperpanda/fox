@@ -5,11 +5,8 @@ import 'package:fox/models/search_filters.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:intl/intl.dart';
 
-/// Row of search scope and filter chips plus the current result count.
-///
-/// Chips wrap instead of scrolling sideways, so on a narrow phone every active
-/// filter and Clear filters stay reachable. The folder scope chip only appears
-/// during a folder scoped search, because browsing already follows the folder.
+/// Search scope and filter chips plus the result count. Chips wrap rather than
+/// scroll, so every active filter stays reachable on a narrow phone.
 class SearchFiltersBar extends StatelessWidget {
   const SearchFiltersBar({required this.controller, super.key});
 
@@ -175,8 +172,7 @@ class SearchFiltersBar extends StatelessWidget {
     );
   }
 
-  /// Formats the range in the app's locale, joining both ends with a
-  /// localisable word rather than a hardcoded hyphen.
+  /// Joins both ends with a localisable word rather than a hardcoded hyphen.
   String _dateLabel(
     DateFormat format,
     AppLocalizations l10n,

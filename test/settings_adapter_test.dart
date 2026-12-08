@@ -8,9 +8,7 @@ import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
 
-/// The settings record as written before search scope became a field: eight
-/// fields, no search scope. Kept so a stored record from that build is still
-/// readable and gains the `'all'` default.
+/// The pre-search-scope record shape, kept so a stored record still reads.
 class _SettingsV8Adapter extends TypeAdapter<Settings> {
   @override
   final int typeId = 2;

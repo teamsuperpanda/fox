@@ -15,7 +15,7 @@ import 'package:uuid/uuid.dart';
 
 export 'package:fox/services/notes_query.dart' show SortBy;
 
-/// Where a search looks. Browsing always respects the selected folder.
+/// Where a search looks; browsing always follows the selected folder.
 enum SearchScope {
   all,
   folder,
@@ -104,8 +104,7 @@ class NotesController extends ChangeNotifier {
   String? _selectedFolderId;
   String? get selectedFolderId => _selectedFolderId;
 
-  /// Reading the scope from settings keeps it in sync with every other
-  /// preference: no second copy to load at startup.
+  /// Read from settings so there is no second copy to load at startup.
   SearchScope get searchScope {
     final name = _settingsRepository.getSearchScope();
     return SearchScope.values.where((e) => e.name == name).firstOrNull ??
@@ -168,7 +167,6 @@ class NotesController extends ChangeNotifier {
     // back, so drop the filter once its tag disappears.
     final tag = _selectedTag;
     if (tag != null && !tagCounts.containsKey(tag)) _selectedTag = null;
-    // A search looks at every note unless the user scopes it to the folder.
     final scopeToFolder =
         _searchTerm.isEmpty || searchScope == SearchScope.folder;
     final candidates = _filters.isActive
@@ -678,7 +676,6 @@ class NotesController extends ChangeNotifier {
       if (!note.tags.any((t) => t.toLowerCase() == wanted)) return false;
     }
     final color = filters.color;
-    // An empty filter colour selects the notes that carry no colour.
     if (color != null && (note.color ?? '') != color) return false;
     final from = filters.from;
     if (from != null && note.updatedAt.isBefore(from)) return false;

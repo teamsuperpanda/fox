@@ -942,8 +942,6 @@ void main() {
       expect(controller.notes.first.title, 'Unfiled');
     });
 
-    // --- Search scope ---
-
     test('search with a folder selected sees notes from other folders',
         () async {
       await controller.load();
@@ -998,8 +996,6 @@ void main() {
       await second.load();
       expect(second.searchScope, SearchScope.folder);
     });
-
-    // --- Search filters ---
 
     test('pinned filter narrows results', () async {
       await controller.load();

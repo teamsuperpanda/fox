@@ -12,11 +12,9 @@ class EmptyState extends StatelessWidget {
   /// default "no notes yet" message.
   final bool isSearching;
 
-  /// When `true` and [isSearching] is `false`, the widget explains that the
-  /// active filters match nothing, rather than showing the first-run copy.
+  /// Shows the filtered-empty copy when [isSearching] is `false`.
   final bool hasActiveFilters;
 
-  /// The icon and message matching the state this widget was built for.
   (IconData, String) _content(AppLocalizations l10n) => isSearching
       ? (Icons.search_off, l10n.noNotesMatchSearch)
       : hasActiveFilters
