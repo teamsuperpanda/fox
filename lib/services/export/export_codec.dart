@@ -4,8 +4,7 @@ import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 
-/// Thrown when an export envelope is unreadable, incomplete or from a newer
-/// schema than this build understands.
+/// Thrown when an export envelope is unreadable or incompatible.
 class ExportFormatException implements Exception {
   const ExportFormatException(this.message);
 
@@ -16,10 +15,6 @@ class ExportFormatException implements Exception {
 }
 
 /// Versioned JSON envelope shared by export and import.
-///
-/// The envelope is deliberately dependency free: only `dart:convert` and the
-/// data models, so it can be parsed on any platform and unit tested without
-/// Flutter plugins.
 class FoxExportArchive {
   const FoxExportArchive({
     required this.exportedAt,
@@ -33,10 +28,8 @@ class FoxExportArchive {
   /// Bump when the on-disk shape changes in a way older builds cannot read.
   static const int currentSchemaVersion = 1;
 
-  /// Identifies the envelope so a random JSON file is rejected clearly.
   static const String formatId = 'fox-backup';
 
-  /// Name of the JSON file inside an export archive.
   static const String jsonFileName = 'fox-backup.json';
 
   final DateTime exportedAt;
@@ -65,8 +58,7 @@ class FoxExportArchive {
 
   String encode() => const JsonEncoder.withIndent('  ').convert(toJson());
 
-  /// Parses and validates an envelope. Throws [ExportFormatException] with a
-  /// readable message instead of returning partial data.
+  /// Parses and validates an envelope, failing with a readable message.
   static FoxExportArchive decode(String source) {
     Object? decoded;
     try {
@@ -99,7 +91,6 @@ class FoxExportArchive {
     );
   }
 
-  /// Validates the envelope identity and version, returning the schema version.
   static int _schemaVersion(Map<String, dynamic> json) {
     if (json['format'] != formatId) {
       throw const ExportFormatException(
@@ -167,8 +158,7 @@ class FoxExportArchive {
     }
   }
 
-  /// One entry per [Note.fieldNames], so a field added to the model cannot be
-  /// dropped from a backup silently.
+  /// One entry per [Note.fieldNames], so a new model field cannot be dropped.
   static Map<String, Object?> noteToJson(Note note) {
     return {
       for (final field in Note.fieldNames) field: _noteField(note, field),

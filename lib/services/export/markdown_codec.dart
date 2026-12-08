@@ -4,19 +4,13 @@ import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 
 /// Converts between a [Note] and the Markdown representation used by exports.
-///
-/// The Markdown is intentionally plain: YAML front matter followed by the
-/// note body rendered from the Quill Delta. It opens fine in Obsidian, Finder
-/// or any text editor with no Fox installed.
+/// The output opens in Obsidian, Finder or any editor with no Fox installed.
 class MarkdownCodec {
   MarkdownCodec._();
 
-  /// Reserved directory for notes that have no folder.
   static const String unfiledDirectory = 'markdown/Unfiled';
 
-  /// Markdown directory per folder id, built from the folder path so nesting
-  /// survives and same-named folders stay apart. [unfiledDirectory] is reserved
-  /// for notes without a folder.
+  /// Directory per folder id, built from the folder path so nesting survives.
   static Map<String, String> folderDirectories(List<Folder> folders) {
     final byId = <String, Folder>{
       for (final folder in folders) folder.id: folder,
@@ -49,7 +43,6 @@ class MarkdownCodec {
     return resolved;
   }
 
-  /// Archive path for every note, in the directory of the note's folder.
   static List<({String path, String markdown})> noteFiles(
     List<Note> notes,
     List<Folder> folders,
@@ -75,7 +68,6 @@ class MarkdownCodec {
     ];
   }
 
-  /// Archive path for one note, made unique against [usedPaths].
   static String _uniqueNotePath(
     String directory,
     String base,
@@ -90,7 +82,6 @@ class MarkdownCodec {
     return candidate;
   }
 
-  /// Adds a ` (2)`, ` (3)` suffix until [candidate] stops colliding.
   static String _uniquePath(String candidate, Set<String> taken) {
     var resolved = candidate;
     var suffix = 2;
@@ -102,8 +93,6 @@ class MarkdownCodec {
   }
 
   /// Renders [note] as Markdown with front matter.
-  ///
-  /// [folderName] is the folder's display name, or null for unfiled notes.
   static String noteToMarkdown(Note note, {String? folderName}) {
     final buffer = StringBuffer()
       ..writeln('---')
@@ -134,7 +123,6 @@ class MarkdownCodec {
     return buffer.toString();
   }
 
-  /// Renders a note's Delta as Markdown, without front matter.
   static String deltaToMarkdown(Note note) {
     final ops = _decodeOps(note.content);
     final builder = _MarkdownBuilder();
@@ -142,7 +130,6 @@ class MarkdownCodec {
     return builder.finish();
   }
 
-  /// Converts plain text (Markdown or `.txt`) into Quill Delta JSON.
   static String plainTextToContent(String text) {
     final normalized = text.replaceAll('\r\n', '\n');
     final ops = <Map<String, Object?>>[];
@@ -157,7 +144,6 @@ class MarkdownCodec {
     return jsonEncode(ops);
   }
 
-  /// Turns a note title into a safe cross-platform file name.
   static String safeFileName(String title, {String fallback = 'Untitled'}) {
     var name = title
         .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), '-')
@@ -231,7 +217,6 @@ class MarkdownCodec {
   }
 }
 
-/// Accumulates Markdown lines while walking a Quill Delta's ops.
 class _MarkdownBuilder {
   final List<String> _lines = [];
   StringBuffer _current = StringBuffer();

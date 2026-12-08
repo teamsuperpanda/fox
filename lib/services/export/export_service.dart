@@ -9,11 +9,8 @@ import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/markdown_codec.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// Prefix of the zip files this service writes into its output directory.
 const String exportFilePrefix = 'fox-export-';
 
-/// The installed app version, read from the package metadata that the build
-/// fills from `pubspec.yaml`.
 Future<String> _installedAppVersion() async {
   final info = await PackageInfo.fromPlatform();
   return '${info.version}+${info.buildNumber}';
@@ -29,7 +26,6 @@ class ExportException implements Exception {
   String toString() => message;
 }
 
-/// A single progress tick while an export is running.
 @immutable
 class ExportProgress {
   const ExportProgress({
@@ -45,7 +41,6 @@ class ExportProgress {
   double get fraction => total == 0 ? 1 : completed / total;
 }
 
-/// Result of a completed export.
 @immutable
 class ExportResult {
   const ExportResult({
@@ -55,17 +50,15 @@ class ExportResult {
     required this.bytes,
   });
 
-  /// The `.zip` file written on disk.
   final File archive;
   final int noteCount;
   final int folderCount;
 
-  /// Raw bytes of the archive, already on disk. Exposed for encrypted export.
+  /// Raw bytes of the archive, for encrypted export.
   final Uint8List bytes;
 }
 
-/// Builds a Fox export archive: `fox-backup.json`, a Markdown tree and a
-/// README, zipped together. Read-only with respect to the source notes.
+/// Builds the export zip: JSON envelope, Markdown tree and README.
 class FoxExporter {
   FoxExporter({
     DateTime Function()? clock,
@@ -76,8 +69,7 @@ class FoxExporter {
   final DateTime Function() _clock;
   final Future<String> Function() _appVersion;
 
-  /// Writes `fox-export-YYYYMMDD-HHMM.zip` into [outputDirectory], replacing
-  /// any export written there before.
+  /// Writes the zip into [outputDirectory], replacing any earlier export.
   Future<ExportResult> export({
     required List<Note> notes,
     required List<Folder> folders,
@@ -156,8 +148,7 @@ class FoxExporter {
     return bytes;
   }
 
-  /// Removes earlier exports so repeated exports do not pile up full copies of
-  /// the library in shared storage.
+  /// Removes earlier exports so repeated exports do not pile up copies.
   static void _deleteOldExports(Directory directory, {required String keep}) {
     for (final entity in directory.listSync()) {
       if (entity is! File) continue;
@@ -173,7 +164,6 @@ class FoxExporter {
   static String _fileName(DateTime time) =>
       '$exportFilePrefix${_stamp(time)}.zip';
 
-  /// One Markdown file per note, in the directory of the note's folder.
   List<ArchiveFile> _markdownFiles(
     List<Note> notes,
     List<Folder> folders,

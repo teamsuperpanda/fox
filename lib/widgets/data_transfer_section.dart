@@ -10,8 +10,7 @@ import 'package:share_plus/share_plus.dart';
 
 /// "Data" section for the view options sheet: export the library to a zip.
 ///
-/// Dependencies are injectable so the export flow can be widget tested
-/// without platform plugins.
+/// Dependencies are injectable so the flow can be widget tested.
 class DataTransferSection extends StatefulWidget {
   const DataTransferSection({
     required this.controller,
