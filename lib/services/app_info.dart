@@ -10,9 +10,12 @@ class AppInfo {
 
   static const name = 'Fox';
   static const repositoryUrl = 'https://github.com/teamsuperpanda/fox';
+  static const playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.teamsuperpanda.fox';
+  static const appStoreUrl = 'https://apps.apple.com/app/fox-list/id1625597940';
   static const licenseName = 'PolyForm Noncommercial 1.0.0';
   static const teamName = 'Team Super Panda';
 
   /// The version and build number of the running build.
-  static Future<PackageInfo> version() => PackageInfo.fromPlatform();
+  static Future<PackageInfo> load() => PackageInfo.fromPlatform();
 }

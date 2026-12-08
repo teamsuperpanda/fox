@@ -414,4 +414,16 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
 }

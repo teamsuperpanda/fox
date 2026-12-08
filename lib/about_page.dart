@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/app_info.dart';
 import 'package:fox/widgets/app_version_text.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Local About screen: version, licence, source code and the bundled licence
 /// registry. Nothing here makes a network request; the licence list comes
@@ -82,16 +83,7 @@ class _ProjectInfoCard extends StatelessWidget {
 
     return _InfoCard(
       children: [
-        _InfoTile(
-          icon: Icons.code,
-          label: l10n.repository,
-          value: AppInfo.repositoryUrl,
-          trailing: IconButton(
-            tooltip: l10n.copyLink,
-            icon: const Icon(Icons.copy, size: 20),
-            onPressed: () => unawaited(_copyRepositoryLink(context)),
-          ),
-        ),
+        const _LinksCard(),
         const Divider(height: 1),
         _InfoTile(
           icon: Icons.gavel,
@@ -112,6 +104,58 @@ class _ProjectInfoCard extends StatelessWidget {
       ],
     );
   }
+}
+
+class _LinksCard extends StatelessWidget {
+  const _LinksCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final copyButton = IconButton(
+      tooltip: l10n.copyLink,
+      icon: const Icon(Icons.copy, size: 20),
+      onPressed: () => unawaited(_copyRepositoryLink(context)),
+    );
+
+    return Column(
+      children: [
+        _InfoTile(
+          icon: Icons.code,
+          label: l10n.repository,
+          value: AppInfo.repositoryUrl,
+          onTap: () => unawaited(_openLink(context, AppInfo.repositoryUrl)),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              copyButton,
+              const Icon(Icons.open_in_new, size: 20),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        _storeTile(context, Icons.shop_outlined, l10n.googlePlay,
+            AppInfo.playStoreUrl),
+        const Divider(height: 1),
+        _storeTile(context, Icons.apple, l10n.appStore, AppInfo.appStoreUrl),
+      ],
+    );
+  }
+
+  Widget _storeTile(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String url,
+  ) {
+    return _InfoTile(
+      icon: icon,
+      label: label,
+      value: url,
+      onTap: () => unawaited(_openLink(context, url)),
+      trailing: const Icon(Icons.open_in_new, size: 20),
+    );
+  }
 
   Future<void> _copyRepositoryLink(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -126,6 +170,25 @@ class _ProjectInfoCard extends StatelessWidget {
       message = l10n.linkCopyFailed;
     }
     messenger?.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Hands the link to the system browser; the app itself never makes a
+  /// request, so a failure is reported rather than silently swallowed.
+  Future<void> _openLink(BuildContext context, String url) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (error) {
+      debugPrint('AboutPage: could not open $url: $error');
+    }
+    if (!opened) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.linkOpenFailed)));
+    }
   }
 }
 
@@ -142,16 +205,31 @@ class _LicencesTile extends StatelessWidget {
       trailing: const Icon(Icons.chevron_right),
       contentPadding: EdgeInsets.zero,
       onTap: () async {
-        final info = await AppInfo.version();
+        final l10n = AppLocalizations.of(context);
+        final version = await _licenceVersion(context);
         if (!context.mounted) return;
         showLicensePage(
           context: context,
           applicationName: AppInfo.name,
-          applicationVersion: '${info.version} (${info.buildNumber})',
+          applicationVersion: version ?? l10n.versionUnknown,
           applicationLegalese: '${AppInfo.licenseName}, ${AppInfo.teamName}',
         );
       },
     );
+  }
+
+  /// Null when the platform read fails, so the page still opens with the
+  /// fallback version instead of staying unreachable.
+  Future<String?> _licenceVersion(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final info = await AppInfo.load();
+      if (info.version.isEmpty || info.buildNumber.isEmpty) return null;
+      return l10n.versionBuild(info.version, info.buildNumber);
+    } catch (error) {
+      debugPrint('AboutPage: could not read the version: $error');
+      return null;
+    }
   }
 }
 
@@ -180,44 +258,52 @@ class _InfoTile extends StatelessWidget {
     required this.label,
     this.value,
     this.trailing,
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
   final String? value;
   final Widget? trailing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 22, color: colorScheme.primary),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge
-                      ?.copyWith(color: colorScheme.onSurfaceVariant),
-                ),
-                if (value case final value?) ...[
-                  const SizedBox(height: 2),
-                  SelectableText(value, style: const TextStyle(height: 1.3)),
-                ],
-              ],
-            ),
-          ),
-          if (trailing case final trailing?) trailing,
-        ],
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 22, color: colorScheme.primary),
+            const SizedBox(width: 16),
+            Expanded(child: _labels(context)),
+            if (trailing case final trailing?) trailing,
+          ],
+        ),
       ),
+    );
+  }
+
+  Widget _labels(BuildContext context) {
+    final value = this.value;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context)
+              .textTheme
+              .labelLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+        if (value != null) ...[
+          const SizedBox(height: 2),
+          SelectableText(value, style: const TextStyle(height: 1.3)),
+        ],
+      ],
     );
   }
 }

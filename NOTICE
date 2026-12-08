@@ -15,8 +15,7 @@ License 1.0.0. See `LICENSE` for the full text.
 
 ## Bundled software
 
-The table lists the runtime packages `pubspec.yaml` declares, which are the
-ones the app bundles.
+The table lists the direct dependencies `pubspec.yaml` declares.
 
 | Component | Licence |
 | --- | --- |

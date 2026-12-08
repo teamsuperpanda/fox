@@ -203,4 +203,8 @@
   "openSourceLicences": "Open source licences",
   "copyLink": "Copy link",
   "linkCopied": "Link copied",
-  "linkCopyFailed": "Could not copy the link"}
+  "linkCopyFailed": "Could not copy the link",
+  "googlePlay": "Google Play",
+  "appStore": "App Store",
+  "linkOpenFailed": "Could not open the link",
+  "versionUnknown": "Version unavailable"}

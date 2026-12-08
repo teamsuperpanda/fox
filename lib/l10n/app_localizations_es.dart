@@ -415,6 +415,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -829,4 +841,16 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
 }

@@ -12,6 +12,7 @@ fox/
 │   ├── main.dart           # Entry point, DI wiring, splash and app shell
 │   ├── home_page.dart      # Note list with search, FAB and folder filter
 │   ├── note_detail_page.dart # Note editor with Flutter Quill
+│   ├── about_page.dart     # About screen: version, licence, links, licence registry
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
 │   ├── l10n/               # 31 ARB files and generated AppLocalizations
@@ -31,6 +32,7 @@ fox/
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
 │   │   ├── box_names.dart          # Hive box name constants
+│   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   └── app_theme.dart
@@ -40,6 +42,7 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
+│       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
@@ -85,7 +88,9 @@ with no sync, no accounts and no cloud dependency.
 
 **Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
-**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill
+**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
+`package_info_plus` (runtime version), `url_launcher` (opens the repository and
+store links in the system browser)
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.

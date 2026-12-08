@@ -7,6 +7,7 @@ import 'package:fox/about_page.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/app_info.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/widgets/app_version_text.dart';
 import 'package:fox/widgets/view_options_sheet.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -35,12 +36,26 @@ void mockPackageInfo() {
   );
 }
 
+/// Replaces the url_launcher platform channel, which the test harness lacks.
+void setMockUrlLauncher(
+  WidgetTester tester,
+  bool Function(String url) launch,
+) {
+  const channel = MethodChannel('plugins.flutter.io/url_launcher');
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(channel, (call) async {
+    if (call.method != 'launch') return null;
+    return launch((call.arguments as Map)['url'] as String);
+  });
+  addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+}
+
 void main() {
   group('AppInfo', () {
     test('version and build follow pubspec.yaml', () async {
       mockPackageInfo();
 
-      final info = await AppInfo.version();
+      final info = await AppInfo.load();
 
       expect(info.version, pubspecVersion().version);
       expect(info.buildNumber, pubspecVersion().build);
@@ -69,6 +84,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(AppInfo.repositoryUrl), findsOneWidget);
+      expect(find.text(AppInfo.playStoreUrl), findsOneWidget);
+      expect(find.text(AppInfo.appStoreUrl), findsOneWidget);
       expect(find.text(AppInfo.licenseName), findsOneWidget);
       expect(
         find.textContaining('Everything stays on this device'),
@@ -131,6 +148,73 @@ void main() {
       expect(find.text('Could not copy the link'), findsOneWidget);
     });
 
+    testWidgets('opens the repository, Play and App Store links',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final launched = <String>[];
+      setMockUrlLauncher(tester, (url) {
+        launched.add(url);
+        return true;
+      });
+
+      await tester.pumpWidget(buildTestApp(const AboutPage()));
+      await tester.pump();
+
+      for (final label in ['Source code', 'Google Play', 'App Store']) {
+        await tester.tap(find.text(label));
+        await tester.pump();
+      }
+
+      expect(launched, [
+        AppInfo.repositoryUrl,
+        AppInfo.playStoreUrl,
+        AppInfo.appStoreUrl,
+      ]);
+      expect(find.text('Could not open the link'), findsNothing);
+    });
+
+    testWidgets('a refused launch shows a failure message', (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      setMockUrlLauncher(tester, (_) => false);
+
+      await tester.pumpWidget(buildTestApp(const AboutPage()));
+      await tester.pump();
+
+      await tester.tap(find.text('Google Play'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Could not open the link'), findsOneWidget);
+    });
+
+    testWidgets('licence page still opens when the version cannot be read',
+        (tester) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      PackageInfo.setMockInitialValues(
+        appName: 'Fox',
+        packageName: 'fox',
+        version: '',
+        buildNumber: '',
+        buildSignature: '',
+      );
+
+      await tester.pumpWidget(buildTestApp(const AboutPage()));
+      await tester.pump();
+
+      await tester.tap(find.text('Open source licences'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(LicensePage), findsOneWidget);
+      expect(find.text('Version unavailable'), findsWidgets);
+    });
+
     testWidgets('opens the bundled licence registry', (tester) async {
       tester.view.physicalSize = const Size(800, 1400);
       tester.view.devicePixelRatio = 1;
@@ -144,6 +228,24 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byType(LicensePage), findsOneWidget);
+    });
+  });
+
+  group('AppVersionText', () {
+    testWidgets('falls back to a readable label when no version is reported',
+        (tester) async {
+      PackageInfo.setMockInitialValues(
+        appName: 'Fox',
+        packageName: 'fox',
+        version: '',
+        buildNumber: '',
+        buildSignature: '',
+      );
+
+      await tester.pumpWidget(buildTestApp(const AppVersionText()));
+      await tester.pump();
+
+      expect(find.text('Version unavailable'), findsOneWidget);
     });
   });
 
