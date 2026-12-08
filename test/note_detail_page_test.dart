@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
@@ -86,6 +88,10 @@ Document headingAndCodeDocument() => Document.fromJson([
       },
     ]);
 
+/// The stored content string for [headingAndCodeDocument].
+String headingAndCodeContent() =>
+    const NoteContentCodec().fromDocument(headingAndCodeDocument()).deltaJson;
+
 void main() {
   group('NoteDetailPage - Basic Tests', () {
     test('Note copyWith updates pinned state', () {
@@ -116,10 +122,9 @@ void main() {
     });
 
     test('controller adds new note', () async {
-      final doc = Document();
       await controller.addOrUpdate(
         title: 'New Note',
-        content: doc,
+        content: noteContent(),
       );
 
       expect(mockRepo.notes.length, equals(1));
@@ -134,7 +139,7 @@ void main() {
       await controller.addOrUpdate(
         id: 'test-id',
         title: 'Updated',
-        content: Document(),
+        content: noteContent(),
         pinned: true,
       );
 
@@ -146,7 +151,7 @@ void main() {
     test('controller saves pinned state', () async {
       await controller.addOrUpdate(
         title: 'Pinned Note',
-        content: Document(),
+        content: noteContent(),
         pinned: true,
       );
 
@@ -158,7 +163,7 @@ void main() {
     test('controller allows title-only notes', () async {
       await controller.addOrUpdate(
         title: 'Title Only',
-        content: Document(),
+        content: noteContent(),
       );
 
       expect(mockRepo.notes.length, equals(1));
@@ -324,6 +329,38 @@ void main() {
 
       expect(find.textContaining(l10n.noteCannotBeEmpty), findsOneWidget);
       expect(mockRepo.notes.length, 1);
+    });
+
+    testWidgets('renders checklist items and keeps them on save',
+        (tester) async {
+      const content = '{"ops":['
+          '{"insert":"Milk"},'
+          r'{"insert":"\n","attributes":{"list":"checked"}},'
+          '{"insert":"Eggs"},'
+          r'{"insert":"\n","attributes":{"list":"unchecked"}}'
+          ']}';
+      final note = makeNote(
+        id: 'checklist',
+        title: 'Shopping',
+        content: content,
+      );
+      mockRepo.notes.add(note);
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.byIcon(Icons.check_box), findsOneWidget);
+      expect(find.byIcon(Icons.check), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      expect(mockRepo.notes.single.content, contains('"list":"checked"'));
+      expect(mockRepo.notes.single.content, contains('"list":"unchecked"'));
     });
 
     testWidgets('tints the editor for all eight note colours', (tester) async {
@@ -545,7 +582,7 @@ void main() {
       await failingController.load();
       await failingController.addOrUpdate(
         title: 'Delete Me',
-        content: Document(),
+        content: noteContent(),
       );
       final existing = failingController.notes.first;
 
@@ -572,7 +609,7 @@ void main() {
       delayedRepo.upsertCompleter.complete();
       await delayedController.addOrUpdate(
         title: 'Delayed Delete',
-        content: Document(),
+        content: noteContent(),
       );
       final existing = delayedController.notes.first;
 
@@ -631,7 +668,7 @@ void main() {
       final note = makeNote(
         id: 'rich',
         title: 'Rich',
-        content: Note.documentToContent(headingAndCodeDocument()),
+        content: headingAndCodeContent(),
       );
       mockRepo.notes.add(note);
 
@@ -648,7 +685,9 @@ void main() {
       await tester.pumpAndSettle();
 
       final saved = mockRepo.notes.single;
-      final ops = saved.document.toDelta().toJson();
+      final decoded = jsonDecode(saved.content);
+      final ops = ((decoded is Map ? decoded['ops'] : decoded) as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(ops.first['attributes'], {'header': 1});
       expect(ops[1]['attributes'], {'code-block': true});
       expect(saved.plainText, 'Title\nCode\n');
@@ -665,7 +704,7 @@ void main() {
       final note = makeNote(
         id: 'narrow',
         title: 'Narrow',
-        content: Note.documentToContent(headingAndCodeDocument()),
+        content: headingAndCodeContent(),
       );
 
       await tester.pumpWidget(
@@ -942,6 +981,46 @@ void main() {
       expect(repo.notes.single.title, 'Second');
     });
 
+    testWidgets('ticking a checklist box marks the note dirty and autosaves', (
+      tester,
+    ) async {
+      const content = '{"ops":['
+          '{"insert":"Milk"},'
+          r'{"insert":"\n","attributes":{"list":"checked"}},'
+          '{"insert":"Eggs"},'
+          r'{"insert":"\n","attributes":{"list":"unchecked"}}'
+          ']}';
+      final repo = CountingRepository();
+      repo.notes.add(
+        makeNote(id: 'checklist', title: 'Shopping', content: content),
+      );
+      final controller = NotesController(repo);
+      await controller.load();
+      final existing = controller.find('checklist')!;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(existing: existing, controller: controller),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final boxes = tester
+          .widgetList<QuillCheckboxPoint>(find.byType(QuillCheckboxPoint));
+      final unchecked = boxes.toList().indexWhere((box) => !box.value);
+      expect(unchecked, greaterThanOrEqualTo(0));
+
+      // A checkbox tap only changes attributes, never the plain text.
+      await tester.tap(find.byType(QuillCheckboxPoint).at(unchecked));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(repo.upsertCount, 1);
+      expect(repo.notes.single.checklistProgress, (done: 2, total: 2));
+    });
+
     testWidgets('moving the caret does not mark the note dirty', (
       tester,
     ) async {
@@ -982,7 +1061,7 @@ void main() {
       final controller = NotesController(repo);
 
       await controller.load();
-      await controller.addOrUpdate(title: 'Doomed', content: Document());
+      await controller.addOrUpdate(title: 'Doomed', content: noteContent());
       final existing = controller.notes.first;
 
       await tester.pumpWidget(
