@@ -103,6 +103,16 @@ void main() {
       expect(ImageStore().imageProvider('attachments/x.jpg'), isNull);
     });
 
+    test('imageProvider rejects paths outside attachments', () async {
+      File(p.join(root.path, 'settings.hive')).writeAsBytesSync([1]);
+
+      expect(store.imageProvider(p.join('..', 'settings.hive')), isNull);
+      expect(
+        store.imageProvider(p.join('attachments', '..', 'settings.hive')),
+        isNull,
+      );
+    });
+
     test('deleteUnreferenced removes only unreferenced attachments', () async {
       final kept = await attachment('keep.jpg');
       final dropped = await attachment('drop.jpg');
@@ -186,23 +196,35 @@ void main() {
       expect(image.existsSync(), isTrue);
     });
 
-    test('removing a second note deletes the first note images', () async {
+    test('removing a second note keeps both notes images for sequential undo',
+        () async {
       final firstImage = await attachment('first.jpg');
+      final secondImage = await attachment('second.jpg');
       await controller.addOrUpdate(
         title: 'First',
         content: _contentWithImages(['attachments/first.jpg']),
       );
       await controller.addOrUpdate(
-          title: 'Second', content: contentOf(Document()));
+        title: 'Second',
+        content: _contentWithImages(['attachments/second.jpg']),
+      );
 
       final first = controller.notes.firstWhere((n) => n.title == 'First');
       final second = controller.notes.firstWhere((n) => n.title == 'Second');
 
       await controller.remove(first.id);
-      expect(firstImage.existsSync(), isTrue);
-
       await controller.remove(second.id);
-      expect(firstImage.existsSync(), isFalse);
+
+      expect(firstImage.existsSync(), isTrue);
+      expect(secondImage.existsSync(), isTrue);
+
+      await controller.undoRemove();
+      expect(controller.notes.single.id, second.id);
+      expect(secondImage.existsSync(), isTrue);
+
+      await controller.undoRemove();
+      expect(controller.find(first.id), isNotNull);
+      expect(firstImage.existsSync(), isTrue);
     });
 
     test('an image still referenced by another note is kept', () async {
@@ -227,7 +249,8 @@ void main() {
       expect(shared.existsSync(), isTrue);
     });
 
-    test('removing an image from a note deletes the file', () async {
+    test('removing an image from a note keeps it while undo is possible',
+        () async {
       final image = await attachment('removed.jpg');
       await controller.addOrUpdate(
         title: 'Edited',
@@ -245,7 +268,37 @@ void main() {
         ),
       );
 
+      // The autosave cannot prove the editor's undo history is gone, so the
+      // file survives until a later sweep finds it unreferenced.
+      expect(image.existsSync(), isTrue);
+
+      await controller.load();
       expect(image.existsSync(), isFalse);
+    });
+
+    test('a picked image undone before the first save is deleted', () async {
+      final source = File(p.join(root.path, 'picked.jpg'))
+        ..writeAsBytesSync([1]);
+      final relative = await store.save(source.path);
+      expect(File(p.join(root.path, relative)).existsSync(), isTrue);
+
+      await controller.addOrUpdate(
+        title: 'No image',
+        content: contentOf(Document.fromJson([
+          {'insert': 'text only\n'},
+        ])),
+      );
+
+      expect(File(p.join(root.path, relative)).existsSync(), isFalse);
+    });
+
+    test('the startup sweep removes an orphan file', () async {
+      final orphan = await attachment('orphan.jpg');
+      expect(orphan.existsSync(), isTrue);
+
+      await controller.load();
+
+      expect(orphan.existsSync(), isFalse);
     });
 
     test('adding an image keeps the file', () async {

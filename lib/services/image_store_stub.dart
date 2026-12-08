@@ -25,6 +25,10 @@ class ImageStore {
 
   ImageProvider? imageProvider(String relativePath) => null;
 
+  Future<void> commitPending(Set<String> referenced) => Future<void>.value();
+
+  Future<void> sweep(Set<String> referenced) => Future<void>.value();
+
   Future<void> deleteUnreferenced(
     Iterable<String> candidates, {
     Iterable<String> stillReferenced = const [],

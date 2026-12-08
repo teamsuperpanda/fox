@@ -165,5 +165,5 @@
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
   "imageUnavailable": "Image unavailable",
-  "imageInsertFailed": "Could not add the image: {error}"
+  "imageInsertFailed": "Could not add the image"
 }

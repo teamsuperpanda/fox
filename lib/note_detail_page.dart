@@ -261,8 +261,9 @@ class _NoteDetailPageState extends State<NoteDetailPage>
         ChangeSource.local,
       );
     } catch (e) {
+      debugPrint('Fox: image insert failed: $e');
       messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.imageInsertFailed(e.toString()))),
+        SnackBar(content: Text(l10n.imageInsertFailed)),
       );
     }
   }

@@ -316,9 +316,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get imageUnavailable => 'Image unavailable';
 
   @override
-  String imageInsertFailed(String error) {
-    return 'Could not add the image: $error';
-  }
+  String get imageInsertFailed => 'Could not add the image';
 
   @override
   String get clearSearch => 'Clear search';

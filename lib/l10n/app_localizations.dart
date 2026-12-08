@@ -712,8 +712,8 @@ abstract class AppLocalizations {
   /// No description provided for @imageInsertFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not add the image: {error}'**
-  String imageInsertFailed(String error);
+  /// **'Could not add the image'**
+  String get imageInsertFailed;
 
   /// No description provided for @clearSearch.
   ///

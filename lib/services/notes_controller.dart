@@ -74,6 +74,23 @@ class NotesController extends ChangeNotifier {
   Note? get lastRemovedNote =>
       _removedNotes.isEmpty ? null : _removedNotes.last;
 
+  /// How many live or undoable notes embed each attachment path. Maintained
+  /// incrementally so a save costs one note's embeds, not the library.
+  final Map<String, int> _imageRefCounts = {};
+
+  Set<String> get _referencedImages => _imageRefCounts.keys.toSet();
+
+  void _indexNote(Note note, {int delta = 1}) {
+    for (final path in note.embeddedImagePaths) {
+      final next = (_imageRefCounts[path] ?? 0) + delta;
+      if (next <= 0) {
+        _imageRefCounts.remove(path);
+      } else {
+        _imageRefCounts[path] = next;
+      }
+    }
+  }
+
   String _searchTerm = '';
   String get searchTerm => _searchTerm;
   String _lastSearchTerm = '';
@@ -145,6 +162,11 @@ class NotesController extends ChangeNotifier {
     _unfilteredNotes = await _repo.getAll();
     _folders = await _repo.getAllFolders();
     _unreadableNotes = _repo.unreadableRecords;
+    _imageRefCounts.clear();
+    _unfilteredNotes.forEach(_indexNote);
+    // An undo, a failed save or a pick that was never committed in an earlier
+    // session can leave files no stored note references.
+    await imageStore.sweep(_referencedImages);
     _updateView();
     _loading = false;
     notifyListeners();
@@ -578,24 +600,14 @@ class NotesController extends ChangeNotifier {
       ...(_unfilteredNotes.where((n) => n.id != note.id)),
       note,
     ];
-    // Images removed from the editor are no longer referenced by this note.
-    await _purgeImages(previous);
+    if (previous != null) _indexNote(previous, delta: -1);
+    _indexNote(note);
+    // A file picked and then undone before this save never reached a Delta,
+    // and a file from a failed save never will. Anything still unreferenced
+    // now is an orphan.
+    await imageStore.commitPending(_referencedImages);
     _updateView();
     notifyListeners();
-  }
-
-  /// Deletes the image files of [note] that no remaining note references.
-  Future<void> _purgeImages(Note? note) async {
-    if (note == null || note.embeddedImagePaths.isEmpty) return;
-    final stillReferenced = <String>{
-      ..._unfilteredNotes.expand((n) => n.embeddedImagePaths),
-      // A removed note can still be restored by undo, so its images stay.
-      ...?lastRemovedNote?.embeddedImagePaths,
-    };
-    await imageStore.deleteUnreferenced(
-      note.embeddedImagePaths,
-      stillReferenced: stillReferenced,
-    );
   }
 
   Future<void> setPinned(String id, bool pinned) async {
@@ -614,15 +626,21 @@ class NotesController extends ChangeNotifier {
   Future<void> remove(String id) async {
     final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
     if (note == null) return;
-    final previous = lastRemovedNote;
     await _repo.delete(id);
     _removedNotes.add(note);
-    if (_removedNotes.length > _maxUndoDepth) _removedNotes.removeAt(0);
+    if (_removedNotes.length > _maxUndoDepth) {
+      // The oldest delete can no longer be undone, so its files are the only
+      // ones that are provably unreachable. Every other removed note keeps its
+      // images until its own undo slot drops off the stack.
+      final evicted = _removedNotes.removeAt(0);
+      _indexNote(evicted, delta: -1);
+      await imageStore.deleteUnreferenced(
+        evicted.embeddedImagePaths,
+        stillReferenced: _referencedImages,
+      );
+    }
     _lastTagRename = null;
     _unfilteredNotes = _unfilteredNotes.where((n) => n.id != id).toList();
-    // Only the most recent delete can be undone with its images, so the
-    // note removed before this one no longer needs its files.
-    await _purgeImages(previous);
     _updateView();
     notifyListeners();
   }

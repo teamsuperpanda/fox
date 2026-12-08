@@ -155,14 +155,7 @@
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
   "imageUnavailable": "Image unavailable",
-  "imageInsertFailed": "Could not add the image: {error}",
-  "@imageInsertFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "imageInsertFailed": "Could not add the image",
   "clearSearch": "Clear search",
   "addFolder": "Add folder",
   "folderActions": "Folder actions",
