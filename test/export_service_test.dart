@@ -8,6 +8,7 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/markdown_codec.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'test_helpers.dart';
 
@@ -17,7 +18,10 @@ void main() {
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('fox_export_test');
-    exporter = FoxExporter(clock: () => DateTime(2026, 11, 7, 9, 30));
+    exporter = FoxExporter(
+      clock: () => DateTime(2026, 11, 7, 9, 30),
+      appVersion: () async => '3.0.0+21',
+    );
   });
 
   tearDown(() async {
@@ -147,6 +151,128 @@ void main() {
     expect(archive.findFile('markdown/Unfiled/Same (2).md'), isNotNull);
   });
 
+  test('writes the installed app version into the envelope', () async {
+    PackageInfo.setMockInitialValues(
+      appName: 'Fox',
+      packageName: 'dev.teamsuperpanda.fox',
+      version: '4.1.2',
+      buildNumber: '34',
+      buildSignature: '',
+    );
+    final plain = FoxExporter(clock: () => DateTime(2026, 11, 7, 9, 30));
+
+    final result = await plain.export(
+      notes: [makeNote(id: 'note-1')],
+      folders: const [],
+      settings: Settings(themeMode: 'system'),
+      outputDirectory: tempDir,
+    );
+
+    final envelope = FoxExportArchive.decode(
+      utf8.decode(
+        decodeArchive(result).findFile(FoxExportArchive.jsonFileName)!.content,
+      ),
+    );
+    expect(envelope.appVersion, '4.1.2+34');
+  });
+
+  test('removes the previous export before writing a new one', () async {
+    final stale = File('${tempDir.path}/fox-export-20260101-0000.zip')
+      ..writeAsBytesSync(<int>[]);
+    final unrelated = File('${tempDir.path}/notes.txt')
+      ..writeAsStringSync('keep me');
+
+    final result = await exporter.export(
+      notes: [makeNote(id: 'note-1')],
+      folders: const [],
+      settings: Settings(themeMode: 'system'),
+      outputDirectory: tempDir,
+    );
+
+    expect(stale.existsSync(), isFalse);
+    expect(unrelated.existsSync(), isTrue);
+    expect(result.archive.existsSync(), isTrue);
+    expect(
+      tempDir.listSync().whereType<File>().where(
+            (f) => f.path.endsWith('.zip'),
+          ),
+      hasLength(1),
+    );
+  });
+
+  group('Markdown tree', () {
+    Folder folder(String id, String name, {String? parentId}) => Folder(
+          id: id,
+          name: name,
+          createdAt: DateTime.utc(2026),
+          parentId: parentId,
+        );
+
+    test('keeps same-named folders apart', () async {
+      final result = await exporter.export(
+        notes: [
+          makeNote(id: 'a', title: 'Plan', folderId: 'f1'),
+          makeNote(id: 'b', title: 'Plan', folderId: 'f2'),
+        ],
+        folders: [folder('f1', 'Same'), folder('f2', 'Same')],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+      );
+
+      final archive = decodeArchive(result);
+      expect(archive.findFile('markdown/Same/Plan.md'), isNotNull);
+      expect(archive.findFile('markdown/Same (2)/Plan.md'), isNotNull);
+    });
+
+    test('does not merge a folder named Unfiled with unfiled notes', () async {
+      final result = await exporter.export(
+        notes: [
+          makeNote(id: 'a', title: 'In folder', folderId: 'f1'),
+          makeNote(id: 'b', title: 'No folder'),
+        ],
+        folders: [folder('f1', 'Unfiled')],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+      );
+
+      final archive = decodeArchive(result);
+      expect(archive.findFile('markdown/Unfiled (2)/In folder.md'), isNotNull);
+      expect(archive.findFile('markdown/Unfiled/No folder.md'), isNotNull);
+    });
+
+    test('nests a folder under its parent', () async {
+      final result = await exporter.export(
+        notes: [makeNote(id: 'a', title: 'Client', folderId: 'child')],
+        folders: [
+          folder('parent', 'Work'),
+          folder('child', 'Clients', parentId: 'parent'),
+        ],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+      );
+
+      expect(
+        decodeArchive(result).findFile('markdown/Work/Clients/Client.md'),
+        isNotNull,
+      );
+    });
+  });
+
+  test('README describes only what ships', () async {
+    final result = await exporter.export(
+      notes: [makeNote(id: 'note-1')],
+      folders: const [],
+      settings: Settings(themeMode: 'system'),
+      outputDirectory: tempDir,
+    );
+
+    final readme =
+        utf8.decode(decodeArchive(result).findFile('README.txt')!.content);
+    expect(readme, contains('fox-backup.json'));
+    expect(readme, isNot(contains('choose Import')));
+    expect(readme, contains('cannot import a backup yet'));
+  });
+
   test('exports 500 notes in under five seconds', () async {
     final notes = [
       for (var i = 0; i < 500; i++)
@@ -211,7 +337,19 @@ void main() {
         {'insert': 'first'},
         {'insert': '\n'},
         {'insert': 'second'},
+        {'insert': '\n'},
       ]);
+    });
+
+    test('ends Delta content with a newline', () {
+      for (final text in ['first\nsecond', 'only line', 'trailing\n', '']) {
+        final ops = jsonDecode(MarkdownCodec.plainTextToContent(text)) as List;
+        expect(
+          (ops.last as Map)['insert'],
+          endsWith('\n'),
+          reason: 'plainTextToContent("$text") must end with a newline',
+        );
+      }
     });
 
     test('sanitises file names', () {

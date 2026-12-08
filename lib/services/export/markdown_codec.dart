@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 
 /// Converts between a [Note] and the Markdown representation used by exports.
@@ -9,6 +10,96 @@ import 'package:fox/models/note.dart';
 /// or any text editor with no Fox installed.
 class MarkdownCodec {
   MarkdownCodec._();
+
+  /// Reserved directory for notes that have no folder.
+  static const String unfiledDirectory = 'markdown/Unfiled';
+
+  /// Markdown directory per folder id, built from the folder path so nesting
+  /// survives and same-named folders stay apart. [unfiledDirectory] is reserved
+  /// for notes without a folder.
+  static Map<String, String> folderDirectories(List<Folder> folders) {
+    final byId = <String, Folder>{
+      for (final folder in folders) folder.id: folder,
+    };
+    final directories = <String, String>{};
+    final taken = <String>{unfiledDirectory};
+    for (final folder in folders) {
+      _directoryOf(folder.id, byId, directories, taken);
+    }
+    return directories;
+  }
+
+  static String _directoryOf(
+    String id,
+    Map<String, Folder> byId,
+    Map<String, String> directories,
+    Set<String> taken,
+  ) {
+    final cached = directories[id];
+    if (cached != null) return cached;
+    final folder = byId[id];
+    if (folder == null) return unfiledDirectory;
+    final parent = folder.parentId;
+    final parentDirectory = parent != null && byId.containsKey(parent)
+        ? _directoryOf(parent, byId, directories, taken)
+        : 'markdown';
+    final segment = safeFileName(folder.name, fallback: 'Unfiled');
+    final resolved = _uniquePath('$parentDirectory/$segment', taken);
+    directories[id] = resolved;
+    return resolved;
+  }
+
+  /// Archive path for every note, in the directory of the note's folder.
+  static List<({String path, String markdown})> noteFiles(
+    List<Note> notes,
+    List<Folder> folders,
+  ) {
+    final directories = folderDirectories(folders);
+    final names = <String, String>{
+      for (final folder in folders) folder.id: folder.name,
+    };
+    final usedPaths = <String>{};
+    return [
+      for (final note in notes)
+        (
+          path: _uniqueNotePath(
+            directories[note.folderId] ?? unfiledDirectory,
+            safeFileName(note.title),
+            usedPaths,
+          ),
+          markdown: noteToMarkdown(
+            note,
+            folderName: names[note.folderId],
+          ),
+        ),
+    ];
+  }
+
+  /// Archive path for one note, made unique against [usedPaths].
+  static String _uniqueNotePath(
+    String directory,
+    String base,
+    Set<String> usedPaths,
+  ) {
+    var candidate = '$directory/$base.md';
+    var suffix = 2;
+    while (!usedPaths.add(candidate)) {
+      candidate = '$directory/$base ($suffix).md';
+      suffix++;
+    }
+    return candidate;
+  }
+
+  /// Adds a ` (2)`, ` (3)` suffix until [candidate] stops colliding.
+  static String _uniquePath(String candidate, Set<String> taken) {
+    var resolved = candidate;
+    var suffix = 2;
+    while (!taken.add(resolved)) {
+      resolved = '$candidate ($suffix)';
+      suffix++;
+    }
+    return resolved;
+  }
 
   /// Renders [note] as Markdown with front matter.
   ///
@@ -61,6 +152,8 @@ class MarkdownCodec {
       if (i < lines.length - 1) ops.add({'insert': '\n'});
     }
     if (ops.isEmpty) ops.add({'insert': '\n'});
+    final last = ops.last['insert'];
+    if (last is String && !last.endsWith('\n')) ops.add({'insert': '\n'});
     return jsonEncode(ops);
   }
 

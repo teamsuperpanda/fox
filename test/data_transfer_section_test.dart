@@ -81,7 +81,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(shared?.path, file.path);
-    expect(find.text('Exported 1 notes'), findsOneWidget);
+    expect(find.text('Exported 1 note'), findsOneWidget);
+  });
+
+  testWidgets('reports a failed share separately from a written export', (
+    tester,
+  ) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    await controller.addOrUpdate(
+      title: 'One',
+      content: noteContent('hello'),
+    );
+
+    final file = File('${tempDir.path}/fox-export.zip')
+      ..writeAsBytesSync(<int>[]);
+    final exporter = _StubExporter(
+      () async => ExportResult(
+        archive: file,
+        noteCount: 1,
+        folderCount: 0,
+        bytes: Uint8List(0),
+      ),
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              exporter: exporter,
+              outputDirectoryProvider: () async => tempDir,
+              shareFile: (_) async => throw StateError('no share target'),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Export all notes'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('sharing failed'), findsOneWidget);
+    expect(find.textContaining('no share target'), findsOneWidget);
+    expect(find.textContaining('Export failed'), findsNothing);
   });
 
   testWidgets('surfaces export failures in a dialog', (tester) async {

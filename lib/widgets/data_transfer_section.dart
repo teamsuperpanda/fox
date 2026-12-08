@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -9,7 +8,7 @@ import 'package:fox/services/notes_controller.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// "Data" section for the view options sheet: export now, import later.
+/// "Data" section for the view options sheet: export the library to a zip.
 ///
 /// Dependencies are injectable so the export flow can be widget tested
 /// without platform plugins.
@@ -34,6 +33,8 @@ class DataTransferSection extends StatefulWidget {
 class _DataTransferSectionState extends State<DataTransferSection> {
   bool _exporting = false;
   ExportProgress? _progress;
+  String? _status;
+  bool _statusIsError = false;
 
   Settings get _settingsSnapshot => widget.controller.settings;
 
@@ -42,11 +43,13 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     return Directory('${documents.path}/exports');
   }
 
+  /// Reports the outcome inline: a SnackBar would render behind the view
+  /// options sheet that hosts this section.
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
     setState(() {
       _exporting = true;
+      _status = null;
       _progress = const ExportProgress(
         completed: 0,
         total: 0,
@@ -54,18 +57,34 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       );
     });
 
+    final ExportResult result;
     try {
-      final result = await _runExport();
+      result = await _runExport();
+    } catch (error) {
       if (!mounted) return;
       setState(() => _exporting = false);
-      await _share(result.archive);
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.exportComplete(result.noteCount))),
-      );
-    } catch (e) {
+      await _showFailure(l10n.exportFailed('$error'));
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _exporting = false;
+      _status = l10n.exportComplete(result.noteCount);
+      _statusIsError = false;
+    });
+    await _shareOrReport(result.archive);
+  }
+
+  /// A failed share is not a failed export: the zip is already on disk.
+  Future<void> _shareOrReport(File file) async {
+    try {
+      await _share(file);
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _exporting = false);
-      await _showFailure(l10n.exportFailed('$e'));
+      setState(() {
+        _status = AppLocalizations.of(context).exportShareFailed('$error');
+        _statusIsError = true;
+      });
     }
   }
 
@@ -142,10 +161,37 @@ class _DataTransferSectionState extends State<DataTransferSection> {
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   child: LinearProgressIndicator(value: _progressFraction),
                 ),
+              if (_status case final status?) _buildStatus(status, colorScheme),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildStatus(String status, ColorScheme colorScheme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Row(
+        children: [
+          Icon(
+            _statusIsError ? Icons.error_outline : Icons.check_circle_outline,
+            size: 18,
+            color: _statusIsError ? colorScheme.error : colorScheme.primary,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              status,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: _statusIsError
+                        ? colorScheme.error
+                        : colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

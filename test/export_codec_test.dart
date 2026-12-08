@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
+import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
 
@@ -62,12 +63,102 @@ void main() {
       expect(note.color, '#FF5252');
     });
 
-    test('round-trips folders and settings', () {
+    test('round-trips every folder field including nesting', () {
       final decoded = FoxExportArchive.decode(buildArchive().encode());
 
       expect(decoded.folders.single.id, 'folder-1');
       expect(decoded.folders.single.name, 'Home');
       expect(decoded.folders.single.createdAt, createdAt);
+      expect(decoded.folders.single.parentId, isNull);
+    });
+
+    test('keeps a nested folder parent', () {
+      final archive = FoxExportArchive(
+        exportedAt: DateTime.utc(2026),
+        appVersion: 'test',
+        notes: const [],
+        folders: [
+          Folder(id: 'parent', name: 'Work', createdAt: createdAt),
+          Folder(
+            id: 'child',
+            name: 'Clients',
+            createdAt: createdAt,
+            parentId: 'parent',
+          ),
+        ],
+        settings: Settings(themeMode: 'system'),
+      );
+
+      final decoded = FoxExportArchive.decode(archive.encode());
+      final child = decoded.folders.firstWhere((f) => f.id == 'child');
+      expect(child.parentId, 'parent');
+    });
+
+    test('writes one key per Note field', () {
+      final note = makeNote(
+        id: 'note-1',
+        title: 'Groceries',
+        updatedAt: updatedAt,
+        tags: ['home'],
+        folderId: 'folder-1',
+        color: '#FF5252',
+      );
+
+      expect(
+        FoxExportArchive.noteToJson(note).keys.toSet(),
+        Note.fieldNames.toSet(),
+      );
+    });
+
+    test('round-trips every Note field', () {
+      final note = makeNote(
+        id: 'note-1',
+        title: 'Groceries',
+        content: r'[{"insert":"milk\n"}]',
+        pinned: true,
+        updatedAt: updatedAt,
+        tags: ['home'],
+        folderId: 'folder-1',
+        color: '#FF5252',
+      );
+      final archive = FoxExportArchive(
+        exportedAt: DateTime.utc(2026),
+        appVersion: 'test',
+        notes: [note],
+        folders: const [],
+        settings: Settings(themeMode: 'system'),
+      );
+
+      final decoded = FoxExportArchive.decode(archive.encode()).notes.single;
+      final expected = <String, Object?>{
+        'id': note.id,
+        'title': note.title,
+        'content': note.content,
+        'pinned': note.pinned,
+        'updatedAt': note.updatedAt,
+        'tags': note.tags,
+        'folderId': note.folderId,
+        'color': note.color,
+      };
+      final actual = <String, Object?>{
+        'id': decoded.id,
+        'title': decoded.title,
+        'content': decoded.content,
+        'pinned': decoded.pinned,
+        'updatedAt': decoded.updatedAt,
+        'tags': decoded.tags,
+        'folderId': decoded.folderId,
+        'color': decoded.color,
+      };
+
+      expect(expected.keys.toSet(), Note.fieldNames.toSet());
+      for (final field in Note.fieldNames) {
+        expect(actual[field], expected[field], reason: 'dropped "$field"');
+      }
+    });
+
+    test('round-trips settings', () {
+      final decoded = FoxExportArchive.decode(buildArchive().encode());
 
       final settings = decoded.settings;
       expect(settings.themeMode, 'dark');

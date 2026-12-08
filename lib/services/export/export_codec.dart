@@ -167,16 +167,25 @@ class FoxExportArchive {
     }
   }
 
+  /// One entry per [Note.fieldNames], so a field added to the model cannot be
+  /// dropped from a backup silently.
   static Map<String, Object?> noteToJson(Note note) {
     return {
-      'id': note.id,
-      'title': note.title,
-      'content': note.content,
-      'pinned': note.pinned,
-      'updatedAt': note.updatedAt.toUtc().toIso8601String(),
-      'tags': note.tags,
-      'folderId': note.folderId,
-      'color': note.color,
+      for (final field in Note.fieldNames) field: _noteField(note, field),
+    };
+  }
+
+  static Object? _noteField(Note note, String field) {
+    return switch (field) {
+      'id' => note.id,
+      'title' => note.title,
+      'content' => note.content,
+      'pinned' => note.pinned,
+      'updatedAt' => note.updatedAt.toUtc().toIso8601String(),
+      'tags' => note.tags,
+      'folderId' => note.folderId,
+      'color' => note.color,
+      _ => throw StateError('Note field "$field" has no export mapping'),
     };
   }
 
@@ -185,6 +194,7 @@ class FoxExportArchive {
       'id': folder.id,
       'name': folder.name,
       'createdAt': folder.createdAt.toUtc().toIso8601String(),
+      'parentId': folder.parentId,
     };
   }
 
@@ -205,23 +215,27 @@ class FoxExportArchive {
     if (value is! Map<String, dynamic>) {
       throw ExportFormatException('$path is not an object.');
     }
-    final id = value['id'];
+    final fields = <String, Object?>{
+      for (final field in Note.fieldNames) field: value[field],
+    };
+    final id = fields['id'];
     if (id is! String || id.isEmpty) {
       throw ExportFormatException('$path has no id.');
     }
-    final tags = value['tags'];
+    final tags = fields['tags'];
+    final folderId = fields['folderId'];
+    final color = fields['color'];
     return Note(
       id: id,
-      title: _stringOr(value['title'], ''),
-      content: _stringOr(value['content'], ''),
-      pinned: value['pinned'] == true,
-      updatedAt: _parseDate(value['updatedAt'], '$path.updatedAt'),
+      title: _stringOr(fields['title'], ''),
+      content: _stringOr(fields['content'], ''),
+      pinned: fields['pinned'] == true,
+      updatedAt: _parseDate(fields['updatedAt'], '$path.updatedAt'),
       tags: tags is List
           ? tags.whereType<String>().toList(growable: false)
           : const [],
-      folderId:
-          value['folderId'] is String ? value['folderId'] as String : null,
-      color: value['color'] is String ? value['color'] as String : null,
+      folderId: folderId is String ? folderId : null,
+      color: color is String ? color : null,
     );
   }
 
@@ -237,10 +251,12 @@ class FoxExportArchive {
     if (name is! String || name.trim().isEmpty) {
       throw ExportFormatException('$path has no name.');
     }
+    final parentId = value['parentId'];
     return Folder(
       id: id,
       name: name,
       createdAt: _parseDate(value['createdAt'], '$path.createdAt'),
+      parentId: parentId is String ? parentId : null,
     );
   }
 
