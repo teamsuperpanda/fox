@@ -35,6 +35,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late AnimationController _fabController;
   late Animation<double> _fabAnimation;
   bool _isSearching = false;
+  bool _reduceMotion = false;
+  bool _fabWiggleStarted = false;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -67,10 +69,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // Kick off the FAB wiggle after the first frame so it doesn't block
     // pumpAndSettle in tests (a repeating animation never "settles").
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && controller.fabAnimation) {
-        _fabController.repeat(reverse: true);
-      }
+      if (!mounted) return;
+      _fabWiggleStarted = true;
+      _syncFabAnimation();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_fabWiggleStarted) _syncFabAnimation();
   }
 
   @override
@@ -85,7 +94,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   void _onChanged() {
     if (!mounted) return;
-    if (controller.fabAnimation) {
+    _syncFabAnimation();
+  }
+
+  /// Runs the decorative FAB wiggle only when the user allows animation.
+  ///
+  /// `MediaQuery.disableAnimationsOf` is true when the platform asks for
+  /// reduced motion, and the view option switches it off independently.
+  void _syncFabAnimation() {
+    if (controller.fabAnimation && !_reduceMotion) {
       if (!_fabController.isAnimating) {
         _fabController.repeat(reverse: true);
       }
@@ -93,7 +110,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (_fabController.isAnimating) {
         _fabController.stop();
       }
-      // Force neutral position (0 degrees). Tween is -0.05 to 0.05. Neutral is 0.0, which is t=0.5
+      // Force neutral position (0 degrees). Tween is -0.05 to 0.05.
+      // Neutral is 0.0, which is t=0.5.
       _fabController.value = 0.5;
     }
   }
@@ -228,9 +246,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 : Text(l10n.appTitle),
         centerTitle: true,
         leading: GestureDetector(
+          excludeFromSemantics: true,
           onTap: _toggleRotation,
           child: Padding(
-            padding: const EdgeInsets.only(left: 16),
+            padding: const EdgeInsetsDirectional.only(start: 16),
             child: RotationTransition(
               turns:
                   Tween<double>(begin: 0, end: 1).animate(_animationController),
@@ -242,21 +261,20 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           if (_isSearching)
             IconButton(
               icon: const Icon(Icons.clear),
+              tooltip: l10n.clearSearch,
               onPressed: () => setState(_clearSearch),
             )
           else
-            Semantics(
-              label: l10n.search,
-              child: AnimatedBuilder(
-                animation: controller,
-                builder: (context, _) => IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: !controller.hasNotes
-                      ? null
-                      : () {
-                          setState(() => _isSearching = true);
-                        },
-                ),
+            AnimatedBuilder(
+              animation: controller,
+              builder: (context, _) => IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: l10n.search,
+                onPressed: !controller.hasNotes
+                    ? null
+                    : () {
+                        setState(() => _isSearching = true);
+                      },
               ),
             ),
           AnimatedBuilder(
@@ -288,41 +306,33 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               tooltip: l10n.folders,
             ),
           ),
-          Semantics(
-            label: l10n.viewOptions,
-            child: IconButton(
-              icon: const Icon(Icons.tune),
-              onPressed: _showViewOptions,
-              tooltip: l10n.viewOptions,
-            ),
+          IconButton(
+            icon: const Icon(Icons.tune),
+            onPressed: _showViewOptions,
+            tooltip: l10n.viewOptions,
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Semantics(
-              label: l10n.toggleTheme,
-              child: IconButton(
-                icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
-                onPressed: () {
-                  unawaited(context.read<ThemeProvider>().toggleTheme());
-                },
-                tooltip: l10n.toggleTheme,
-              ),
+            padding: const EdgeInsetsDirectional.only(end: 16),
+            child: IconButton(
+              icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
+              onPressed: () {
+                unawaited(context.read<ThemeProvider>().toggleTheme());
+              },
+              tooltip: l10n.toggleTheme,
             ),
           ),
         ],
       ),
-      floatingActionButton: Semantics(
-        label: l10n.addNote,
-        child: AnimatedBuilder(
-          animation: _fabAnimation,
-          builder: (context, child) => Transform.rotate(
-            angle: _fabAnimation.value,
-            child: child,
-          ),
-          child: FloatingActionButton(
-            onPressed: _addNote,
-            child: const Icon(Icons.add),
-          ),
+      floatingActionButton: AnimatedBuilder(
+        animation: _fabAnimation,
+        builder: (context, child) => Transform.rotate(
+          angle: _fabAnimation.value,
+          child: child,
+        ),
+        child: FloatingActionButton(
+          onPressed: _addNote,
+          tooltip: l10n.addNote,
+          child: const Icon(Icons.add),
         ),
       ),
       body: AnimatedBuilder(
@@ -379,20 +389,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          controller.selectedFolderId ==
-                                  AppConstants.unfiledFolderId
-                              ? l10n.unfiled
-                              : controller.getFolderName(
-                                    controller.selectedFolderId,
-                                  ) ??
-                                  l10n.unknown,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
+                        Flexible(
+                          child: Text(
+                            controller.selectedFolderId ==
+                                    AppConstants.unfiledFolderId
+                                ? l10n.unfiled
+                                : controller.getFolderName(
+                                      controller.selectedFolderId,
+                                    ) ??
+                                    l10n.unknown,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                          ),
                         ),
                         const SizedBox(width: 4),
                         IconButton(
@@ -402,8 +416,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                             size: 16,
                             color: Theme.of(context).colorScheme.primary,
                           ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
                           tooltip: l10n.clearFolderFilter,
                         ),
                       ],
@@ -419,6 +431,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     ? EmptyState(
                         isSearching:
                             _isSearching || controller.searchTerm.isNotEmpty,
+                        hasActiveFilters: controller.filters.isActive,
                       )
                     : NoteList(
                         controller: controller,

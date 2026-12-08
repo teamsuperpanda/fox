@@ -1060,6 +1060,52 @@ void main() {
       expect(controller.notes, isEmpty);
     });
 
+    test('a picked day range includes the end of its last day', () async {
+      await repo.upsert(
+        makeNote(
+          id: 'late',
+          title: 'Late',
+          updatedAt: DateTime(2024, 2, 9, 23, 59, 59, 999),
+        ),
+      );
+      await repo.upsert(
+        makeNote(
+          id: 'next-day',
+          title: 'Next day',
+          updatedAt: DateTime(2024, 2, 10),
+        ),
+      );
+      await repo.upsert(
+        makeNote(
+          id: 'before',
+          title: 'Before',
+          updatedAt: DateTime(2024, 1, 4, 23, 59, 59, 999),
+        ),
+      );
+      await controller.load();
+
+      controller.setFilters(
+        SearchFilters.dayRange(DateTime(2024, 1, 5), DateTime(2024, 2, 9)),
+      );
+
+      expect(controller.notes.map((n) => n.title), ['Late']);
+    });
+
+    test('an empty colour filter keeps only the notes with no colour',
+        () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Red',
+        content: noteContent(),
+        color: '#FF5252',
+      );
+      await controller.addOrUpdate(title: 'Plain', content: noteContent());
+
+      controller.setFilters(const SearchFilters(color: ''));
+
+      expect(controller.notes.map((n) => n.title), ['Plain']);
+    });
+
     test('combining two filters narrows correctly', () async {
       await controller.load();
       await controller.addOrUpdate(

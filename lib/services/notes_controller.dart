@@ -678,7 +678,8 @@ class NotesController extends ChangeNotifier {
       if (!note.tags.any((t) => t.toLowerCase() == wanted)) return false;
     }
     final color = filters.color;
-    if (color != null && note.color != color) return false;
+    // An empty filter colour selects the notes that carry no colour.
+    if (color != null && (note.color ?? '') != color) return false;
     final from = filters.from;
     if (from != null && note.updatedAt.isBefore(from)) return false;
     final to = filters.to;

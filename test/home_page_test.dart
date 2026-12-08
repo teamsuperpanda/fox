@@ -268,5 +268,19 @@ void main() {
       expect(find.byType(SearchFiltersBar), findsOneWidget);
       expect(find.text('Clear filters'), findsOneWidget);
     });
+
+    testWidgets('a filter that matches nothing shows the filtered empty state',
+        (tester) async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Unpinned', content: noteContent());
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('No notes match the filters.'), findsOneWidget);
+      expect(find.text('No notes yet...'), findsNothing);
+      expect(find.text('No results'), findsOneWidget);
+    });
   });
 }

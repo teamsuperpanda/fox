@@ -15,7 +15,8 @@ class SearchFilters {
   final String? tag;
   final bool pinnedOnly;
 
-  /// Note colour as a `#RRGGBB` hex string.
+  /// Note colour as a `#RRGGBB` hex string. An empty string matches the notes
+  /// that have no colour.
   final String? color;
 
   /// Inclusive start of the last-updated range.
@@ -26,6 +27,15 @@ class SearchFilters {
 
   bool get isActive =>
       tag != null || pinnedOnly || color != null || from != null || to != null;
+
+  /// Filters for a picked day range. Both bounds cover the whole local day, so
+  /// a note updated minutes before midnight on the end date still matches.
+  static SearchFilters dayRange(DateTime start, DateTime end) {
+    return SearchFilters(
+      from: DateTime(start.year, start.month, start.day),
+      to: DateTime(end.year, end.month, end.day, 23, 59, 59, 999),
+    );
+  }
 
   SearchFilters copyWith({
     String? tag,

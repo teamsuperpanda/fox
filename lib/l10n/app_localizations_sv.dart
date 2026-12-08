@@ -334,4 +334,81 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
 }

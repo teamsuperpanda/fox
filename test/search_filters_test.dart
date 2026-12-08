@@ -18,6 +18,20 @@ void main() {
       expect(SearchFilters(to: DateTime(2025)).isActive, isTrue);
     });
 
+    test('is active with an empty colour, which selects uncoloured notes', () {
+      expect(const SearchFilters(color: '').isActive, isTrue);
+    });
+
+    test('dayRange covers both whole days', () {
+      final filters = SearchFilters.dayRange(
+        DateTime(2024, 1, 5, 13, 30),
+        DateTime(2024, 2, 9, 8),
+      );
+
+      expect(filters.from, DateTime(2024, 1, 5));
+      expect(filters.to, DateTime(2024, 2, 9, 23, 59, 59, 999));
+    });
+
     test('copyWith clears individual filters', () {
       final base = SearchFilters(
         tag: 'work',

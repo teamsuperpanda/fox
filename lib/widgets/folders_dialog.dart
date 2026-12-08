@@ -167,6 +167,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
                   hintText: l10n.newFolderName,
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.add),
+                    tooltip: l10n.addFolder,
                     onPressed: _addFolder,
                   ),
                 ),
@@ -248,7 +249,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
     // The ListTile already speaks its title; an extra Semantics label here made
     // screen readers announce the folder name twice.
     return Padding(
-      padding: EdgeInsets.only(left: depth * 16),
+      padding: EdgeInsetsDirectional.only(start: depth * 16),
       child: ListTile(
         leading: Icon(
           depth == 0 ? Icons.folder : Icons.subdirectory_arrow_right,
@@ -265,6 +266,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
           setState(() {});
         },
         trailing: PopupMenuButton<String>(
+          tooltip: l10n.folderActions,
           itemBuilder: (_) => [
             PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
             if (depth == 0)

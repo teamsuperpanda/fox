@@ -7,14 +7,13 @@ import 'package:intl/intl.dart';
 
 /// Row of search scope and filter chips plus the current result count.
 ///
-/// The folder scope chip only appears when a folder filter is active, because
-/// browsing without a folder already sees every note.
+/// Chips wrap instead of scrolling sideways, so on a narrow phone every active
+/// filter and Clear filters stay reachable. The folder scope chip only appears
+/// during a folder scoped search, because browsing already follows the folder.
 class SearchFiltersBar extends StatelessWidget {
   const SearchFiltersBar({required this.controller, super.key});
 
   final NotesController controller;
-
-  static final DateFormat _dateFormat = DateFormat.yMMMd();
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +28,7 @@ class SearchFiltersBar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: 40, child: _chips(context, l10n)),
+        _chips(context, l10n),
         _resultCount(context, l10n),
       ],
     );
@@ -37,30 +36,27 @@ class SearchFiltersBar extends StatelessWidget {
 
   Widget _chips(BuildContext context, AppLocalizations l10n) {
     final filters = controller.filters;
-    return ListView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      children: [
-        if (controller.selectedFolderId != null) ...[
-          _scopeChip(l10n),
-          const SizedBox(width: 8),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          if (filters.isActive)
+            ActionChip(
+              avatar: const Icon(Icons.filter_alt_off_outlined, size: 16),
+              label: Text(l10n.clearFilters),
+              onPressed: controller.clearFilters,
+            ),
+          if (controller.selectedFolderId != null &&
+              controller.searchTerm.isNotEmpty)
+            _scopeChip(l10n),
+          _pinnedChip(l10n, filters),
+          _tagChip(context, l10n, filters),
+          _colorChip(context, l10n, filters),
+          _dateChip(context, l10n, filters),
         ],
-        _pinnedChip(l10n, filters),
-        const SizedBox(width: 8),
-        _tagChip(l10n, filters),
-        const SizedBox(width: 8),
-        _colorChip(context, l10n, filters),
-        const SizedBox(width: 8),
-        _dateChip(context, l10n, filters),
-        if (filters.isActive) ...[
-          const SizedBox(width: 8),
-          ActionChip(
-            avatar: const Icon(Icons.filter_alt_off_outlined, size: 16),
-            label: Text(l10n.clearFilters),
-            onPressed: controller.clearFilters,
-          ),
-        ],
-      ],
+      ),
     );
   }
 
@@ -100,6 +96,7 @@ class SearchFiltersBar extends StatelessWidget {
   }
 
   Widget _tagChip(
+    BuildContext context,
     AppLocalizations l10n,
     SearchFilters filters,
   ) {
@@ -107,7 +104,7 @@ class SearchFiltersBar extends StatelessWidget {
     if (tag != null) {
       return InputChip(
         avatar: const Icon(Icons.sell_outlined, size: 16),
-        label: Text(tag),
+        label: Text(tag, overflow: TextOverflow.ellipsis),
         deleteButtonTooltipMessage: l10n.clearFilters,
         onDeleted: () =>
             controller.setFilters(filters.copyWith(clearTag: true)),
@@ -138,8 +135,10 @@ class SearchFiltersBar extends StatelessWidget {
     final color = filters.color;
     if (color != null) {
       return InputChip(
-        avatar: _ColorDot(hex: color),
-        label: Text(l10n.filterColor),
+        avatar: color.isEmpty
+            ? const Icon(Icons.block, size: 16)
+            : _ColorDot(hex: color),
+        label: Text(color.isEmpty ? l10n.noColour : l10n.filterColor),
         deleteButtonTooltipMessage: l10n.clearFilters,
         onDeleted: () =>
             controller.setFilters(filters.copyWith(clearColor: true)),
@@ -160,11 +159,10 @@ class SearchFiltersBar extends StatelessWidget {
     final from = filters.from;
     final to = filters.to;
     if (from != null || to != null) {
-      final start = from == null ? '' : _dateFormat.format(from);
-      final end = to == null ? '' : _dateFormat.format(to);
+      final format = DateFormat.yMMMd(l10n.localeName);
       return InputChip(
         avatar: const Icon(Icons.date_range, size: 16),
-        label: Text('$start - $end'),
+        label: Text(_dateLabel(format, l10n, from, to)),
         deleteButtonTooltipMessage: l10n.clearFilters,
         onDeleted: () =>
             controller.setFilters(filters.copyWith(clearDates: true)),
@@ -177,6 +175,21 @@ class SearchFiltersBar extends StatelessWidget {
     );
   }
 
+  /// Formats the range in the app's locale, joining both ends with a
+  /// localisable word rather than a hardcoded hyphen.
+  String _dateLabel(
+    DateFormat format,
+    AppLocalizations l10n,
+    DateTime? from,
+    DateTime? to,
+  ) {
+    if (from != null && to != null) {
+      return l10n.dateRangeValue(format.format(from), format.format(to));
+    }
+    final single = from ?? to;
+    return single == null ? '' : format.format(single);
+  }
+
   Future<void> _pickColor(BuildContext context, AppLocalizations l10n) async {
     final selected = await showDialog<String>(
       context: context,
@@ -186,7 +199,7 @@ class SearchFiltersBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(16),
             child: _ColorGrid(
-              label: l10n.filterColor,
+              l10n: l10n,
               onPick: (hex) => Navigator.of(context).pop(hex),
             ),
           ),
@@ -210,30 +223,16 @@ class SearchFiltersBar extends StatelessWidget {
     );
     if (range == null || !context.mounted) return;
     controller.setFilters(
-      controller.filters.copyWith(
-        from: DateTime(range.start.year, range.start.month, range.start.day),
-        to: DateTime(
-          range.end.year,
-          range.end.month,
-          range.end.day,
-          23,
-          59,
-          59,
-          999,
-        ),
-      ),
+      SearchFilters.dayRange(range.start, range.end),
     );
   }
 }
 
 class _ColorGrid extends StatelessWidget {
-  const _ColorGrid({required this.label, required this.onPick});
+  const _ColorGrid({required this.l10n, required this.onPick});
 
-  final String label;
+  final AppLocalizations l10n;
   final ValueChanged<String> onPick;
-
-  static final List<String> _colors =
-      noteColorOptions.where((color) => color.isNotEmpty).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -241,14 +240,20 @@ class _ColorGrid extends StatelessWidget {
       spacing: 16,
       runSpacing: 16,
       children: [
-        for (final hex in _colors)
+        for (final hex in noteColorOptions)
           InkWell(
             onTap: () => onPick(hex),
             customBorder: const CircleBorder(),
             child: Semantics(
               button: true,
-              label: label,
-              child: _ColorDot(hex: hex, size: 32),
+              label: noteColorLabel(l10n, hex),
+              child: hex.isEmpty
+                  ? Icon(
+                      Icons.block,
+                      size: 32,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    )
+                  : _ColorDot(hex: hex, size: 32),
             ),
           ),
       ],
