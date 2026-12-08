@@ -98,4 +98,9 @@ class SettingsService {
             ? settings.copyWith(clearLocale: true)
             : settings.copyWith(locale: value),
       );
+
+  String getSearchScope() => settings.searchScope;
+
+  Future<void> setSearchScope(String value) =>
+      save(settings.copyWith(searchScope: value));
 }
