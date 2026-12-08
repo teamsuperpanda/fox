@@ -95,7 +95,6 @@ Document headingAndCodeDocument() => Document.fromJson([
 String headingAndCodeContent() =>
     const NoteContentCodec().fromDocument(headingAndCodeDocument()).deltaJson;
 
-/// Records what the page asked the picker for, then behaves as a cancel.
 class RecordingImagePicker extends ImagePicker {
   ImageSource? lastSource;
   bool? lastRequestFullMetadata;

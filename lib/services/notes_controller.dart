@@ -162,8 +162,7 @@ class NotesController extends ChangeNotifier {
     _unreadableNotes = _repo.unreadableRecords;
     _imageRefCounts.clear();
     _unfilteredNotes.forEach(_indexNote);
-    // Unparseable content decodes to no image paths, so sweeping now would
-    // delete the images that note still references. Keep them for recovery.
+    // A corrupt note reports no images, so a sweep would delete them.
     final hasUnparseable = _unfilteredNotes.any(
       (note) => note.contentStatus == NoteContentStatus.unparseable,
     );

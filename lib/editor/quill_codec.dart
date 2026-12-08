@@ -17,7 +17,7 @@ import 'package:fox/models/note_content.dart';
 class NoteContentCodec {
   const NoteContentCodec();
 
-  /// The object-replacement character Quill emits where an embed sits.
+  // The object-replacement character Quill emits where an embed sits.
   static const String _embedPlaceholder = '\uFFFC';
 
   /// Converts an editor document into storable content.
@@ -26,8 +26,7 @@ class NoteContentCodec {
         plainText: _plainText(document),
       );
 
-  /// Renders an image or other embed's placeholder as nothing, so previews and
-  /// search text do not show a box glyph.
+  /// Drops the box glyph Quill emits for an embed into preview and search text.
   static String _plainText(Document document) =>
       document.toPlainText().replaceAll(_embedPlaceholder, '');
 

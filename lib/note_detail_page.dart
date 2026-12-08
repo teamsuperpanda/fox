@@ -250,9 +250,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
         maxWidth: 2048,
         maxHeight: 2048,
         imageQuality: 90,
-        // The app declares no photo permission. Turning metadata off uses
-        // PHPicker on iOS, which needs none; full metadata would request it
-        // and terminate the app when the key is absent.
+        // The app declares no photo permission: PHPicker needs none, while
+        // full metadata would request it and terminate the app on iOS.
         requestFullMetadata: false,
       );
       if (picked == null || !mounted) return;
