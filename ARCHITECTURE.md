@@ -30,6 +30,7 @@ fox/
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
+│   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
@@ -40,6 +41,7 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
+│       ├── data_transfer_section.dart # Export-to-zip section in the view options sheet
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
@@ -135,6 +137,7 @@ bold, italic, bullet and ordered lists and a formatting toolbar.
 
 ### 3.5. Theme Engine
 
+
 **Name:** AppTheme
 
 **Description:** Material 3 light and dark themes with a dynamic accent colour.
@@ -143,6 +146,13 @@ colours are defined in `models/note_colors.dart`.
 
 **Technologies:** Material 3, `ThemeData`, the bundled Inter font family. There
 is no `google_fonts` dependency and no runtime font download.
+
+### 3.6. Export and Import
+
+**Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
+
+**Technologies:** `archive` (zip), `share_plus` (OS share sheet), `path_provider` (exports directory). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
+
 
 ## 4. Module Boundary Convention
 
@@ -237,7 +247,6 @@ None. There are no network requests, no analytics and no telemetry at runtime.
 ## 10. Future Considerations
 
 - Named routing as pages grow beyond the current two screens
-- Data export and backup
 - Search ranking and filters
 - Wider dialog and form test coverage
 

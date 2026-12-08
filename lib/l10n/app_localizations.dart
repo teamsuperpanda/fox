@@ -889,6 +889,48 @@ abstract class AppLocalizations {
   /// **'Indigo'**
   String get accentColourIndigo;
 
+  /// No description provided for @dataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get dataSection;
+
+  /// No description provided for @exportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export all notes'**
+  String get exportNotes;
+
+  /// No description provided for @exportNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zip with a JSON backup and Markdown files'**
+  String get exportNotesSubtitle;
+
+  /// No description provided for @exportInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting notes...'**
+  String get exportInProgress;
+
+  /// No description provided for @exportComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported 1 note} other{Exported {count} notes}}'**
+  String exportComplete(int count);
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @exportShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.'**
+  String exportShareFailed(String error);
+
   /// No description provided for @noNotesMatchFilters.
   ///
   /// In en, this message translates to:
