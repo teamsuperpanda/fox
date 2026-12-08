@@ -431,6 +431,39 @@ class AppLocalizationsTh extends AppLocalizations {
   String get accentColourIndigo => 'Indigo';
 
   @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
   String get noNotesMatchFilters => 'No notes match the filters.';
 
   @override

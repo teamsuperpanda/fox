@@ -33,6 +33,7 @@ fox/
 │   │   ├── image_store.dart        # Conditional export: IO or web image store
 │   │   ├── image_store_io.dart     # Attachments directory: save, sweep, resolve
 │   │   ├── image_store_stub.dart   # Web no-op image store
+│   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
@@ -44,6 +45,7 @@ fox/
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       ├── local_image_embed.dart  # Quill embed builder for stored image files
+│       ├── data_transfer_section.dart # Export-to-zip section in the view options sheet
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
@@ -140,6 +142,7 @@ bold, italic, bullet and ordered lists and a formatting toolbar.
 
 ### 3.5. Theme Engine
 
+
 **Name:** AppTheme
 
 **Description:** Material 3 light and dark themes with a dynamic accent colour.
@@ -168,6 +171,13 @@ by no live note. Images removed from an editor are kept while the editor's undo
 history can restore them.
 
 **Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
+
+### 3.6. Export and Import
+
+**Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
+
+**Technologies:** `archive` (zip), `share_plus` (OS share sheet), `path_provider` (exports directory). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
+
 
 ## 4. Module Boundary Convention
 
@@ -277,7 +287,6 @@ requests, no analytics and no telemetry at runtime.
 ## 10. Future Considerations
 
 - Named routing as pages grow beyond the current two screens
-- Data export and backup
 - Search ranking and filters
 - Wider dialog and form test coverage
 

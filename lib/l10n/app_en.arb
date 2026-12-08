@@ -205,6 +205,34 @@
   "accentColourSlate": "Slate",
   "accentColourRose": "Rose",
   "accentColourIndigo": "Indigo",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "noNotesMatchFilters": "No notes match the filters.",
   "dateRangeValue": "{start} to {end}",
   "@dateRangeValue": {

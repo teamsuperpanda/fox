@@ -7,6 +7,7 @@ import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_content.dart';
 import 'package:fox/models/search_filters.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_query.dart';
@@ -63,6 +64,9 @@ class NotesController extends ChangeNotifier {
   bool get alternatingColors => _settingsRepository.getAlternatingColors();
 
   bool get fabAnimation => _settingsRepository.getFabAnimation();
+
+  /// The whole persisted [Settings] value, for callers that need a snapshot.
+  Settings get settings => _settingsRepository.settings;
 
   List<Note> _unfilteredNotes = const [];
   List<Note> _visibleNotes = const [];
