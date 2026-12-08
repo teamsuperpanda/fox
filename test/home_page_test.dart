@@ -47,7 +47,8 @@ void main() {
 
     testWidgets('shows note in list when note exists', (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test Note', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Test Note', content: noteContent());
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -68,7 +69,8 @@ void main() {
     testWidgets('Search icon toggles search bar when notes exist',
         (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -98,7 +100,8 @@ void main() {
     });
     testWidgets('creating a note clears an active search', (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Tax return', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Tax return', content: noteContent());
       await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -157,7 +160,7 @@ void main() {
     testWidgets('note created under a folder filter is filed in that folder',
         (tester) async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final folderId = controller.folders.first.id;
       await controller.setSelectedFolder(folderId);
       await controller.setFabAnimation(false);
@@ -188,7 +191,7 @@ void main() {
     testWidgets('note created under the Unfiled filter has no folder',
         (tester) async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       await controller.setFabAnimation(false);
 
@@ -243,7 +246,7 @@ void main() {
 
     testWidgets('clearing the folder filter updates the title', (tester) async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await controller.setSelectedFolder(controller.folders.first.id);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -271,7 +274,8 @@ void main() {
     testWidgets('search shows the filters bar with a result count',
         (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -286,7 +290,8 @@ void main() {
     testWidgets('filter chip bar stays visible after clearing the query',
         (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
       controller.setFilters(const SearchFilters(pinnedOnly: true));
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -299,7 +304,8 @@ void main() {
     testWidgets('a filter that matches nothing shows the filtered empty state',
         (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Unpinned', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Unpinned', content: noteContent());
       controller.setFilters(const SearchFilters(pinnedOnly: true));
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -318,7 +324,7 @@ void main() {
         settingsRepository: settings,
       );
       await failController.load();
-      await failController.addFolder('Work');
+      await failController.mutations.addFolder('Work');
       await failController.setSelectedFolder(failController.folders.single.id);
       settings.failFolderWrites = true;
 
@@ -345,7 +351,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await controller.load();
-      await controller.addFolder(
+      await controller.mutations.addFolder(
         'A very long folder name that could overflow',
       );
       await controller.setSelectedFolder(controller.folders.single.id);
@@ -369,7 +375,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await controller.load();
-      await controller.addFolder(
+      await controller.mutations.addFolder(
         'A very long folder name that could overflow',
       );
       await controller.setSelectedFolder(controller.folders.single.id);

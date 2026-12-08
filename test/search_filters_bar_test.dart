@@ -28,8 +28,10 @@ void main() {
     }
 
     testWidgets('shows the result count and filter chips', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: noteContent());
-      await controller.addOrUpdate(title: 'Two', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'One', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Two', content: noteContent());
 
       await pumpBar(tester);
 
@@ -41,8 +43,10 @@ void main() {
     });
 
     testWidgets('result count follows the query', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: noteContent());
-      await controller.addOrUpdate(title: 'Two', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'One', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Two', content: noteContent());
 
       await pumpBar(tester);
       expect(find.text('2 results'), findsOneWidget);
@@ -57,10 +61,12 @@ void main() {
     });
 
     testWidgets('tapping the pinned chip filters the list', (tester) async {
-      await controller.addOrUpdate(title: 'Pinned', content: noteContent());
-      await controller.addOrUpdate(title: 'Loose', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Pinned', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Loose', content: noteContent());
       final pinned = controller.notes.firstWhere((n) => n.title == 'Pinned');
-      await controller.setPinned(pinned.id, true);
+      await controller.mutations.setPinned(pinned.id, true);
 
       await pumpBar(tester);
       await tester.tap(find.widgetWithText(FilterChip, 'Pinned'));
@@ -71,7 +77,7 @@ void main() {
     });
 
     testWidgets('active filters are removable one by one', (tester) async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Tagged',
         content: noteContent(),
         tags: ['work'],
@@ -95,7 +101,8 @@ void main() {
     });
 
     testWidgets('clear filters chip removes every filter', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'One', content: noteContent());
       controller.setFilters(const SearchFilters(pinnedOnly: true));
       await pumpBar(tester);
 
@@ -108,7 +115,7 @@ void main() {
     testWidgets('scope chip turns folder scoped search on and off',
         (tester) async {
       expect(controller.folders, isEmpty);
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       expect(controller.folders, hasLength(1));
       await controller.setSelectedFolder(controller.folders.single.id);
       controller.setSearchTerm('note');
@@ -127,7 +134,8 @@ void main() {
     });
 
     testWidgets('scope chip is hidden without a folder filter', (tester) async {
-      await controller.addOrUpdate(title: 'One', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'One', content: noteContent());
       controller.setSearchTerm('one');
       await pumpBar(tester);
 
@@ -136,7 +144,7 @@ void main() {
 
     testWidgets('scope chip is hidden while the query is empty',
         (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await controller.setSelectedFolder(controller.folders.single.id);
       await pumpBar(tester);
 
@@ -172,7 +180,8 @@ void main() {
 
     testWidgets('picking a colour applies the filter', (tester) async {
       final semantics = tester.ensureSemantics();
-      await controller.addOrUpdate(title: 'One', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'One', content: noteContent());
       await pumpBar(tester);
       await tester.tap(find.widgetWithText(ActionChip, 'Colour'));
       await tester.pumpAndSettle();
@@ -189,8 +198,9 @@ void main() {
     testWidgets('the no colour swatch filters to notes without a colour',
         (tester) async {
       final semantics = tester.ensureSemantics();
-      await controller.addOrUpdate(title: 'Plain', content: noteContent());
-      await controller.addOrUpdate(
+      await controller.mutations
+          .addOrUpdate(title: 'Plain', content: noteContent());
+      await controller.mutations.addOrUpdate(
         title: 'Red',
         content: noteContent(),
         color: '#FF5252',
@@ -222,7 +232,8 @@ void main() {
 
     testWidgets('the date chip formats the range for the app locale',
         (tester) async {
-      await controller.addOrUpdate(title: 'One', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'One', content: noteContent());
       final from = DateTime(2024, 1, 5);
       final to = DateTime(2024, 2, 9, 23, 59, 59, 999);
       controller.setFilters(SearchFilters(from: from, to: to));
@@ -247,7 +258,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Tagged',
         content: noteContent(),
         tags: ['work'],

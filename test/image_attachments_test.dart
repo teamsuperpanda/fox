@@ -171,7 +171,7 @@ void main() {
     test('removing a note keeps its images for undo', () async {
       final image = await attachment('a.jpg');
       final relative = p.join('attachments', 'a.jpg');
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'With image',
         content: contentOf(
           Document.fromJson([
@@ -185,12 +185,12 @@ void main() {
       );
       final id = controller.notes.single.id;
 
-      await controller.remove(id);
+      await controller.mutations.remove(id);
 
       expect(image.existsSync(), isTrue);
       expect(controller.lastRemovedNote?.embeddedImagePaths, [relative]);
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.notes.single.id, id);
       expect(image.existsSync(), isTrue);
     });
@@ -199,11 +199,11 @@ void main() {
         () async {
       final firstImage = await attachment('first.jpg');
       final secondImage = await attachment('second.jpg');
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'First',
         content: _contentWithImages(['attachments/first.jpg']),
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Second',
         content: _contentWithImages(['attachments/second.jpg']),
       );
@@ -211,17 +211,17 @@ void main() {
       final first = controller.notes.firstWhere((n) => n.title == 'First');
       final second = controller.notes.firstWhere((n) => n.title == 'Second');
 
-      await controller.remove(first.id);
-      await controller.remove(second.id);
+      await controller.mutations.remove(first.id);
+      await controller.mutations.remove(second.id);
 
       expect(firstImage.existsSync(), isTrue);
       expect(secondImage.existsSync(), isTrue);
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.notes.single.id, second.id);
       expect(secondImage.existsSync(), isTrue);
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.find(first.id), isNotNull);
       expect(firstImage.existsSync(), isTrue);
     });
@@ -231,13 +231,13 @@ void main() {
       final shared = await attachment('shared.jpg');
       const relative = 'attachments/shared.jpg';
       for (final title in ['A', 'B']) {
-        await controller.addOrUpdate(
+        await controller.mutations.addOrUpdate(
           title: title,
           content: _contentWithImages([relative]),
         );
       }
       for (var i = 0; i < 20; i++) {
-        await controller.addOrUpdate(
+        await controller.mutations.addOrUpdate(
           title: 'Filler $i',
           content: contentOf(Document()),
         );
@@ -252,32 +252,32 @@ void main() {
       ];
 
       for (final id in ids.take(21)) {
-        await controller.remove(id);
+        await controller.mutations.remove(id);
       }
       expect(shared.existsSync(), isTrue);
 
-      await controller.remove(ids.last);
+      await controller.mutations.remove(ids.last);
       expect(shared.existsSync(), isFalse);
     });
 
     test('an image still referenced by another note is kept', () async {
       final shared = await attachment('shared.jpg');
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'First',
         content: _contentWithImages(['attachments/shared.jpg']),
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Second',
         content: _contentWithImages(['attachments/shared.jpg']),
       );
-      await controller.addOrUpdate(
-          title: 'Third', content: contentOf(Document()));
+      await controller.mutations
+          .addOrUpdate(title: 'Third', content: contentOf(Document()));
 
       final first = controller.notes.firstWhere((n) => n.title == 'First');
       final third = controller.notes.firstWhere((n) => n.title == 'Third');
 
-      await controller.remove(first.id);
-      await controller.remove(third.id);
+      await controller.mutations.remove(first.id);
+      await controller.mutations.remove(third.id);
 
       expect(shared.existsSync(), isTrue);
     });
@@ -285,13 +285,13 @@ void main() {
     test('removing an image from a note keeps it while undo is possible',
         () async {
       final image = await attachment('removed.jpg');
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Edited',
         content: _contentWithImages(['attachments/removed.jpg']),
       );
       final id = controller.notes.single.id;
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         id: id,
         title: 'Edited',
         content: contentOf(
@@ -314,7 +314,7 @@ void main() {
       final relative = await store.save(source.path);
       expect(File(p.join(root.path, relative)).existsSync(), isTrue);
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'No image',
         content: contentOf(Document.fromJson([
           {'insert': 'text only\n'},
@@ -356,7 +356,7 @@ void main() {
     test('an image-only note is not rejected as empty', () async {
       await attachment('only.jpg');
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: '',
         content: _contentWithImages(['attachments/only.jpg']),
       );
@@ -368,11 +368,11 @@ void main() {
 
     test('adding an image keeps the file', () async {
       final image = await attachment('added.jpg');
-      await controller.addOrUpdate(
-          title: 'New', content: contentOf(Document()));
+      await controller.mutations
+          .addOrUpdate(title: 'New', content: contentOf(Document()));
       final id = controller.notes.single.id;
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         id: id,
         title: 'New',
         content: _contentWithImages(['attachments/added.jpg']),

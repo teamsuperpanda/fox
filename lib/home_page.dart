@@ -194,7 +194,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Future<void> _moveNote(Note note, String? folderId) async {
-    final move = await controller.moveToFolder(note.id, folderId);
+    final move = await controller.mutations.moveToFolder(note.id, folderId);
     if (move == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
@@ -204,7 +204,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           label: l10n.undo,
           // Undo this move, not whatever moved most recently: snackbars for
           // earlier moves can still be on screen.
-          onPressed: () => controller.undoMove(move),
+          onPressed: () => controller.mutations.undoMove(move),
         ),
       ),
     );

@@ -187,7 +187,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     final signature = _contentSignature();
     if (title.isEmpty && !content.hasContent) return false;
 
-    await widget.controller.addOrUpdate(
+    await widget.controller.mutations.addOrUpdate(
       id: _noteId,
       title: title,
       content: content,
@@ -450,7 +450,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       await _waitForInFlightWrite();
       if (!mounted) return;
       try {
-        await widget.controller.remove(_noteId);
+        await widget.controller.mutations.remove(_noteId);
       } catch (e) {
         messenger?.showSnackBar(
           SnackBar(
@@ -673,7 +673,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                     _autosaveTimer?.cancel();
                     await _waitForInFlightWrite();
                     try {
-                      await widget.controller.remove(widget.existing!.id);
+                      await widget.controller.mutations
+                          .remove(widget.existing!.id);
                       if (!context.mounted) return;
                       navigator.pop(
                           const NoteDetailResult(changed: true, deleted: true));

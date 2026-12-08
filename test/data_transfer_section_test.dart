@@ -46,7 +46,7 @@ void main() {
   ) async {
     final controller = NotesController(MemoryRepo());
     await controller.load();
-    await controller.addOrUpdate(
+    await controller.mutations.addOrUpdate(
       title: 'One',
       content: noteContent('hello'),
     );
@@ -88,7 +88,7 @@ void main() {
   testWidgets('still shares the zip when dismissed mid-export', (tester) async {
     final controller = NotesController(MemoryRepo());
     await controller.load();
-    await controller.addOrUpdate(
+    await controller.mutations.addOrUpdate(
       title: 'One',
       content: noteContent('hello'),
     );
@@ -138,7 +138,7 @@ void main() {
   ) async {
     final controller = NotesController(MemoryRepo());
     await controller.load();
-    await controller.addOrUpdate(
+    await controller.mutations.addOrUpdate(
       title: 'One',
       content: noteContent('hello'),
     );

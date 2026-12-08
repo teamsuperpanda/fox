@@ -18,9 +18,9 @@ void main() {
       repo = MemoryRepo();
       controller = NotesController(repo);
       await controller.load();
-      await controller.addFolder('Work');
-      await controller.addFolder('Recipes',
-          parentId: controller.folders.single.id);
+      await controller.mutations.addFolder('Work');
+      await controller.mutations
+          .addFolder('Recipes', parentId: controller.folders.single.id);
     });
 
     Widget subject() {

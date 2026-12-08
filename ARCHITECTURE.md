@@ -25,8 +25,10 @@ fox/
 │   │   ├── theme_provider.dart
 │   │   └── locale_provider.dart
 │   ├── services/            # Business logic layer
-│   │   ├── notes_controller.dart   # Controller state, composes NotesQuery for filter and sort
+│   │   ├── notes_controller.dart   # Note list state, composes query, mutations and preferences
 │   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
+│   │   ├── notes_mutations.dart    # Note and folder writes, undo stacks, attachment ref counts
+│   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
@@ -136,7 +138,9 @@ bold, italic, bullet and ordered lists and a formatting toolbar.
 - `ThemeProvider`: theme mode and accent colour
 - `LocaleProvider`: language override, persisted in the `settings_db` Hive box
   through `SettingsService`
-- `NotesController`: notes business logic (sort, filter, search, CRUD)
+- `NotesController`: the note list's state. Composes the pure `NotesQuery`, the
+  `NotesMutations` write layer and the `ViewPreferences` owner, and is the only
+  one that notifies listeners
 
 **Technologies:** provider ^6.1.5
 
@@ -163,7 +167,7 @@ Delta stores the path relative to that directory (for example
 on mobile and desktop and a stub on the web. The editor only renders paths inside
 `attachments/`, so a hand-edited Delta cannot point at another app file.
 
-`NotesController` keeps an incrementally maintained reference count per
+`NotesMutations` keeps an incrementally maintained reference count per
 attachment path. A file is deleted only when it is provably unreachable: its
 note left the undo stack (`_maxUndoDepth`), it was never stored (picked then
 undone before a save, or a failed save), or a startup sweep found it referenced
@@ -246,8 +250,9 @@ still opens.
 **Purpose:** Holds note images. The Delta references each file by its path
 relative to the documents directory, never by an absolute path, because the iOS
 container path changes between installs and updates. Files are not part of the
-Hive boxes, so `NotesController` maintains the reference counts and the startup
-sweep that keep the directory in step with the notes.
+Hive boxes, so `NotesMutations` maintains the reference counts and
+`NotesController` runs the startup sweep that keeps the directory in step with
+the notes.
 
 ## 6. External Integrations / APIs
 

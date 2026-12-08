@@ -30,12 +30,12 @@ void main() {
     });
 
     test('tagCounts counts notes per tag, highest first', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'One',
         content: noteContent(),
         tags: ['work', 'urgent'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Two',
         content: noteContent(),
         tags: ['work'],
@@ -46,17 +46,18 @@ void main() {
     });
 
     test('tagCounts is empty when no note has tags', () async {
-      await controller.addOrUpdate(title: 'Plain', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Plain', content: noteContent());
       expect(controller.tagCounts, isEmpty);
     });
 
     test('setSelectedTag filters the list and notifies', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Work note',
         content: noteContent(),
         tags: ['work'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Home note',
         content: noteContent(),
         tags: ['home'],
@@ -75,20 +76,20 @@ void main() {
     });
 
     test('tag and folder filters combine', () async {
-      await controller.addFolder('Projects');
+      await controller.mutations.addFolder('Projects');
       final folderId = controller.folders.single.id;
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Filed work',
         content: noteContent(),
         tags: ['work'],
         folderId: folderId,
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Unfiled work',
         content: noteContent(),
         tags: ['work'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Filed home',
         content: noteContent(),
         tags: ['home'],
@@ -102,7 +103,7 @@ void main() {
     });
 
     test('suggestTags needs two characters and matches prefixes', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Tagged',
         content: noteContent(),
         tags: ['work', 'workshop', 'home'],
@@ -118,18 +119,18 @@ void main() {
     });
 
     test('renameTag merges duplicates across notes', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'One',
         content: noteContent(),
         tags: ['work', 'keep'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Two',
         content: noteContent(),
         tags: ['work', 'wrk'],
       );
 
-      await controller.renameTag('work', 'Wrk');
+      await controller.mutations.renameTag('work', 'Wrk');
 
       final one = controller
           .find(controller.notes.firstWhere((n) => n.title == 'One').id)!;
@@ -141,53 +142,53 @@ void main() {
     });
 
     test('renameTag moves an active tag filter to the new name', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Note',
         content: noteContent(),
         tags: ['work'],
       );
       controller.setSelectedTag('work');
 
-      await controller.renameTag('work', 'job');
+      await controller.mutations.renameTag('work', 'job');
 
       expect(controller.selectedTag, 'job');
       expect(controller.notes.single.tags, ['job']);
     });
 
     test('undoRenameTag restores the previous tags', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Note',
         content: noteContent(),
         tags: ['work'],
       );
 
-      await controller.renameTag('work', 'job');
+      await controller.mutations.renameTag('work', 'job');
       expect(controller.notes.single.tags, ['job']);
 
-      await controller.undoRenameTag();
+      await controller.mutations.undoRenameTag();
       expect(controller.notes.single.tags, ['work']);
       expect(controller.selectedTag, isNull);
     });
 
     test('renaming to the same name or an empty name is a no-op', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Note',
         content: noteContent(),
         tags: ['work'],
       );
       final before = controller.notes.single;
 
-      await controller.renameTag('work', 'WORK');
-      await controller.renameTag('work', '   ');
-      await controller.renameTag('missing', 'other');
+      await controller.mutations.renameTag('work', 'WORK');
+      await controller.mutations.renameTag('work', '   ');
+      await controller.mutations.renameTag('missing', 'other');
 
       expect(controller.notes.single.updatedAt, before.updatedAt);
-      expect(await controller.renameTag('work', 'WORK'), isFalse);
-      expect(await controller.renameTag('work', 'job'), isTrue);
+      expect(await controller.mutations.renameTag('work', 'WORK'), isFalse);
+      expect(await controller.mutations.renameTag('work', 'job'), isTrue);
     });
 
     test('renameTag rejects a new name over the limit', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Note',
         content: noteContent(),
         tags: ['work'],
@@ -195,7 +196,8 @@ void main() {
       final before = controller.notes.single;
 
       await expectLater(
-        controller.renameTag('work', 'a' * (AppConstants.maxTagLength + 1)),
+        controller.mutations
+            .renameTag('work', 'a' * (AppConstants.maxTagLength + 1)),
         throwsA(isA<ArgumentError>()),
       );
 
@@ -204,19 +206,19 @@ void main() {
     });
 
     test('deleteTag removes the tag from every note', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'One',
         content: noteContent(),
         tags: ['work', 'keep'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Two',
         content: noteContent(),
         tags: ['work'],
       );
       controller.setSelectedTag('work');
 
-      await controller.deleteTag('work');
+      await controller.mutations.deleteTag('work');
 
       expect(
         controller.notes.map((n) => n.tags),
@@ -230,12 +232,12 @@ void main() {
     });
 
     test('clears the tag filter when its tag disappears', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Work',
         content: noteContent(),
         tags: ['work'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Home',
         content: noteContent(),
         tags: ['home'],
@@ -243,23 +245,23 @@ void main() {
       controller.setSelectedTag('work');
       expect(controller.notes.map((n) => n.title), ['Work']);
 
-      await controller.remove(controller.notes.single.id);
+      await controller.mutations.remove(controller.notes.single.id);
 
       expect(controller.selectedTag, isNull);
       expect(controller.notes.map((n) => n.title), ['Home']);
     });
 
     test('drops the pending rename undo after the note is deleted', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Note',
         content: noteContent(),
         tags: ['work'],
       );
-      await controller.renameTag('work', 'job');
+      await controller.mutations.renameTag('work', 'job');
       final id = controller.notes.single.id;
 
-      await controller.remove(id);
-      await controller.undoRenameTag();
+      await controller.mutations.remove(id);
+      await controller.mutations.undoRenameTag();
 
       expect(controller.notes, isEmpty);
       expect(await repo.getAll(), isEmpty);
@@ -274,12 +276,12 @@ void main() {
       repo = MockRepository();
       controller = NotesController(repo);
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'One',
         content: noteContent(),
         tags: ['work'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Two',
         content: noteContent(),
         tags: ['work', 'home'],
@@ -410,7 +412,7 @@ void main() {
       expect(find.text(l10n.tagRenamed('office')), findsNothing);
 
       // The pending undo still reverts the first rename, not the no-op.
-      await controller.undoRenameTag();
+      await controller.mutations.undoRenameTag();
       await tester.pumpAndSettle();
       expect(controller.tagCounts, {'work': 2, 'home': 1});
     });
@@ -480,12 +482,12 @@ void main() {
       final repo = MockRepository();
       final controller = NotesController(repo);
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Work note',
         content: noteContent(),
         tags: ['work'],
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Home note',
         content: noteContent(),
         tags: ['home'],
@@ -507,7 +509,7 @@ void main() {
       final repo = MockRepository();
       final controller = NotesController(repo);
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Note',
         content: noteContent(),
         tags: ['work'],
@@ -529,7 +531,7 @@ void main() {
       final repo = MockRepository();
       final controller = NotesController(repo);
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Existing',
         content: noteContent(),
         tags: ['work'],
