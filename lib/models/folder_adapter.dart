@@ -1,4 +1,6 @@
 // Handwritten Hive TypeAdapter for Folder to avoid build_runner.
+// Stored-field rules: see lib/services/schema_migrations.dart.
+import 'package:fox/models/adapter_utils.dart';
 import 'package:fox/models/folder.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -17,12 +19,12 @@ class FolderAdapter extends TypeAdapter<Folder> {
       final field = reader.readByte();
       fields[field] = reader.read();
     }
-    final parentId = fields[3];
+    final parentId = readString(fields[3]);
     return Folder(
-      id: fields[0] as String,
-      name: fields[1] as String? ?? '',
-      createdAt: DateTime.fromMillisecondsSinceEpoch(fields[2] as int),
-      parentId: parentId is String ? parentId : null,
+      id: readString(fields[0]) ?? '',
+      name: readString(fields[1]) ?? '',
+      createdAt: readDate(fields[2]) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      parentId: parentId,
     );
   }
 

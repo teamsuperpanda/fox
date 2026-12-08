@@ -106,16 +106,15 @@ class _FoxRootState extends State<FoxRoot> {
   }
 
   Future<void> _start() async {
-    if (mounted) {
-      setState(() {
-        _bundle = null;
-        _error = null;
-      });
-    }
+    // The previous error stays on screen until this attempt settles, so the
+    // failure screen keeps its state and can show the retry spinner.
     try {
       final bundle = await widget.startup();
       if (!mounted) return;
-      setState(() => _bundle = bundle);
+      setState(() {
+        _bundle = bundle;
+        _error = null;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e);

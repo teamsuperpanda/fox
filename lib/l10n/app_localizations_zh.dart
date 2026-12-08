@@ -301,6 +301,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
   String get searchScopeAll => 'All notes';
 
   @override
@@ -720,6 +731,17 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String startupError(String error) {
     return 'Fox 啟動時出現問題。\n\n請嘗試清除應用程式資料或重新安裝。\n\n錯誤：$error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
   }
 
   @override

@@ -304,6 +304,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
   String get searchScopeAll => 'All notes';
 
   @override
@@ -725,6 +736,17 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String startupError(String error) {
     return 'Algo deu errado ao iniciar o Fox.\n\nTente limpar os dados do app ou reinstalá-lo.\n\nErro: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
   }
 
   @override
@@ -1150,6 +1172,17 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String startupError(String error) {
     return 'Algo correu mal ao iniciar o Fox.\n\nTente limpar os dados da aplicação ou reinstalá-la.\n\nErro: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
   }
 
   @override
