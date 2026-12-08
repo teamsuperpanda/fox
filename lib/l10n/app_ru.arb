@@ -52,6 +52,7 @@
   "errorSavingNote": "Ошибка сохранения: {error}",
   "errorDeletingNote": "Ошибка удаления: {error}",
   "sortBy": "Сортировка",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Дата (сначала новые)",
   "dateOldestFirst": "Дата (сначала старые)",
   "titleAZ": "Заголовок (А-Я)",

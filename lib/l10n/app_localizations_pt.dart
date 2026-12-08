@@ -202,6 +202,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sortBy => 'Ordenar por';
 
   @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
+
+  @override
   String get dateNewestFirst => 'Data (mais recente)';
 
   @override
@@ -671,6 +676,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get sortBy => 'Ordenar por';
 
   @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
+
+  @override
   String get dateNewestFirst => 'Data (mais recente)';
 
   @override
@@ -1137,6 +1147,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get sortBy => 'Ordenar por';
+
+  @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
 
   @override
   String get dateNewestFirst => 'Data (mais recente)';

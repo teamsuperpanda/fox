@@ -52,6 +52,7 @@
   "errorSavingNote": "Fejl ved lagring: {error}",
   "errorDeletingNote": "Fejl ved sletning: {error}",
   "sortBy": "Sorter efter",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Dato (nyeste først)",
   "dateOldestFirst": "Dato (ældste først)",
   "titleAZ": "Titel (A-Z)",

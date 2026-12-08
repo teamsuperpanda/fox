@@ -548,7 +548,7 @@ void main() {
       expect(restored, isNotNull);
       expect(restored!.folderId, isNull);
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.map((n) => n.id), [noteId]);
     });
 
@@ -678,6 +678,20 @@ void main() {
       expect(controller.sortBy, SortBy.dateDesc);
     });
 
+    test('failed folder filter write rolls back the filter', () async {
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+
+      await expectLater(
+        controller.setSelectedFolder(AppConstants.unfiledFolderId),
+        throwsA(isA<StateError>()),
+      );
+      expect(controller.selectedFolderId, isNull);
+    });
+
     // --- Folder CRUD ---
 
     test('addFolder creates a folder', () async {
@@ -716,11 +730,32 @@ void main() {
       await controller.load();
       await controller.addFolder('Active');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.selectedFolderId, folderId);
 
       await controller.deleteFolder(folderId);
       expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
+    });
+
+    test('deleteFolder updates the view when the settings write fails',
+        () async {
+      final failingController = NotesController(
+        MemoryRepo(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await failingController.load();
+      await failingController.addFolder('Doomed');
+      final folderId = failingController.folders.single.id;
+      await failingController.addOrUpdate(
+        title: 'Filed',
+        content: noteContent(),
+        folderId: folderId,
+      );
+
+      await failingController.deleteFolder(folderId);
+
+      expect(failingController.folders, isEmpty);
+      expect(failingController.notes.single.folderId, isNull);
     });
 
     test('deleteFolder keeps note timestamps', () async {
@@ -783,7 +818,7 @@ void main() {
         content: noteContent(),
         folderId: folderId,
       );
-      failingController.setSelectedFolder(folderId);
+      await failingController.setSelectedFolder(folderId);
 
       await expectLater(
         failingController.deleteFolder(folderId),
@@ -920,11 +955,11 @@ void main() {
           title: 'InFolder', content: noteContent(), folderId: folderId);
       await controller.addOrUpdate(title: 'NoFolder', content: noteContent());
 
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'InFolder');
 
-      controller.setSelectedFolder(null);
+      await controller.setSelectedFolder(null);
       expect(controller.notes.length, 2);
     });
 
@@ -937,7 +972,7 @@ void main() {
           title: 'Filed', content: noteContent(), folderId: folderId);
       await controller.addOrUpdate(title: 'Unfiled', content: noteContent());
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'Unfiled');
     });
@@ -955,7 +990,7 @@ void main() {
       await controller.addOrUpdate(
           title: 'Other budget', content: noteContent());
 
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.notes.map((n) => n.title), ['Folder budget']);
 
       controller.setSearchTerm('budget');
@@ -977,7 +1012,7 @@ void main() {
       await controller.addOrUpdate(
           title: 'Other budget', content: noteContent());
 
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       controller.setSearchScope(SearchScope.folder);
       controller.setSearchTerm('budget');
 
@@ -1248,7 +1283,7 @@ void main() {
     test('folder filter with no matching notes shows empty', () async {
       await controller.load();
       await controller.addOrUpdate(title: 'Note', content: noteContent());
-      controller.setSelectedFolder('nonexistent');
+      await controller.setSelectedFolder('nonexistent');
       expect(controller.notes, isEmpty);
     });
 

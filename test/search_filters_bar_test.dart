@@ -110,7 +110,7 @@ void main() {
       expect(controller.folders, isEmpty);
       await controller.addFolder('Work');
       expect(controller.folders, hasLength(1));
-      controller.setSelectedFolder(controller.folders.single.id);
+      await controller.setSelectedFolder(controller.folders.single.id);
       controller.setSearchTerm('note');
       await pumpBar(tester);
 
@@ -137,7 +137,7 @@ void main() {
     testWidgets('scope chip is hidden while the query is empty',
         (tester) async {
       await controller.addFolder('Work');
-      controller.setSelectedFolder(controller.folders.single.id);
+      await controller.setSelectedFolder(controller.folders.single.id);
       await pumpBar(tester);
 
       expect(find.text('All notes'), findsNothing);

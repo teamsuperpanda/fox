@@ -52,6 +52,7 @@
   "errorSavingNote": "Chyba při ukládání: {error}",
   "errorDeletingNote": "Chyba při mazání: {error}",
   "sortBy": "Řadit podle",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Datum (nejnovější)",
   "dateOldestFirst": "Datum (nejstarší)",
   "titleAZ": "Název (A-Z)",

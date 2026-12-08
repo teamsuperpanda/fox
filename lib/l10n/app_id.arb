@@ -52,6 +52,7 @@
   "errorSavingNote": "Kesalahan menyimpan: {error}",
   "errorDeletingNote": "Kesalahan menghapus: {error}",
   "sortBy": "Urutkan berdasarkan",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Tanggal (terbaru)",
   "dateOldestFirst": "Tanggal (terlama)",
   "titleAZ": "Judul (A-Z)",

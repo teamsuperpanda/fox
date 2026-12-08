@@ -52,6 +52,7 @@
   "errorSavingNote": "Virhe tallennuksessa: {error}",
   "errorDeletingNote": "Virhe poistamisessa: {error}",
   "sortBy": "Lajittele",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Päivämäärä (uusin ensin)",
   "dateOldestFirst": "Päivämäärä (vanhin ensin)",
   "titleAZ": "Otsikko (A-Ö)",

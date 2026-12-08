@@ -52,6 +52,7 @@
   "errorSavingNote": "Ralat semasa menyimpan: {error}",
   "errorDeletingNote": "Ralat semasa memadam: {error}",
   "sortBy": "Isih mengikut",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Tarikh (terbaharu dahulu)",
   "dateOldestFirst": "Tarikh (terlama dahulu)",
   "titleAZ": "Tajuk (A-Z)",

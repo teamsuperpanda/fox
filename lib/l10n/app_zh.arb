@@ -52,6 +52,7 @@
   "errorSavingNote": "保存出错：{error}",
   "errorDeletingNote": "删除出错：{error}",
   "sortBy": "排序方式",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "日期（最新优先）",
   "dateOldestFirst": "日期（最旧优先）",
   "titleAZ": "标题 (A-Z)",

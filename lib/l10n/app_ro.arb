@@ -52,6 +52,7 @@
   "errorSavingNote": "Eroare la salvare: {error}",
   "errorDeletingNote": "Eroare la ștergere: {error}",
   "sortBy": "Sortare după",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Dată (cele mai noi)",
   "dateOldestFirst": "Dată (cele mai vechi)",
   "titleAZ": "Titlu (A-Z)",

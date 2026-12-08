@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
@@ -107,6 +109,19 @@ class _FoldersDialogState extends State<FoldersDialog> {
     setState(() {});
   }
 
+  /// Selects [id] as the folder filter. The controller rolls a failed settings
+  /// write back and rethrows, so it is caught here instead of escaping from an
+  /// `unawaited` handler as an uncaught async error.
+  Future<void> _selectFolder(String? id) async {
+    try {
+      await controller.setSelectedFolder(id);
+    } catch (e) {
+      debugPrint('FoldersDialog: failed to persist the folder filter: $e');
+    }
+    if (!mounted) return;
+    setState(() {});
+  }
+
   Future<void> _deleteFolder(String id) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -190,8 +205,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
                 contentPadding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
                 onTap: () {
-                  controller.setSelectedFolder(null);
-                  setState(() {});
+                  unawaited(_selectFolder(null));
                 },
               ),
               // "Unfiled" option
@@ -209,8 +223,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
                 contentPadding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
                 onTap: () {
-                  controller.setSelectedFolder(AppConstants.unfiledFolderId);
-                  setState(() {});
+                  unawaited(_selectFolder(AppConstants.unfiledFolderId));
                 },
               ),
               // Nested folders, roots then their children.
@@ -262,8 +275,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
         contentPadding: EdgeInsets.zero,
         visualDensity: VisualDensity.compact,
         onTap: () {
-          controller.setSelectedFolder(folder.id);
-          setState(() {});
+          unawaited(_selectFolder(folder.id));
         },
         trailing: PopupMenuButton<String>(
           tooltip: l10n.folderActions,

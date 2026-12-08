@@ -52,6 +52,7 @@
   "errorSavingNote": "Fel vid sparning: {error}",
   "errorDeletingNote": "Fel vid borttagning: {error}",
   "sortBy": "Sortera efter",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Datum (nyast först)",
   "dateOldestFirst": "Datum (äldst först)",
   "titleAZ": "Titel (A-Ö)",

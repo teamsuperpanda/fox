@@ -52,6 +52,7 @@
   "errorSavingNote": "Fehler beim Speichern: {error}",
   "errorDeletingNote": "Fehler beim Löschen: {error}",
   "sortBy": "Sortieren nach",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Datum (neueste zuerst)",
   "dateOldestFirst": "Datum (älteste zuerst)",
   "titleAZ": "Titel (A-Z)",

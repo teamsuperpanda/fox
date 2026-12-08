@@ -52,6 +52,7 @@
   "errorSavingNote": "저장 오류: {error}",
   "errorDeletingNote": "삭제 오류: {error}",
   "sortBy": "정렬 기준",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "날짜 (최신순)",
   "dateOldestFirst": "날짜 (오래된순)",
   "titleAZ": "제목 (가-하)",

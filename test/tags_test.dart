@@ -95,7 +95,7 @@ void main() {
         folderId: folderId,
       );
 
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       controller.setSelectedTag('work');
 
       expect(controller.notes.map((n) => n.title), ['Filed work']);

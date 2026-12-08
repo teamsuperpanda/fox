@@ -15,8 +15,23 @@ import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/repository_hive.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
+
+/// Persists normally until [failFolderWrites] is set, so a test can make only
+/// the next folder-filter write fail.
+class ArmableSettingsService extends SettingsService {
+  bool failFolderWrites = false;
+
+  @override
+  Future<void> setSelectedFolderId(String? value) {
+    if (failFolderWrites) {
+      return Future.error(StateError('write failed'));
+    }
+    return super.setSelectedFolderId(value);
+  }
+}
 
 Widget buildTestApp(
   Widget child, {

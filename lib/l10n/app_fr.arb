@@ -52,6 +52,7 @@
   "errorSavingNote": "Erreur lors de l'enregistrement : {error}",
   "errorDeletingNote": "Erreur lors de la suppression : {error}",
   "sortBy": "Trier par",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Date (plus récente)",
   "dateOldestFirst": "Date (plus ancienne)",
   "titleAZ": "Titre (A-Z)",

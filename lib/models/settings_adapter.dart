@@ -9,7 +9,16 @@ class SettingsAdapter extends TypeAdapter<Settings> {
   final int typeId = 2;
 
   /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 9;
+  static const int fieldCount = 11;
+
+  /// Reads the per-folder sort map without trusting its runtime type.
+  Map<String, String> _readFolderSorts(Object? value) {
+    if (value is! Map) return const <String, String>{};
+    return {
+      for (final entry in value.entries)
+        entry.key.toString(): entry.value.toString(),
+    };
+  }
 
   @override
   Settings read(BinaryReader reader) {
@@ -29,6 +38,8 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       sortBy: readString(fields[6]) ?? 'dateDesc',
       accentColor: readString(fields[7]),
       searchScope: readString(fields[8]) ?? 'all',
+      selectedFolderId: readString(fields[9]),
+      folderSorts: _readFolderSorts(fields[10]),
     );
   }
 
@@ -53,6 +64,10 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.write(obj.accentColor);
     writer.writeByte(8);
     writer.write(obj.searchScope);
+    writer.writeByte(9);
+    writer.write(obj.selectedFolderId);
+    writer.writeByte(10);
+    writer.write(obj.folderSorts);
   }
 
   @override

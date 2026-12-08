@@ -52,6 +52,7 @@
   "errorSavingNote": "เกิดข้อผิดพลาดในการบันทึก: {error}",
   "errorDeletingNote": "เกิดข้อผิดพลาดในการลบ: {error}",
   "sortBy": "เรียงตาม",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "วันที่ (ใหม่สุดก่อน)",
   "dateOldestFirst": "วันที่ (เก่าสุดก่อน)",
   "titleAZ": "ชื่อ (ก-ฮ)",

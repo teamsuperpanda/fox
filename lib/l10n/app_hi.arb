@@ -52,6 +52,7 @@
   "errorSavingNote": "सहेजने में त्रुटि: {error}",
   "errorDeletingNote": "हटाने में त्रुटि: {error}",
   "sortBy": "इसके अनुसार क्रमबद्ध करें",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "तिथि (नवीनतम पहले)",
   "dateOldestFirst": "तिथि (पुराना पहले)",
   "titleAZ": "शीर्षक (अ-ह)",

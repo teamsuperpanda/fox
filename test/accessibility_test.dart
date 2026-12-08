@@ -160,7 +160,7 @@ void main() {
       final controller = NotesController(MockRepository());
       await controller.load();
       await controller.addFolder('Work');
-      controller.setSelectedFolder(controller.folders.first.id);
+      await controller.setSelectedFolder(controller.folders.first.id);
 
       await tester.pumpWidget(
         buildTestApp(
@@ -283,7 +283,7 @@ void main() {
       await controller.load();
       await controller.addFolder('A very long folder name that could overflow');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       await controller.addOrUpdate(
         title: 'A note with a very long title that should wrap instead of clip',
         content: contentOf(
