@@ -17,7 +17,6 @@ import 'package:fox/models/note_content.dart';
 class NoteContentCodec {
   const NoteContentCodec();
 
-  // The object-replacement character Quill emits where an embed sits.
   static const String _embedPlaceholder = '\uFFFC';
 
   /// Converts an editor document into storable content.
