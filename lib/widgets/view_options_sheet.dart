@@ -285,6 +285,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           ),
           IconButton(
             icon: const Icon(Icons.close),
+            tooltip: l10n.close,
             onPressed: () => Navigator.of(context).pop(),
             style: IconButton.styleFrom(
               backgroundColor:
@@ -298,7 +299,7 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
 
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.only(left: 8, bottom: 8),
+      padding: const EdgeInsetsDirectional.only(start: 8, bottom: 8),
       child: Text(
         title,
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -452,6 +453,33 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
     );
   }
 
+  String _accentColorLabel(AppLocalizations l10n, Color color) {
+    switch (color.toARGB32()) {
+      case 0xFF8B9A6B:
+        return l10n.accentColourSageGreen;
+      case 0xFF5B8DBE:
+        return l10n.accentColourSteelBlue;
+      case 0xFFD4845A:
+        return l10n.accentColourTerracotta;
+      case 0xFF9B6B9E:
+        return l10n.accentColourPlum;
+      case 0xFFCB4B4B:
+        return l10n.accentColourCrimson;
+      case 0xFF4A9B8E:
+        return l10n.accentColourTeal;
+      case 0xFFD4A843:
+        return l10n.accentColourAmberGold;
+      case 0xFF6B7B8D:
+        return l10n.accentColourSlate;
+      case 0xFFE07BA0:
+        return l10n.accentColourRose;
+      case 0xFF5C6BC0:
+        return l10n.accentColourIndigo;
+      default:
+        return l10n.accentColor;
+    }
+  }
+
   Widget _buildAccentColorPicker(
     BuildContext context,
     ThemeProvider themeProvider,
@@ -484,45 +512,54 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
           final isSelected = color.toARGB32() == currentColor.toARGB32();
           return Semantics(
             button: true,
-            label: l10n.accentColor,
+            selected: isSelected,
+            label: _accentColorLabel(l10n, color),
             child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () {
                 themeProvider.setAccentColor(color);
                 setDialogState(() {});
               },
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                width: isSelected ? 42 : 36,
-                height: isSelected ? 42 : 36,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                  boxShadow: isSelected
-                      ? [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.4),
-                            blurRadius: 8,
-                            spreadRadius: 2,
-                          ),
-                        ]
-                      : null,
-                  border: isSelected
-                      ? Border.all(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          width: 2.5,
-                        )
-                      : null,
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: isSelected ? 42 : 36,
+                    height: isSelected ? 42 : 36,
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      boxShadow: isSelected
+                          ? [
+                              BoxShadow(
+                                color: color.withValues(alpha: 0.4),
+                                blurRadius: 8,
+                                spreadRadius: 2,
+                              ),
+                            ]
+                          : null,
+                      border: isSelected
+                          ? Border.all(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              width: 2.5,
+                            )
+                          : null,
+                    ),
+                    child: isSelected
+                        ? Icon(
+                            Icons.check,
+                            size: 20,
+                            color:
+                                ThemeData.estimateBrightnessForColor(color) ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : Colors.black,
+                          )
+                        : null,
+                  ),
                 ),
-                child: isSelected
-                    ? Icon(
-                        Icons.check,
-                        size: 20,
-                        color: ThemeData.estimateBrightnessForColor(color) ==
-                                Brightness.dark
-                            ? Colors.white
-                            : Colors.black,
-                      )
-                    : null,
               ),
             ),
           );

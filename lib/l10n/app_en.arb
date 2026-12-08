@@ -148,11 +148,39 @@
       }
     }
   },
+  "emptyNoteDiscarded": "Empty note discarded",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "searchLanguages": "Search languages",
+  "clearSearch": "Clear search",
+  "addFolder": "Add folder",
+  "folderActions": "Folder actions",
+  "noColour": "No colour",
+  "saveNote": "Save note",
+  "noteColourRed": "Red",
+  "noteColourDeepOrange": "Deep orange",
+  "noteColourAmber": "Amber",
+  "noteColourGreen": "Green",
+  "noteColourBlue": "Blue",
+  "noteColourPurple": "Purple",
+  "noteColourBrown": "Brown",
+  "noteColourBlueGrey": "Blue grey",
+  "accentColourSageGreen": "Sage green",
+  "accentColourSteelBlue": "Steel blue",
+  "accentColourTerracotta": "Terracotta",
+  "accentColourPlum": "Plum",
+  "accentColourCrimson": "Crimson",
+  "accentColourTeal": "Teal",
+  "accentColourAmberGold": "Amber gold",
+  "accentColourSlate": "Slate",
+  "accentColourRose": "Rose",
+  "accentColourIndigo": "Indigo",
   "dataSection": "Data",
   "exportNotes": "Export all notes",
   "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
   "exportInProgress": "Exporting notes...",
-  "exportComplete": "Exported {count} notes",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved, but sharing failed: {error}",
   "@exportComplete": {
     "placeholders": {
       "count": {
@@ -160,8 +188,14 @@
       }
     }
   },
-  "exportFailed": "Export failed: {error}",
   "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
     "placeholders": {
       "error": {
         "type": "String"
