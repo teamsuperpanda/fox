@@ -65,8 +65,6 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       await _showFailure(l10n.exportFailed('$error'));
       return;
     }
-    // The zip is on disk even if the sheet was dismissed mid-export, so share
-    // it first: otherwise the finished file is orphaned with no way to reach it.
     final subject = l10n.exportNotes;
     if (mounted) {
       setState(() {

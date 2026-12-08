@@ -187,8 +187,7 @@ class FoxExporter {
             stage: 'markdown',
           ),
         );
-        // Yield so the progress callback can paint instead of the whole
-        // export finishing on one UI-isolate turn.
+        // Yield so the progress callback can paint between notes.
         await Future<void>.delayed(Duration.zero);
       }
     }

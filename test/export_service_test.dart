@@ -204,8 +204,7 @@ void main() {
   test('keeps the previous export when the new write fails', () async {
     final stale = File('${tempDir.path}/fox-export-20260101-0000.zip')
       ..writeAsStringSync('old backup');
-    // A directory on the temp-file path makes writeAsBytes throw before the
-    // old export is deleted.
+    // Make the temp path a directory so writeAsBytes fails.
     Directory('${tempDir.path}/fox-export-20261107-0930.zip.tmp').createSync();
 
     await expectLater(

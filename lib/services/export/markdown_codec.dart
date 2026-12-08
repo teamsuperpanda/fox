@@ -34,7 +34,6 @@ class MarkdownCodec {
     if (cached != null) return cached;
     final folder = byId[id];
     if (folder == null) return unfiledDirectory;
-    // A parent cycle would recurse forever; treat the cycle as top level.
     if (!visiting.add(id)) return 'markdown';
     final parent = folder.parentId;
     final parentDirectory = parent != null && byId.containsKey(parent)
@@ -79,8 +78,7 @@ class MarkdownCodec {
   ) {
     var candidate = '$directory/$base.md';
     var suffix = 2;
-    // Collision key is lower-cased: "Plan.md" and "plan.md" are one file on
-    // case-insensitive filesystems.
+    // Lower-cased: "Plan" and "plan" are one file on some filesystems.
     while (!usedPaths.add(candidate.toLowerCase())) {
       candidate = '$directory/$base ($suffix).md';
       suffix++;
