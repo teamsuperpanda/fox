@@ -31,6 +31,7 @@ class NoteDetailPage extends StatefulWidget {
     this.existing,
     this.initialFolderId,
     this.showToolbar = true,
+    this.imagePicker,
   });
   final Note? existing;
 
@@ -39,6 +40,9 @@ class NoteDetailPage extends StatefulWidget {
   final String? initialFolderId;
   final NotesController controller;
   final bool showToolbar;
+
+  /// Test seam; production picks with a plain [ImagePicker].
+  final ImagePicker? imagePicker;
 
   @override
   State<NoteDetailPage> createState() => _NoteDetailPageState();
@@ -241,11 +245,15 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = AppLocalizations.of(context);
     try {
-      final picked = await ImagePicker().pickImage(
+      final picked = await (widget.imagePicker ?? ImagePicker()).pickImage(
         source: source,
         maxWidth: 2048,
         maxHeight: 2048,
         imageQuality: 90,
+        // The app declares no photo permission. Turning metadata off uses
+        // PHPicker on iOS, which needs none; full metadata would request it
+        // and terminate the app when the key is absent.
+        requestFullMetadata: false,
       );
       if (picked == null || !mounted) return;
       final relativePath = await widget.controller.imageStore.save(picked.path);

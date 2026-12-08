@@ -299,6 +299,17 @@ void main() {
       expect(orphan.existsSync(), isFalse);
     });
 
+    test('the startup sweep is skipped while a note is unparseable', () async {
+      final kept = await attachment('kept.jpg');
+      await repo.upsert(
+        makeNote(content: '{"ops":[{"insert":"truncated'),
+      );
+
+      await controller.load();
+
+      expect(kept.existsSync(), isTrue);
+    });
+
     test('adding an image keeps the file', () async {
       final image = await attachment('added.jpg');
       await controller.addOrUpdate(

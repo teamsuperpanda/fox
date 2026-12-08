@@ -14,6 +14,7 @@ import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:image_picker/image_picker.dart';
 import 'test_helpers.dart';
 
 class FailingSaveRepository extends MockRepository {
@@ -93,6 +94,26 @@ Document headingAndCodeDocument() => Document.fromJson([
 /// The stored content string for [headingAndCodeDocument].
 String headingAndCodeContent() =>
     const NoteContentCodec().fromDocument(headingAndCodeDocument()).deltaJson;
+
+/// Records what the page asked the picker for, then behaves as a cancel.
+class RecordingImagePicker extends ImagePicker {
+  ImageSource? lastSource;
+  bool? lastRequestFullMetadata;
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    lastSource = source;
+    lastRequestFullMetadata = requestFullMetadata;
+    return null;
+  }
+}
 
 void main() {
   group('NoteDetailPage - Basic Tests', () {
@@ -856,6 +877,38 @@ void main() {
       // editor's caret timer is disposed.
       await tester.tapAt(const Offset(5, 5));
       await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a gallery pick requests no photo permission', (tester) async {
+      final root = Directory.systemTemp.createTempSync('fox_ui_pick');
+      addTearDown(() {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+      });
+      final store = ImageStore(rootPath: root.path);
+      final imageController =
+          NotesController(MockRepository(), imageStore: store);
+      final picker = RecordingImagePicker();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(controller: imageController, imagePicker: picker),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byIcon(Icons.image_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.chooseFromGallery));
+      await tester.pumpAndSettle();
+
+      expect(picker.lastSource, ImageSource.gallery);
+      expect(picker.lastRequestFullMetadata, isFalse);
+
       await tester.tap(find.byIcon(Icons.arrow_back));
       await tester.pumpAndSettle();
     });

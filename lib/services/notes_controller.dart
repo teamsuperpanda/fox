@@ -162,8 +162,12 @@ class NotesController extends ChangeNotifier {
     _unreadableNotes = _repo.unreadableRecords;
     _imageRefCounts.clear();
     _unfilteredNotes.forEach(_indexNote);
-    // Clear orphans an earlier session left behind.
-    await imageStore.sweep(_referencedImages);
+    // Unparseable content decodes to no image paths, so sweeping now would
+    // delete the images that note still references. Keep them for recovery.
+    final hasUnparseable = _unfilteredNotes.any(
+      (note) => note.contentStatus == NoteContentStatus.unparseable,
+    );
+    if (!hasUnparseable) await imageStore.sweep(_referencedImages);
     _updateView();
     _loading = false;
     notifyListeners();
