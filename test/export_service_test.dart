@@ -376,6 +376,28 @@ void main() {
       expect(markdown, '## Title\n**bold**\n- one');
     });
 
+    test('renders checklists as task-list syntax', () {
+      final note = makeNote(
+        id: 'n',
+        title: '',
+        content: jsonEncode([
+          {'insert': 'milk'},
+          {
+            'insert': '\n',
+            'attributes': {'list': 'unchecked'},
+          },
+          {'insert': 'eggs'},
+          {
+            'insert': '\n',
+            'attributes': {'list': 'checked'},
+          },
+        ]),
+      );
+
+      final markdown = MarkdownCodec.deltaToMarkdown(note);
+      expect(markdown, '- [ ] milk\n- [x] eggs');
+    });
+
     test('converts plain text to Delta content', () {
       final content = MarkdownCodec.plainTextToContent('first\nsecond');
       expect(jsonDecode(content), [
