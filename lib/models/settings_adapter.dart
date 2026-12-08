@@ -9,7 +9,7 @@ class SettingsAdapter extends TypeAdapter<Settings> {
   final int typeId = 2;
 
   /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 8;
+  static const int fieldCount = 9;
 
   @override
   Settings read(BinaryReader reader) {
@@ -28,6 +28,7 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       showContent: readBool(fields[5]) ?? true,
       sortBy: readString(fields[6]) ?? 'dateDesc',
       accentColor: readString(fields[7]),
+      searchScope: readString(fields[8]) ?? 'all',
     );
   }
 
@@ -50,6 +51,8 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.write(obj.sortBy);
     writer.writeByte(7);
     writer.write(obj.accentColor);
+    writer.writeByte(8);
+    writer.write(obj.searchScope);
   }
 
   @override

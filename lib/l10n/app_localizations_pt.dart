@@ -315,6 +315,39 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -382,6 +415,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -694,6 +735,39 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -761,6 +835,14 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -1074,6 +1156,39 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -1141,4 +1256,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
 }

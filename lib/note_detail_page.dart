@@ -235,29 +235,6 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     );
   }
 
-  String _noteColorLabel(AppLocalizations l10n, String hex) {
-    switch (hex) {
-      case '#FF5252':
-        return l10n.noteColourRed;
-      case '#FF7043':
-        return l10n.noteColourDeepOrange;
-      case '#FFCA28':
-        return l10n.noteColourAmber;
-      case '#66BB6A':
-        return l10n.noteColourGreen;
-      case '#42A5F5':
-        return l10n.noteColourBlue;
-      case '#AB47BC':
-        return l10n.noteColourPurple;
-      case '#8D6E63':
-        return l10n.noteColourBrown;
-      case '#78909C':
-        return l10n.noteColourBlueGrey;
-      default:
-        return l10n.noColour;
-    }
-  }
-
   Future<void> _showColorPicker() async {
     await showDialog(
       context: context,
@@ -279,7 +256,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
               return Semantics(
                 button: true,
                 selected: isSelected,
-                label: _noteColorLabel(l10n, hex),
+                label: noteColorLabel(l10n, hex),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
