@@ -44,7 +44,7 @@ fox/
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
 │   ├── test_helpers.dart           # MemoryRepo, MockRepository
-│   └── hive_*/                     # never written; fixtures live in temp dirs
+│   └── fixtures/<version>/         # committed Hive boxes, copied to temp dirs by tests
 ├── tool/                   # Development tools
 │   ├── ci_test.sh          # CI test script
 │   └── store_screenshots_test.dart # Store screenshot generator (not run by flutter test)
@@ -94,9 +94,9 @@ Store. Release builds are produced by CI and the platform toolchains.
 
 **Name:** Hive Storage
 
-**Description:** Three Hive boxes (`notes_db`, `folders_db`, `settings_db`) with
-handwritten TypeAdapters. There is no `build_runner` step and no `*.g.dart`
-files. Note content is stored as Quill Delta JSON.
+**Description:** Four Hive boxes (`notes_db`, `folders_db`, `settings_db`,
+`schema_db`) with handwritten TypeAdapters. There is no `build_runner` step and
+no `*.g.dart` files. Note content is stored as Quill Delta JSON.
 
 **Technologies:** Hive, Hive Flutter
 
@@ -104,9 +104,10 @@ files. Note content is stored as Quill Delta JSON.
 
 - `notes_db`: Note objects (UUID key, Quill Delta content, pinned, tags, folderId,
   colour, timestamps)
-- `folders_db`: Folder objects (UUID key, name, timestamps)
+- `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (theme, locale, view preferences, sort,
   accent colour)
+- `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
 
@@ -168,13 +169,38 @@ no app code above it.
 
 **Purpose:** Authoritative store for all app data. Never bypassed.
 
-**Key Boxes:** `notes_db`, `folders_db`, `settings_db`
+**Key Boxes:** `notes_db`, `folders_db`, `settings_db`, `schema_db`
 
 **Version:** `hive_ce` 2.x / `hive_ce_flutter` 2.x (the maintained fork of
 Hive 2). Migrated from `hive` 2.2.3 / `hive_flutter` 1.1.0 with box names,
 adapter `typeId`s and field indices unchanged, so boxes written by 2.1.1 open
 as-is; `test/hive_ce_migration_test.dart` reads a committed 2.1.1 fixture to
 prove it.
+
+### 5.2 Schema versioning
+
+`StorageService.init` registers the adapters, opens every box, then runs the
+ordered migrations in `lib/services/schema_migrations.dart` before the app
+reads data. `schema_db` stores the schema version; boxes written before
+versioning existed are treated as version 1. A fresh install has no stored
+version either, so it is detected by its empty data boxes and records the
+current version instead of replaying the legacy migrations.
+
+Rules for a stored model:
+
+1. Never reuse or renumber a field index that shipped in a release.
+2. Never renumber a `typeId`.
+3. Append new fields at the next free index and give the adapter a default.
+4. Bump `currentSchemaVersion` and add a step to `schemaMigrations`.
+
+Adapters read fields tolerantly (`lib/models/adapter_utils.dart`), so a missing
+field or an unexpected type falls back to a default instead of throwing. When a
+migration fails, startup shows a recovery screen with retry and a JSON backup
+copy, not a blank error page.
+
+Committed binary fixtures live in `test/fixtures/<version>/`; each shipped
+schema version keeps one so `test/schema_migrations_test.dart` can prove it
+still opens.
 
 ## 6. External Integrations / APIs
 

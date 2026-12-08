@@ -304,6 +304,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
   String get searchScopeAll => 'All notes';
 
   @override
@@ -712,6 +723,17 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String startupError(String error) {
     return 'Algo salió mal al iniciar Fox.\n\nIntenta borrar los datos de la app o reinstalarla.\n\nError: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
   }
 
   @override
