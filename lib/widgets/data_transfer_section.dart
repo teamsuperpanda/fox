@@ -6,7 +6,6 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/import/import_service.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -17,7 +16,6 @@ import 'package:share_plus/share_plus.dart';
 class DataTransferSection extends StatefulWidget {
   const DataTransferSection({
     required this.controller,
-    required this.settingsService,
     this.exporter,
     this.importer,
     this.outputDirectoryProvider,
@@ -29,7 +27,6 @@ class DataTransferSection extends StatefulWidget {
   });
 
   final NotesController controller;
-  final SettingsService settingsService;
   final FoxExporter? exporter;
   final FoxImporter? importer;
   final Future<Directory> Function()? outputDirectoryProvider;

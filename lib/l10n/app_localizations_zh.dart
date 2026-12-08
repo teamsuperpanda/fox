@@ -87,7 +87,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noteDeleted => '笔记已删除';
 
   @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
+  String errorDeletingFolder(String error) {
+    return 'Error deleting folder: $error';
+  }
+
+  @override
   String get undo => '撤销';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => '笔记标题...';
@@ -138,7 +155,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noteCannotBeEmpty => '笔记不能为空';
 
   @override
+  String get brokenNoteTitle => 'This note could not be opened';
+
+  @override
+  String get brokenNoteMessage =>
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+
+  @override
+  String get copyRawContent => 'Copy raw content';
+
+  @override
+  String get rawContentCopied => 'Raw content copied';
+
+  @override
+  String get repairNotes => 'Repair notes';
+
+  @override
+  String get repairNotesMessage =>
+      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+
+  @override
+  String get noBrokenNotes => 'No notes need repair';
+
+  @override
   String get savingTitleOnly => '仅保存标题';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String errorSavingNote(String error) {
@@ -178,6 +224,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get animateAddButton => '添加按钮动画';
 
   @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get untitled => '（无标题）';
 
   @override
@@ -193,15 +244,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get systemDefault => '系统默认';
 
   @override
-  String startupError(String error) {
-    return 'Fox 启动时出现问题。\n\n请尝试清除应用数据或重新安装。\n\n错误：$error';
-  }
-
-  @override
   String get emptyNoteDiscarded => '空笔记已丢弃';
-
-  @override
-  String get nativeName => '中文（简体）';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
@@ -210,8 +253,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
+  }
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get saveFailed => '无法保存你的更改。请重试。';
+
+  @override
+  String startupError(String error) {
+    return 'Fox 启动时出现问题。\n\n请尝试清除应用数据或重新安装。\n\n错误：$error';
   }
 
   @override
@@ -235,9 +321,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String exportFailed(String error) {
     return 'Export failed: $error';
   }
-
-  @override
-  String get shareExport => 'Share export';
 
   @override
   String get importNotes => 'Import notes';
@@ -267,6 +350,75 @@ class AppLocalizationsZh extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -278,6 +430,15 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get search => '搜尋...';
+
+  @override
+  String get searchNotes => 'Search notes';
+
+  @override
+  String get addNote => 'Add note';
+
+  @override
+  String get folderFilter => 'Folder filter';
 
   @override
   String get noNotesYet => '還沒有筆記...';
@@ -343,7 +504,24 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get noteDeleted => '筆記已刪除';
 
   @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
+  String errorDeletingFolder(String error) {
+    return 'Error deleting folder: $error';
+  }
+
+  @override
   String get undo => '復原';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => '筆記標題...';
@@ -394,7 +572,36 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get noteCannotBeEmpty => '筆記不能為空';
 
   @override
+  String get brokenNoteTitle => 'This note could not be opened';
+
+  @override
+  String get brokenNoteMessage =>
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+
+  @override
+  String get copyRawContent => 'Copy raw content';
+
+  @override
+  String get rawContentCopied => 'Raw content copied';
+
+  @override
+  String get repairNotes => 'Repair notes';
+
+  @override
+  String get repairNotesMessage =>
+      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+
+  @override
+  String get noBrokenNotes => 'No notes need repair';
+
+  @override
   String get savingTitleOnly => '僅儲存標題';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String errorSavingNote(String error) {
@@ -434,6 +641,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get animateAddButton => '新增按鈕動畫';
 
   @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get untitled => '（無標題）';
 
   @override
@@ -449,13 +661,179 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get systemDefault => '系統預設';
 
   @override
+  String get emptyNoteDiscarded => '空筆記已丢弃';
+
+  @override
+  String get folderAlreadyExists => 'A folder with this name already exists';
+
+  @override
+  String get searchLanguages => 'Search languages';
+
+  @override
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
+  }
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get saveFailed => '無法儲存你的變更。請再試一次。';
+
+  @override
   String startupError(String error) {
     return 'Fox 啟動時出現問題。\n\n請嘗試清除應用程式資料或重新安裝。\n\n錯誤：$error';
   }
 
   @override
-  String get emptyNoteDiscarded => '空筆記已丢弃';
+  String get dataSection => 'Data';
 
   @override
-  String get nativeName => '中文（繁體）';
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    return 'Exported $count notes';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String get importNotes => 'Import notes';
+
+  @override
+  String get importNotesSubtitle => 'Merge a Fox backup (.zip or .json)';
+
+  @override
+  String get importFolder => 'Import Markdown folder';
+
+  @override
+  String get importFolderSubtitle => 'One note per .md or .txt file';
+
+  @override
+  String get importInProgress => 'Importing...';
+
+  @override
+  String importSummary(int added, int updated, int skipped) {
+    return 'Import finished: $added added, $updated updated, $skipped skipped';
+  }
+
+  @override
+  String get importBackupSaved =>
+      'A backup of your library was saved before importing.';
+
+  @override
+  String importFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
 }

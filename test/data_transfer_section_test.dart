@@ -11,7 +11,6 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/import/import_service.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/data_transfer_section.dart';
 
 import 'test_helpers.dart';
@@ -51,7 +50,7 @@ void main() {
     await controller.load();
     await controller.addOrUpdate(
       title: 'One',
-      content: Document()..insert(0, 'hello'),
+      content: contentOf(Document()..insert(0, 'hello')),
     );
 
     File? shared;
@@ -72,7 +71,6 @@ void main() {
           body: SingleChildScrollView(
             child: DataTransferSection(
               controller: controller,
-              settingsService: SettingsService(),
               exporter: exporter,
               outputDirectoryProvider: () async => tempDir,
               shareFile: (f) async => shared = f,
@@ -103,7 +101,6 @@ void main() {
           body: SingleChildScrollView(
             child: DataTransferSection(
               controller: controller,
-              settingsService: SettingsService(),
               exporter: exporter,
               outputDirectoryProvider: () async => tempDir,
               shareFile: (_) async {},
@@ -131,7 +128,6 @@ void main() {
           body: SingleChildScrollView(
             child: DataTransferSection(
               controller: controller,
-              settingsService: SettingsService(),
               importer: FoxImporter(),
               backupDirectoryProvider: () async => tempDir,
               pickFiles: () async => [
@@ -174,7 +170,6 @@ void main() {
           body: SingleChildScrollView(
             child: DataTransferSection(
               controller: controller,
-              settingsService: SettingsService(),
               importer: FoxImporter(),
               backupDirectoryProvider: () async => tempDir,
               pickFiles: () async => [

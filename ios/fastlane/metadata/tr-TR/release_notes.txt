@@ -1,4 +1,4 @@
-2.1.1 sürümündeki yenilikler:
+3.0.0 sürümündeki yenilikler:
 • Daha hızlı arama.
 • Klasör silinirken oluşan çökme hatası düzeltildi.
 • Başlangıç güvenilirliği iyileştirildi.

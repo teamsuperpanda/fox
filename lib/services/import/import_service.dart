@@ -262,7 +262,7 @@ class FoxImporter {
       );
       return folderId == note.folderId
           ? note
-          : note.copyWith(folderId: folderId, clearFolder: folderId == null);
+          : note.copyWith(folderId: folderId);
     }).toList();
 
     return _compareWithExisting(
