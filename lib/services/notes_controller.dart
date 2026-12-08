@@ -26,8 +26,7 @@ class NotesController extends ChangeNotifier {
 
   final SettingsService _settingsRepository;
 
-  /// Local store for note image attachments. Shared with the editor so
-  /// deleting a note can clean up the files it owned.
+  /// Local image storage, shared with the editor so deletes can clean up files.
   final ImageStore imageStore;
 
   final NotesQuery _query;
@@ -74,8 +73,7 @@ class NotesController extends ChangeNotifier {
   Note? get lastRemovedNote =>
       _removedNotes.isEmpty ? null : _removedNotes.last;
 
-  /// How many live or undoable notes embed each attachment path. Maintained
-  /// incrementally so a save costs one note's embeds, not the library.
+  /// Live (or undoable) reference count per attachment path, kept incrementally.
   final Map<String, int> _imageRefCounts = {};
 
   Set<String> get _referencedImages => _imageRefCounts.keys.toSet();
@@ -164,8 +162,7 @@ class NotesController extends ChangeNotifier {
     _unreadableNotes = _repo.unreadableRecords;
     _imageRefCounts.clear();
     _unfilteredNotes.forEach(_indexNote);
-    // An undo, a failed save or a pick that was never committed in an earlier
-    // session can leave files no stored note references.
+    // Clear orphans an earlier session left behind.
     await imageStore.sweep(_referencedImages);
     _updateView();
     _loading = false;
@@ -602,9 +599,7 @@ class NotesController extends ChangeNotifier {
     ];
     if (previous != null) _indexNote(previous, delta: -1);
     _indexNote(note);
-    // A file picked and then undone before this save never reached a Delta,
-    // and a file from a failed save never will. Anything still unreferenced
-    // now is an orphan.
+    // Anything still unreferenced after this save is an orphan.
     await imageStore.commitPending(_referencedImages);
     _updateView();
     notifyListeners();
@@ -629,9 +624,8 @@ class NotesController extends ChangeNotifier {
     await _repo.delete(id);
     _removedNotes.add(note);
     if (_removedNotes.length > _maxUndoDepth) {
-      // The oldest delete can no longer be undone, so its files are the only
-      // ones that are provably unreachable. Every other removed note keeps its
-      // images until its own undo slot drops off the stack.
+      // The evicted note can no longer be undone, so only its images are
+      // unreachable; the others keep theirs until their own slot drops off.
       final evicted = _removedNotes.removeAt(0);
       _indexNote(evicted, delta: -1);
       await imageStore.deleteUnreferenced(

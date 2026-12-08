@@ -172,8 +172,7 @@ class Note {
     return computed;
   }
 
-  // Every image stored in the Delta, as the relative paths written by
-  // ImageStore. Used to find files that no note references any more.
+  // Image paths embedded in the Delta, used for orphan cleanup.
   List<String> get embeddedImagePaths {
     final ops = _decodeOps(content);
     final paths = <String>[];

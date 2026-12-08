@@ -238,7 +238,6 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    final store = widget.controller.imageStore;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = AppLocalizations.of(context);
     try {
@@ -249,23 +248,49 @@ class _NoteDetailPageState extends State<NoteDetailPage>
         imageQuality: 90,
       );
       if (picked == null || !mounted) return;
-      final relativePath = await store.save(picked.path);
+      final relativePath = await widget.controller.imageStore.save(picked.path);
       if (!mounted) return;
-      final offset = _contentCtrl.selection.baseOffset;
-      final index = offset < 0
-          ? (_contentCtrl.document.length - 1).clamp(0, 1 << 31)
-          : offset;
-      _contentCtrl.document.insert(index, BlockEmbed.image(relativePath));
-      _contentCtrl.updateSelection(
-        TextSelection.collapsed(offset: index + 1),
-        ChangeSource.local,
-      );
+      _insertImage(relativePath);
     } catch (e) {
       debugPrint('Fox: image insert failed: $e');
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.imageInsertFailed)),
-      );
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.imageInsertFailed)));
     }
+  }
+
+  void _insertImage(String relativePath) {
+    final offset = _contentCtrl.selection.baseOffset;
+    final index = offset < 0
+        ? (_contentCtrl.document.length - 1).clamp(0, 1 << 31)
+        : offset;
+    _contentCtrl.document.insert(index, BlockEmbed.image(relativePath));
+    _contentCtrl.updateSelection(
+      TextSelection.collapsed(offset: index + 1),
+      ChangeSource.local,
+    );
+  }
+
+  Widget _buildImageMenu(AppLocalizations l10n) {
+    return PopupMenuButton<ImageSource>(
+      tooltip: l10n.insertImage,
+      icon: const Icon(Icons.image_outlined),
+      onSelected: _pickImage,
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: ImageSource.camera,
+          child: ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: Text(l10n.takePhoto),
+          ),
+        ),
+        PopupMenuItem(
+          value: ImageSource.gallery,
+          child: ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text(l10n.chooseFromGallery),
+          ),
+        ),
+      ],
+    );
   }
 
   String _noteColorLabel(AppLocalizations l10n, String hex) {
@@ -745,9 +770,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                                   color: Theme.of(context)
                                       .appBarTheme
                                       .backgroundColor,
-                                  // Default multi-row layout, so the toolbar
-                                  // wraps instead of overflowing on a 320 px
-                                  // screen.
+                                  // Multi-row layout stops overflow at 320 px.
                                   showDividers: false,
                                   showFontFamily: false,
                                   showFontSize: false,
@@ -761,9 +784,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                                   showJustifyAlignment: false,
                                   showIndent: false,
                                   showLink: false,
-                                  // Headings stay H1-H3 and there is one code
-                                  // block style: both are defaults, and the
-                                  // header dropdown is restricted below.
+                                  // One code block style, narrow header menu.
                                   buttonOptions:
                                       QuillSimpleToolbarButtonOptions(
                                     base: QuillToolbarBaseButtonOptions(
@@ -778,8 +799,6 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                                         ),
                                       ),
                                     ),
-                                    // H1-H3 only; the editor deliberately
-                                    // stays a narrow set of block styles.
                                     selectHeaderStyleDropdownButton:
                                         QuillToolbarSelectHeaderStyleDropdownButtonOptions(
                                       attributes: const [
@@ -795,28 +814,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                             ),
                             if (widget.controller.imageStore.isSupported &&
                                 widget.controller.imageStore.isReady)
-                              PopupMenuButton<ImageSource>(
-                                tooltip: l10n.insertImage,
-                                icon: const Icon(Icons.image_outlined),
-                                onSelected: _pickImage,
-                                itemBuilder: (context) => [
-                                  PopupMenuItem(
-                                    value: ImageSource.camera,
-                                    child: ListTile(
-                                      leading: const Icon(Icons.camera_alt),
-                                      title: Text(l10n.takePhoto),
-                                    ),
-                                  ),
-                                  PopupMenuItem(
-                                    value: ImageSource.gallery,
-                                    child: ListTile(
-                                      leading: const Icon(
-                                          Icons.photo_library_outlined),
-                                      title: Text(l10n.chooseFromGallery),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              _buildImageMenu(l10n),
                           ],
                         ),
                       if (_showToolbar) const SizedBox(height: 8),

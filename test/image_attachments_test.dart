@@ -86,7 +86,6 @@ void main() {
       final saved = File(p.join(root.path, relative));
       expect(saved.existsSync(), isTrue);
       expect(saved.readAsBytesSync(), [9, 8, 7]);
-      // The original is left alone: copying is not moving.
       expect(source.existsSync(), isTrue);
     });
 
@@ -268,8 +267,7 @@ void main() {
         ),
       );
 
-      // The autosave cannot prove the editor's undo history is gone, so the
-      // file survives until a later sweep finds it unreferenced.
+      // An autosave cannot prove undo history is gone; a later sweep clears it.
       expect(image.existsSync(), isTrue);
 
       await controller.load();

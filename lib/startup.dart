@@ -47,8 +47,8 @@ Future<StartupBundle> defaultStartup({
   try {
     await imageStore.init();
   } catch (_) {
-    // Attachments live in the documents directory. When that is unavailable,
-    // the editor hides the attach button and the library still opens.
+    // No documents directory: the editor hides the attach button, the library
+    // still opens.
   }
   final notesController = NotesController(
     repository,

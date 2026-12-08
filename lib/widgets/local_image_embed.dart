@@ -3,8 +3,8 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/image_store.dart';
 
-/// Renders `image` embeds from files the app copied into its documents
-/// directory. The Delta stores a relative path, resolved here.
+/// Renders `image` embeds from app-copied files; the Delta stores a relative
+/// path, resolved here.
 class LocalImageEmbedBuilder extends EmbedBuilder {
   const LocalImageEmbedBuilder(this.store);
 

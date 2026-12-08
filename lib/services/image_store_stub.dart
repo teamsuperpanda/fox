@@ -1,12 +1,10 @@
 import 'package:flutter/widgets.dart';
 
-/// Web fallback for [ImageStore]: the browser build has no writable documents
-/// directory and no local file paths, so image attachments are unavailable.
-///
-/// This file and `image_store_io.dart` must keep identical member signatures.
+/// Web fallback for [ImageStore]: no writable documents directory, so
+/// attachments are unavailable. Keep signatures in sync with `image_store_io.dart`.
 class ImageStore {
   ImageStore({
-    // Ignored on the web; kept so the constructor matches the IO store.
+    // Params mirror the IO store; unused on the web.
     // ignore: avoid_unused_constructor_parameters
     String? rootPath,
   });
