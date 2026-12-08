@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/settings_service.dart';
 
@@ -45,12 +46,12 @@ void main() {
     });
 
     test('restores the unfiled filter', () async {
-      await controller.setSelectedFolder('__unfiled__');
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
 
       final restarted = NotesController(repo, settingsRepository: settings);
       await restarted.load();
 
-      expect(restarted.selectedFolderId, '__unfiled__');
+      expect(restarted.selectedFolderId, AppConstants.unfiledFolderId);
     });
 
     test('a deleted folder resets the filter safely', () async {
@@ -157,7 +158,7 @@ void main() {
       await controller.deleteFolder(work.id);
 
       expect(settings.getFolderSort(work.id), isNull);
-      expect(settings.getSelectedFolderId(), '__unfiled__');
+      expect(settings.getSelectedFolderId(), AppConstants.unfiledFolderId);
     });
 
     test('deleting the filtered folder persists the Unfiled filter', () async {
@@ -167,12 +168,12 @@ void main() {
 
       await controller.deleteFolder(work.id);
 
-      expect(controller.selectedFolderId, '__unfiled__');
-      expect(settings.getSelectedFolderId(), '__unfiled__');
+      expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
+      expect(settings.getSelectedFolderId(), AppConstants.unfiledFolderId);
 
       final restarted = NotesController(repo, settingsRepository: settings);
       await restarted.load();
-      expect(restarted.selectedFolderId, '__unfiled__');
+      expect(restarted.selectedFolderId, AppConstants.unfiledFolderId);
     });
 
     test('undoDeleteFolder restores the filter and the folder sort', () async {
@@ -182,7 +183,7 @@ void main() {
       await controller.setSortBy(SortBy.titleDesc);
 
       await controller.deleteFolder(work.id);
-      expect(controller.selectedFolderId, '__unfiled__');
+      expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
       expect(settings.getFolderSort(work.id), isNull);
 
       await controller.undoDeleteFolder();

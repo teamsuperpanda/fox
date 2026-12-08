@@ -15,14 +15,31 @@ import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/repository_hive.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
+
+/// Persists normally until [failFolderWrites] is set, so a test can make only
+/// the next folder-filter write fail.
+class ArmableSettingsService extends SettingsService {
+  bool failFolderWrites = false;
+
+  @override
+  Future<void> setSelectedFolderId(String? value) {
+    if (failFolderWrites) {
+      return Future.error(StateError('write failed'));
+    }
+    return super.setSelectedFolderId(value);
+  }
+}
 
 Widget buildTestApp(
   Widget child, {
   ThemeMode themeMode = ThemeMode.system,
   Locale? locale,
   ThemeData? theme,
+  TextScaler? textScaler,
+  bool? disableAnimations,
 }) {
   return MultiProvider(
     providers: [
@@ -41,6 +58,15 @@ Widget buildTestApp(
       locale: locale,
       themeMode: themeMode,
       theme: theme,
+      builder: textScaler == null && disableAnimations == null
+          ? null
+          : (context, appChild) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: textScaler,
+                  disableAnimations: disableAnimations,
+                ),
+                child: appChild!,
+              ),
       home: child,
     ),
   );
@@ -224,10 +250,10 @@ class MockRepository implements NoteAndFolderRepository {
   }
 
   @override
-  Future<List<Note>> getAll() async => notes;
+  Future<List<Note>> getAll() async => List.unmodifiable(notes);
 
   @override
-  Future<List<Folder>> getAllFolders() async => folders;
+  Future<List<Folder>> getAllFolders() async => List.unmodifiable(folders);
 
   @override
   Future<void> upsertFolder(Folder folder) async {

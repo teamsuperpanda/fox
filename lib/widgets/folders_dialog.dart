@@ -109,6 +109,19 @@ class _FoldersDialogState extends State<FoldersDialog> {
     setState(() {});
   }
 
+  /// Selects [id] as the folder filter. The controller rolls a failed settings
+  /// write back and rethrows, so it is caught here instead of escaping from an
+  /// `unawaited` handler as an uncaught async error.
+  Future<void> _selectFolder(String? id) async {
+    try {
+      await controller.setSelectedFolder(id);
+    } catch (e) {
+      debugPrint('FoldersDialog: failed to persist the folder filter: $e');
+    }
+    if (!mounted) return;
+    setState(() {});
+  }
+
   Future<void> _deleteFolder(String id) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -169,6 +182,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
                   hintText: l10n.newFolderName,
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.add),
+                    tooltip: l10n.addFolder,
                     onPressed: _addFolder,
                   ),
                 ),
@@ -191,8 +205,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
                 contentPadding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
                 onTap: () {
-                  unawaited(controller.setSelectedFolder(null));
-                  setState(() {});
+                  unawaited(_selectFolder(null));
                 },
               ),
               // "Unfiled" option
@@ -210,10 +223,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
                 contentPadding: EdgeInsets.zero,
                 visualDensity: VisualDensity.compact,
                 onTap: () {
-                  unawaited(
-                    controller.setSelectedFolder(AppConstants.unfiledFolderId),
-                  );
-                  setState(() {});
+                  unawaited(_selectFolder(AppConstants.unfiledFolderId));
                 },
               ),
               // Nested folders, roots then their children.
@@ -252,7 +262,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
     // The ListTile already speaks its title; an extra Semantics label here made
     // screen readers announce the folder name twice.
     return Padding(
-      padding: EdgeInsets.only(left: depth * 16),
+      padding: EdgeInsetsDirectional.only(start: depth * 16),
       child: ListTile(
         leading: Icon(
           depth == 0 ? Icons.folder : Icons.subdirectory_arrow_right,
@@ -265,10 +275,10 @@ class _FoldersDialogState extends State<FoldersDialog> {
         contentPadding: EdgeInsets.zero,
         visualDensity: VisualDensity.compact,
         onTap: () {
-          unawaited(controller.setSelectedFolder(folder.id));
-          setState(() {});
+          unawaited(_selectFolder(folder.id));
         },
         trailing: PopupMenuButton<String>(
+          tooltip: l10n.folderActions,
           itemBuilder: (_) => [
             PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
             if (depth == 0)

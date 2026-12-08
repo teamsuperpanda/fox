@@ -99,6 +99,11 @@ class SettingsService {
             : settings.copyWith(locale: value),
       );
 
+  String getSearchScope() => settings.searchScope;
+
+  Future<void> setSearchScope(String value) =>
+      save(settings.copyWith(searchScope: value));
+
   String? getSelectedFolderId() => settings.selectedFolderId;
 
   Future<void> setSelectedFolderId(String? value) => save(
@@ -107,21 +112,15 @@ class SettingsService {
             : settings.copyWith(selectedFolderId: value),
       );
 
-  Map<String, String> getFolderSorts() => settings.folderSorts;
-
   String? getFolderSort(String folderId) => settings.folderSorts[folderId];
 
-  Future<void> setFolderSort(String folderId, String sortBy) => save(
-        settings.copyWith(
-          folderSorts: {...settings.folderSorts, folderId: sortBy},
-        ),
-      );
-
-  Future<void> clearFolderSort(String folderId) => save(
+  /// Sets this folder's sort override, or removes it when [sortBy] is null.
+  Future<void> setFolderSort(String folderId, String? sortBy) => save(
         settings.copyWith(
           folderSorts: {
             for (final entry in settings.folderSorts.entries)
               if (entry.key != folderId) entry.key: entry.value,
+            if (sortBy != null) folderId: sortBy,
           },
         ),
       );

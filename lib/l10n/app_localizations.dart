@@ -104,8 +104,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -113,9 +112,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -693,6 +690,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
   String startupError(String error);
+
+  /// No description provided for @searchScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get searchScopeAll;
+
+  /// No description provided for @searchScopeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder'**
+  String get searchScopeFolder;
+
+  /// No description provided for @filterPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get filterPinned;
+
+  /// No description provided for @filterTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get filterTag;
+
+  /// No description provided for @filterColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get filterColor;
+
+  /// No description provided for @filterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get filterDateRange;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @addFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get addFolder;
+
+  /// No description provided for @folderActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder actions'**
+  String get folderActions;
+
+  /// No description provided for @noColour.
+  ///
+  /// In en, this message translates to:
+  /// **'No colour'**
+  String get noColour;
+
+  /// No description provided for @saveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get saveNote;
+
+  /// No description provided for @noteColourRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get noteColourRed;
+
+  /// No description provided for @noteColourDeepOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep orange'**
+  String get noteColourDeepOrange;
+
+  /// No description provided for @noteColourAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get noteColourAmber;
+
+  /// No description provided for @noteColourGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get noteColourGreen;
+
+  /// No description provided for @noteColourBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get noteColourBlue;
+
+  /// No description provided for @noteColourPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get noteColourPurple;
+
+  /// No description provided for @noteColourBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get noteColourBrown;
+
+  /// No description provided for @noteColourBlueGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue grey'**
+  String get noteColourBlueGrey;
+
+  /// No description provided for @accentColourSageGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage green'**
+  String get accentColourSageGreen;
+
+  /// No description provided for @accentColourSteelBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Steel blue'**
+  String get accentColourSteelBlue;
+
+  /// No description provided for @accentColourTerracotta.
+  ///
+  /// In en, this message translates to:
+  /// **'Terracotta'**
+  String get accentColourTerracotta;
+
+  /// No description provided for @accentColourPlum.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get accentColourPlum;
+
+  /// No description provided for @accentColourCrimson.
+  ///
+  /// In en, this message translates to:
+  /// **'Crimson'**
+  String get accentColourCrimson;
+
+  /// No description provided for @accentColourTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentColourTeal;
+
+  /// No description provided for @accentColourAmberGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber gold'**
+  String get accentColourAmberGold;
+
+  /// No description provided for @accentColourSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get accentColourSlate;
+
+  /// No description provided for @accentColourRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get accentColourRose;
+
+  /// No description provided for @accentColourIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get accentColourIndigo;
+
+  /// No description provided for @noNotesMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match the filters.'**
+  String get noNotesMatchFilters;
+
+  /// No description provided for @dateRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String dateRangeValue(String start, String end);
 }
 
 class _AppLocalizationsDelegate

@@ -35,7 +35,7 @@ void main() {
       expect(settingsService.getFabAnimation(), isTrue);
       expect(settingsService.getSortBy(), 'dateDesc');
       expect(settingsService.getSelectedFolderId(), isNull);
-      expect(settingsService.getFolderSorts(), isEmpty);
+      expect(settingsService.getFolderSort('any'), isNull);
     });
 
     test('settings getter returns the whole stored value', () async {
@@ -218,7 +218,7 @@ void main() {
       expect(settingsService.getFolderSort('folder-2'), 'dateAsc');
       expect(settingsService.getFolderSort('folder-3'), isNull);
 
-      await settingsService.clearFolderSort('folder-1');
+      await settingsService.setFolderSort('folder-1', null);
       expect(settingsService.getFolderSort('folder-1'), isNull);
       expect(settingsService.getFolderSort('folder-2'), 'dateAsc');
     });
@@ -241,6 +241,7 @@ void main() {
         alternatingColors: true,
         fabAnimation: false,
         sortBy: 'titleDesc',
+        searchScope: 'folder',
         selectedFolderId: 'folder-1',
         folderSorts: const {'folder-1': 'titleAsc'},
       );
@@ -252,8 +253,29 @@ void main() {
       expect(copy.alternatingColors, s.alternatingColors);
       expect(copy.fabAnimation, s.fabAnimation);
       expect(copy.sortBy, s.sortBy);
+      expect(copy.searchScope, s.searchScope);
       expect(copy.selectedFolderId, 'folder-1');
       expect(copy.folderSorts, {'folder-1': 'titleAsc'});
+    });
+
+    test('getSearchScope returns all by default', () {
+      expect(settingsService.getSearchScope(), 'all');
+    });
+
+    test('setSearchScope persists the scope', () async {
+      await settingsService.setSearchScope('folder');
+      expect(settingsService.getSearchScope(), 'folder');
+
+      await settingsService.setSearchScope('all');
+      expect(settingsService.getSearchScope(), 'all');
+    });
+
+    test('setSearchScope preserves other settings', () async {
+      await settingsService.setThemeMode(ThemeMode.dark);
+      await settingsService.setSearchScope('folder');
+
+      expect(settingsService.getThemeMode(), ThemeMode.dark);
+      expect(settingsService.getSearchScope(), 'folder');
     });
 
     test('Settings.copyWith clearLocale sets locale to null', () {

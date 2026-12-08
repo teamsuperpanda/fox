@@ -10,6 +10,7 @@ class Settings {
     this.fabAnimation = true,
     this.sortBy = 'dateDesc',
     this.accentColor,
+    this.searchScope = 'all',
     this.selectedFolderId,
     this.folderSorts = const <String, String>{},
   });
@@ -23,6 +24,7 @@ class Settings {
   final String sortBy; // 'dateDesc'|'dateAsc'|'titleAsc'|'titleDesc'
   // Hex string e.g. '#8B9A6B'
   final String? accentColor;
+  final String searchScope; // 'all'|'folder'
 
   /// Last folder filter the user selected, restored on the next launch.
   final String? selectedFolderId;
@@ -50,6 +52,7 @@ class Settings {
     bool? fabAnimation,
     String? sortBy,
     String? accentColor,
+    String? searchScope,
     bool clearAccentColor = false,
     String? selectedFolderId,
     bool clearSelectedFolder = false,
@@ -64,6 +67,7 @@ class Settings {
       fabAnimation: fabAnimation ?? this.fabAnimation,
       sortBy: sortBy ?? this.sortBy,
       accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
+      searchScope: searchScope ?? this.searchScope,
       selectedFolderId: clearSelectedFolder
           ? null
           : (selectedFolderId ?? this.selectedFolderId),
