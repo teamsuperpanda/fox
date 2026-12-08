@@ -90,64 +90,107 @@ class TrashPage extends StatelessWidget {
       ),
       body: AnimatedBuilder(
         animation: controller,
-        builder: (context, _) {
-          final trashed = controller.trash;
-          if (trashed.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  l10n.trashEmpty,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-              ),
-            );
-          }
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                child: Text(
-                  l10n.trashRetentionInfo,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: trashed.length,
-                  itemBuilder: (context, index) {
-                    final note = trashed[index];
-                    final deletedAt = note.deletedAt;
-                    return ListTile(
-                      title: Text(
-                        note.title.isEmpty ? l10n.untitled : note.title,
-                      ),
-                      subtitle: deletedAt == null
-                          ? null
-                          : Text(_dateFormat.format(deletedAt)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            tooltip: l10n.restore,
-                            icon: const Icon(Icons.restore_from_trash),
-                            onPressed: () => controller.restore(note.id),
-                          ),
-                          IconButton(
-                            tooltip: l10n.deleteForever,
-                            icon: const Icon(Icons.delete_forever),
-                            onPressed: () => _confirmDelete(context, note),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          );
-        },
+        builder: (context, _) =>
+            _TrashBody(controller: controller, onDelete: _confirmDelete),
+      ),
+    );
+  }
+}
+
+/// The trash list, or the empty-state message.
+class _TrashBody extends StatelessWidget {
+  const _TrashBody({required this.controller, required this.onDelete});
+
+  final NotesController controller;
+  final Future<void> Function(BuildContext context, Note note) onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final trashed = controller.trash;
+    if (trashed.isEmpty) {
+      return const _TrashEmpty();
+    }
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: Text(
+            AppLocalizations.of(context).trashRetentionInfo,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            itemCount: trashed.length,
+            itemBuilder: (context, index) {
+              final note = trashed[index];
+              return _TrashTile(
+                note: note,
+                onRestore: () => controller.restore(note.id),
+                onDelete: () => onDelete(context, note),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Shown when the trash holds no notes.
+class _TrashEmpty extends StatelessWidget {
+  const _TrashEmpty();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Text(
+          AppLocalizations.of(context).trashEmpty,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+      ),
+    );
+  }
+}
+
+/// One trashed note, with restore and permanent-delete actions.
+class _TrashTile extends StatelessWidget {
+  const _TrashTile({
+    required this.note,
+    required this.onRestore,
+    required this.onDelete,
+  });
+
+  final Note note;
+  final VoidCallback onRestore;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final deletedAt = note.deletedAt;
+    return ListTile(
+      title: Text(note.title.isEmpty ? l10n.untitled : note.title),
+      subtitle: deletedAt == null
+          ? null
+          : Text(TrashPage._dateFormat.format(deletedAt)),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: l10n.restore,
+            icon: const Icon(Icons.restore_from_trash),
+            onPressed: onRestore,
+          ),
+          IconButton(
+            tooltip: l10n.deleteForever,
+            icon: const Icon(Icons.delete_forever),
+            onPressed: onDelete,
+          ),
+        ],
       ),
     );
   }

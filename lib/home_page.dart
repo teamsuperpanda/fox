@@ -221,11 +221,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Future<void> _openTrash() async {
+    // The body rebuilds from the controller, so no setState is needed here.
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => TrashPage(controller: controller)),
     );
-    if (!mounted) return;
-    setState(() {});
   }
 
   Future<void> _showBrokenNotes() async {

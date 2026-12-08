@@ -90,6 +90,9 @@ class NotesController extends ChangeNotifier {
   List<Note> _trashedNotes = const [];
   List<Note> get trash => _trashedNotes;
 
+  static int _deletionOrder(Note note) =>
+      note.deletedAt?.millisecondsSinceEpoch ?? 0;
+
   bool get hasNotes => _unfilteredNotes.isNotEmpty;
 
   /// How many deletes can be undone in one session.
@@ -207,7 +210,7 @@ class NotesController extends ChangeNotifier {
     await _purgeExpired(all);
     _unfilteredNotes = all.where((n) => n.deletedAt == null).toList();
     _trashedNotes = all.where((n) => n.deletedAt != null).toList()
-      ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
+      ..sort((a, b) => _deletionOrder(b).compareTo(_deletionOrder(a)));
     _folders = await _repo.getAllFolders();
     _unreadableNotes = _repo.unreadableRecords;
     _imageRefCounts.clear();
@@ -230,9 +233,8 @@ class NotesController extends ChangeNotifier {
   /// Permanently removes trashed notes older than [Note.trashRetention].
   Future<void> _purgeExpired(List<Note> notes) async {
     final cutoff = DateTime.now().subtract(Note.trashRetention);
-    final expired = notes
-        .where((n) => n.deletedAt != null && n.deletedAt!.isBefore(cutoff))
-        .toList();
+    final expired =
+        notes.where((n) => n.deletedAt?.isBefore(cutoff) ?? false).toList();
     for (final note in expired) {
       await _repo.delete(note.id);
     }
