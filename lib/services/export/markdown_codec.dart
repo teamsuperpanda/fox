@@ -134,6 +134,46 @@ class MarkdownCodec {
     return builder.finish();
   }
 
+  /// Parses the block structure [deltaToMarkdown] writes back into Delta JSON.
+  ///
+  /// Restores H1-H3 headings and fenced code blocks. Everything else stays
+  /// literal text, so this reads an exported note's body, not full Markdown.
+  static String markdownToDelta(String markdown) {
+    final ops = <Map<String, Object?>>[];
+    var inCode = false;
+    for (final line in markdown.replaceAll('\r\n', '\n').split('\n')) {
+      if (line.startsWith('```')) {
+        inCode = !inCode;
+        continue;
+      }
+      final header = inCode ? null : RegExp('^(#{1,3}) ').firstMatch(line);
+      final level = (header?.group(1) ?? '').length;
+      _addLine(
+        ops,
+        header != null ? line.substring(level + 1) : line,
+        level > 0
+            ? {'header': level}
+            : inCode
+                ? {'code-block': true}
+                : null,
+      );
+    }
+    if (ops.isEmpty) ops.add({'insert': '\n'});
+    return jsonEncode(ops);
+  }
+
+  static void _addLine(
+    List<Map<String, Object?>> ops,
+    String text,
+    Map<String, Object?>? attributes,
+  ) {
+    if (text.isNotEmpty) ops.add({'insert': text});
+    ops.add({
+      'insert': '\n',
+      if (attributes != null) 'attributes': attributes,
+    });
+  }
+
   static String plainTextToContent(String text) {
     final normalized = text.replaceAll('\r\n', '\n');
     final ops = <Map<String, Object?>>[];
@@ -175,9 +215,6 @@ class MarkdownCodec {
     final header = attributes['header'];
     if (header is int && header > 0 && header <= 6) {
       return '${'#' * header} $text';
-    }
-    if (attributes['code-block'] == true) {
-      return '    $text';
     }
     final quote = attributes['blockquote'] == true;
     final list = attributes['list'];
@@ -227,6 +264,7 @@ class MarkdownCodec {
 
 class _MarkdownBuilder {
   final List<String> _lines = [];
+  final List<String> _code = [];
   StringBuffer _current = StringBuffer();
   Map<String, Object?> _blockAttributes = const {};
 
@@ -247,7 +285,11 @@ class _MarkdownBuilder {
         _blockAttributes = attrs;
       }
       if (segments[i].isNotEmpty) {
-        _current.write(MarkdownCodec._inline(segments[i], attrs));
+        final isCode = attrs['code-block'] == true ||
+            _blockAttributes['code-block'] == true;
+        _current.write(
+          isCode ? segments[i] : MarkdownCodec._inline(segments[i], attrs),
+        );
       }
     }
   }
@@ -257,16 +299,39 @@ class _MarkdownBuilder {
   void _endLine(Map<String, Object?> attrs) {
     final lineAttributes =
         MarkdownCodec._hasBlockAttributes(attrs) ? attrs : _blockAttributes;
-    _lines.add(MarkdownCodec._renderLine(_current.toString(), lineAttributes));
+    if (lineAttributes['code-block'] == true) {
+      _code.add(_current.toString());
+    } else {
+      _flushCode();
+      _lines
+          .add(MarkdownCodec._renderLine(_current.toString(), lineAttributes));
+    }
     _current = StringBuffer();
     _blockAttributes = const {};
   }
 
+  /// One fence per run of code lines, as Markdown expects.
+  void _flushCode() {
+    if (_code.isEmpty) return;
+    _lines
+      ..add('```')
+      ..addAll(_code)
+      ..add('```');
+    _code.clear();
+  }
+
   String finish() {
     if (_current.isNotEmpty) {
-      _lines.add(
-          MarkdownCodec._renderLine(_current.toString(), _blockAttributes));
+      if (_blockAttributes['code-block'] == true) {
+        _code.add(_current.toString());
+      } else {
+        _flushCode();
+        _lines.add(
+          MarkdownCodec._renderLine(_current.toString(), _blockAttributes),
+        );
+      }
     }
+    _flushCode();
     while (_lines.isNotEmpty && _lines.last.trim().isEmpty) {
       _lines.removeLast();
     }
