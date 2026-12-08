@@ -149,7 +149,6 @@ class MemoryRepo implements NoteAndFolderRepository {
   final List<Folder> _folders = [];
   bool _inited = false;
 
-  /// Simulates records the last read had to skip.
   int unreadable = 0;
 
   @override

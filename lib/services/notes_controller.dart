@@ -181,8 +181,7 @@ class NotesController extends ChangeNotifier {
     _unreadableNotes = _repo.unreadableRecords;
     _imageRefCounts.clear();
     _unfilteredNotes.forEach(_indexNote);
-    // A corrupt note reports no images, and a record skipped as unreadable
-    // never reaches the list at all, so a sweep would delete their images.
+    // A corrupt or skipped record reports no images, so a sweep would delete.
     final hasUnparseable = _unfilteredNotes.any(
       (note) => note.contentStatus == NoteContentStatus.unparseable,
     );

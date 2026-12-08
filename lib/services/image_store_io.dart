@@ -86,8 +86,6 @@ class ImageStore {
     }
   }
 
-  /// Deletes attachment files no note references, e.g. orphans an earlier
-  /// session left behind.
   Future<void> sweep(Set<String> referenced) async {
     final root = _rootPath;
     if (root == null) return;

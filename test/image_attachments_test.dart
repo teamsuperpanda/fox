@@ -236,7 +236,6 @@ void main() {
           content: _contentWithImages([relative]),
         );
       }
-      // Enough notes to push A and then B out of the undo depth of 20.
       for (var i = 0; i < 20; i++) {
         await controller.addOrUpdate(
           title: 'Filler $i',
@@ -252,13 +251,11 @@ void main() {
           controller.notes.firstWhere((n) => n.title == 'Filler $i').id,
       ];
 
-      // 21 removals evict A while B still holds the image.
       for (final id in ids.take(21)) {
         await controller.remove(id);
       }
       expect(shared.existsSync(), isTrue);
 
-      // The next removal evicts B, the last reference.
       await controller.remove(ids.last);
       expect(shared.existsSync(), isFalse);
     });
