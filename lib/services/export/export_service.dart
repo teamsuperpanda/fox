@@ -81,7 +81,7 @@ class FoxExporter {
       await outputDirectory.create(recursive: true);
     }
     final now = _clock();
-    final files = _archiveFiles(
+    final files = await _archiveFiles(
       notes: notes,
       folders: folders,
       settings: settings,
@@ -101,14 +101,14 @@ class FoxExporter {
   }
 
   /// The JSON envelope, the Markdown tree and the README, in zip order.
-  List<ArchiveFile> _archiveFiles({
+  Future<List<ArchiveFile>> _archiveFiles({
     required List<Note> notes,
     required List<Folder> folders,
     required Settings settings,
     required String appVersion,
     required DateTime now,
     ValueChanged<ExportProgress>? onProgress,
-  }) {
+  }) async {
     final envelope = FoxExportArchive(
       exportedAt: now,
       appVersion: appVersion,
@@ -118,7 +118,7 @@ class FoxExporter {
     );
     return <ArchiveFile>[
       ArchiveFile.string(FoxExportArchive.jsonFileName, envelope.encode()),
-      ..._markdownFiles(notes, folders, onProgress),
+      ...await _markdownFiles(notes, folders, onProgress),
       ArchiveFile.string(
         'README.txt',
         _readme(now: now, notes: notes.length, folders: folders.length),
@@ -136,12 +136,15 @@ class FoxExporter {
     onProgress?.call(
       ExportProgress(completed: noteCount, total: noteCount, stage: 'zip'),
     );
+    await Future<void>.delayed(Duration.zero);
     final archive = Archive();
     files.forEach(archive.add);
     final bytes = ZipEncoder().encodeBytes(archive);
-    _deleteOldExports(outputDirectory, keep: _fileName(now));
     final file = File('${outputDirectory.path}/${_fileName(now)}');
-    await file.writeAsBytes(bytes, flush: true);
+    final temp = File('${file.path}.tmp');
+    await temp.writeAsBytes(bytes, flush: true);
+    _deleteOldExports(outputDirectory, keep: _fileName(now));
+    await temp.rename(file.path);
     onProgress?.call(
       ExportProgress(completed: noteCount, total: noteCount, stage: 'done'),
     );
@@ -164,11 +167,11 @@ class FoxExporter {
   static String _fileName(DateTime time) =>
       '$exportFilePrefix${_stamp(time)}.zip';
 
-  List<ArchiveFile> _markdownFiles(
+  Future<List<ArchiveFile>> _markdownFiles(
     List<Note> notes,
     List<Folder> folders,
     ValueChanged<ExportProgress>? onProgress,
-  ) {
+  ) async {
     final entries = MarkdownCodec.noteFiles(notes, folders);
     final files = <ArchiveFile>[];
     onProgress?.call(
@@ -184,6 +187,9 @@ class FoxExporter {
             stage: 'markdown',
           ),
         );
+        // Yield so the progress callback can paint instead of the whole
+        // export finishing on one UI-isolate turn.
+        await Future<void>.delayed(Duration.zero);
       }
     }
     return files;

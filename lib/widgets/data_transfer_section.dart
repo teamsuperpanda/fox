@@ -65,23 +65,28 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       await _showFailure(l10n.exportFailed('$error'));
       return;
     }
-    if (!mounted) return;
-    setState(() {
-      _exporting = false;
-      _status = l10n.exportComplete(result.noteCount);
-      _statusIsError = false;
-    });
-    await _shareOrReport(result.archive);
+    // The zip is on disk even if the sheet was dismissed mid-export, so share
+    // it first: otherwise the finished file is orphaned with no way to reach it.
+    final subject = l10n.exportNotes;
+    if (mounted) {
+      setState(() {
+        _exporting = false;
+        _status = l10n.exportComplete(result.noteCount);
+        _statusIsError = false;
+      });
+    }
+    await _shareOrReport(result.archive, subject);
   }
 
   /// A failed share is not a failed export: the zip is already on disk.
-  Future<void> _shareOrReport(File file) async {
+  Future<void> _shareOrReport(File file, String subject) async {
     try {
-      await _share(file);
+      await _share(file, subject);
     } catch (error) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       setState(() {
-        _status = AppLocalizations.of(context).exportShareFailed('$error');
+        _status = '${l10n.exportShareFailed('$error')}\n${file.path}';
         _statusIsError = true;
       });
     }
@@ -118,7 +123,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     );
   }
 
-  Future<void> _share(File file) async {
+  Future<void> _share(File file, String subject) async {
     final share = widget.shareFile;
     if (share != null) {
       await share(file);
@@ -127,7 +132,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     await SharePlus.instance.share(
       ShareParams(
         files: [XFile(file.path, mimeType: 'application/zip')],
-        subject: AppLocalizations.of(context).exportNotes,
+        subject: subject,
       ),
     );
   }

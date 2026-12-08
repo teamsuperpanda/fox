@@ -198,6 +198,27 @@ void main() {
           ),
       hasLength(1),
     );
+    expect(tempDir.listSync().where((e) => e.path.endsWith('.tmp')), isEmpty);
+  });
+
+  test('keeps the previous export when the new write fails', () async {
+    final stale = File('${tempDir.path}/fox-export-20260101-0000.zip')
+      ..writeAsStringSync('old backup');
+    // A directory on the temp-file path makes writeAsBytes throw before the
+    // old export is deleted.
+    Directory('${tempDir.path}/fox-export-20261107-0930.zip.tmp').createSync();
+
+    await expectLater(
+      exporter.export(
+        notes: [makeNote(id: 'note-1')],
+        folders: const [],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    expect(stale.existsSync(), isTrue);
   });
 
   group('Markdown tree', () {
@@ -255,6 +276,31 @@ void main() {
         decodeArchive(result).findFile('markdown/Work/Clients/Client.md'),
         isNotNull,
       );
+    });
+
+    test('keeps case-only duplicate titles apart', () async {
+      final result = await exporter.export(
+        notes: [
+          makeNote(id: 'a', title: 'Plan'),
+          makeNote(id: 'b', title: 'plan'),
+        ],
+        folders: const [],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+      );
+
+      final archive = decodeArchive(result);
+      expect(archive.findFile('markdown/Unfiled/Plan.md'), isNotNull);
+      expect(archive.findFile('markdown/Unfiled/plan (2).md'), isNotNull);
+    });
+
+    test('breaks a folder parent cycle without recursing forever', () {
+      final directories = MarkdownCodec.folderDirectories([
+        folder('x', 'X', parentId: 'y'),
+        folder('y', 'Y', parentId: 'x'),
+      ]);
+
+      expect(directories.keys, containsAll(<String>['x', 'y']));
     });
   });
 

@@ -30,6 +30,7 @@ fox/
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
+│   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
@@ -40,6 +41,7 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
+│       ├── data_transfer_section.dart # Export-to-zip section in the view options sheet
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget

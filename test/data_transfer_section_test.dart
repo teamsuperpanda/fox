@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -84,6 +85,54 @@ void main() {
     expect(find.text('Exported 1 note'), findsOneWidget);
   });
 
+  testWidgets('still shares the zip when dismissed mid-export', (tester) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    await controller.addOrUpdate(
+      title: 'One',
+      content: noteContent('hello'),
+    );
+
+    final completer = Completer<ExportResult>();
+    File? shared;
+    final file = File('${tempDir.path}/fox-export.zip')
+      ..writeAsBytesSync(<int>[]);
+    final exporter = _StubExporter(() => completer.future);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              exporter: exporter,
+              outputDirectoryProvider: () async => tempDir,
+              shareFile: (f) async => shared = f,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Export all notes'));
+    await tester.pump();
+
+    // The sheet closes before the export finishes.
+    await tester.pumpWidget(buildTestApp(const Scaffold(body: SizedBox())));
+
+    completer.complete(
+      ExportResult(
+        archive: file,
+        noteCount: 1,
+        folderCount: 0,
+        bytes: Uint8List(0),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(shared?.path, file.path);
+  });
+
   testWidgets('reports a failed share separately from a written export', (
     tester,
   ) async {
@@ -125,6 +174,8 @@ void main() {
 
     expect(find.textContaining('sharing failed'), findsOneWidget);
     expect(find.textContaining('no share target'), findsOneWidget);
+    expect(find.textContaining(file.path), findsOneWidget);
+    expect(find.textContaining('A new export replaces'), findsOneWidget);
     expect(find.textContaining('Export failed'), findsNothing);
   });
 

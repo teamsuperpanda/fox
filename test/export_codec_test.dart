@@ -40,6 +40,7 @@ void main() {
             fabAnimation: false,
             sortBy: 'titleAsc',
             accentColor: '#8B9A6B',
+            searchScope: 'folder',
           ),
         );
 
@@ -169,6 +170,15 @@ void main() {
       expect(settings.fabAnimation, isFalse);
       expect(settings.sortBy, 'titleAsc');
       expect(settings.accentColor, '#8B9A6B');
+      expect(settings.searchScope, 'folder');
+    });
+
+    test('defaults a missing search scope to all', () {
+      final json = jsonDecode(buildArchive().encode()) as Map<String, dynamic>;
+      (json['settings'] as Map<String, dynamic>).remove('searchScope');
+
+      final decoded = FoxExportArchive.decode(jsonEncode(json));
+      expect(decoded.settings.searchScope, 'all');
     });
 
     test('writes a manifest with note and folder counts', () {

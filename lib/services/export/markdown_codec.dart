@@ -18,7 +18,7 @@ class MarkdownCodec {
     final directories = <String, String>{};
     final taken = <String>{unfiledDirectory};
     for (final folder in folders) {
-      _directoryOf(folder.id, byId, directories, taken);
+      _directoryOf(folder.id, byId, directories, taken, <String>{});
     }
     return directories;
   }
@@ -28,15 +28,19 @@ class MarkdownCodec {
     Map<String, Folder> byId,
     Map<String, String> directories,
     Set<String> taken,
+    Set<String> visiting,
   ) {
     final cached = directories[id];
     if (cached != null) return cached;
     final folder = byId[id];
     if (folder == null) return unfiledDirectory;
+    // A parent cycle would recurse forever; treat the cycle as top level.
+    if (!visiting.add(id)) return 'markdown';
     final parent = folder.parentId;
     final parentDirectory = parent != null && byId.containsKey(parent)
-        ? _directoryOf(parent, byId, directories, taken)
+        ? _directoryOf(parent, byId, directories, taken, visiting)
         : 'markdown';
+    visiting.remove(id);
     final segment = safeFileName(folder.name, fallback: 'Unfiled');
     final resolved = _uniquePath('$parentDirectory/$segment', taken);
     directories[id] = resolved;
@@ -75,7 +79,9 @@ class MarkdownCodec {
   ) {
     var candidate = '$directory/$base.md';
     var suffix = 2;
-    while (!usedPaths.add(candidate)) {
+    // Collision key is lower-cased: "Plan.md" and "plan.md" are one file on
+    // case-insensitive filesystems.
+    while (!usedPaths.add(candidate.toLowerCase())) {
       candidate = '$directory/$base ($suffix).md';
       suffix++;
     }

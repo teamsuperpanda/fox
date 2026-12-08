@@ -433,7 +433,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String exportShareFailed(String error) {
-    return 'Export saved, but sharing failed: $error';
+    return 'Export saved in the exports folder, but sharing failed: $error. A new export replaces this file.';
   }
 
   @override

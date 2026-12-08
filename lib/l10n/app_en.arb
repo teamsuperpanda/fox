@@ -196,7 +196,7 @@
   "exportInProgress": "Exporting notes...",
   "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
   "exportFailed": "Export failed: {error}",
-  "exportShareFailed": "Export saved, but sharing failed: {error}",
+  "exportShareFailed": "Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.",
   "@exportComplete": {
     "placeholders": {
       "count": {

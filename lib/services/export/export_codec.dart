@@ -198,6 +198,7 @@ class FoxExportArchive {
       'fabAnimation': settings.fabAnimation,
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
+      'searchScope': settings.searchScope,
     };
   }
 
@@ -264,6 +265,9 @@ class FoxExportArchive {
       accentColor: value['accentColor'] is String
           ? value['accentColor'] as String
           : null,
+      searchScope: value['searchScope'] is String
+          ? value['searchScope'] as String
+          : 'all',
     );
   }
 

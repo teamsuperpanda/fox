@@ -910,7 +910,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportShareFailed.
   ///
   /// In en, this message translates to:
-  /// **'Export saved, but sharing failed: {error}'**
+  /// **'Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.'**
   String exportShareFailed(String error);
 
   /// No description provided for @noNotesMatchFilters.
