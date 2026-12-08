@@ -1,15 +1,21 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_quill/flutter_quill.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/note_content.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/models/settings_adapter.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/repository_hive.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
 
 Widget buildTestApp(
@@ -17,6 +23,8 @@ Widget buildTestApp(
   ThemeMode themeMode = ThemeMode.system,
   Locale? locale,
   ThemeData? theme,
+  TextScaler? textScaler,
+  bool? disableAnimations,
 }) {
   return MultiProvider(
     providers: [
@@ -35,13 +43,59 @@ Widget buildTestApp(
       locale: locale,
       themeMode: themeMode,
       theme: theme,
+      builder: textScaler == null && disableAnimations == null
+          ? null
+          : (context, appChild) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: textScaler,
+                  disableAnimations: disableAnimations,
+                ),
+                child: appChild!,
+              ),
       home: child,
     ),
   );
 }
 
-Future<void> hiveTestSetup(String dir) async {
-  Hive.init(dir);
+/// Collects every non-empty semantics label in the subtree of [root].
+///
+/// Requires `tester.ensureSemantics()` to have been called.
+List<String> collectSemanticsLabels(WidgetTester tester, Finder root) {
+  final labels = <String>[];
+  void visit(SemanticsNode node) {
+    if (node.label.isNotEmpty) labels.add(node.label);
+    node.visitChildren((SemanticsNode child) {
+      visit(child);
+      return true;
+    });
+  }
+
+  visit(tester.getSemantics(root));
+  return labels;
+}
+
+/// Creates a throwaway directory for a Hive test database.
+///
+/// Fixtures live in the system temp directory, never in the repository, so a
+/// test run can never modify or delete tracked files.
+Directory createHiveTestDir() =>
+    Directory.systemTemp.createTempSync('fox_hive_test_');
+
+/// Closes Hive, deletes its data from disk and removes [dir].
+///
+/// Only the directory this helper created is removed.
+Future<void> deleteHiveTestDir(Directory? dir) async {
+  await Hive.close();
+  await Hive.deleteFromDisk();
+  if (dir != null && dir.existsSync()) {
+    await dir.delete(recursive: true);
+  }
+}
+
+/// Opens the settings box in a fresh temp directory for [hiveTestTeardown].
+Future<void> hiveTestSetup() async {
+  hiveTestDir = createHiveTestDir();
+  Hive.init(hiveTestDir!.path);
   if (!Hive.isAdapterRegistered(2)) {
     Hive.registerAdapter(SettingsAdapter());
   }
@@ -49,9 +103,12 @@ Future<void> hiveTestSetup(String dir) async {
   await Hive.box<Settings>(BoxNames.settings).clear();
 }
 
+/// The temp directory created by the most recent [hiveTestSetup].
+Directory? hiveTestDir;
+
 Future<void> hiveTestTeardown() async {
-  await Hive.close();
-  await Hive.deleteFromDisk();
+  await deleteHiveTestDir(hiveTestDir);
+  hiveTestDir = null;
 }
 
 Note makeNote({
@@ -78,10 +135,24 @@ Note makeNote({
   );
 }
 
+/// Wraps an editor document as stored note content.
+NoteContent contentOf(Document document) =>
+    const NoteContentCodec().fromDocument(document);
+
+/// Builds note content from plain [text], or empty content when omitted.
+NoteContent noteContent([String text = '']) => text.isEmpty
+    ? contentOf(Document())
+    : contentOf(Document.fromJson([
+        {'insert': '$text\n'},
+      ]));
+
 class MemoryRepo implements NoteAndFolderRepository {
   final List<Note> _data = [];
   final List<Folder> _folders = [];
   bool _inited = false;
+
+  @override
+  int get unreadableRecords => 0;
 
   @override
   Future<void> init() async {
@@ -131,6 +202,9 @@ class MemoryRepo implements NoteAndFolderRepository {
 class MockRepository implements NoteAndFolderRepository {
   final List<Note> notes = [];
   final List<Folder> folders = [];
+
+  @override
+  int get unreadableRecords => 0;
 
   @override
   Future<void> init() async {}

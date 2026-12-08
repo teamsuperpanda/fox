@@ -1,4 +1,3 @@
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/services/notes_controller.dart';
 
@@ -15,7 +14,7 @@ void main() {
     });
 
     Future<void> addNote(String title) async {
-      await controller.addOrUpdate(title: title, content: Document());
+      await controller.addOrUpdate(title: title, content: noteContent());
     }
 
     test('deleting a note hides it and moves it to the trash', () async {

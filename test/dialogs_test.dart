@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -71,7 +70,7 @@ void main() {
         (tester) async {
       final controller = NotesController(MemoryRepo());
       await controller.load();
-      await controller.addOrUpdate(title: 'Gone', content: Document());
+      await controller.addOrUpdate(title: 'Gone', content: noteContent());
       final id = controller.notes.first.id;
       await controller.remove(id);
 

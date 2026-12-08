@@ -1,4 +1,4 @@
-Nyheter i 2.1.1:
+Nyheter i 3.0.0:
 • Snabbare sökning.
 • Åtgärdat en krasch vid borttagning av mappar.
 • Förbättrad starttillförlitlighet.
