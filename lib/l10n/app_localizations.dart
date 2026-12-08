@@ -685,6 +685,54 @@ abstract class AppLocalizations {
   /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
   String startupError(String error);
 
+  /// No description provided for @searchScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get searchScopeAll;
+
+  /// No description provided for @searchScopeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder'**
+  String get searchScopeFolder;
+
+  /// No description provided for @filterPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get filterPinned;
+
+  /// No description provided for @filterTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get filterTag;
+
+  /// No description provided for @filterColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get filterColor;
+
+  /// No description provided for @filterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get filterDateRange;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
+
   /// No description provided for @insertImage.
   ///
   /// In en, this message translates to:
@@ -852,6 +900,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Indigo'**
   String get accentColourIndigo;
+
+  /// No description provided for @noNotesMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match the filters.'**
+  String get noNotesMatchFilters;
+
+  /// No description provided for @dateRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String dateRangeValue(String start, String end);
 }
 
 class _AppLocalizationsDelegate

@@ -226,6 +226,43 @@ void main() {
       expect(firstImage.existsSync(), isTrue);
     });
 
+    test('eviction from the undo stack keeps and then frees a shared image',
+        () async {
+      final shared = await attachment('shared.jpg');
+      const relative = 'attachments/shared.jpg';
+      for (final title in ['A', 'B']) {
+        await controller.addOrUpdate(
+          title: title,
+          content: _contentWithImages([relative]),
+        );
+      }
+      // Enough notes to push A and then B out of the undo depth of 20.
+      for (var i = 0; i < 20; i++) {
+        await controller.addOrUpdate(
+          title: 'Filler $i',
+          content: contentOf(Document()),
+        );
+      }
+
+      final ids = [
+        for (final title in ['A', 'B']) ...[
+          controller.notes.firstWhere((n) => n.title == title).id,
+        ],
+        for (var i = 0; i < 20; i++)
+          controller.notes.firstWhere((n) => n.title == 'Filler $i').id,
+      ];
+
+      // 21 removals evict A while B still holds the image.
+      for (final id in ids.take(21)) {
+        await controller.remove(id);
+      }
+      expect(shared.existsSync(), isTrue);
+
+      // The next removal evicts B, the last reference.
+      await controller.remove(ids.last);
+      expect(shared.existsSync(), isFalse);
+    });
+
     test('an image still referenced by another note is kept', () async {
       final shared = await attachment('shared.jpg');
       await controller.addOrUpdate(
@@ -308,6 +345,28 @@ void main() {
       await controller.load();
 
       expect(kept.existsSync(), isTrue);
+    });
+
+    test('the startup sweep is skipped while a record is unreadable', () async {
+      final kept = await attachment('kept.jpg');
+      repo.unreadable = 1;
+
+      await controller.load();
+
+      expect(kept.existsSync(), isTrue);
+    });
+
+    test('an image-only note is not rejected as empty', () async {
+      await attachment('only.jpg');
+
+      await controller.addOrUpdate(
+        title: '',
+        content: _contentWithImages(['attachments/only.jpg']),
+      );
+
+      expect(controller.notes.single.embeddedImagePaths, [
+        'attachments/only.jpg',
+      ]);
     });
 
     test('adding an image keeps the file', () async {

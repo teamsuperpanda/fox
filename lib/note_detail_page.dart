@@ -184,9 +184,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   Future<bool> _persistNote() async {
     final title = _titleCtrl.text.trim();
     final content = _codec.fromDocument(_contentCtrl.document);
-    final plainText = content.plainText.trim();
     final signature = _contentSignature();
-    if (title.isEmpty && plainText.isEmpty) return false;
+    if (title.isEmpty && !content.hasContent) return false;
 
     await widget.controller.addOrUpdate(
       id: _noteId,
@@ -300,29 +299,6 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     );
   }
 
-  String _noteColorLabel(AppLocalizations l10n, String hex) {
-    switch (hex) {
-      case '#FF5252':
-        return l10n.noteColourRed;
-      case '#FF7043':
-        return l10n.noteColourDeepOrange;
-      case '#FFCA28':
-        return l10n.noteColourAmber;
-      case '#66BB6A':
-        return l10n.noteColourGreen;
-      case '#42A5F5':
-        return l10n.noteColourBlue;
-      case '#AB47BC':
-        return l10n.noteColourPurple;
-      case '#8D6E63':
-        return l10n.noteColourBrown;
-      case '#78909C':
-        return l10n.noteColourBlueGrey;
-      default:
-        return l10n.noColour;
-    }
-  }
-
   Future<void> _showColorPicker() async {
     await showDialog(
       context: context,
@@ -344,7 +320,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
               return Semantics(
                 button: true,
                 selected: isSelected,
-                label: _noteColorLabel(l10n, hex),
+                label: noteColorLabel(l10n, hex),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
@@ -468,9 +444,9 @@ class _NoteDetailPageState extends State<NoteDetailPage>
 
     final title = _titleCtrl.text.trim();
     final content = _codec.fromDocument(_contentCtrl.document);
-    final plainText = content.plainText.trim();
+    final hasContent = content.hasContent;
 
-    if (title.isEmpty && plainText.isEmpty && widget.existing == null) {
+    if (title.isEmpty && !hasContent && widget.existing == null) {
       await _waitForInFlightWrite();
       if (!mounted) return;
       try {
@@ -492,7 +468,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       return;
     }
 
-    if (title.isEmpty && plainText.isEmpty && widget.existing != null) {
+    if (title.isEmpty && !hasContent && widget.existing != null) {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(l10n.noteCannotBeEmpty),
@@ -512,7 +488,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       return;
     }
 
-    if (title.isNotEmpty && plainText.isEmpty) {
+    if (title.isNotEmpty && !hasContent) {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(l10n.savingTitleOnly),

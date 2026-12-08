@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:characters/characters.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_content.dart';
+import 'package:fox/models/search_filters.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_query.dart';
@@ -12,6 +15,12 @@ import 'package:fox/services/settings_service.dart';
 import 'package:uuid/uuid.dart';
 
 export 'package:fox/services/notes_query.dart' show SortBy;
+
+/// Where a search looks; browsing always follows the selected folder.
+enum SearchScope {
+  all,
+  folder,
+}
 
 class NotesController extends ChangeNotifier {
   NotesController(
@@ -117,6 +126,16 @@ class NotesController extends ChangeNotifier {
   String? _selectedFolderId;
   String? get selectedFolderId => _selectedFolderId;
 
+  /// Read from settings so there is no second copy to load at startup.
+  SearchScope get searchScope {
+    final name = _settingsRepository.getSearchScope();
+    return SearchScope.values.where((e) => e.name == name).firstOrNull ??
+        SearchScope.all;
+  }
+
+  SearchFilters _filters = const SearchFilters();
+  SearchFilters get filters => _filters;
+
   String? _selectedTag;
   String? get selectedTag => _selectedTag;
 
@@ -162,11 +181,14 @@ class NotesController extends ChangeNotifier {
     _unreadableNotes = _repo.unreadableRecords;
     _imageRefCounts.clear();
     _unfilteredNotes.forEach(_indexNote);
-    // A corrupt note reports no images, so a sweep would delete them.
+    // A corrupt note reports no images, and a record skipped as unreadable
+    // never reaches the list at all, so a sweep would delete their images.
     final hasUnparseable = _unfilteredNotes.any(
       (note) => note.contentStatus == NoteContentStatus.unparseable,
     );
-    if (!hasUnparseable) await imageStore.sweep(_referencedImages);
+    if (!hasUnparseable && _unreadableNotes == 0) {
+      await imageStore.sweep(_referencedImages);
+    }
     _updateView();
     _loading = false;
     notifyListeners();
@@ -177,9 +199,14 @@ class NotesController extends ChangeNotifier {
     // back, so drop the filter once its tag disappears.
     final tag = _selectedTag;
     if (tag != null && !tagCounts.containsKey(tag)) _selectedTag = null;
+    final scopeToFolder =
+        _searchTerm.isEmpty || searchScope == SearchScope.folder;
+    final candidates = _filters.isActive
+        ? _unfilteredNotes.where(_matchesFilters).toList(growable: false)
+        : _unfilteredNotes;
     _visibleNotes = _query.apply(
-      _unfilteredNotes,
-      folderId: _selectedFolderId,
+      candidates,
+      folderId: scopeToFolder ? _selectedFolderId : null,
       tag: _selectedTag,
       searchTerm: _searchTerm,
       sortBy: sortBy,
@@ -245,6 +272,23 @@ class NotesController extends ChangeNotifier {
     _updateView();
     notifyListeners();
   }
+
+  void setSearchScope(SearchScope scope) {
+    if (searchScope == scope) return;
+    final write = _settingsRepository.setSearchScope(scope.name);
+    _updateView();
+    notifyListeners();
+    unawaited(write);
+  }
+
+  void setFilters(SearchFilters filters) {
+    if (_filters == filters) return;
+    _filters = filters;
+    _updateView();
+    notifyListeners();
+  }
+
+  void clearFilters() => setFilters(const SearchFilters());
 
   /// Renames [from] to [to] across every note that carries it. Notes that
   /// already have [to] are merged rather than duplicated. Returns whether any
@@ -557,9 +601,8 @@ class NotesController extends ChangeNotifier {
     String? color,
   }) async {
     final trimmedTitle = title.trim();
-    final plainText = content.plainText.trim();
 
-    if (trimmedTitle.isEmpty && plainText.isEmpty) {
+    if (trimmedTitle.isEmpty && !content.hasContent) {
       throw ArgumentError(
           'Note cannot be empty - title and content are both blank');
     }
@@ -667,6 +710,23 @@ class NotesController extends ChangeNotifier {
     if (value.characters.length > maxLength) {
       throw ArgumentError('$field cannot be longer than $maxLength characters');
     }
+  }
+
+  bool _matchesFilters(Note note) {
+    final filters = _filters;
+    if (filters.pinnedOnly && !note.pinned) return false;
+    final tag = filters.tag;
+    if (tag != null) {
+      final wanted = tag.toLowerCase();
+      if (!note.tags.any((t) => t.toLowerCase() == wanted)) return false;
+    }
+    final color = filters.color;
+    if (color != null && (note.color ?? '') != color) return false;
+    final from = filters.from;
+    if (from != null && note.updatedAt.isBefore(from)) return false;
+    final to = filters.to;
+    if (to != null && note.updatedAt.isAfter(to)) return false;
+    return true;
   }
 }
 

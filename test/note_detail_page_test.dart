@@ -912,6 +912,46 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('an image-only note is not treated as empty on back',
+        (tester) async {
+      final root = Directory.systemTemp.createTempSync('fox_ui_image_note');
+      addTearDown(() {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+      });
+      final store = ImageStore(rootPath: root.path);
+      final repo = CountingRepository();
+      final imageController = NotesController(repo, imageStore: store);
+      final note = makeNote(
+        id: 'image-only',
+        content: contentOf(
+          Document.fromJson([
+            {
+              'insert': {'image': 'attachments/a.jpg'},
+            },
+            {'insert': '\n'},
+          ]),
+        ).deltaJson,
+      );
+      await repo.upsert(note);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(existing: note, controller: imageController),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(find.text(l10n.noteCannotBeEmpty), findsNothing);
+      expect(repo.notes.single.embeddedImagePaths, ['attachments/a.jpg']);
+    });
+
     testWidgets('renders a placeholder when an image cannot be resolved',
         (tester) async {
       final imageController = NotesController(MockRepository());

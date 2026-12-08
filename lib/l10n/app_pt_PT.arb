@@ -138,6 +138,22 @@
       }
     }
   },
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+,
   "clearSearch": "Clear search",
   "addFolder": "Add folder",
   "folderActions": "Folder actions",
@@ -165,5 +181,7 @@
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
   "imageUnavailable": "Image unavailable",
-  "imageInsertFailed": "Could not add the image"
+  "imageInsertFailed": "Could not add the image",
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}"
 }

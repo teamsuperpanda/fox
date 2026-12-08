@@ -149,8 +149,11 @@ class MemoryRepo implements NoteAndFolderRepository {
   final List<Folder> _folders = [];
   bool _inited = false;
 
+  /// Simulates records the last read had to skip.
+  int unreadable = 0;
+
   @override
-  int get unreadableRecords => 0;
+  int get unreadableRecords => unreadable;
 
   @override
   Future<void> init() async {
@@ -235,10 +238,10 @@ class MockRepository implements NoteAndFolderRepository {
   }
 
   @override
-  Future<List<Note>> getAll() async => notes;
+  Future<List<Note>> getAll() async => List.unmodifiable(notes);
 
   @override
-  Future<List<Folder>> getAllFolders() async => folders;
+  Future<List<Folder>> getAllFolders() async => List.unmodifiable(folders);
 
   @override
   Future<void> upsertFolder(Folder folder) async {

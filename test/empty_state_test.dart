@@ -35,6 +35,22 @@ void main() {
       expect(find.text('No notes yet...'), findsNothing);
     });
 
+    testWidgets('displays filter message when only filters are active',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          const Scaffold(
+            body: EmptyState(hasActiveFilters: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No notes match the filters.'), findsOneWidget);
+      expect(find.text('No notes yet...'), findsNothing);
+      expect(find.byIcon(Icons.notes), findsNothing);
+    });
+
     testWidgets('content is wrapped in a Center widget', (tester) async {
       await tester.pumpWidget(
         buildTestApp(
