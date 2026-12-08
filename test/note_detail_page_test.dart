@@ -144,7 +144,7 @@ void main() {
     });
 
     test('controller adds new note', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'New Note',
         content: noteContent(),
       );
@@ -158,7 +158,7 @@ void main() {
 
       mockRepo.notes.add(originalNote);
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         id: 'test-id',
         title: 'Updated',
         content: noteContent(),
@@ -171,7 +171,7 @@ void main() {
     });
 
     test('controller saves pinned state', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Pinned Note',
         content: noteContent(),
         pinned: true,
@@ -183,7 +183,7 @@ void main() {
     });
 
     test('controller allows title-only notes', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Title Only',
         content: noteContent(),
       );
@@ -300,7 +300,7 @@ void main() {
     testWidgets('new note is saved in the folder it was started from',
         (tester) async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final folderId = controller.folders.first.id;
 
       await tester.pumpWidget(
@@ -602,7 +602,7 @@ void main() {
       final failingController = NotesController(failingRepo);
 
       await failingController.load();
-      await failingController.addOrUpdate(
+      await failingController.mutations.addOrUpdate(
         title: 'Delete Me',
         content: noteContent(),
       );
@@ -629,7 +629,7 @@ void main() {
 
       await delayedController.load();
       delayedRepo.upsertCompleter.complete();
-      await delayedController.addOrUpdate(
+      await delayedController.mutations.addOrUpdate(
         title: 'Delayed Delete',
         content: noteContent(),
       );
@@ -1235,7 +1235,8 @@ void main() {
       final controller = NotesController(repo);
 
       await controller.load();
-      await controller.addOrUpdate(title: 'Doomed', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Doomed', content: noteContent());
       final existing = controller.notes.first;
 
       await tester.pumpWidget(

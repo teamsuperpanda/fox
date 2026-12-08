@@ -100,7 +100,7 @@ void main() {
     });
 
     testWidgets('tapping All Notes clears folder filter', (tester) async {
-      await controller.addFolder('TestFolder');
+      await controller.mutations.addFolder('TestFolder');
       await controller.setSelectedFolder(controller.folders.first.id);
       expect(controller.selectedFolderId, isNotNull);
 
@@ -137,7 +137,7 @@ void main() {
         settingsRepository: settings,
       );
       await failing.load();
-      await failing.addFolder('TestFolder');
+      await failing.mutations.addFolder('TestFolder');
       await failing.setSelectedFolder(failing.folders.first.id);
       settings.failFolderWrites = true;
 
@@ -204,7 +204,7 @@ void main() {
     });
 
     testWidgets('rejects renaming a folder over the limit', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -246,7 +246,7 @@ void main() {
     });
 
     testWidgets('delete folder offers undo that restores it', (tester) async {
-      await controller.addFolder('Temporary');
+      await controller.mutations.addFolder('Temporary');
       final folderId = controller.folders.first.id;
       await tester.pumpWidget(
         buildTestApp(
@@ -288,7 +288,7 @@ void main() {
     });
 
     testWidgets('announces each folder name once', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
         buildTestApp(
@@ -320,7 +320,7 @@ void main() {
     });
 
     testWidgets('rejects a duplicate folder name on create', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -351,8 +351,8 @@ void main() {
 
     testWidgets('rejects renaming a folder to an existing name',
         (tester) async {
-      await controller.addFolder('Work');
-      await controller.addFolder('Play');
+      await controller.mutations.addFolder('Work');
+      await controller.mutations.addFolder('Play');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -413,8 +413,8 @@ void main() {
     });
 
     testWidgets('nested folders show a breadcrumb in the list', (tester) async {
-      await controller.addFolder('Work');
-      await controller.addFolder(
+      await controller.mutations.addFolder('Work');
+      await controller.mutations.addFolder(
         'Recipes',
         parentId: controller.rootFolders.single.id,
       );
@@ -443,7 +443,7 @@ void main() {
     });
 
     testWidgets('can add a subfolder from a folder menu', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
 
       await tester.pumpWidget(
         buildTestApp(
