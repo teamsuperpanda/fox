@@ -17,11 +17,17 @@ import 'package:fox/models/note_content.dart';
 class NoteContentCodec {
   const NoteContentCodec();
 
+  static const String _embedPlaceholder = '\uFFFC';
+
   /// Converts an editor document into storable content.
   NoteContent fromDocument(Document document) => NoteContent(
         deltaJson: jsonEncode(document.toDelta().toJson()),
-        plainText: document.toPlainText(),
+        plainText: _plainText(document),
       );
+
+  /// Drops the box glyph Quill emits for an embed into preview and search text.
+  static String _plainText(Document document) =>
+      document.toPlainText().replaceAll(_embedPlaceholder, '');
 
   /// Decodes stored Delta JSON into a document.
   ///
@@ -53,7 +59,7 @@ class NoteContentCodec {
     final ops = _decodeOps(deltaJson);
     if (ops.isEmpty) return '';
     try {
-      return Document.fromJson(ops).toPlainText();
+      return _plainText(Document.fromJson(ops));
     } catch (_) {
       return '';
     }

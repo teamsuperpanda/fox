@@ -172,6 +172,21 @@ class Note {
     return computed;
   }
 
+  // Image paths embedded in the Delta, used for orphan cleanup.
+  List<String> get embeddedImagePaths {
+    final ops = _decodeOps(content);
+    final paths = <String>[];
+    for (final op in ops) {
+      if (op is! Map) continue;
+      final insert = op['insert'];
+      if (insert is Map && insert['image'] is String) {
+        final path = insert['image'] as String;
+        if (path.isNotEmpty) paths.add(path);
+      }
+    }
+    return paths;
+  }
+
   static List<dynamic> _decodeOps(String content) {
     if (content.isEmpty) return const [];
     try {

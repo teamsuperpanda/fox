@@ -6,6 +6,7 @@ import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
+import 'package:fox/widgets/data_transfer_section.dart';
 import 'package:fox/widgets/language_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
@@ -92,6 +93,10 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
                                 const SizedBox(height: 24),
                                 ..._buildLanguageSection(
                                     context, setDialogState),
+                                const SizedBox(height: 24),
+                                DataTransferSection(
+                                  controller: widget.controller,
+                                ),
                                 const SizedBox(height: 16),
                               ],
                             ),

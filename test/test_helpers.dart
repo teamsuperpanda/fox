@@ -164,8 +164,10 @@ class MemoryRepo implements NoteAndFolderRepository {
   final List<Folder> _folders = [];
   bool _inited = false;
 
+  int unreadable = 0;
+
   @override
-  int get unreadableRecords => 0;
+  int get unreadableRecords => unreadable;
 
   @override
   Future<void> init() async {
