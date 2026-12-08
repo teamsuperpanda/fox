@@ -306,6 +306,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
   String get searchScopeAll => 'All notes';
 
   @override

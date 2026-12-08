@@ -691,6 +691,24 @@ abstract class AppLocalizations {
   /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
   String startupError(String error);
 
+  /// No description provided for @copyBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy backup to clipboard'**
+  String get copyBackup;
+
+  /// No description provided for @backupCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup copied to the clipboard'**
+  String get backupCopied;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create a backup: {error}'**
+  String backupFailed(String error);
+
   /// No description provided for @searchScopeAll.
   ///
   /// In en, this message translates to:

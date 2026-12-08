@@ -156,6 +156,16 @@
       }
     }
   },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "searchScopeAll": "All notes",
   "searchScopeFolder": "This folder",
   "filterPinned": "Pinned",
