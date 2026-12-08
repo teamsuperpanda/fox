@@ -30,6 +30,9 @@ fox/
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
+│   │   ├── image_store.dart        # Conditional export: IO or web image store
+│   │   ├── image_store_io.dart     # Attachments directory: save, sweep, resolve
+│   │   ├── image_store_stub.dart   # Web no-op image store
 │   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   └── constants.dart          # Locale helpers, app constants
@@ -41,6 +44,7 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
+│       ├── local_image_embed.dart  # Quill embed builder for stored image files
 │       ├── data_transfer_section.dart # Export-to-zip section in the view options sheet
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)
@@ -87,7 +91,8 @@ with no sync, no accounts and no cloud dependency.
 
 **Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
-**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill
+**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
+image_picker, path_provider, uuid
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
@@ -146,6 +151,26 @@ colours are defined in `models/note_colors.dart`.
 
 **Technologies:** Material 3, `ThemeData`, the bundled Inter font family. There
 is no `google_fonts` dependency and no runtime font download.
+
+### 3.6. Image Attachments
+
+**Name:** ImageStore
+
+**Description:** Note images picked through the system photo picker or camera
+are copied once into the app documents directory under `attachments/`, and the
+Delta stores the path relative to that directory (for example
+`attachments/0f2a.jpg`). `image_store.dart` exports the `dart:io` implementation
+on mobile and desktop and a stub on the web. The editor only renders paths inside
+`attachments/`, so a hand-edited Delta cannot point at another app file.
+
+`NotesController` keeps an incrementally maintained reference count per
+attachment path. A file is deleted only when it is provably unreachable: its
+note left the undo stack (`_maxUndoDepth`), it was never stored (picked then
+undone before a save, or a failed save), or a startup sweep found it referenced
+by no live note. Images removed from an editor are kept while the editor's undo
+history can restore them.
+
+**Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
 
 ### 3.6. Export and Import
 
@@ -212,9 +237,24 @@ Committed binary fixtures live in `test/fixtures/<version>/`; each shipped
 schema version keeps one so `test/schema_migrations_test.dart` can prove it
 still opens.
 
+### 5.3. Attachments Directory
+
+**Name:** `attachments/`, inside the app documents directory
+
+**Type:** Plain files copied from the system picker
+
+**Purpose:** Holds note images. The Delta references each file by its path
+relative to the documents directory, never by an absolute path, because the iOS
+container path changes between installs and updates. Files are not part of the
+Hive boxes, so `NotesController` maintains the reference counts and the startup
+sweep that keep the directory in step with the notes.
+
 ## 6. External Integrations / APIs
 
-None. There are no network requests, no analytics and no telemetry at runtime.
+`image_picker` opens the platform photo picker and camera; the app copies the
+chosen file locally and reads nothing back from the picker's temporary path.
+`path_provider` supplies the documents directory. There are no network
+requests, no analytics and no telemetry at runtime.
 
 ## 7. Deployment and Infrastructure
 

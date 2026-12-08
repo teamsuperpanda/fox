@@ -7,6 +7,7 @@ import 'package:fox/app.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
+import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
@@ -42,8 +43,18 @@ Future<StartupBundle> defaultStartup({
 
   final repository = HiveNoteRepository.create();
   final settingsService = SettingsService();
-  final notesController =
-      NotesController(repository, settingsRepository: settingsService);
+  final imageStore = ImageStore();
+  try {
+    await imageStore.init();
+  } catch (_) {
+    // No documents directory: the editor hides the attach button, the library
+    // still opens.
+  }
+  final notesController = NotesController(
+    repository,
+    settingsRepository: settingsService,
+    imageStore: imageStore,
+  );
   await notesController.load();
 
   final themeProvider = ThemeProvider(settingsRepository: settingsService);

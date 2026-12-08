@@ -9,6 +9,7 @@ import 'package:fox/models/note_content.dart';
 import 'package:fox/models/search_filters.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_query.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
@@ -26,12 +27,17 @@ class NotesController extends ChangeNotifier {
   NotesController(
     this._repo, {
     SettingsService? settingsRepository,
+    ImageStore? imageStore,
     NotesQuery? query,
   })  : _settingsRepository = settingsRepository ?? SettingsService(),
+        imageStore = imageStore ?? ImageStore(),
         _query = query ?? const NotesQuery();
   final NoteAndFolderRepository _repo;
 
   final SettingsService _settingsRepository;
+
+  /// Local image storage, shared with the editor so deletes can clean up files.
+  final ImageStore imageStore;
 
   final NotesQuery _query;
 
@@ -79,6 +85,22 @@ class NotesController extends ChangeNotifier {
   final List<Note> _removedNotes = [];
   Note? get lastRemovedNote =>
       _removedNotes.isEmpty ? null : _removedNotes.last;
+
+  /// Live (or undoable) reference count per attachment path, kept incrementally.
+  final Map<String, int> _imageRefCounts = {};
+
+  Set<String> get _referencedImages => _imageRefCounts.keys.toSet();
+
+  void _indexNote(Note note, {int delta = 1}) {
+    for (final path in note.embeddedImagePaths) {
+      final next = (_imageRefCounts[path] ?? 0) + delta;
+      if (next <= 0) {
+        _imageRefCounts.remove(path);
+      } else {
+        _imageRefCounts[path] = next;
+      }
+    }
+  }
 
   String _searchTerm = '';
   String get searchTerm => _searchTerm;
@@ -161,6 +183,15 @@ class NotesController extends ChangeNotifier {
     _unfilteredNotes = await _repo.getAll();
     _folders = await _repo.getAllFolders();
     _unreadableNotes = _repo.unreadableRecords;
+    _imageRefCounts.clear();
+    _unfilteredNotes.forEach(_indexNote);
+    // A corrupt or skipped record reports no images, so a sweep would delete.
+    final hasUnparseable = _unfilteredNotes.any(
+      (note) => note.contentStatus == NoteContentStatus.unparseable,
+    );
+    if (!hasUnparseable && _unreadableNotes == 0) {
+      await imageStore.sweep(_referencedImages);
+    }
     _updateView();
     _loading = false;
     notifyListeners();
@@ -573,9 +604,8 @@ class NotesController extends ChangeNotifier {
     String? color,
   }) async {
     final trimmedTitle = title.trim();
-    final plainText = content.plainText.trim();
 
-    if (trimmedTitle.isEmpty && plainText.isEmpty) {
+    if (trimmedTitle.isEmpty && !content.hasContent) {
       throw ArgumentError(
           'Note cannot be empty - title and content are both blank');
     }
@@ -609,12 +639,17 @@ class NotesController extends ChangeNotifier {
       folderId: folderId,
       color: color,
     );
+    final previous = find(note.id);
     await _repo.upsert(note);
     _lastTagRename = null;
     _unfilteredNotes = [
       ...(_unfilteredNotes.where((n) => n.id != note.id)),
       note,
     ];
+    if (previous != null) _indexNote(previous, delta: -1);
+    _indexNote(note);
+    // Anything still unreferenced after this save is an orphan.
+    await imageStore.commitPending(_referencedImages);
     _updateView();
     notifyListeners();
   }
@@ -637,7 +672,16 @@ class NotesController extends ChangeNotifier {
     if (note == null) return;
     await _repo.delete(id);
     _removedNotes.add(note);
-    if (_removedNotes.length > _maxUndoDepth) _removedNotes.removeAt(0);
+    if (_removedNotes.length > _maxUndoDepth) {
+      // The evicted note can no longer be undone, so only its images are
+      // unreachable; the others keep theirs until their own slot drops off.
+      final evicted = _removedNotes.removeAt(0);
+      _indexNote(evicted, delta: -1);
+      await imageStore.deleteUnreferenced(
+        evicted.embeddedImagePaths,
+        stillReferenced: _referencedImages,
+      );
+    }
     _lastTagRename = null;
     _unfilteredNotes = _unfilteredNotes.where((n) => n.id != id).toList();
     _updateView();

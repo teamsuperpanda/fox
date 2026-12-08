@@ -751,6 +751,36 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
   String searchResultCount(int count);
 
+  /// No description provided for @insertImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert image'**
+  String get insertImage;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @imageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image unavailable'**
+  String get imageUnavailable;
+
+  /// No description provided for @imageInsertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the image'**
+  String get imageInsertFailed;
+
   /// No description provided for @clearSearch.
   ///
   /// In en, this message translates to:

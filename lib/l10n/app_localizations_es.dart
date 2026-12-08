@@ -348,6 +348,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -801,6 +816,21 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
     );
     return '$_temp0';
   }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
 
   @override
   String get clearSearch => 'Clear search';

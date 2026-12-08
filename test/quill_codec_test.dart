@@ -82,9 +82,51 @@ void main() {
       expect(document.toPlainText(), isA<String>());
     });
 
+    test('an image embed leaves no placeholder in the plain text', () {
+      final document = Document.fromJson([
+        {'insert': 'Text\n'},
+        {
+          'insert': {'image': 'attachments/a.jpg'},
+        },
+        {'insert': '\n'},
+      ]);
+
+      final content = codec.fromDocument(document);
+
+      expect(content.plainText.trim(), 'Text');
+      expect(content.plainText, isNot(contains('\uFFFC')));
+      expect(codec.plainTextOf(content.deltaJson), isNot(contains('\uFFFC')));
+    });
+
     test('non-list ops payload falls back to empty', () {
       expect(codec.toDocument('{"ops":"nope"}').isEmpty(), isTrue);
       expect(codec.toDocument('42').isEmpty(), isTrue);
+    });
+
+    test('an image-only body still counts as content', () {
+      final content = codec.fromDocument(
+        Document.fromJson([
+          {
+            'insert': {'image': 'attachments/a.jpg'},
+          },
+          {'insert': '\n'},
+        ]),
+      );
+
+      expect(content.plainText.trim(), isEmpty);
+      expect(content.hasContent, isTrue);
+    });
+
+    test('hasContent is false for an empty body', () {
+      expect(codec.fromDocument(Document()).hasContent, isFalse);
+      expect(
+        codec
+            .fromDocument(Document.fromJson([
+              {'insert': '\n'}
+            ]))
+            .hasContent,
+        isFalse,
+      );
     });
   });
 }
