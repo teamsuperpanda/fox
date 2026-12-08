@@ -7,12 +7,9 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:hive_ce/hive.dart';
 
-/// Builds a best-effort JSON backup of whatever records are currently readable.
-///
-/// Used by the startup failure screen so a user who cannot start the app still
-/// has a way to get their notes out. Unreadable or unopened boxes are skipped,
-/// and so is a single record that cannot be decoded, rather than failing the
-/// whole export.
+/// Best-effort JSON backup of whatever records are readable, used by the startup
+/// failure screen: unreadable boxes or records are skipped rather than failing
+/// the whole export.
 class DataExport {
   DataExport._();
 

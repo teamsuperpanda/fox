@@ -1,9 +1,6 @@
 // Tolerant field readers shared by the handwritten Hive adapters.
-//
-// A missing field, or one stored with an unexpected type, falls back to a
-// default instead of throwing. That keeps boxes written by an older version
-// readable, and lets a box written by a newer version be opened by a build
-// that does not know about the extra fields yet.
+// A missing or wrongly typed field falls back to a default, so boxes from an
+// older or newer build stay readable instead of throwing.
 
 String? readString(Object? value) => value is String ? value : null;
 

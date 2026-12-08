@@ -15,15 +15,10 @@ class StorageService {
   /// Whether [init] has completed successfully.
   static bool get isInitialised => _inited;
 
-  /// Initialize Hive, register adapters, open the boxes and run migrations.
-  ///
-  /// Throws [SchemaMigrationException] when the boxes cannot be brought up to
-  /// [currentSchemaVersion]; the caller shows the recovery screen in that case.
-  /// A failure anywhere leaves the service uninitialised so [init] can be
-  /// retried without restarting the process.
-  ///
-  /// [initFlutter] exists so tests can point Hive at a temporary directory
-  /// without the path_provider platform plugin.
+  /// Initialize Hive, open the boxes and run migrations. Throws
+  /// [SchemaMigrationException] so the caller can show the recovery screen; a
+  /// failure leaves the service uninitialised so [init] can be retried.
+  /// [initFlutter] lets tests avoid the path_provider platform plugin.
   static Future<void> init({Future<void> Function()? initFlutter}) async {
     if (_inited) return;
     try {
@@ -36,10 +31,8 @@ class StorageService {
     }
   }
 
-  /// Registers the adapters and opens every box, running ordered migrations.
-  ///
-  /// Exposed so tests can drive it against a fixture directory without
-  /// `Hive.initFlutter`, which needs platform plugins.
+  /// Registers the adapters and opens every box, running migrations. Exposed so
+  /// tests can drive it without `Hive.initFlutter`.
   @visibleForTesting
   static Future<void> openBoxes({
     int targetVersion = currentSchemaVersion,
@@ -51,9 +44,8 @@ class StorageService {
     final notesBox = await Hive.openBox<Note>(BoxNames.notes);
     final foldersBox = await Hive.openBox<Folder>(BoxNames.folders);
 
-    // Settings are not user data: a broken settings box must not stop the
-    // app from opening. SettingsService falls back to defaults when the box
-    // is unavailable.
+    // Settings are not user data: a broken settings box must not stop the app;
+    // SettingsService falls back to defaults when the box is unavailable.
     Box<Settings>? settingsBox;
     try {
       settingsBox = await Hive.openBox<Settings>(BoxNames.settings);
@@ -76,12 +68,9 @@ class StorageService {
     await schemaBox.put(schemaVersionKey, targetVersion);
   }
 
-  /// The version the boxes are at, or null when they hold nothing yet.
-  ///
-  /// A missing key matches both a brand new install and a database written
-  /// before versioning existed, and only the data boxes tell them apart.
-  /// Replaying the legacy steps on an empty database would run migrations
-  /// against boxes they never wrote.
+  /// The stored schema version, or null when the boxes hold nothing yet. Only
+  /// the data boxes tell a new install from a pre-versioning one, and running
+  /// legacy steps on empty boxes would migrate data that was never written.
   static int? _storedVersion(Box<int> schemaBox, SchemaBoxes boxes) {
     final stored = schemaBox.get(schemaVersionKey);
     if (stored != null) return stored;

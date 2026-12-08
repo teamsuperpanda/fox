@@ -3,11 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/data_export.dart';
 
-/// Shown when startup fails, for example because a migration could not run.
-///
-/// It always offers a retry and a way to copy whatever data is still readable
-/// to the clipboard, so the user is never stuck on a blank screen with no way
-/// to recover their notes.
+/// Shown when startup fails, e.g. a migration error. Always offers retry and a
+/// copy of whatever data is still readable, so the user is never stuck.
 class StartupFailureScreen extends StatefulWidget {
   const StartupFailureScreen({
     required this.error,
