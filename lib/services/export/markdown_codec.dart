@@ -181,9 +181,13 @@ class MarkdownCodec {
     }
     final quote = attributes['blockquote'] == true;
     final list = attributes['list'];
+    // Quill stores task-list state in the line's `list` attribute, so a
+    // checked item becomes GitHub task-list syntax, not a plain bullet.
     final prefix = switch (list) {
       'ordered' => '1. ',
-      'bullet' || 'checked' || 'unchecked' => '- ',
+      'bullet' => '- ',
+      'checked' => '- [x] ',
+      'unchecked' => '- [ ] ',
       _ => '',
     };
     if (quote) return '> $prefix$text';
