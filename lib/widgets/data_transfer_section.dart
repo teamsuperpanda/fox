@@ -6,7 +6,6 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/export_passphrase_dialog.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -18,7 +17,6 @@ import 'package:share_plus/share_plus.dart';
 class DataTransferSection extends StatefulWidget {
   const DataTransferSection({
     required this.controller,
-    required this.settingsService,
     this.exporter,
     this.outputDirectoryProvider,
     this.shareFile,
@@ -26,7 +24,6 @@ class DataTransferSection extends StatefulWidget {
   });
 
   final NotesController controller;
-  final SettingsService settingsService;
   final FoxExporter? exporter;
   final Future<Directory> Function()? outputDirectoryProvider;
   final Future<void> Function(File file)? shareFile;
@@ -40,16 +37,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
   bool _encryptExport = false;
   ExportProgress? _progress;
 
-  Settings get _settingsSnapshot => Settings(
-        themeMode: widget.settingsService.getThemeMode().name,
-        locale: widget.settingsService.getLocale(),
-        showTags: widget.settingsService.getShowTags(),
-        showContent: widget.settingsService.getShowContent(),
-        alternatingColors: widget.settingsService.getAlternatingColors(),
-        fabAnimation: widget.settingsService.getFabAnimation(),
-        sortBy: widget.settingsService.getSortBy(),
-        accentColor: widget.settingsService.getAccentColor(),
-      );
+  Settings get _settingsSnapshot => widget.controller.settings;
 
   Future<Directory> _defaultOutputDirectory() async {
     final documents = await getApplicationDocumentsDirectory();

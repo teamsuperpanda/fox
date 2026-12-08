@@ -90,7 +90,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteDeleted => 'Note supprimée';
 
   @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
+  String errorDeletingFolder(String error) {
+    return 'Error deleting folder: $error';
+  }
+
+  @override
   String get undo => 'Annuler';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => 'Titre de la note...';
@@ -141,8 +158,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noteCannotBeEmpty => 'La note ne peut pas être vide';
 
   @override
+  String get brokenNoteTitle => 'This note could not be opened';
+
+  @override
+  String get brokenNoteMessage =>
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+
+  @override
+  String get copyRawContent => 'Copy raw content';
+
+  @override
+  String get rawContentCopied => 'Raw content copied';
+
+  @override
+  String get repairNotes => 'Repair notes';
+
+  @override
+  String get repairNotesMessage =>
+      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+
+  @override
+  String get noBrokenNotes => 'No notes need repair';
+
+  @override
   String get savingTitleOnly =>
       'Enregistrement de la note avec titre uniquement';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String errorSavingNote(String error) {
@@ -182,6 +228,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get animateAddButton => 'Animer le bouton d\'ajout';
 
   @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get untitled => '(Sans titre)';
 
   @override
@@ -197,15 +248,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get systemDefault => 'Par défaut du système';
 
   @override
-  String startupError(String error) {
-    return 'Une erreur est survenue au lancement de Fox.\n\nEssayez de vider les données de l\'application ou de la réinstaller.\n\nErreur : $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'Note vide abandonnée';
-
-  @override
-  String get nativeName => 'Français';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
@@ -214,8 +257,52 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
+  }
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get saveFailed =>
+      'Impossible d\'enregistrer vos modifications. Réessayez.';
+
+  @override
+  String startupError(String error) {
+    return 'Une erreur est survenue au lancement de Fox.\n\nEssayez de vider les données de l\'application ou de la réinstaller.\n\nErreur : $error';
   }
 
   @override
@@ -241,9 +328,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get shareExport => 'Share export';
-
-  @override
   String get encryptExport => 'Encrypt export';
 
   @override
@@ -267,4 +351,73 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get encrypt => 'Encrypt';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
 }
