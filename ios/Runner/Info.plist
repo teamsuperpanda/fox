@@ -102,5 +102,7 @@
 		<false/>
 		<key>ITSAppUsesNonExemptEncryption</key>
 		<false/>
+		<key>NSCameraUsageDescription</key>
+		<string>Fox uses the camera so you can take a photo and add it to a note. Photos are stored on this device only.</string>
 	</dict>
 </plist>

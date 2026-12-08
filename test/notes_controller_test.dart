@@ -4,6 +4,7 @@ import 'package:characters/characters.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/search_filters.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -550,7 +551,7 @@ void main() {
       expect(restored, isNotNull);
       expect(restored!.folderId, isNull);
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.map((n) => n.id), [noteId]);
     });
 
@@ -685,6 +686,20 @@ void main() {
       expect(controller.sortBy, SortBy.dateDesc);
     });
 
+    test('failed folder filter write rolls back the filter', () async {
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+
+      await expectLater(
+        controller.setSelectedFolder(AppConstants.unfiledFolderId),
+        throwsA(isA<StateError>()),
+      );
+      expect(controller.selectedFolderId, isNull);
+    });
+
     // --- Folder CRUD ---
 
     test('addFolder creates a folder', () async {
@@ -723,11 +738,32 @@ void main() {
       await controller.load();
       await controller.addFolder('Active');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.selectedFolderId, folderId);
 
       await controller.deleteFolder(folderId);
       expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
+    });
+
+    test('deleteFolder updates the view when the settings write fails',
+        () async {
+      final failingController = NotesController(
+        MemoryRepo(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await failingController.load();
+      await failingController.addFolder('Doomed');
+      final folderId = failingController.folders.single.id;
+      await failingController.addOrUpdate(
+        title: 'Filed',
+        content: noteContent(),
+        folderId: folderId,
+      );
+
+      await failingController.deleteFolder(folderId);
+
+      expect(failingController.folders, isEmpty);
+      expect(failingController.notes.single.folderId, isNull);
     });
 
     test('deleteFolder keeps note timestamps', () async {
@@ -790,7 +826,7 @@ void main() {
         content: noteContent(),
         folderId: folderId,
       );
-      failingController.setSelectedFolder(folderId);
+      await failingController.setSelectedFolder(folderId);
 
       await expectLater(
         failingController.deleteFolder(folderId),
@@ -927,11 +963,11 @@ void main() {
           title: 'InFolder', content: noteContent(), folderId: folderId);
       await controller.addOrUpdate(title: 'NoFolder', content: noteContent());
 
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'InFolder');
 
-      controller.setSelectedFolder(null);
+      await controller.setSelectedFolder(null);
       expect(controller.notes.length, 2);
     });
 
@@ -944,9 +980,239 @@ void main() {
           title: 'Filed', content: noteContent(), folderId: folderId);
       await controller.addOrUpdate(title: 'Unfiled', content: noteContent());
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'Unfiled');
+    });
+
+    test('search with a folder selected sees notes from other folders',
+        () async {
+      await controller.load();
+      await controller.addFolder('Work');
+      final folderId = controller.folders.single.id;
+      await controller.addOrUpdate(
+        title: 'Folder budget',
+        content: noteContent(),
+        folderId: folderId,
+      );
+      await controller.addOrUpdate(
+          title: 'Other budget', content: noteContent());
+
+      await controller.setSelectedFolder(folderId);
+      expect(controller.notes.map((n) => n.title), ['Folder budget']);
+
+      controller.setSearchTerm('budget');
+      expect(
+        controller.notes.map((n) => n.title),
+        ['Other budget', 'Folder budget'],
+      );
+    });
+
+    test('folder scope keeps the search inside the selected folder', () async {
+      await controller.load();
+      await controller.addFolder('Work');
+      final folderId = controller.folders.single.id;
+      await controller.addOrUpdate(
+        title: 'Folder budget',
+        content: noteContent(),
+        folderId: folderId,
+      );
+      await controller.addOrUpdate(
+          title: 'Other budget', content: noteContent());
+
+      await controller.setSelectedFolder(folderId);
+      controller.setSearchScope(SearchScope.folder);
+      controller.setSearchTerm('budget');
+
+      expect(controller.notes.map((n) => n.title), ['Folder budget']);
+    });
+
+    test('search scope persists through the settings service', () async {
+      final settings = SettingsService();
+      final first = NotesController(MemoryRepo(), settingsRepository: settings);
+      await first.load();
+      first.setSearchScope(SearchScope.folder);
+      await Future<void>.delayed(Duration.zero);
+
+      final second =
+          NotesController(MemoryRepo(), settingsRepository: settings);
+      await second.load();
+      expect(second.searchScope, SearchScope.folder);
+    });
+
+    test('pinned filter narrows results', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Pinned', content: noteContent());
+      await controller.addOrUpdate(title: 'Loose', content: noteContent());
+      final pinned = controller.notes.firstWhere((n) => n.title == 'Pinned');
+      await controller.setPinned(pinned.id, true);
+
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+      expect(controller.notes.map((n) => n.title), ['Pinned']);
+    });
+
+    test('tag filter is case insensitive', () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Tagged',
+        content: noteContent(),
+        tags: ['Work'],
+      );
+      await controller.addOrUpdate(title: 'Untagged', content: noteContent());
+
+      controller.setFilters(const SearchFilters(tag: 'work'));
+      expect(controller.notes.map((n) => n.title), ['Tagged']);
+    });
+
+    test('colour filter narrows results', () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Red',
+        content: noteContent(),
+        color: '#FF5252',
+      );
+      await controller.addOrUpdate(title: 'Plain', content: noteContent());
+
+      controller.setFilters(const SearchFilters(color: '#FF5252'));
+      expect(controller.notes.map((n) => n.title), ['Red']);
+    });
+
+    test('date range filter uses the last updated date', () async {
+      await controller.load();
+      await controller.addOrUpdate(title: 'Recent', content: noteContent());
+      final now = DateTime.now();
+
+      controller.setFilters(
+        SearchFilters(
+          from: now.subtract(const Duration(minutes: 1)),
+          to: now.add(const Duration(minutes: 1)),
+        ),
+      );
+      expect(controller.notes.map((n) => n.title), ['Recent']);
+
+      controller.setFilters(
+        SearchFilters(
+          from: now.subtract(const Duration(days: 2)),
+          to: now.subtract(const Duration(days: 1)),
+        ),
+      );
+      expect(controller.notes, isEmpty);
+    });
+
+    test('a picked day range includes the end of its last day', () async {
+      await repo.upsert(
+        makeNote(
+          id: 'late',
+          title: 'Late',
+          updatedAt: DateTime(2024, 2, 9, 23, 59, 59, 999),
+        ),
+      );
+      await repo.upsert(
+        makeNote(
+          id: 'next-day',
+          title: 'Next day',
+          updatedAt: DateTime(2024, 2, 10),
+        ),
+      );
+      await repo.upsert(
+        makeNote(
+          id: 'before',
+          title: 'Before',
+          updatedAt: DateTime(2024, 1, 4, 23, 59, 59, 999),
+        ),
+      );
+      await controller.load();
+
+      controller.setFilters(
+        SearchFilters.dayRange(DateTime(2024, 1, 5), DateTime(2024, 2, 9)),
+      );
+
+      expect(controller.notes.map((n) => n.title), ['Late']);
+    });
+
+    test('an empty colour filter keeps only the notes with no colour',
+        () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Red',
+        content: noteContent(),
+        color: '#FF5252',
+      );
+      await controller.addOrUpdate(title: 'Plain', content: noteContent());
+
+      controller.setFilters(const SearchFilters(color: ''));
+
+      expect(controller.notes.map((n) => n.title), ['Plain']);
+    });
+
+    test('combining two filters narrows correctly', () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Pinned work',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.addOrUpdate(
+        title: 'Loose work',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.addOrUpdate(
+        title: 'Pinned home',
+        content: noteContent(),
+        tags: ['home'],
+      );
+      final pinned =
+          controller.notes.firstWhere((n) => n.title == 'Pinned work');
+      await controller.setPinned(pinned.id, true);
+      final pinnedHome =
+          controller.notes.firstWhere((n) => n.title == 'Pinned home');
+      await controller.setPinned(pinnedHome.id, true);
+
+      controller.setFilters(
+        const SearchFilters(tag: 'work', pinnedOnly: true),
+      );
+      expect(controller.notes.map((n) => n.title), ['Pinned work']);
+    });
+
+    test('filters apply while searching and clearFilters restores the list',
+        () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'Project plan',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.addOrUpdate(
+        title: 'Project notes',
+        content: noteContent(),
+        tags: ['home'],
+      );
+
+      controller.setSearchTerm('project');
+      expect(controller.notes, hasLength(2));
+
+      controller.setFilters(const SearchFilters(tag: 'home'));
+      expect(controller.notes.map((n) => n.title), ['Project notes']);
+
+      controller.clearFilters();
+      expect(controller.notes, hasLength(2));
+    });
+
+    test('allTags lists unique tags sorted', () async {
+      await controller.load();
+      await controller.addOrUpdate(
+        title: 'A',
+        content: noteContent(),
+        tags: ['work', 'Home'],
+      );
+      await controller.addOrUpdate(
+        title: 'B',
+        content: noteContent(),
+        tags: ['work', 'zebra'],
+      );
+
+      expect(controller.allTags, ['work', 'Home', 'zebra']);
     });
 
     // --- folderNameExists ---
@@ -1025,7 +1291,7 @@ void main() {
     test('folder filter with no matching notes shows empty', () async {
       await controller.load();
       await controller.addOrUpdate(title: 'Note', content: noteContent());
-      controller.setSelectedFolder('nonexistent');
+      await controller.setSelectedFolder('nonexistent');
       expect(controller.notes, isEmpty);
     });
 

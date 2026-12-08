@@ -15,6 +15,7 @@ import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folder_drop_bar.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
+import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:fox/widgets/view_options_sheet.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +30,10 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   static const _searchBreakWidth = 320.0;
+
+  /// Wider than [_searchBreakWidth]: a filtered title is a folder name, and
+  /// below this width the leading control and five actions leave it no room.
+  static const _filterBreakWidth = 360.0;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -95,6 +100,25 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void _onChanged() {
     if (!mounted) return;
     _syncFabAnimation();
+  }
+
+  /// The active folder filter as a display name, or null when unfiltered.
+  String? _folderFilterTitle(AppLocalizations l10n) {
+    final id = controller.selectedFolderId;
+    if (id == null) return null;
+    if (id == AppConstants.unfiledFolderId) return l10n.unfiled;
+    return controller.getFolderName(id) ?? l10n.unknown;
+  }
+
+  /// Clears the folder filter. The controller rolls a failed settings write
+  /// back and rethrows, so the error is caught here rather than escaping as an
+  /// uncaught async error from an `unawaited` handler.
+  Future<void> _clearFolderFilter() async {
+    try {
+      await controller.setSelectedFolder(null);
+    } catch (e) {
+      debugPrint('HomePage: failed to persist the folder filter: $e');
+    }
   }
 
   /// Runs the decorative FAB wiggle only when the user allows animation.
@@ -249,9 +273,23 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ),
                 ),
               )
-            : MediaQuery.of(context).size.width <= _searchBreakWidth
-                ? null
-                : Text(l10n.appTitle),
+            : AnimatedBuilder(
+                animation: controller,
+                builder: (context, _) {
+                  final width = MediaQuery.sizeOf(context).width;
+                  final filter = _folderFilterTitle(l10n);
+                  // The folder name needs more room than the constant title
+                  // because the leading icon and five actions sit either side.
+                  final limit =
+                      filter == null ? _searchBreakWidth : _filterBreakWidth;
+                  if (width <= limit) return const SizedBox.shrink();
+                  return Text(
+                    filter ?? l10n.appTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
+              ),
         centerTitle: true,
         leading: GestureDetector(
           excludeFromSemantics: true,
@@ -399,6 +437,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     ),
                     child: Row(
                       children: [
+                        ActionChip(
+                          label: Text(l10n.allNotes),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: _clearFolderFilter,
+                        ),
+                        const SizedBox(width: 8),
                         Icon(
                           Icons.folder,
                           size: 16,
@@ -426,7 +470,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         ),
                         const SizedBox(width: 4),
                         IconButton(
-                          onPressed: () => controller.setSelectedFolder(null),
+                          onPressed: _clearFolderFilter,
                           icon: Icon(
                             Icons.close,
                             size: 16,
@@ -438,11 +482,16 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
+              if (_isSearching ||
+                  controller.searchTerm.isNotEmpty ||
+                  controller.filters.isActive)
+                SearchFiltersBar(controller: controller),
               Expanded(
                 child: notes.isEmpty
                     ? EmptyState(
                         isSearching:
                             _isSearching || controller.searchTerm.isNotEmpty,
+                        hasActiveFilters: controller.filters.isActive,
                       )
                     : NoteList(
                         controller: controller,

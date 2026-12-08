@@ -101,7 +101,7 @@ void main() {
 
     testWidgets('tapping All Notes clears folder filter', (tester) async {
       await controller.addFolder('TestFolder');
-      controller.setSelectedFolder(controller.folders.first.id);
+      await controller.setSelectedFolder(controller.folders.first.id);
       expect(controller.selectedFolderId, isNotNull);
 
       await tester.pumpWidget(
@@ -127,6 +127,44 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.selectedFolderId, isNull);
+    });
+
+    testWidgets('a failed filter write neither throws nor clears the filter',
+        (tester) async {
+      final settings = ArmableSettingsService();
+      final failing = NotesController(
+        MemoryRepo(),
+        settingsRepository: settings,
+      );
+      await failing.load();
+      await failing.addFolder('TestFolder');
+      await failing.setSelectedFolder(failing.folders.first.id);
+      settings.failFolderWrites = true;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: failing),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('All Notes'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(failing.selectedFolderId, failing.folders.first.id);
     });
 
     testWidgets('rejects a folder name over the limit', (tester) async {

@@ -30,6 +30,10 @@ fox/
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
+│   │   ├── image_store.dart        # Conditional export: IO or web image store
+│   │   ├── image_store_io.dart     # Attachments directory: save, sweep, resolve
+│   │   ├── image_store_stub.dart   # Web no-op image store
+│   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
@@ -40,11 +44,13 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
+│       ├── local_image_embed.dart  # Quill embed builder for stored image files
+│       ├── data_transfer_section.dart # Export-to-zip section in the view options sheet
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
 │   ├── test_helpers.dart           # MemoryRepo, MockRepository
-│   └── hive_*/                     # never written; fixtures live in temp dirs
+│   └── fixtures/<version>/         # committed Hive boxes, copied to temp dirs by tests
 ├── tool/                   # Development tools
 │   ├── ci_test.sh          # CI test script
 │   └── store_screenshots_test.dart # Store screenshot generator (not run by flutter test)
@@ -85,7 +91,8 @@ with no sync, no accounts and no cloud dependency.
 
 **Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
-**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill
+**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
+image_picker, path_provider, uuid
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
@@ -94,9 +101,9 @@ Store. Release builds are produced by CI and the platform toolchains.
 
 **Name:** Hive Storage
 
-**Description:** Three Hive boxes (`notes_db`, `folders_db`, `settings_db`) with
-handwritten TypeAdapters. There is no `build_runner` step and no `*.g.dart`
-files. Note content is stored as Quill Delta JSON.
+**Description:** Four Hive boxes (`notes_db`, `folders_db`, `settings_db`,
+`schema_db`) with handwritten TypeAdapters. There is no `build_runner` step and
+no `*.g.dart` files. Note content is stored as Quill Delta JSON.
 
 **Technologies:** Hive, Hive Flutter
 
@@ -104,9 +111,10 @@ files. Note content is stored as Quill Delta JSON.
 
 - `notes_db`: Note objects (UUID key, Quill Delta content, pinned, tags, folderId,
   colour, timestamps)
-- `folders_db`: Folder objects (UUID key, name, timestamps)
+- `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (theme, locale, view preferences, sort,
   accent colour)
+- `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
 
@@ -134,6 +142,7 @@ bold, italic, bullet and ordered lists and a formatting toolbar.
 
 ### 3.5. Theme Engine
 
+
 **Name:** AppTheme
 
 **Description:** Material 3 light and dark themes with a dynamic accent colour.
@@ -142,6 +151,33 @@ colours are defined in `models/note_colors.dart`.
 
 **Technologies:** Material 3, `ThemeData`, the bundled Inter font family. There
 is no `google_fonts` dependency and no runtime font download.
+
+### 3.6. Image Attachments
+
+**Name:** ImageStore
+
+**Description:** Note images picked through the system photo picker or camera
+are copied once into the app documents directory under `attachments/`, and the
+Delta stores the path relative to that directory (for example
+`attachments/0f2a.jpg`). `image_store.dart` exports the `dart:io` implementation
+on mobile and desktop and a stub on the web. The editor only renders paths inside
+`attachments/`, so a hand-edited Delta cannot point at another app file.
+
+`NotesController` keeps an incrementally maintained reference count per
+attachment path. A file is deleted only when it is provably unreachable: its
+note left the undo stack (`_maxUndoDepth`), it was never stored (picked then
+undone before a save, or a failed save), or a startup sweep found it referenced
+by no live note. Images removed from an editor are kept while the editor's undo
+history can restore them.
+
+**Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
+
+### 3.6. Export and Import
+
+**Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
+
+**Technologies:** `archive` (zip), `share_plus` (OS share sheet), `path_provider` (exports directory). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
+
 
 ## 4. Module Boundary Convention
 
@@ -168,7 +204,7 @@ no app code above it.
 
 **Purpose:** Authoritative store for all app data. Never bypassed.
 
-**Key Boxes:** `notes_db`, `folders_db`, `settings_db`
+**Key Boxes:** `notes_db`, `folders_db`, `settings_db`, `schema_db`
 
 **Version:** `hive_ce` 2.x / `hive_ce_flutter` 2.x (the maintained fork of
 Hive 2). Migrated from `hive` 2.2.3 / `hive_flutter` 1.1.0 with box names,
@@ -176,9 +212,49 @@ adapter `typeId`s and field indices unchanged, so boxes written by 2.1.1 open
 as-is; `test/hive_ce_migration_test.dart` reads a committed 2.1.1 fixture to
 prove it.
 
+### 5.2 Schema versioning
+
+`StorageService.init` registers the adapters, opens every box, then runs the
+ordered migrations in `lib/services/schema_migrations.dart` before the app
+reads data. `schema_db` stores the schema version; boxes written before
+versioning existed are treated as version 1. A fresh install has no stored
+version either, so it is detected by its empty data boxes and records the
+current version instead of replaying the legacy migrations.
+
+Rules for a stored model:
+
+1. Never reuse or renumber a field index that shipped in a release.
+2. Never renumber a `typeId`.
+3. Append new fields at the next free index and give the adapter a default.
+4. Bump `currentSchemaVersion` and add a step to `schemaMigrations`.
+
+Adapters read fields tolerantly (`lib/models/adapter_utils.dart`), so a missing
+field or an unexpected type falls back to a default instead of throwing. When a
+migration fails, startup shows a recovery screen with retry and a JSON backup
+copy, not a blank error page.
+
+Committed binary fixtures live in `test/fixtures/<version>/`; each shipped
+schema version keeps one so `test/schema_migrations_test.dart` can prove it
+still opens.
+
+### 5.3. Attachments Directory
+
+**Name:** `attachments/`, inside the app documents directory
+
+**Type:** Plain files copied from the system picker
+
+**Purpose:** Holds note images. The Delta references each file by its path
+relative to the documents directory, never by an absolute path, because the iOS
+container path changes between installs and updates. Files are not part of the
+Hive boxes, so `NotesController` maintains the reference counts and the startup
+sweep that keep the directory in step with the notes.
+
 ## 6. External Integrations / APIs
 
-None. There are no network requests, no analytics and no telemetry at runtime.
+`image_picker` opens the platform photo picker and camera; the app copies the
+chosen file locally and reads nothing back from the picker's temporary path.
+`path_provider` supplies the documents directory. There are no network
+requests, no analytics and no telemetry at runtime.
 
 ## 7. Deployment and Infrastructure
 
@@ -211,7 +287,6 @@ None. There are no network requests, no analytics and no telemetry at runtime.
 ## 10. Future Considerations
 
 - Named routing as pages grow beyond the current two screens
-- Data export and backup
 - Search ranking and filters
 - Wider dialog and form test coverage
 
