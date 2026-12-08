@@ -57,8 +57,11 @@ class SchemaMigrationException implements Exception {
 /// Runs every migration from [from] up to [to] in order.
 ///
 /// Throws [SchemaMigrationException] if the box was written by a newer app
-/// version, or if a step is missing from the registry. Nothing is written
-/// until every step succeeds, because the caller stores the version afterwards.
+/// version, or if a step is missing from the registry. Steps rewrite the boxes
+/// directly, and the caller stores the new version only after the last step
+/// returns, so a run that fails partway is replayed from the stored version on
+/// the next start. Every step must therefore be idempotent: applying it twice
+/// must leave the same result as applying it once.
 Future<void> runSchemaMigrations({
   required int from,
   required int to,

@@ -62,19 +62,33 @@ class StorageService {
           'StorageService: settings box unavailable, using defaults: $e');
     }
 
-    final storedVersion =
-        schemaBox.get(schemaVersionKey) ?? legacySchemaVersion;
+    final boxes = SchemaBoxes(
+      notes: notesBox,
+      folders: foldersBox,
+      settings: settingsBox,
+    );
     await runSchemaMigrations(
-      from: storedVersion,
+      from: _storedVersion(schemaBox, boxes) ?? targetVersion,
       to: targetVersion,
-      boxes: SchemaBoxes(
-        notes: notesBox,
-        folders: foldersBox,
-        settings: settingsBox,
-      ),
+      boxes: boxes,
       migrations: migrations,
     );
     await schemaBox.put(schemaVersionKey, targetVersion);
+  }
+
+  /// The version the boxes are at, or null when they hold nothing yet.
+  ///
+  /// A missing key matches both a brand new install and a database written
+  /// before versioning existed, and only the data boxes tell them apart.
+  /// Replaying the legacy steps on an empty database would run migrations
+  /// against boxes they never wrote.
+  static int? _storedVersion(Box<int> schemaBox, SchemaBoxes boxes) {
+    final stored = schemaBox.get(schemaVersionKey);
+    if (stored != null) return stored;
+    final isEmpty = boxes.notes.isEmpty &&
+        boxes.folders.isEmpty &&
+        (boxes.settings?.isEmpty ?? true);
+    return isEmpty ? null : legacySchemaVersion;
   }
 
   static void registerAdapters() {

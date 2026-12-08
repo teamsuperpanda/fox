@@ -160,6 +160,24 @@ void main() {
       );
       expect(order, [1, 2]);
     });
+
+    test('a fresh install records the version without replaying legacy steps',
+        () async {
+      var replayed = 0;
+
+      await StorageService.openBoxes(
+        targetVersion: currentSchemaVersion + 1,
+        migrations: {
+          currentSchemaVersion: (_) async => replayed++,
+        },
+      );
+
+      expect(replayed, 0, reason: 'no legacy step applies to empty boxes');
+      expect(
+        Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
+        currentSchemaVersion + 1,
+      );
+    });
   });
 
   group('tolerant readers', () {
