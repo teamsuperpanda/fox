@@ -3,7 +3,7 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note_colors.dart';
 
 /// App bar for the note editor: back, saved indicator, folder, tags, colour,
-/// toolbar and pin.
+/// toolbar, pin and share.
 class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
   const NoteEditorAppBar({
     required this.pinned,
@@ -16,6 +16,7 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onColor,
     required this.onToggleToolbar,
     required this.onTogglePin,
+    required this.onShare,
     this.onBack,
     super.key,
   });
@@ -31,6 +32,7 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onColor;
   final VoidCallback onToggleToolbar;
   final VoidCallback onTogglePin;
+  final VoidCallback onShare;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -51,6 +53,11 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
         _colourAction(l10n),
         _toolbarAction(l10n),
         _pinAction(l10n),
+        IconButton(
+          tooltip: l10n.shareNote,
+          icon: const Icon(Icons.share_outlined),
+          onPressed: onShare,
+        ),
       ],
     );
   }

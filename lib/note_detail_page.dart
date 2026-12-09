@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:fox/editor/note_editor_session.dart';
 import 'package:fox/editor/note_editor_styles.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/note_export.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/note_action_bar.dart';
@@ -12,6 +14,7 @@ import 'package:fox/widgets/note_color_picker_dialog.dart';
 import 'package:fox/widgets/note_editor_app_bar.dart';
 import 'package:fox/widgets/note_editor_form.dart';
 import 'package:fox/widgets/note_folder_picker_dialog.dart';
+import 'package:fox/widgets/note_share_dialog.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -106,6 +109,46 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         onSelected: _session.setFolder,
       ),
     );
+  }
+
+  /// The note as the editor currently stands, so sharing includes unsaved
+  /// edits without writing them.
+  Note _draftNote() => Note(
+        id: widget.existing?.id ?? 'draft',
+        title: _session.titleController.text.trim(),
+        content: const NoteContentCodec()
+            .fromDocument(_session.contentController.document)
+            .deltaJson,
+        pinned: _session.pinned,
+        updatedAt: DateTime.now(),
+        tags: _session.tags,
+        folderId: _session.folderId,
+        color: _session.color,
+      );
+
+  Future<void> _showShareOptions() async {
+    final format = await showDialog<NoteExportFormat>(
+      context: context,
+      builder: (context) => const NoteShareFormatDialog(),
+    );
+    if (format == null || !mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    final size = MediaQuery.sizeOf(context);
+    // iPad and macOS anchor the share sheet to a rect; the dialog is closed by
+    // now, so anchor to the centre of the page.
+    final origin = Rect.fromCenter(
+      center: Offset(size.width / 2, size.height / 2),
+      width: 1,
+      height: 1,
+    );
+    try {
+      await shareNote(_draftNote(), format, sharePositionOrigin: origin);
+    } catch (e) {
+      debugPrint('Fox: share failed: $e');
+      if (!mounted) return;
+      _showMessage(l10n.errorSharingNote(e.toString()), error: true);
+    }
   }
 
   Future<void> _confirmDelete() async {
@@ -212,6 +255,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             onColor: _showColorPicker,
             onToggleToolbar: _session.toggleToolbar,
             onTogglePin: _session.togglePin,
+            onShare: _showShareOptions,
           ),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerFloat,

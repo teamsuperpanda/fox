@@ -533,4 +533,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get versionUnknown => 'Version unavailable';
+
+  @override
+  String get shareNote => 'Share note';
+
+  @override
+  String get shareAsMarkdown => 'Markdown (.md)';
+
+  @override
+  String get shareAsPlainText => 'Plain text (.txt)';
+
+  @override
+  String get shareAsHtml => 'HTML (.html)';
+
+  @override
+  String errorSharingNote(String error) {
+    return 'Could not share note: $error';
+  }
 }

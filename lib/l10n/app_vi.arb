@@ -157,8 +157,7 @@
         "type": "int"
       }
     }
-  }
-,
+  },
   "clearSearch": "Clear search",
   "addFolder": "Add folder",
   "folderActions": "Folder actions",
@@ -233,5 +232,10 @@
   "googlePlay": "Google Play",
   "appStore": "App Store",
   "linkOpenFailed": "Could not open the link",
-  "versionUnknown": "Version unavailable"
+  "versionUnknown": "Version unavailable",
+  "shareNote": "Share note",
+  "shareAsMarkdown": "Markdown (.md)",
+  "shareAsPlainText": "Plain text (.txt)",
+  "shareAsHtml": "HTML (.html)",
+  "errorSharingNote": "Could not share note: {error}"
 }

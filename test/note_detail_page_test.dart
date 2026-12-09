@@ -331,6 +331,28 @@ void main() {
       expect(mockRepo.notes.single.folderId, isNull);
     });
 
+    testWidgets('share action offers markdown, text and html', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(
+            controller: controller,
+            showToolbar: false,
+          ),
+        ),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byIcon(Icons.share_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.shareNote), findsOneWidget);
+      expect(find.text(l10n.shareAsMarkdown), findsOneWidget);
+      expect(find.text(l10n.shareAsPlainText), findsOneWidget);
+      expect(find.text(l10n.shareAsHtml), findsOneWidget);
+    });
+
     testWidgets('shows error for empty title save', (tester) async {
       final existingNote = makeNote(id: 'existing', title: 'Existing');
       mockRepo.notes.add(existingNote);
