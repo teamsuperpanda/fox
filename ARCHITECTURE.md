@@ -11,9 +11,13 @@ fox/
 ├── lib/                    # Application source
 │   ├── main.dart           # Entry point, DI wiring, splash and app shell
 │   ├── home_page.dart      # Note list with search, FAB and folder filter
-│   ├── note_detail_page.dart # Note editor with Flutter Quill
+│   ├── note_detail_page.dart # Note editor page: composes the widgets below
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
+│   ├── editor/             # Editor state and Quill-facing helpers
+│   │   ├── quill_codec.dart        # Note content to and from Quill documents
+│   │   ├── note_editor_session.dart # Editor draft state, autosave, save and delete
+│   │   └── note_editor_styles.dart # Editor text styles and note colour tint
 │   ├── l10n/               # 31 ARB files and generated AppLocalizations
 │   ├── models/
 │   │   ├── note.dart       # Note model, Quill Delta JSON content
@@ -47,6 +51,13 @@ fox/
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       ├── local_image_embed.dart  # Quill embed builder for stored image files
+│       ├── note_action_bar.dart    # Save and delete FABs for the note editor
+│       ├── note_broken_view.dart   # Read-only fallback for unparseable note content
+│       ├── note_color_picker_dialog.dart # Per-note highlight colour picker
+│       ├── note_editor_app_bar.dart # Note editor app bar: back, folder, tags, pin
+│       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
+│       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
+│       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
 │       ├── data_transfer_section.dart # Export-to-zip section in the view options sheet
 │       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
 ├── test/                   # Unit and widget tests (~25 test files)

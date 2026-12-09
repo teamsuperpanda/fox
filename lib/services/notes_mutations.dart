@@ -1,4 +1,3 @@
-import 'package:characters/characters.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fox/models/folder.dart';
@@ -245,8 +244,8 @@ class NotesMutations {
   /// already have [to] are merged rather than duplicated. Returns whether any
   /// note actually changed, so callers only offer undo after a real rename.
   Future<bool> renameTag(String from, String to) async {
-    final source = from.trim().toLowerCase();
-    final target = to.trim().toLowerCase();
+    final source = normalizeTag(from);
+    final target = normalizeTag(to);
     if (source.isEmpty || target.isEmpty || source == target) return false;
     _checkLength(target, AppConstants.maxTagLength, 'Tag');
 
@@ -284,7 +283,7 @@ class NotesMutations {
 
   /// Removes [tag] from every note. The notes themselves are kept.
   Future<void> deleteTag(String tag) async {
-    final target = tag.trim().toLowerCase();
+    final target = normalizeTag(tag);
     if (target.isEmpty) return;
 
     final updated = <Note>[];
@@ -439,7 +438,7 @@ class _TagRename {
 /// Grapheme-aware length guard. Stored values are never truncated; a write
 /// that would exceed the limit is rejected instead.
 void _checkLength(String value, int maxLength, String field) {
-  if (value.characters.length > maxLength) {
+  if (!isWithinLength(value, maxLength)) {
     throw ArgumentError('$field cannot be longer than $maxLength characters');
   }
 }

@@ -28,7 +28,7 @@ class _TagsDialogState extends State<TagsDialog> {
     );
     if (!mounted) return;
     if (newName == null || newName.trim().isEmpty) return;
-    if (newName.trim().characters.length > AppConstants.maxTagLength) {
+    if (!isWithinLength(newName.trim(), AppConstants.maxTagLength)) {
       messenger?.showSnackBar(
         SnackBar(content: Text(l10n.tooLong(AppConstants.maxTagLength))),
       );
@@ -200,6 +200,198 @@ class _TagRenameDialogState extends State<_TagRenameDialog> {
           child: Text(l10n.rename),
         ),
       ],
+    );
+  }
+}
+
+/// Tag editor for a single note, used by the note detail page.
+class NoteTagsDialog extends StatefulWidget {
+  const NoteTagsDialog({
+    required this.tags,
+    required this.onChanged,
+    this.suggest,
+    super.key,
+  });
+
+  final List<String> tags;
+  final ValueChanged<List<String>> onChanged;
+  final List<String> Function(String query, List<String> exclude)? suggest;
+
+  @override
+  State<NoteTagsDialog> createState() => _NoteTagsDialogState();
+}
+
+class _NoteTagsDialogState extends State<NoteTagsDialog> {
+  final _tagCtrl = TextEditingController();
+  late List<String> _tags = List.of(widget.tags);
+  String _query = '';
+
+  @override
+  void dispose() {
+    _tagCtrl.dispose();
+    super.dispose();
+  }
+
+  List<String> get _suggestions =>
+      widget.suggest?.call(_query, _tags) ?? const [];
+
+  String? _normalizeTag(String raw) {
+    final normalized = normalizeTag(raw);
+    if (normalized.isEmpty || _tags.contains(normalized)) return null;
+    if (!isWithinLength(normalized, AppConstants.maxTagLength)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context).tooLong(AppConstants.maxTagLength),
+          ),
+        ),
+      );
+      return null;
+    }
+    return normalized;
+  }
+
+  void _addTag(String? raw) {
+    final tag = _normalizeTag(raw ?? _tagCtrl.text);
+    if (tag == null) return;
+    final tags = [..._tags, tag];
+    widget.onChanged(tags);
+    _tagCtrl.clear();
+    setState(() {
+      _tags = tags;
+      _query = '';
+    });
+  }
+
+  void _removeTag(String tag) {
+    final tags = _tags.where((t) => t != tag).toList();
+    widget.onChanged(tags);
+    setState(() => _tags = tags);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final suggestions = _suggestions;
+    return AlertDialog(
+      title: Text(l10n.manageTags),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _TagInputField(
+              controller: _tagCtrl,
+              hintText: l10n.newTag,
+              onAdd: () => _addTag(null),
+              onChanged: (value) => setState(() => _query = value),
+              onSubmitted: _addTag,
+            ),
+            if (suggestions.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _TagSuggestions(tags: suggestions, onAdd: _addTag),
+              ),
+            const SizedBox(height: 16),
+            _SelectedTags(tags: _tags, onRemove: _removeTag),
+          ],
+        ),
+      ),
+      actions: [_CloseAction(label: l10n.close)],
+    );
+  }
+}
+
+class _CloseAction extends StatelessWidget {
+  const _CloseAction({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: () => Navigator.of(context).pop(),
+      child: Text(label),
+    );
+  }
+}
+
+class _TagInputField extends StatelessWidget {
+  const _TagInputField({
+    required this.controller,
+    required this.hintText,
+    required this.onAdd,
+    required this.onChanged,
+    required this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String hintText;
+  final VoidCallback onAdd;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String?> onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      decoration: InputDecoration(
+        hintText: hintText,
+        suffixIcon: IconButton(
+          icon: const Icon(Icons.add),
+          tooltip: AppLocalizations.of(context).newTag,
+          onPressed: onAdd,
+        ),
+      ),
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      maxLength: AppConstants.maxTagLength,
+      maxLengthEnforcement: MaxLengthEnforcement.none,
+      buildCounter: inputCounter,
+    );
+  }
+}
+
+class _TagSuggestions extends StatelessWidget {
+  const _TagSuggestions({required this.tags, required this.onAdd});
+
+  final List<String> tags;
+  final ValueChanged<String> onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      children: tags
+          .map(
+            (tag) => ActionChip(
+              avatar: const Icon(Icons.label_outline, size: 16),
+              label: Text(tag),
+              onPressed: () => onAdd(tag),
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
+class _SelectedTags extends StatelessWidget {
+  const _SelectedTags({required this.tags, required this.onRemove});
+
+  final List<String> tags;
+  final ValueChanged<String> onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      children: tags
+          .map(
+            (tag) => Chip(
+              label: Text(tag),
+              onDeleted: () => onRemove(tag),
+            ),
+          )
+          .toList(),
     );
   }
 }
