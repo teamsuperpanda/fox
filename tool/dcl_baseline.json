@@ -8,6 +8,7 @@
     "lib/widgets/broken_notes_dialog.dart|metric:maintainability-index": 1,
     "lib/widgets/folder_drop_bar.dart|metric:maintainability-index": 1,
     "lib/widgets/language_picker_dialog.dart|metric:maintainability-index": 1,
+    "lib/widgets/link_dialog.dart|metric:maintainability-index": 1,
     "lib/widgets/settings/appearance_settings_section.dart|metric:maintainability-index": 1,
     "lib/widgets/settings/language_settings_section.dart|metric:maintainability-index": 1,
     "lib/widgets/settings/settings_common.dart|metric:maintainability-index": 1,
@@ -21,6 +22,6 @@
     "lib/widgets/tags_dialog.dart|issue:no-empty-block": 3,
     "lib/widgets/tags_dialog.dart|metric:maintainability-index": 3,
     "lib/home_page.dart|issue:no-empty-block": 3,
-    "lib/note_detail_page.dart|metric:maintainability-index": 2
+    "lib/note_detail_page.dart|metric:maintainability-index": 1
   }
 }

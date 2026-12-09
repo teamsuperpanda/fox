@@ -16,12 +16,18 @@ Color noteEditorTint(BuildContext context, String? hex) {
   );
 }
 
-/// Code blocks get a monospace style that reads in both themes. Only the code
-/// style is returned here: Quill's editor merges it over its own defaults, so
+/// Code blocks get a monospace style that reads in both themes, and links use
+/// the theme accent so they read as links in both themes. Only these styles are
+/// returned here: Quill's editor merges them over its own defaults, so
 /// paragraph and heading styles stay untouched.
 DefaultStyles noteEditorStyles(BuildContext context) {
   final colorScheme = Theme.of(context).colorScheme;
   return DefaultStyles(
+    link: TextStyle(
+      color: colorScheme.primary,
+      decoration: TextDecoration.underline,
+      decorationColor: colorScheme.primary,
+    ),
     code: DefaultTextBlockStyle(
       TextStyle(
         fontFamily: 'monospace',

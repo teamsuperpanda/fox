@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/editor/note_editor_session.dart';
 import 'package:fox/editor/note_editor_styles.dart';
 import 'package:fox/editor/quill_codec.dart';
@@ -7,8 +8,10 @@ import 'package:fox/models/note.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/note_export.dart';
+import 'package:fox/services/note_links.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
+import 'package:fox/widgets/link_dialog.dart';
 import 'package:fox/widgets/note_action_bar.dart';
 import 'package:fox/widgets/note_broken_view.dart';
 import 'package:fox/widgets/note_color_picker_dialog.dart';
@@ -33,6 +36,7 @@ class NoteDetailPage extends StatefulWidget {
     this.initialFolderId,
     this.showToolbar = true,
     this.imagePicker,
+    this.linkLauncher,
   });
   final Note? existing;
 
@@ -44,6 +48,9 @@ class NoteDetailPage extends StatefulWidget {
 
   /// Test seam; production picks with a plain [ImagePicker].
   final ImagePicker? imagePicker;
+
+  /// Overrides how links are opened. Tests inject one to observe the launch.
+  final LinkLauncher? linkLauncher;
 
   @override
   State<NoteDetailPage> createState() => _NoteDetailPageState();
@@ -89,6 +96,44 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       ),
     );
   }
+
+  /// Adds, edits, removes or visits the link on the current selection. A visit
+  /// goes through `openNoteLink`, so non-web schemes are confirmed first.
+  Future<void> _editLink() async {
+    final controller = _session.contentController;
+    final initial = QuillTextLink.prepare(controller);
+    final result = await showDialog<LinkDialogResult>(
+      context: context,
+      builder: (_) => LinkDialog(initialLink: initial.link),
+    );
+    if (result == null || !mounted) return;
+    if (result.action == LinkEditAction.visit) {
+      await _launchLink(result.link);
+      return;
+    }
+    final link = result.action == LinkEditAction.remove ? null : result.link;
+    QuillTextLink(_linkText(controller, initial), link).submit(controller);
+  }
+
+  /// The full plain text under the link. `QuillTextLink.prepare` returns only
+  /// the leaf at the caret, so replacing or removing a link that spans several
+  /// leaves would delete the rest of the run.
+  String _linkText(QuillController controller, QuillTextLink initial) {
+    if (initial.link == null) return initial.text;
+    final leaf = controller.document
+        .querySegmentLeafNode(controller.selection.start)
+        .leaf;
+    if (leaf == null) return initial.text;
+    final range = getLinkRange(leaf);
+    return controller.document
+        .getPlainText(range.start, range.end - range.start);
+  }
+
+  Future<void> _launchLink(String url) => openNoteLink(
+        context: context,
+        rawUrl: url,
+        launcher: widget.linkLauncher,
+      );
 
   Future<void> _showColorPicker() async {
     await showDialog<void>(
@@ -285,6 +330,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               autofocusContent: widget.existing?.title.isNotEmpty ?? false,
               imageStore: widget.controller.imageStore,
               onPickImage: _pickImage,
+              onEditLink: _editLink,
+              onLaunchUrl: _launchLink,
               contentStyles: noteEditorStyles(context),
             ),
           ),

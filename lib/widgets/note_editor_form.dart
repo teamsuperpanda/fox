@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -18,6 +19,8 @@ class NoteEditorForm extends StatelessWidget {
     required this.autofocusContent,
     required this.imageStore,
     required this.onPickImage,
+    this.onEditLink,
+    this.onLaunchUrl,
     this.contentStyles,
     super.key,
   });
@@ -29,6 +32,13 @@ class NoteEditorForm extends StatelessWidget {
   final bool autofocusContent;
   final ImageStore imageStore;
   final ValueChanged<ImageSource> onPickImage;
+
+  /// Adds, edits, removes or visits the link on the current selection. The
+  /// toolbar's link button is hidden when this is null.
+  final VoidCallback? onEditLink;
+
+  /// Handles a tap on a link in the body, so a scheme can be confirmed first.
+  final ValueChanged<String>? onLaunchUrl;
   final DefaultStyles? contentStyles;
 
   @override
@@ -56,6 +66,7 @@ class NoteEditorForm extends StatelessWidget {
               controller: contentController,
               imageStore: imageStore,
               onPickImage: onPickImage,
+              onEditLink: onEditLink,
             ),
             const SizedBox(height: 8),
           ],
@@ -65,8 +76,17 @@ class NoteEditorForm extends StatelessWidget {
               config: QuillEditorConfig(
                 placeholder: AppLocalizations.of(context).startTyping,
                 autoFocus: autofocusContent,
+                onLaunchUrl: onLaunchUrl,
                 customStyles: contentStyles,
                 embedBuilders: [LocalImageEmbedBuilder(imageStore)],
+                // flutter_quill only taps links on desktop or in a read-only
+                // editor; on a phone the editable body long-presses instead,
+                // so the tap never reaches onLaunchUrl.
+                customRecognizerBuilder: _linkRecognizer,
+                // Its default transform prefixes https:// to any unrecognised
+                // scheme, which turns obsidian://... into https://obsidian://...
+                // and skips the non-web confirmation. openNoteLink validates.
+                transformLink: _keepLink,
               ),
             ),
           ),
@@ -74,6 +94,19 @@ class NoteEditorForm extends StatelessWidget {
       ),
     );
   }
+
+  GestureRecognizer? _linkRecognizer(Attribute attribute, Leaf leaf) {
+    final launch = onLaunchUrl;
+    final link = attribute.value;
+    if (attribute.key != Attribute.link.key ||
+        link is! String ||
+        launch == null) {
+      return null;
+    }
+    return TapGestureRecognizer()..onTap = () => launch(link);
+  }
+
+  static String _keepLink(String link) => link;
 }
 
 class _TitleField extends StatelessWidget {
@@ -114,11 +147,13 @@ class _EditorToolbar extends StatelessWidget {
     required this.controller,
     required this.imageStore,
     required this.onPickImage,
+    this.onEditLink,
   });
 
   final QuillController controller;
   final ImageStore imageStore;
   final ValueChanged<ImageSource> onPickImage;
+  final VoidCallback? onEditLink;
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +190,8 @@ class _EditorToolbar extends StatelessWidget {
       showRightAlignment: false,
       showJustifyAlignment: false,
       showIndent: false,
+      // The library's link button is replaced below by a custom one: its edit
+      // dialog launches links itself and skips the confirmation.
       showLink: false,
       // One code block style, narrow header menu.
       buttonOptions: QuillSimpleToolbarButtonOptions(
@@ -180,6 +217,14 @@ class _EditorToolbar extends StatelessWidget {
           ],
         ),
       ),
+      customButtons: [
+        if (onEditLink != null)
+          QuillToolbarCustomButtonOptions(
+            icon: const Icon(Icons.link),
+            tooltip: AppLocalizations.of(context).linkTooltip,
+            onPressed: onEditLink,
+          ),
+      ],
     );
   }
 
