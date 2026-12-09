@@ -6,12 +6,19 @@ class Folder {
     required this.id,
     required this.name,
     required this.createdAt,
+    this.parentId,
     this.icon,
     this.color,
   }) : assert(name.trim().isNotEmpty, 'Folder name cannot be empty');
   final String id;
   final String name;
   final DateTime createdAt;
+
+  /// Parent folder id, or null for a top-level folder.
+  ///
+  /// Nesting is capped at one level: a folder with a [parentId] cannot be a
+  /// parent itself.
+  final String? parentId;
 
   /// Key from `folderIconOptions`, or `null` for the default folder icon.
   final String? icon;
@@ -31,8 +38,10 @@ class Folder {
     String? id,
     String? name,
     DateTime? createdAt,
+    String? parentId,
     String? icon,
     String? color,
+    bool clearParent = false,
     bool clearIcon = false,
     bool clearColor = false,
   }) {
@@ -40,6 +49,7 @@ class Folder {
       id: id ?? this.id,
       name: name ?? this.name,
       createdAt: createdAt ?? this.createdAt,
+      parentId: clearParent ? null : (parentId ?? this.parentId),
       icon: clearIcon ? null : (icon ?? this.icon),
       color: clearColor ? null : (color ?? this.color),
     );

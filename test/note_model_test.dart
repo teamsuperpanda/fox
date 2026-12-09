@@ -1,7 +1,15 @@
 import 'dart:convert';
+
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/models/note.dart';
+
+/// The stored content string for an editor document.
+String _contentOf(Document document) =>
+    const NoteContentCodec().fromDocument(document).deltaJson;
+
+const NoteContentCodec _codec = NoteContentCodec();
 
 void main() {
   group('Note Model', () {
@@ -138,27 +146,6 @@ void main() {
       expect(recreated.updatedAt, equals(note.updatedAt));
     });
 
-    test('document getter parses valid JSON content', () {
-      final document = note.document;
-      expect(document, isA<Document>());
-    });
-
-    test('document getter returns empty Document for empty content', () {
-      final emptyNote = note.copyWith(content: '');
-      final document = emptyNote.document;
-
-      expect(document, isA<Document>());
-      expect(document.isEmpty(), isTrue);
-    });
-
-    test('document getter handles corrupted JSON gracefully', () {
-      final corruptedNote = note.copyWith(content: '{invalid json}');
-      final document = corruptedNote.document;
-
-      expect(document, isA<Document>());
-      expect(document.isEmpty(), isTrue);
-    });
-
     test('plainText extracts text from document', () {
       final plainText = note.plainText;
       expect(plainText, isA<String>());
@@ -172,9 +159,55 @@ void main() {
       expect(plainText.trim(), equals(''));
     });
 
+    test('plainText keeps headings and code blocks as readable text', () {
+      final doc = Document.fromJson([
+        {
+          'insert': 'Groceries\n',
+          'attributes': {'header': 1}
+        },
+        {'insert': 'Milk, eggs\n'},
+        {
+          'insert': 'print(1)\n',
+          'attributes': {'code-block': true}
+        },
+        {
+          'insert': 'print(2)\n',
+          'attributes': {'code-block': true}
+        },
+      ]);
+      final headingNote = note.copyWith(content: _contentOf(doc));
+
+      // Headings lose their marker, code block lines keep their own newlines.
+      expect(
+        headingNote.plainText,
+        'Groceries\nMilk, eggs\nprint(1)\nprint(2)\n',
+      );
+      expect(headingNote.plainText.contains('#'), isFalse);
+    });
+
+    test('plainText keeps each heading level as plain text', () {
+      final doc = Document.fromJson([
+        {
+          'insert': 'One\n',
+          'attributes': {'header': 1}
+        },
+        {
+          'insert': 'Two\n',
+          'attributes': {'header': 2}
+        },
+        {
+          'insert': 'Three\n',
+          'attributes': {'header': 3}
+        },
+      ]);
+      final headingNote = note.copyWith(content: _contentOf(doc));
+
+      expect(headingNote.plainText, 'One\nTwo\nThree\n');
+    });
+
     test('documentToContent creates valid JSON string', () {
       final doc = Document();
-      final content = Note.documentToContent(doc);
+      final content = _contentOf(doc);
 
       expect(content, isA<String>());
       // Should be valid JSON that can be decoded
@@ -183,19 +216,19 @@ void main() {
 
     // --- copyWith sentinels ---
 
-    test('copyWith clearFolder sets folderId to null', () {
+    test('copyWith folderId null clears folderId', () {
       final n = note.copyWith(folderId: 'f1');
       expect(n.folderId, 'f1');
 
-      final cleared = n.copyWith(clearFolder: true);
+      final cleared = n.copyWith(folderId: null);
       expect(cleared.folderId, isNull);
     });
 
-    test('copyWith clearColor sets color to null', () {
+    test('copyWith color null clears color', () {
       final n = note.copyWith(color: '#FF0000');
       expect(n.color, '#FF0000');
 
-      final cleared = n.copyWith(clearColor: true);
+      final cleared = n.copyWith(color: null);
       expect(cleared.color, isNull);
     });
 
@@ -246,18 +279,103 @@ void main() {
 
     // --- document with ops wrapped in Map ---
 
-    test('document getter handles content with ops key', () {
+    test('plainText handles content with ops key', () {
       final n = note.copyWith(
         content: r'{"ops":[{"insert":"wrapped\n"}]}',
       );
-      final doc = n.document;
-      expect(doc.toPlainText(), contains('wrapped'));
+      expect(n.plainText, contains('wrapped'));
     });
 
-    test('document getter handles empty ops list', () {
+    test('plainText is empty for an empty ops list', () {
       final n = note.copyWith(content: '{"ops":[]}');
-      final doc = n.document;
-      expect(doc.isEmpty(), isTrue);
+      expect(n.plainText, '');
+    });
+
+    test('checklist progress counts checked and unchecked lines', () {
+      final n = note.copyWith(
+        content: '{"ops":['
+            '{"insert":"Milk"},'
+            r'{"insert":"\n","attributes":{"list":"checked"}},'
+            '{"insert":"Eggs"},'
+            r'{"insert":"\n","attributes":{"list":"unchecked"}},'
+            '{"insert":"Bread"},'
+            r'{"insert":"\n","attributes":{"list":"bullet"}}'
+            ']}',
+      );
+
+      final progress = n.checklistProgress;
+      expect(progress.done, 1);
+      expect(progress.total, 2);
+    });
+
+    test('checklist progress is zero without a checklist', () {
+      final progress = note.checklistProgress;
+      expect(progress.done, 0);
+      expect(progress.total, 0);
+    });
+  });
+
+  group('Note content status', () {
+    Note withContent(String content) => Note(
+          id: 'broken-id',
+          title: 'Title',
+          content: content,
+          pinned: false,
+          updatedAt: DateTime(2025, 11, 14),
+        );
+
+    test('valid delta is parseable', () {
+      final n = withContent(r'{"ops":[{"insert":"Hello\n"}]}');
+      expect(n.contentStatus, NoteContentStatus.valid);
+      expect(n.plainText, 'Hello\n');
+    });
+
+    test('empty content variants are empty', () {
+      expect(withContent('').contentStatus, NoteContentStatus.empty);
+      expect(withContent('{}').contentStatus, NoteContentStatus.empty);
+      expect(withContent('{"ops":[]}').contentStatus, NoteContentStatus.empty);
+      expect(withContent('[]').contentStatus, NoteContentStatus.empty);
+    });
+
+    test('truncated JSON is unparseable and is not blanked', () {
+      final n = withContent('{"ops":[{"insert":"Truncated');
+      expect(n.contentStatus, NoteContentStatus.unparseable);
+      expect(_codec.toDocument(n.content).isEmpty(), isTrue);
+      expect(n.plainText, isEmpty);
+      expect(n.searchableText, contains('Truncated'));
+      expect(n.content, '{"ops":[{"insert":"Truncated');
+    });
+
+    test('non-list JSON is unparseable', () {
+      expect(
+        withContent('{"ops":"not-a-list"}').contentStatus,
+        NoteContentStatus.unparseable,
+      );
+      expect(withContent('"a string"').contentStatus,
+          NoteContentStatus.unparseable);
+      expect(withContent('{"foo":"bar"}').contentStatus,
+          NoteContentStatus.unparseable);
+      expect(withContent('null').contentStatus, NoteContentStatus.unparseable);
+    });
+
+    test('malformed unknown embeds are unparseable', () {
+      expect(
+        withContent(
+          r'{"ops":[{"insert":{"image":"a","video":"b"}},{"insert":"\n"}]}',
+        ).contentStatus,
+        NoteContentStatus.unparseable,
+      );
+      expect(
+        withContent(r'{"ops":[{"insert":{}},{"insert":"\n"}]}').contentStatus,
+        NoteContentStatus.unparseable,
+      );
+    });
+
+    test('a single-key unknown embed is preserved as valid', () {
+      final n = withContent(
+        r'{"ops":[{"insert":{"custom":"payload"}},{"insert":"\n"}]}',
+      );
+      expect(n.contentStatus, NoteContentStatus.valid);
     });
   });
 }

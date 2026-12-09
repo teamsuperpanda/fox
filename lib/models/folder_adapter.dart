@@ -1,19 +1,20 @@
 // Handwritten Hive TypeAdapter for Folder to avoid build_runner.
+// Stored-field rules: see lib/services/schema_migrations.dart.
+import 'package:fox/models/adapter_utils.dart';
 import 'package:fox/models/folder.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 class FolderAdapter extends TypeAdapter<Folder> {
-  /// Field indices. 3-7 are intentionally left free for future folder fields;
-  /// icon and colour were added at 8 and 9 so older records (which only carry
-  /// 0-2) still deserialise.
-  static const _idField = 0;
-  static const _nameField = 1;
-  static const _createdAtField = 2;
-  static const _iconField = 8;
-  static const _colorField = 9;
-
   @override
   final int typeId = 4;
+
+  /// Number of fields written by this version. Append at this index next.
+  static const int fieldCount = 6;
+
+  /// Field indices of the options that may be unset. They are written only
+  /// when present, so records from older builds stay readable.
+  static const int _iconField = 4;
+  static const int _colorField = 5;
 
   @override
   Folder read(BinaryReader reader) {
@@ -23,31 +24,36 @@ class FolderAdapter extends TypeAdapter<Folder> {
       final field = reader.readByte();
       fields[field] = reader.read();
     }
+    final parentId = readString(fields[3]);
     return Folder(
-      id: (fields[_idField] as String?) ?? '',
-      name: fields[_nameField] as String? ?? '',
-      createdAt: DateTime.fromMillisecondsSinceEpoch(
-        (fields[_createdAtField] as int?) ?? 0,
-      ),
-      icon: fields[_iconField] as String?,
-      color: fields[_colorField] as String?,
+      id: readString(fields[0]) ?? '',
+      name: readString(fields[1]) ?? '',
+      createdAt: readDate(fields[2]) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      parentId: parentId,
+      icon: readString(fields[_iconField]),
+      color: readString(fields[_colorField]),
     );
   }
 
   @override
   void write(BinaryWriter writer, Folder obj) {
-    final fields = <int, Object?>{
-      _idField: obj.id,
-      _nameField: obj.name,
-      _createdAtField: obj.createdAt.millisecondsSinceEpoch,
-      if (obj.icon != null) _iconField: obj.icon,
-      if (obj.color != null) _colorField: obj.color,
-    };
-    writer.writeByte(fields.length);
-    fields.forEach((field, value) {
-      writer.writeByte(field);
-      writer.write(value);
-    });
+    writer.writeByte(obj.icon == null && obj.color == null ? 4 : fieldCount);
+    writer.writeByte(0);
+    writer.write(obj.id);
+    writer.writeByte(1);
+    writer.write(obj.name);
+    writer.writeByte(2);
+    writer.write(obj.createdAt.millisecondsSinceEpoch);
+    writer.writeByte(3);
+    writer.write(obj.parentId);
+    if (obj.icon != null) {
+      writer.writeByte(_iconField);
+      writer.write(obj.icon);
+    }
+    if (obj.color != null) {
+      writer.writeByte(_colorField);
+      writer.write(obj.color);
+    }
   }
 
   @override
