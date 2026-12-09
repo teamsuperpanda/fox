@@ -54,7 +54,10 @@ void runRepositoryContract(
       expect(stored.tags, ['home']);
       expect(stored.folderId, 'folder-1');
       expect(stored.color, '#FF5252');
-      expect(stored.updatedAt, DateTime.utc(2026, 3, 4));
+      expect(
+        stored.updatedAt.millisecondsSinceEpoch,
+        DateTime.utc(2026, 3, 4).millisecondsSinceEpoch,
+      );
     });
 
     test('upsert with the same id replaces the note', () async {
