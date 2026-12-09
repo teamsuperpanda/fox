@@ -12,6 +12,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Configurações';
+
+  @override
   String get search => 'Pesquisar...';
 
   @override
@@ -542,6 +545,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Configurações';
+
+  @override
   String get search => 'Pesquisar...';
 
   @override
@@ -1069,6 +1075,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get appTitle => 'Fox';
+
+  @override
+  String get settingsTitle => 'Definições';
 
   @override
   String get search => 'Pesquisar...';

@@ -106,7 +106,8 @@ class ViewPreferences {
 
   /// Filters the list to [tag]. Not persisted; a stale tag is dropped when no
   /// note carries it any more.
-  void selectTag(String? tag) => _selectedTag = tag?.trim().toLowerCase();
+  void selectTag(String? tag) =>
+      _selectedTag = tag == null ? null : normalizeTag(tag);
 
   static SortBy? _parseSort(String? name) =>
       SortBy.values.where((e) => e.name == name).firstOrNull;

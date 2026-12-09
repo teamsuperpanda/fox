@@ -1,6 +1,7 @@
 {
   "@@locale": "ms",
   "appTitle": "Fox",
+  "settingsTitle": "Tetapan",
   "search": "Cari...",
   "noNotesYet": "Tiada nota lagi...",
   "noNotesMatchSearch": "Tiada nota sepadan dengan carian anda.",

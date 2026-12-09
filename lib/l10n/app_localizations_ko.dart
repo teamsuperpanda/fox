@@ -12,6 +12,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => '설정';
+
+  @override
   String get search => '검색...';
 
   @override

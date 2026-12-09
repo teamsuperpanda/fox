@@ -8,7 +8,7 @@ import 'package:fox/services/notes_controller.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// "Data" section for the view options sheet: export the library to a zip.
+/// "Data" section on the settings screen: export the library to a zip.
 ///
 /// Dependencies are injectable so the flow can be widget tested.
 class DataTransferSection extends StatefulWidget {
@@ -42,8 +42,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     return Directory('${documents.path}/exports');
   }
 
-  /// Reports the outcome inline: a SnackBar would render behind the view
-  /// options sheet that hosts this section.
+  /// Reports the outcome inline so the result stays with the action.
   Future<void> _export() async {
     final l10n = AppLocalizations.of(context);
     setState(() {

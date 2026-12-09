@@ -1,6 +1,7 @@
 {
   "@@locale": "el",
   "appTitle": "Fox",
+  "settingsTitle": "Ρυθμίσεις",
   "search": "Αναζήτηση...",
   "noNotesYet": "Δεν υπάρχουν σημειώσεις ακόμα...",
   "noNotesMatchSearch": "Καμία σημείωση δεν ταιριάζει με την αναζήτησή σας.",

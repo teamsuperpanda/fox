@@ -1,6 +1,7 @@
 {
   "@@locale": "pt_BR",
   "appTitle": "Fox",
+  "settingsTitle": "Configurações",
   "search": "Pesquisar...",
   "noNotesYet": "Nenhuma nota ainda...",
   "noNotesMatchSearch": "Nenhuma nota corresponde à sua pesquisa.",

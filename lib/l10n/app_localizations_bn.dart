@@ -12,6 +12,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'সেটিংস';
+
+  @override
   String get search => 'অনুসন্ধান...';
 
   @override

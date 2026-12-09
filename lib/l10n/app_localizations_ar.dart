@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
   String get search => 'بحث...';
 
   @override

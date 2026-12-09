@@ -389,8 +389,7 @@ void main() {
       expect(find.widgetWithText(ActionChip, 'All Notes'), findsOneWidget);
     });
 
-    testWidgets('About in the view options sheet opens the About page',
-        (tester) async {
+    testWidgets('About in settings opens the About page', (tester) async {
       PackageInfo.setMockInitialValues(
         appName: 'Fox',
         packageName: 'fox',
@@ -409,12 +408,7 @@ void main() {
       await tester.tap(find.byIcon(Icons.tune));
       await tester.pumpAndSettle();
 
-      await tester.drag(
-        find.byType(SingleChildScrollView).first,
-        const Offset(0, -800),
-      );
-      await tester.pumpAndSettle();
-
+      await tester.scrollUntilVisible(find.text('About'), 300);
       await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
 

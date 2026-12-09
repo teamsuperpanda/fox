@@ -1,6 +1,7 @@
 {
   "@@locale": "vi",
   "appTitle": "Fox",
+  "settingsTitle": "Cài đặt",
   "search": "Tìm kiếm...",
   "noNotesYet": "Chưa có ghi chú nào...",
   "noNotesMatchSearch": "Không có ghi chú nào phù hợp với tìm kiếm của bạn.",

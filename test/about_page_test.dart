@@ -4,11 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/about_page.dart';
-import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/app_info.dart';
-import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/app_version_text.dart';
-import 'package:fox/widgets/view_options_sheet.dart';
+import 'package:fox/widgets/settings/about_settings_section.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'test_helpers.dart';
@@ -279,47 +277,27 @@ void main() {
     });
   });
 
-  group('View options', () {
-    testWidgets('offers About and asks the caller to open it', (tester) async {
-      final controller = NotesController(MockRepository());
-      await controller.load();
-      Object? result;
-
+  group('Settings About section', () {
+    testWidgets('offers About and open-source licences', (tester) async {
       await tester.pumpWidget(
-        buildTestApp(
-          Scaffold(
-            body: Builder(
-              builder: (context) => ElevatedButton(
-                onPressed: () async {
-                  result = await showModalBottomSheet<Object?>(
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (_) => ViewOptionsSheet(
-                      controller: controller,
-                      accentColorOptions: accentColorOptions,
-                    ),
-                  );
-                },
-                child: const Text('Open'),
-              ),
-            ),
-          ),
-        ),
+        buildTestApp(const Scaffold(body: AboutSettingsSection())),
       );
+      await tester.pump();
 
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
+      expect(find.text('About'), findsOneWidget);
+      expect(find.byIcon(Icons.description_outlined), findsOneWidget);
+    });
 
-      await tester.drag(
-        find.byType(SingleChildScrollView).first,
-        const Offset(0, -800),
+    testWidgets('opens the About page', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(const Scaffold(body: AboutSettingsSection())),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
 
       await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
 
-      expect(result, ViewOptionsSheet.aboutRequest);
+      expect(find.byType(AboutPage), findsOneWidget);
     });
   });
 }

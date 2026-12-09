@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Fox",
+  "settingsTitle": "Settings",
   "search": "Search...",
   "searchNotes": "Search notes",
   "addNote": "Add note",

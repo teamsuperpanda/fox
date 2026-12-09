@@ -12,6 +12,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => '设置';
+
+  @override
   String get search => '搜索...';
 
   @override
@@ -537,6 +540,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get appTitle => 'Fox';
+
+  @override
+  String get settingsTitle => '設定';
 
   @override
   String get search => '搜尋...';

@@ -1,6 +1,7 @@
 {
   "@@locale": "uk",
   "appTitle": "Fox",
+  "settingsTitle": "Налаштування",
   "search": "Пошук...",
   "noNotesYet": "Ще немає нотаток...",
   "noNotesMatchSearch": "Жодна нотатка не відповідає вашому пошуку.",

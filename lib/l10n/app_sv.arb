@@ -1,6 +1,7 @@
 {
   "@@locale": "sv",
   "appTitle": "Fox",
+  "settingsTitle": "Inställningar",
   "search": "Sök...",
   "noNotesYet": "Inga anteckningar ännu...",
   "noNotesMatchSearch": "Inga anteckningar matchar din sökning.",

@@ -1,6 +1,7 @@
 {
   "@@locale": "he",
   "appTitle": "Fox",
+  "settingsTitle": "הגדרות",
   "search": "חיפוש...",
   "noNotesYet": "אין פתקים עדיין...",
   "noNotesMatchSearch": "אין פתקים התואמים לחיפוש שלך.",

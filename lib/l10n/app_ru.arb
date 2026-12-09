@@ -1,6 +1,7 @@
 {
   "@@locale": "ru",
   "appTitle": "Fox",
+  "settingsTitle": "Настройки",
   "search": "Поиск...",
   "noNotesYet": "Заметок пока нет...",
   "noNotesMatchSearch": "Нет заметок, соответствующих поиску.",

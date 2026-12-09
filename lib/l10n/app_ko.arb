@@ -1,6 +1,7 @@
 {
   "@@locale": "ko",
   "appTitle": "Fox",
+  "settingsTitle": "설정",
   "search": "검색...",
   "noNotesYet": "아직 노트가 없습니다...",
   "noNotesMatchSearch": "검색과 일치하는 노트가 없습니다.",

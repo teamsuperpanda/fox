@@ -1,6 +1,7 @@
 {
   "@@locale": "ar",
   "appTitle": "Fox",
+  "settingsTitle": "الإعدادات",
   "search": "بحث...",
   "noNotesYet": "لا توجد ملاحظات بعد...",
   "noNotesMatchSearch": "لا توجد ملاحظات تطابق بحثك.",
