@@ -12,6 +12,7 @@ fox/
 │   ├── main.dart           # Entry point, DI wiring, splash and app shell
 │   ├── home_page.dart      # Note list with search, FAB and folder filter
 │   ├── note_detail_page.dart # Note editor page: composes the widgets below
+│   ├── settings_page.dart   # Full-screen settings, composed from task sections
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
 │   ├── editor/             # Editor state and Quill-facing helpers
@@ -58,8 +59,14 @@ fox/
 │       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
 │       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
 │       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
-│       ├── data_transfer_section.dart # Export-to-zip section in the view options sheet
-│       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
+│       ├── data_transfer_section.dart # Export-to-zip section on the settings screen
+│       └── settings/               # Settings screen sections, one per task
+│           ├── settings_common.dart # Titled card, switch row, radio row
+│           ├── appearance_settings_section.dart # Accent colour picker
+│           ├── view_settings_section.dart  # Tags, previews, rows, FAB
+│           ├── sort_settings_section.dart  # Sort order
+│           ├── language_settings_section.dart # Language override
+│           └── about_settings_section.dart # App identity and licences
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
 │   ├── test_helpers.dart           # MemoryRepo, MockRepository
@@ -197,8 +204,8 @@ history can restore them.
 ## 4. Module Boundary Convention
 
 - **`widgets/`**: reusable UI components. No business logic.
-- **Pages** (`home_page.dart`, `note_detail_page.dart`): full-screen pages that
-  compose widgets and may use providers and services.
+- **Pages** (`home_page.dart`, `note_detail_page.dart`, `settings_page.dart`):
+  full-screen pages that compose widgets and may use providers and services.
 - **`providers/`**: ChangeNotifier providers for theme and locale state.
 - **`services/`**: business logic and data access. `NotesController` is the
   central notes state holder (also a ChangeNotifier).

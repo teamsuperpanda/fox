@@ -1,6 +1,7 @@
 {
   "@@locale": "ro",
   "appTitle": "Fox",
+  "settingsTitle": "Setări",
   "search": "Caută...",
   "noNotesYet": "Nicio notă încă...",
   "noNotesMatchSearch": "Nicio notă nu corespunde căutării.",

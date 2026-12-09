@@ -12,6 +12,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Setări';
+
+  @override
   String get search => 'Caută...';
 
   @override

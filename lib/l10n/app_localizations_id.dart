@@ -12,6 +12,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Pengaturan';
+
+  @override
   String get search => 'Cari...';
 
   @override

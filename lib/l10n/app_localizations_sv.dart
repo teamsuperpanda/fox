@@ -12,6 +12,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Inställningar';
+
+  @override
   String get search => 'Sök...';
 
   @override

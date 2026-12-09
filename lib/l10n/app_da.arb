@@ -1,6 +1,7 @@
 {
   "@@locale": "da",
   "appTitle": "Fox",
+  "settingsTitle": "Indstillinger",
   "search": "Søg...",
   "noNotesYet": "Ingen noter endnu...",
   "noNotesMatchSearch": "Ingen noter matcher din søgning.",

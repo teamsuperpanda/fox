@@ -12,6 +12,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Instellingen';
+
+  @override
   String get search => 'Zoeken...';
 
   @override

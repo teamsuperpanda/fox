@@ -12,6 +12,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => '設定';
+
+  @override
   String get search => '検索...';
 
   @override

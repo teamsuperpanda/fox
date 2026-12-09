@@ -12,6 +12,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Cài đặt';
+
+  @override
   String get search => 'Tìm kiếm...';
 
   @override

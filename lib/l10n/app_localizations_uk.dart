@@ -12,6 +12,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Налаштування';
+
+  @override
   String get search => 'Пошук...';
 
   @override

@@ -12,6 +12,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Ajustes';
+
+  @override
   String get search => 'Buscar...';
 
   @override
@@ -484,6 +487,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get appTitle => 'Fox';
+
+  @override
+  String get settingsTitle => 'Ajustes';
 
   @override
   String get search => 'Buscar...';

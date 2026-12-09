@@ -157,6 +157,12 @@ abstract class AppLocalizations {
   /// **'Fox'**
   String get appTitle;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
   /// No description provided for @search.
   ///
   /// In en, this message translates to:

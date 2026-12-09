@@ -1,6 +1,7 @@
 {
   "@@locale": "cs",
   "appTitle": "Fox",
+  "settingsTitle": "Nastavení",
   "search": "Hledat...",
   "noNotesYet": "Zatím žádné poznámky...",
   "noNotesMatchSearch": "Žádné poznámky neodpovídají vašemu hledání.",

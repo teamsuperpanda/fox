@@ -12,6 +12,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Ρυθμίσεις';
+
+  @override
   String get search => 'Αναζήτηση...';
 
   @override

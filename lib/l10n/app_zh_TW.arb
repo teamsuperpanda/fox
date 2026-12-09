@@ -1,6 +1,7 @@
 {
   "@@locale": "zh_TW",
   "appTitle": "Fox",
+  "settingsTitle": "設定",
   "search": "搜尋...",
   "noNotesYet": "還沒有筆記...",
   "noNotesMatchSearch": "沒有符合搜尋的筆記。",

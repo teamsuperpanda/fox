@@ -1,6 +1,7 @@
 {
   "@@locale": "bn",
   "appTitle": "Fox",
+  "settingsTitle": "সেটিংস",
   "search": "অনুসন্ধান...",
   "noNotesYet": "এখনো কোনো নোট নেই...",
   "noNotesMatchSearch": "আপনার অনুসন্ধানের সাথে কোনো নোট মেলেনি।",

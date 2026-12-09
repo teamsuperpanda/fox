@@ -1,6 +1,7 @@
 {
   "@@locale": "th",
   "appTitle": "Fox",
+  "settingsTitle": "การตั้งค่า",
   "search": "ค้นหา...",
   "noNotesYet": "ยังไม่มีบันทึก...",
   "noNotesMatchSearch": "ไม่มีบันทึกที่ตรงกับการค้นหา",

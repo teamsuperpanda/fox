@@ -1,6 +1,7 @@
 {
   "@@locale": "fi",
   "appTitle": "Fox",
+  "settingsTitle": "Asetukset",
   "search": "Hae...",
   "noNotesYet": "Ei muistiinpanoja vielä...",
   "noNotesMatchSearch": "Hakuasi vastaavia muistiinpanoja ei löytynyt.",

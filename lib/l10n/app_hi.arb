@@ -1,6 +1,7 @@
 {
   "@@locale": "hi",
   "appTitle": "Fox",
+  "settingsTitle": "सेटिंग्स",
   "search": "खोजें...",
   "noNotesYet": "अभी तक कोई नोट नहीं...",
   "noNotesMatchSearch": "आपकी खोज से मेल खाने वाला कोई नोट नहीं।",

@@ -12,6 +12,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Nastavení';
+
+  @override
   String get search => 'Hledat...';
 
   @override

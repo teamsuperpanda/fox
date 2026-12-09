@@ -12,6 +12,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Ustawienia';
+
+  @override
   String get search => 'Szukaj...';
 
   @override

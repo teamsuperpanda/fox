@@ -1,6 +1,7 @@
 {
   "@@locale": "nl",
   "appTitle": "Fox",
+  "settingsTitle": "Instellingen",
   "search": "Zoeken...",
   "noNotesYet": "Nog geen notities...",
   "noNotesMatchSearch": "Geen notities komen overeen met uw zoekopdracht.",

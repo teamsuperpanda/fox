@@ -11,7 +11,7 @@ import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
-import 'package:fox/widgets/view_options_sheet.dart';
+import 'package:fox/widgets/settings/appearance_settings_section.dart';
 import 'package:provider/provider.dart';
 
 import 'test_helpers.dart';
@@ -191,8 +191,7 @@ void main() {
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
-            body: ViewOptionsSheet(
-              controller: controller,
+            body: AppearanceSettingsSection(
               accentColorOptions: accentColorOptions,
             ),
           ),
@@ -201,7 +200,7 @@ void main() {
       await tester.pump();
 
       final provider = Provider.of<ThemeProvider>(
-        tester.element(find.byType(ViewOptionsSheet)),
+        tester.element(find.byType(AppearanceSettingsSection)),
         listen: false,
       );
       final second = find.byType(AnimatedContainer).at(1);
