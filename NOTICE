@@ -20,6 +20,7 @@ The table lists the direct dependencies `pubspec.yaml` declares.
 | Component | Licence |
 | --- | --- |
 | Flutter SDK and `flutter_localizations` (The Flutter Authors) | BSD-3-Clause |
+| `archive` (Brendan Duncan) | MIT |
 | `characters` (Dart project authors) | BSD-3-Clause |
 | `collection` (Dart project authors) | BSD-3-Clause |
 | `intl` (Dart project authors) | BSD-3-Clause |
@@ -29,6 +30,11 @@ The table lists the direct dependencies `pubspec.yaml` declares.
 | `uuid` (Yulian Kuncheff) | MIT |
 | `flutter_quill` (Flutter Quill project and contributors) | MIT |
 | `flutter_native_splash` (Jon Hanson) | MIT |
+| `image_picker` (The Flutter Authors) | BSD-3-Clause |
+| `path` (Dart project authors) | BSD-3-Clause |
+| `path_provider` (The Flutter Authors) | BSD-3-Clause |
+| `share_plus` (Flutter Community) | BSD-3-Clause |
+| `url_launcher` (Flutter Community) | BSD-3-Clause |
 
 Transitive dependencies are not listed here because the list changes with
 every dependency update; the in-app licence registry is generated from the

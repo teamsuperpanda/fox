@@ -301,7 +301,12 @@ class _InfoTile extends StatelessWidget {
         ),
         if (value != null) ...[
           const SizedBox(height: 2),
-          SelectableText(value, style: const TextStyle(height: 1.3)),
+          // A selectable value owns the tap, so a link row would never open.
+          // Only copyable, non-link rows stay selectable.
+          if (onTap == null)
+            SelectableText(value, style: const TextStyle(height: 1.3))
+          else
+            Text(value, style: const TextStyle(height: 1.3)),
         ],
       ],
     );

@@ -65,6 +65,30 @@ void main() {
       expect(AppInfo.repositoryUrl, 'https://github.com/teamsuperpanda/fox');
       expect(AppInfo.licenseName, 'PolyForm Noncommercial 1.0.0');
     });
+
+    test('NOTICE lists every bundled direct dependency', () {
+      final notice = File('NOTICE').readAsStringSync();
+      final pubspec = File('pubspec.yaml').readAsLinesSync();
+      final start = pubspec.indexOf('dependencies:');
+      expect(start, isNonNegative, reason: 'pubspec must declare dependencies');
+      final declared = <String>[];
+      for (final line in pubspec.skip(start + 1)) {
+        if (line.trim().isEmpty) continue;
+        if (!line.startsWith('  ')) break;
+        final match = RegExp('^  ([a-z0-9_]+):').firstMatch(line);
+        if (match == null) continue;
+        declared.add(match.group(1)!);
+      }
+      // The Flutter SDK entries are not pub packages; the SDK itself is listed
+      // as a row of its own.
+      for (final dependency in declared.where((d) => d != 'flutter')) {
+        expect(
+          notice.contains('`$dependency`'),
+          isTrue,
+          reason: '`$dependency` is in pubspec.yaml but not in NOTICE',
+        );
+      }
+    });
   });
 
   group('AboutPage', () {
@@ -162,8 +186,14 @@ void main() {
       await tester.pumpWidget(buildTestApp(const AboutPage()));
       await tester.pump();
 
-      for (final label in ['Source code', 'Google Play', 'App Store']) {
-        await tester.tap(find.text(label));
+      // Tapping the URL text itself must launch: a selectable value would
+      // keep the tap and the link would do nothing.
+      for (final url in [
+        AppInfo.repositoryUrl,
+        AppInfo.playStoreUrl,
+        AppInfo.appStoreUrl,
+      ]) {
+        await tester.tap(find.text(url));
         await tester.pump();
       }
 
