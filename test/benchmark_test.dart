@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -56,12 +55,15 @@ class _BulkRepo implements NoteAndFolderRepository {
 
 const int noteCount = 5000;
 
-/// Budgets are documented in ARCHITECTURE.md section 9.
+/// Budgets are documented in ARCHITECTURE.md, Performance budgets.
 const Duration loadBudget = Duration(seconds: 2);
 const Duration warmSearchBudget = Duration(milliseconds: 100);
 const Duration firstSearchBudget = Duration(milliseconds: 1500);
 const Duration sortBudget = Duration(milliseconds: 100);
 const Duration pinBudget = Duration(milliseconds: 50);
+
+/// Notes per 50 that start out pinned, matching [buildLibrary].
+const int initiallyPinned = noteCount ~/ 50;
 
 List<Note> buildLibrary() {
   final base = DateTime.utc(2026);
@@ -72,9 +74,8 @@ List<Note> buildLibrary() {
         title: 'Note number $i',
         content: jsonEncode([
           {
-            'insert':
-                'Body of note $i with a sentence that is long enough to make '
-                    'plain text extraction realistic, repeated once.\n',
+            'insert': 'Body of note $i with a sentence that is long enough to '
+                'make plain text extraction realistic, repeated once.\n',
           },
         ]),
         pinned: i % 50 == 0,
@@ -140,7 +141,7 @@ void main() {
     controller.setSearchTerm('');
 
     final sort = Stopwatch()..start();
-    unawaited(controller.setSortBy(SortBy.titleAsc));
+    await controller.setSortBy(SortBy.titleAsc);
     sort.stop();
     debugPrint('bench sort: ${sort.elapsed.inMilliseconds}ms');
     expect(
@@ -148,15 +149,24 @@ void main() {
       lessThan(sortBudget),
       reason: 'sorting $noteCount notes took ${sort.elapsed}',
     );
+    expect(controller.notes.first.title, 'Note number 0');
 
+    // Note 1234 is not pinned in the fixture, so the pin has to change the
+    // visible list, not just repeat the order the sort already produced.
+    expect(controller.find('note-1234')!.pinned, isFalse);
     final pin = Stopwatch()..start();
-    await controller.setPinned('note-1234', true);
+    await controller.mutations.setPinned('note-1234', true);
     pin.stop();
     debugPrint('bench pin: ${pin.elapsed.inMilliseconds}ms');
     expect(
       pin.elapsed,
       lessThan(pinBudget),
       reason: 'pinning one note in a $noteCount library took ${pin.elapsed}',
+    );
+    expect(controller.find('note-1234')!.pinned, isTrue);
+    expect(
+      controller.notes.where((note) => note.pinned),
+      hasLength(initiallyPinned + 1),
     );
     expect(controller.notes.first.pinned, isTrue);
   });
@@ -168,8 +178,9 @@ void main() {
     await controller.load();
 
     final stopwatch = Stopwatch()..start();
-    controller.setSelectedFolder('folder-0');
+    final filter = controller.setSelectedFolder('folder-0');
     stopwatch.stop();
+    await filter;
 
     expect(controller.notes, isNotEmpty);
     expect(

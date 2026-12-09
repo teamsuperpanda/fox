@@ -4,6 +4,7 @@ import 'package:characters/characters.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/search_filters.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -80,11 +81,11 @@ void main() {
 
     test('add note -> appears in list', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
           title: 'A',
-          content: Document.fromJson([
+          content: contentOf(Document.fromJson([
             {'insert': 'content\n'}
-          ]));
+          ])));
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'A');
       expect(controller.notes.first.pinned, isFalse);
@@ -92,18 +93,18 @@ void main() {
 
     test('update note keeps id and changes fields', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
           title: 'A',
-          content: Document.fromJson([
+          content: contentOf(Document.fromJson([
             {'insert': 'different content\n'}
-          ]));
+          ])));
       final first = controller.notes.first;
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         id: first.id,
         title: 'B',
-        content: Document.fromJson([
+        content: contentOf(Document.fromJson([
           {'insert': 'c2\n'}
-        ]),
+        ])),
         pinned: true,
       );
       final updated = controller.notes.firstWhere((n) => n.id == first.id);
@@ -114,28 +115,33 @@ void main() {
 
     test('pinning sorts pinned first', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'N1', content: Document());
-      await controller.addOrUpdate(title: 'N2', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'N1', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'N2', content: noteContent());
       final n1 = controller.notes.firstWhere((n) => n.title == 'N1');
-      await controller.setPinned(n1.id, true);
+      await controller.mutations.setPinned(n1.id, true);
       expect(controller.notes.first.title, 'N1'); // pinned to top
     });
 
     test('newest non-pinned appears before older', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Old', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Old', content: noteContent());
       // Ensure a different updatedAt
       await Future<void>.delayed(const Duration(milliseconds: 5));
-      await controller.addOrUpdate(title: 'New', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'New', content: noteContent());
       final titles = controller.notes.map((e) => e.title).toList();
       expect(titles, ['New', 'Old']);
     });
 
     test('remove deletes note', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'ToDelete', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'ToDelete', content: noteContent());
       final id = controller.notes.first.id;
-      await controller.remove(id);
+      await controller.mutations.remove(id);
       expect(controller.notes.any((n) => n.id == id), isFalse);
     });
 
@@ -143,13 +149,13 @@ void main() {
       final failingRepo = _FailingDeleteRepo();
       final failingController = NotesController(failingRepo);
       await failingController.load();
-      await failingController.addOrUpdate(
+      await failingController.mutations.addOrUpdate(
         title: 'First',
-        content: Document(),
+        content: noteContent(),
       );
-      await failingController.addOrUpdate(
+      await failingController.mutations.addOrUpdate(
         title: 'Second',
-        content: Document(),
+        content: noteContent(),
       );
       final first = failingController.notes.firstWhere(
         (note) => note.title == 'First',
@@ -158,11 +164,11 @@ void main() {
         (note) => note.title == 'Second',
       );
 
-      await failingController.remove(first.id);
+      await failingController.mutations.remove(first.id);
       failingRepo.failDeletes = true;
 
       await expectLater(
-        failingController.remove(second.id),
+        failingController.mutations.remove(second.id),
         throwsA(isA<StateError>()),
       );
       expect(failingController.lastRemovedNote?.id, first.id);
@@ -171,7 +177,8 @@ void main() {
 
     test('find returns note or null', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'A', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'A', content: noteContent());
       final id = controller.notes.first.id;
       expect(controller.find(id)?.title, 'A');
       expect(controller.find('missing'), isNull);
@@ -180,8 +187,10 @@ void main() {
     test('find returns note even when search term filters it from view',
         () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Alpha', content: Document());
-      await controller.addOrUpdate(title: 'Beta', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Alpha', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Beta', content: noteContent());
 
       final alphaId = controller.notes.firstWhere((n) => n.title == 'Alpha').id;
 
@@ -196,21 +205,21 @@ void main() {
 
     test('search filters notes by title and content', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
           title: 'Apple',
-          content: Document.fromJson([
+          content: contentOf(Document.fromJson([
             {'insert': 'fruit\n'}
-          ]));
-      await controller.addOrUpdate(
+          ])));
+      await controller.mutations.addOrUpdate(
           title: 'Banana',
-          content: Document.fromJson([
+          content: contentOf(Document.fromJson([
             {'insert': 'yellow\n'}
-          ]));
-      await controller.addOrUpdate(
+          ])));
+      await controller.mutations.addOrUpdate(
           title: 'Car',
-          content: Document.fromJson([
+          content: contentOf(Document.fromJson([
             {'insert': 'vehicle\n'}
-          ]));
+          ])));
 
       controller.setSearchTerm('a');
       expect(controller.notes.length, 3); // Apple, Banana, Car all contain 'a'
@@ -253,10 +262,10 @@ void main() {
       await controller.load();
 
       await expectLater(
-        controller.addOrUpdate(
+        controller.mutations.addOrUpdate(
           id: 'broken',
           title: 'Garbled',
-          content: Document(),
+          content: noteContent(),
         ),
         throwsStateError,
       );
@@ -267,11 +276,12 @@ void main() {
 
     test('search filters notes by tags', () async {
       await controller.load();
-      await controller.addOrUpdate(
-          title: 'Note 1', content: Document(), tags: ['work', 'important']);
-      await controller.addOrUpdate(
-          title: 'Note 2', content: Document(), tags: ['personal']);
-      await controller.addOrUpdate(title: 'Note 3', content: Document());
+      await controller.mutations.addOrUpdate(
+          title: 'Note 1', content: noteContent(), tags: ['work', 'important']);
+      await controller.mutations.addOrUpdate(
+          title: 'Note 2', content: noteContent(), tags: ['personal']);
+      await controller.mutations
+          .addOrUpdate(title: 'Note 3', content: noteContent());
 
       controller.setSearchTerm('work');
       expect(controller.notes.length, 1);
@@ -287,8 +297,10 @@ void main() {
 
     test('search is diacritic insensitive', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Café', content: Document());
-      await controller.addOrUpdate(title: 'Tea', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Café', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Tea', content: noteContent());
 
       controller.setSearchTerm('cafe');
       expect(controller.notes.map((n) => n.title), ['Café']);
@@ -299,17 +311,17 @@ void main() {
 
     test('search requires every word in any order', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Tax return',
-        content: Document.fromJson([
+        content: contentOf(Document.fromJson([
           {'insert': 'filing for 2025\n'}
-        ]),
+        ])),
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Tax notes',
-        content: Document.fromJson([
+        content: contentOf(Document.fromJson([
           {'insert': 'no year here\n'}
-        ]),
+        ])),
       );
 
       controller.setSearchTerm('tax 2025');
@@ -321,11 +333,11 @@ void main() {
 
     test('search tolerates a single typo in longer words', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Shopping',
-        content: Document.fromJson([
+        content: contentOf(Document.fromJson([
           {'insert': 'keep the receipt\n'}
-        ]),
+        ])),
       );
 
       controller.setSearchTerm('reciept');
@@ -334,18 +346,19 @@ void main() {
 
     test('search ranks title, then tag, then body matches', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Other',
-        content: Document.fromJson([
+        content: contentOf(Document.fromJson([
           {'insert': 'apple\n'}
-        ]),
+        ])),
       );
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Shopping list',
-        content: Document(),
+        content: noteContent(),
         tags: ['apple'],
       );
-      await controller.addOrUpdate(title: 'Apple pie', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Apple pie', content: noteContent());
 
       controller.setSearchTerm('apple');
       expect(
@@ -356,8 +369,10 @@ void main() {
 
     test('search ranks title prefixes above title substrings', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Pineapple', content: Document());
-      await controller.addOrUpdate(title: 'Apple', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Pineapple', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Apple', content: noteContent());
 
       controller.setSearchTerm('apple');
       expect(controller.notes.map((n) => n.title), ['Apple', 'Pineapple']);
@@ -365,25 +380,32 @@ void main() {
 
     test('sort by title ascending', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Zebra', content: Document());
-      await controller.addOrUpdate(title: 'Apple', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Zebra', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Apple', content: noteContent());
       await controller.setSortBy(SortBy.titleAsc);
       expect(controller.notes.map((n) => n.title), ['Apple', 'Zebra']);
     });
 
     test('sort by title descending', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Apple', content: Document());
-      await controller.addOrUpdate(title: 'Zebra', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Apple', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Zebra', content: noteContent());
       await controller.setSortBy(SortBy.titleDesc);
       expect(controller.notes.map((n) => n.title), ['Zebra', 'Apple']);
     });
 
     test('title sort ignores case', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Zebra', content: Document());
-      await controller.addOrUpdate(title: 'apple', content: Document());
-      await controller.addOrUpdate(title: 'Banana', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Zebra', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'apple', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Banana', content: noteContent());
 
       await controller.setSortBy(SortBy.titleAsc);
       expect(
@@ -396,9 +418,12 @@ void main() {
 
     test('title sort folds accents onto their base letter', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Zebra', content: Document());
-      await controller.addOrUpdate(title: 'Éclair', content: Document());
-      await controller.addOrUpdate(title: 'apple', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Zebra', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Éclair', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'apple', content: noteContent());
 
       await controller.setSortBy(SortBy.titleAsc);
       expect(
@@ -408,7 +433,8 @@ void main() {
     test('equal titles sort deterministically', () async {
       await controller.load();
       for (var i = 0; i < 4; i++) {
-        await controller.addOrUpdate(title: 'Same', content: Document());
+        await controller.mutations
+            .addOrUpdate(title: 'Same', content: noteContent());
       }
       await controller.setSortBy(SortBy.titleAsc);
       final first = controller.notes.map((n) => n.id).toList();
@@ -419,9 +445,11 @@ void main() {
 
     test('sort by date ascending', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Old', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Old', content: noteContent());
       await Future<void>.delayed(const Duration(milliseconds: 5));
-      await controller.addOrUpdate(title: 'New', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'New', content: noteContent());
       await controller.setSortBy(SortBy.dateAsc);
       expect(controller.notes.map((n) => n.title), ['Old', 'New']);
     });
@@ -439,13 +467,16 @@ void main() {
 
     test('addOrUpdate rejects note with empty title and content', () async {
       await controller.load();
-      expect(() => controller.addOrUpdate(title: '', content: Document()),
+      expect(
+          () => controller.mutations
+              .addOrUpdate(title: '', content: noteContent()),
           throwsA(isA<ArgumentError>()));
     });
 
     test('addOrUpdate allows note with title only', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Title Only', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Title Only', content: noteContent());
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'Title Only');
     });
@@ -454,14 +485,15 @@ void main() {
 
     test('undoRemove restores the last deleted note', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Restore Me', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Restore Me', content: noteContent());
       final id = controller.notes.first.id;
 
-      await controller.remove(id);
+      await controller.mutations.remove(id);
       expect(controller.notes, isEmpty);
       expect(controller.lastRemovedNote, isNotNull);
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.notes.length, 1);
       expect(controller.notes.first.id, id);
       expect(controller.lastRemovedNote, isNull);
@@ -469,59 +501,65 @@ void main() {
 
     test('undoRemove does nothing when no note was removed', () async {
       await controller.load();
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.notes, isEmpty);
     });
 
     test('undo survives an unrelated pin', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Doomed', content: Document());
-      await controller.addOrUpdate(title: 'Other', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Doomed', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Other', content: noteContent());
       final doomed = controller.notes.firstWhere((n) => n.title == 'Doomed');
       final other = controller.notes.firstWhere((n) => n.title == 'Other');
 
-      await controller.remove(doomed.id);
-      await controller.setPinned(other.id, true);
+      await controller.mutations.remove(doomed.id);
+      await controller.mutations.setPinned(other.id, true);
 
       expect(controller.lastRemovedNote?.id, doomed.id);
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.find(doomed.id), isNotNull);
     });
 
     test('undo survives an unrelated edit', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Doomed', content: Document());
-      await controller.addOrUpdate(title: 'Other', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Doomed', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Other', content: noteContent());
       final doomed = controller.notes.firstWhere((n) => n.title == 'Doomed');
       final other = controller.notes.firstWhere((n) => n.title == 'Other');
 
-      await controller.remove(doomed.id);
-      await controller.addOrUpdate(
+      await controller.mutations.remove(doomed.id);
+      await controller.mutations.addOrUpdate(
         id: other.id,
         title: 'Other edited',
-        content: Document(),
+        content: noteContent(),
       );
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.find(doomed.id), isNotNull);
     });
 
     test('undo twice restores both deleted notes in order', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'First', content: Document());
-      await controller.addOrUpdate(title: 'Second', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'First', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Second', content: noteContent());
       final first = controller.notes.firstWhere((n) => n.title == 'First');
       final second = controller.notes.firstWhere((n) => n.title == 'Second');
 
-      await controller.remove(first.id);
-      await controller.remove(second.id);
+      await controller.mutations.remove(first.id);
+      await controller.mutations.remove(second.id);
       expect(controller.notes, isEmpty);
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.notes.single.id, second.id);
       expect(controller.lastRemovedNote?.id, first.id);
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       expect(controller.notes.map((n) => n.id).toSet(), {first.id, second.id});
       expect(controller.lastRemovedNote, isNull);
     });
@@ -529,25 +567,25 @@ void main() {
     test('undoRemove restores a note as unfiled when its folder is gone',
         () async {
       await controller.load();
-      await controller.addFolder('Temp');
+      await controller.mutations.addFolder('Temp');
       final folderId = controller.folders.single.id;
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Filed',
-        content: Document(),
+        content: noteContent(),
         folderId: folderId,
       );
       final noteId = controller.notes.single.id;
 
-      await controller.remove(noteId);
-      await controller.deleteFolder(folderId);
+      await controller.mutations.remove(noteId);
+      await controller.mutations.deleteFolder(folderId);
       expect(controller.folders, isEmpty);
 
-      await controller.undoRemove();
+      await controller.mutations.undoRemove();
       final restored = controller.find(noteId);
       expect(restored, isNotNull);
       expect(restored!.folderId, isNull);
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.map((n) => n.id), [noteId]);
     });
 
@@ -555,13 +593,13 @@ void main() {
       final blockingRepo = _BlockingUpsertRepo();
       final blockingController = NotesController(blockingRepo);
       await blockingController.load();
-      await blockingController.addOrUpdate(
+      await blockingController.mutations.addOrUpdate(
         title: 'First',
-        content: Document(),
+        content: noteContent(),
       );
-      await blockingController.addOrUpdate(
+      await blockingController.mutations.addOrUpdate(
         title: 'Second',
-        content: Document(),
+        content: noteContent(),
       );
       final first = blockingController.notes.firstWhere(
         (note) => note.title == 'First',
@@ -569,12 +607,12 @@ void main() {
       final second = blockingController.notes.firstWhere(
         (note) => note.title == 'Second',
       );
-      await blockingController.remove(first.id);
+      await blockingController.mutations.remove(first.id);
       blockingRepo.blockUpserts = true;
 
-      final undoFuture = blockingController.undoRemove();
+      final undoFuture = blockingController.mutations.undoRemove();
       await blockingRepo.upsertStarted.future;
-      await blockingController.remove(second.id);
+      await blockingController.mutations.remove(second.id);
       blockingRepo.resumeUpsert.complete();
       await undoFuture;
 
@@ -592,7 +630,8 @@ void main() {
 
     test('hasNotes is true even when search hides all notes', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Hidden', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Hidden', content: noteContent());
       controller.setSearchTerm('zzzzz');
       expect(controller.notes, isEmpty);
       expect(controller.hasNotes, isTrue);
@@ -677,63 +716,98 @@ void main() {
       expect(controller.sortBy, SortBy.dateDesc);
     });
 
+    test('failed folder filter write rolls back the filter', () async {
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+
+      await expectLater(
+        controller.setSelectedFolder(AppConstants.unfiledFolderId),
+        throwsA(isA<StateError>()),
+      );
+      expect(controller.selectedFolderId, isNull);
+    });
+
     // --- Folder CRUD ---
 
     test('addFolder creates a folder', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       expect(controller.folders.length, 1);
       expect(controller.folders.first.name, 'Work');
     });
 
     test('renameFolder updates the folder name', () async {
       await controller.load();
-      await controller.addFolder('Old Name');
+      await controller.mutations.addFolder('Old Name');
       final id = controller.folders.first.id;
-      await controller.renameFolder(id, 'New Name');
+      await controller.mutations.renameFolder(id, 'New Name');
       expect(controller.folders.first.name, 'New Name');
     });
 
     test('deleteFolder removes folder and clears notes folderId', () async {
       await controller.load();
-      await controller.addFolder('ToDelete');
+      await controller.mutations.addFolder('ToDelete');
       final folderId = controller.folders.first.id;
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'In Folder',
-        content: Document(),
+        content: noteContent(),
         folderId: folderId,
       );
       expect(controller.notes.first.folderId, folderId);
 
-      await controller.deleteFolder(folderId);
+      await controller.mutations.deleteFolder(folderId);
       expect(controller.folders, isEmpty);
       expect(controller.notes.first.folderId, isNull);
     });
 
     test('deleteFolder moves the filter to Unfiled when deleting it', () async {
       await controller.load();
-      await controller.addFolder('Active');
+      await controller.mutations.addFolder('Active');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.selectedFolderId, folderId);
 
-      await controller.deleteFolder(folderId);
+      await controller.mutations.deleteFolder(folderId);
       expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
+    });
+
+    test('deleteFolder updates the view when the settings write fails',
+        () async {
+      final failingController = NotesController(
+        MemoryRepo(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await failingController.load();
+      await failingController.mutations.addFolder('Doomed');
+      final folderId = failingController.folders.single.id;
+      await failingController.mutations.addOrUpdate(
+        title: 'Filed',
+        content: noteContent(),
+        folderId: folderId,
+      );
+
+      await failingController.mutations.deleteFolder(folderId);
+
+      expect(failingController.folders, isEmpty);
+      expect(failingController.notes.single.folderId, isNull);
     });
 
     test('deleteFolder keeps note timestamps', () async {
       await controller.load();
-      await controller.addFolder('Keep Date');
+      await controller.mutations.addFolder('Keep Date');
       final folderId = controller.folders.first.id;
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Filed note',
-        content: Document(),
+        content: noteContent(),
         folderId: folderId,
       );
       final before = controller.notes.single.updatedAt;
 
-      await controller.deleteFolder(folderId);
+      await controller.mutations.deleteFolder(folderId);
 
       final after = controller.notes.single.updatedAt;
       expect(after, before);
@@ -742,20 +816,21 @@ void main() {
 
     test('undoDeleteFolder restores the folder and its memberships', () async {
       await controller.load();
-      await controller.addFolder('Undo Me');
+      await controller.mutations.addFolder('Undo Me');
       final folderId = controller.folders.first.id;
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Filed',
-        content: Document(),
+        content: noteContent(),
         folderId: folderId,
       );
-      await controller.addOrUpdate(title: 'Unfiled', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'Unfiled', content: noteContent());
 
-      await controller.deleteFolder(folderId);
+      await controller.mutations.deleteFolder(folderId);
       expect(controller.folders, isEmpty);
       expect(controller.lastDeletedFolder?.id, folderId);
 
-      await controller.undoDeleteFolder();
+      await controller.mutations.undoDeleteFolder();
 
       expect(controller.folders.single.id, folderId);
       expect(controller.find(controller.notes.first.id), isNotNull);
@@ -775,17 +850,17 @@ void main() {
       final failingRepo = _FailingFolderNoteUpdateRepo();
       final failingController = NotesController(failingRepo);
       await failingController.load();
-      await failingController.addFolder('Still present');
+      await failingController.mutations.addFolder('Still present');
       final folderId = failingController.folders.single.id;
-      await failingController.addOrUpdate(
+      await failingController.mutations.addOrUpdate(
         title: 'Filed note',
-        content: Document(),
+        content: noteContent(),
         folderId: folderId,
       );
-      failingController.setSelectedFolder(folderId);
+      await failingController.setSelectedFolder(folderId);
 
       await expectLater(
-        failingController.deleteFolder(folderId),
+        failingController.mutations.deleteFolder(folderId),
         throwsA(isA<StateError>()),
       );
 
@@ -803,9 +878,9 @@ void main() {
     test('addOrUpdate rejects a title over the limit', () async {
       await controller.load();
       await expectLater(
-        controller.addOrUpdate(
+        controller.mutations.addOrUpdate(
           title: 'a' * (AppConstants.maxTitleLength + 1),
-          content: Document(),
+          content: noteContent(),
         ),
         throwsA(isA<ArgumentError>()),
       );
@@ -814,9 +889,9 @@ void main() {
 
     test('addOrUpdate accepts a title at the limit', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'a' * AppConstants.maxTitleLength,
-        content: Document(),
+        content: noteContent(),
       );
       expect(controller.notes.single.title.characters.length,
           AppConstants.maxTitleLength);
@@ -826,9 +901,9 @@ void main() {
       await controller.load();
       // A family emoji is one grapheme but many code units.
       const emoji = '👨‍👩‍👧‍👦';
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: emoji * AppConstants.maxTitleLength,
-        content: Document(),
+        content: noteContent(),
       );
       expect(controller.notes.single.title.characters.length,
           AppConstants.maxTitleLength);
@@ -837,7 +912,8 @@ void main() {
     test('addFolder rejects a name over the limit', () async {
       await controller.load();
       await expectLater(
-        controller.addFolder('a' * (AppConstants.maxFolderNameLength + 1)),
+        controller.mutations
+            .addFolder('a' * (AppConstants.maxFolderNameLength + 1)),
         throwsA(isA<ArgumentError>()),
       );
       expect(controller.folders, isEmpty);
@@ -845,11 +921,11 @@ void main() {
 
     test('renameFolder rejects a name over the limit', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final id = controller.folders.single.id;
       await expectLater(
-        controller.renameFolder(
-            id, 'a' * (AppConstants.maxFolderNameLength + 1)),
+        controller.mutations
+            .renameFolder(id, 'a' * (AppConstants.maxFolderNameLength + 1)),
         throwsA(isA<ArgumentError>()),
       );
       expect(controller.folders.single.name, 'Work');
@@ -858,9 +934,9 @@ void main() {
     test('addOrUpdate rejects a tag over the limit', () async {
       await controller.load();
       await expectLater(
-        controller.addOrUpdate(
+        controller.mutations.addOrUpdate(
           title: 'Tagged',
-          content: Document(),
+          content: noteContent(),
           tags: ['a' * (AppConstants.maxTagLength + 1)],
         ),
         throwsA(isA<ArgumentError>()),
@@ -874,10 +950,10 @@ void main() {
       await repo.upsert(legacy);
       await controller.load();
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         id: 'legacy',
         title: 'Edited',
-        content: Document(),
+        content: noteContent(),
         tags: [longTag],
       );
 
@@ -890,16 +966,16 @@ void main() {
       final failingRepo = _FailingFolderDeleteRepo();
       final failingController = NotesController(failingRepo);
       await failingController.load();
-      await failingController.addFolder('Doomed');
+      await failingController.mutations.addFolder('Doomed');
       final folderId = failingController.folders.single.id;
-      await failingController.addOrUpdate(
+      await failingController.mutations.addOrUpdate(
         title: 'Filed note',
-        content: Document(),
+        content: noteContent(),
         folderId: folderId,
       );
 
       await expectLater(
-        failingController.deleteFolder(folderId),
+        failingController.mutations.deleteFolder(folderId),
         throwsA(isA<StateError>()),
       );
 
@@ -912,33 +988,271 @@ void main() {
     // --- Folder filter ---
     test('setSelectedFolder filters notes by folder', () async {
       await controller.load();
-      await controller.addFolder('A');
+      await controller.mutations.addFolder('A');
       final folderId = controller.folders.first.id;
 
-      await controller.addOrUpdate(
-          title: 'InFolder', content: Document(), folderId: folderId);
-      await controller.addOrUpdate(title: 'NoFolder', content: Document());
+      await controller.mutations.addOrUpdate(
+          title: 'InFolder', content: noteContent(), folderId: folderId);
+      await controller.mutations
+          .addOrUpdate(title: 'NoFolder', content: noteContent());
 
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'InFolder');
 
-      controller.setSelectedFolder(null);
+      await controller.setSelectedFolder(null);
       expect(controller.notes.length, 2);
     });
 
     test('unfiled filter shows only notes without a folder', () async {
       await controller.load();
-      await controller.addFolder('F');
+      await controller.mutations.addFolder('F');
       final folderId = controller.folders.first.id;
 
-      await controller.addOrUpdate(
-          title: 'Filed', content: Document(), folderId: folderId);
-      await controller.addOrUpdate(title: 'Unfiled', content: Document());
+      await controller.mutations.addOrUpdate(
+          title: 'Filed', content: noteContent(), folderId: folderId);
+      await controller.mutations
+          .addOrUpdate(title: 'Unfiled', content: noteContent());
 
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       expect(controller.notes.length, 1);
       expect(controller.notes.first.title, 'Unfiled');
+    });
+
+    test('search with a folder selected sees notes from other folders',
+        () async {
+      await controller.load();
+      await controller.mutations.addFolder('Work');
+      final folderId = controller.folders.single.id;
+      await controller.mutations.addOrUpdate(
+        title: 'Folder budget',
+        content: noteContent(),
+        folderId: folderId,
+      );
+      await controller.mutations
+          .addOrUpdate(title: 'Other budget', content: noteContent());
+
+      await controller.setSelectedFolder(folderId);
+      expect(controller.notes.map((n) => n.title), ['Folder budget']);
+
+      controller.setSearchTerm('budget');
+      expect(
+        controller.notes.map((n) => n.title),
+        ['Other budget', 'Folder budget'],
+      );
+    });
+
+    test('folder scope keeps the search inside the selected folder', () async {
+      await controller.load();
+      await controller.mutations.addFolder('Work');
+      final folderId = controller.folders.single.id;
+      await controller.mutations.addOrUpdate(
+        title: 'Folder budget',
+        content: noteContent(),
+        folderId: folderId,
+      );
+      await controller.mutations
+          .addOrUpdate(title: 'Other budget', content: noteContent());
+
+      await controller.setSelectedFolder(folderId);
+      controller.setSearchScope(SearchScope.folder);
+      controller.setSearchTerm('budget');
+
+      expect(controller.notes.map((n) => n.title), ['Folder budget']);
+    });
+
+    test('search scope persists through the settings service', () async {
+      final settings = SettingsService();
+      final first = NotesController(MemoryRepo(), settingsRepository: settings);
+      await first.load();
+      first.setSearchScope(SearchScope.folder);
+      await Future<void>.delayed(Duration.zero);
+
+      final second =
+          NotesController(MemoryRepo(), settingsRepository: settings);
+      await second.load();
+      expect(second.searchScope, SearchScope.folder);
+    });
+
+    test('pinned filter narrows results', () async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Pinned', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Loose', content: noteContent());
+      final pinned = controller.notes.firstWhere((n) => n.title == 'Pinned');
+      await controller.mutations.setPinned(pinned.id, true);
+
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+      expect(controller.notes.map((n) => n.title), ['Pinned']);
+    });
+
+    test('tag filter is case insensitive', () async {
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Tagged',
+        content: noteContent(),
+        tags: ['Work'],
+      );
+      await controller.mutations
+          .addOrUpdate(title: 'Untagged', content: noteContent());
+
+      controller.setFilters(const SearchFilters(tag: 'work'));
+      expect(controller.notes.map((n) => n.title), ['Tagged']);
+    });
+
+    test('colour filter narrows results', () async {
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Red',
+        content: noteContent(),
+        color: '#FF5252',
+      );
+      await controller.mutations
+          .addOrUpdate(title: 'Plain', content: noteContent());
+
+      controller.setFilters(const SearchFilters(color: '#FF5252'));
+      expect(controller.notes.map((n) => n.title), ['Red']);
+    });
+
+    test('date range filter uses the last updated date', () async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Recent', content: noteContent());
+      final now = DateTime.now();
+
+      controller.setFilters(
+        SearchFilters(
+          from: now.subtract(const Duration(minutes: 1)),
+          to: now.add(const Duration(minutes: 1)),
+        ),
+      );
+      expect(controller.notes.map((n) => n.title), ['Recent']);
+
+      controller.setFilters(
+        SearchFilters(
+          from: now.subtract(const Duration(days: 2)),
+          to: now.subtract(const Duration(days: 1)),
+        ),
+      );
+      expect(controller.notes, isEmpty);
+    });
+
+    test('a picked day range includes the end of its last day', () async {
+      await repo.upsert(
+        makeNote(
+          id: 'late',
+          title: 'Late',
+          updatedAt: DateTime(2024, 2, 9, 23, 59, 59, 999),
+        ),
+      );
+      await repo.upsert(
+        makeNote(
+          id: 'next-day',
+          title: 'Next day',
+          updatedAt: DateTime(2024, 2, 10),
+        ),
+      );
+      await repo.upsert(
+        makeNote(
+          id: 'before',
+          title: 'Before',
+          updatedAt: DateTime(2024, 1, 4, 23, 59, 59, 999),
+        ),
+      );
+      await controller.load();
+
+      controller.setFilters(
+        SearchFilters.dayRange(DateTime(2024, 1, 5), DateTime(2024, 2, 9)),
+      );
+
+      expect(controller.notes.map((n) => n.title), ['Late']);
+    });
+
+    test('an empty colour filter keeps only the notes with no colour',
+        () async {
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Red',
+        content: noteContent(),
+        color: '#FF5252',
+      );
+      await controller.mutations
+          .addOrUpdate(title: 'Plain', content: noteContent());
+
+      controller.setFilters(const SearchFilters(color: ''));
+
+      expect(controller.notes.map((n) => n.title), ['Plain']);
+    });
+
+    test('combining two filters narrows correctly', () async {
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Pinned work',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.mutations.addOrUpdate(
+        title: 'Loose work',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.mutations.addOrUpdate(
+        title: 'Pinned home',
+        content: noteContent(),
+        tags: ['home'],
+      );
+      final pinned =
+          controller.notes.firstWhere((n) => n.title == 'Pinned work');
+      await controller.mutations.setPinned(pinned.id, true);
+      final pinnedHome =
+          controller.notes.firstWhere((n) => n.title == 'Pinned home');
+      await controller.mutations.setPinned(pinnedHome.id, true);
+
+      controller.setFilters(
+        const SearchFilters(tag: 'work', pinnedOnly: true),
+      );
+      expect(controller.notes.map((n) => n.title), ['Pinned work']);
+    });
+
+    test('filters apply while searching and clearFilters restores the list',
+        () async {
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Project plan',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.mutations.addOrUpdate(
+        title: 'Project notes',
+        content: noteContent(),
+        tags: ['home'],
+      );
+
+      controller.setSearchTerm('project');
+      expect(controller.notes, hasLength(2));
+
+      controller.setFilters(const SearchFilters(tag: 'home'));
+      expect(controller.notes.map((n) => n.title), ['Project notes']);
+
+      controller.clearFilters();
+      expect(controller.notes, hasLength(2));
+    });
+
+    test('allTags lists unique tags sorted', () async {
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'A',
+        content: noteContent(),
+        tags: ['work', 'Home'],
+      );
+      await controller.mutations.addOrUpdate(
+        title: 'B',
+        content: noteContent(),
+        tags: ['work', 'zebra'],
+      );
+
+      expect(controller.allTags, ['work', 'Home', 'zebra']);
     });
 
     // --- folderNameExists ---
@@ -946,7 +1260,7 @@ void main() {
     test('folderNameExists is case-insensitive and ignores whitespace',
         () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       expect(controller.folderNameExists('Work'), isTrue);
       expect(controller.folderNameExists(' work '), isTrue);
       expect(controller.folderNameExists('Work '), isTrue);
@@ -955,7 +1269,7 @@ void main() {
 
     test('folderNameExists ignores the folder being renamed', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final id = controller.folders.single.id;
       expect(controller.folderNameExists('Work', exceptId: id), isFalse);
     });
@@ -964,7 +1278,7 @@ void main() {
 
     test('getFolderName returns name for valid id', () async {
       await controller.load();
-      await controller.addFolder('Named');
+      await controller.mutations.addFolder('Named');
       final id = controller.folders.first.id;
       expect(controller.getFolderName(id), 'Named');
     });
@@ -983,9 +1297,9 @@ void main() {
 
     test('addOrUpdate stores tags, folderId, and color', () async {
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Full',
-        content: Document(),
+        content: noteContent(),
         tags: ['a', 'b'],
         folderId: 'folder-1',
         color: '#FF0000',
@@ -1008,16 +1322,19 @@ void main() {
 
     test('search with empty term returns all notes', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'A', content: Document());
-      await controller.addOrUpdate(title: 'B', content: Document());
+      await controller.mutations
+          .addOrUpdate(title: 'A', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'B', content: noteContent());
       controller.setSearchTerm('');
       expect(controller.notes.length, 2);
     });
 
     test('folder filter with no matching notes shows empty', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Note', content: Document());
-      controller.setSelectedFolder('nonexistent');
+      await controller.mutations
+          .addOrUpdate(title: 'Note', content: noteContent());
+      await controller.setSelectedFolder('nonexistent');
       expect(controller.notes, isEmpty);
     });
 

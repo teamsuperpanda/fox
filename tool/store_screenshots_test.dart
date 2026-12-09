@@ -100,17 +100,19 @@ Future<NotesController> _createControllerWithNotes() async {
   final repo = MockRepository();
   final controller = NotesController(repo);
   await controller.load();
-  await controller.addOrUpdate(
+  await controller.mutations.addOrUpdate(
     title: 'Meeting Notes',
-    content: Document()..insert(0, 'Discuss Q3 roadmap and sprint planning'),
+    content: contentOf(
+        Document()..insert(0, 'Discuss Q3 roadmap and sprint planning')),
   );
-  await controller.addOrUpdate(
+  await controller.mutations.addOrUpdate(
     title: 'Shopping List',
-    content: Document()..insert(0, 'Milk, eggs, bread, coffee'),
+    content: contentOf(Document()..insert(0, 'Milk, eggs, bread, coffee')),
   );
-  await controller.addOrUpdate(
+  await controller.mutations.addOrUpdate(
     title: 'Ideas for Weekend',
-    content: Document()..insert(0, 'Hike in the mountains, visit museum'),
+    content:
+        contentOf(Document()..insert(0, 'Hike in the mountains, visit museum')),
   );
   await controller.setFabAnimation(false);
   return controller;

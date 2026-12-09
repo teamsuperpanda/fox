@@ -28,8 +28,17 @@ class _TolerantComparator extends LocalFileComparator {
 }
 
 Future<void> testExecutable(Future<void> Function() testRunner) async {
-  final flutterRoot = Platform.environment['FLUTTER_ROOT']!;
-  final fontDir = '$flutterRoot/bin/cache/artifacts/material_fonts';
+  final flutterRoot = Platform.environment['FLUTTER_ROOT'];
+  final fontDir = flutterRoot == null
+      ? null
+      : '$flutterRoot/bin/cache/artifacts/material_fonts';
+  // On a device (integration tests) there is no FLUTTER_ROOT and no cached
+  // desktop fonts. Those runs do not use golden comparisons, so just run.
+  if (fontDir == null ||
+      !File('$fontDir/MaterialIcons-Regular.otf').existsSync()) {
+    await testRunner();
+    return;
+  }
 
   final materialIcons =
       await File('$fontDir/MaterialIcons-Regular.otf').readAsBytes();
