@@ -13,16 +13,23 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  characters: ^1.4.0
   collection: ^1.19.0
   intl: ^0.20.3
   flutter_native_splash: ^2.4.0
 
+  package_info_plus: ^10.2.2
   provider: ^6.1.5
-  hive: ^2.2.3
-  hive_flutter: ^1.1.0
+  url_launcher: ^6.3.1
   uuid: ^4.6.0
   flutter_quill: ^11.6.0
-  share_plus: ^11.1.0
+  archive: ^4.6.0
+  hive_ce: ^2.23.0
+  hive_ce_flutter: ^2.5.0
+  image_picker: ^1.2.0
+  path: ^1.9.1
+  path_provider: ^2.1.6
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
@@ -30,16 +37,21 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   very_good_analysis: ^11.1.0
-  dart_code_linter: ^4.4.4
+  dart_code_linter: ^4.4.5
   flutter_launcher_icons: ^0.14.4
 
 flutter:
   generate: true
   uses-material-design: true
+  # Explicit files: a directory entry bundles every file in it, including
+  # assets only used by the icon or splash generators. banner.png is README
+  # only and is intentionally not bundled.
   assets:
-    - assets/images/
-    - assets/images/icon/
-    - assets/images/launchscreen/
+    - assets/images/icon/icon.png
+    - assets/images/launchscreen/logo_light.png
+    - assets/images/launchscreen/logo_dark.png
+    - assets/images/launchscreen/branding_light.png
+    - assets/images/launchscreen/branding_dark.png
   fonts:
     - family: Inter
       fonts:

@@ -2,10 +2,19 @@ name: CI
 
 on:
   pull_request:
-    branches: ['main']
+    branches: ['main', 'v3']
     types: [opened, synchronize, reopened]
   push:
-    branches: ['main']
+    branches: ['main', 'v3']
+
+# Cancel superseded runs on the same ref (a re-run of the same commit wins).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Pinned on purpose: a Flutter upgrade is a deliberate PR, not an ambient change.
+  FLUTTER_VERSION: '3.50.2'
 
 jobs:
   analyze_and_test:
@@ -16,12 +25,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Check documentation
+        run: bash tool/check_docs.sh
+
       - name: Cache Pub
         uses: actions/cache@v6
         with:
-          path: |
-            ~/.pub-cache
-            .dart_tool
+          path: ~/.pub-cache
           key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
           restore-keys: |
             ${{ runner.os }}-pub-
@@ -29,7 +39,9 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
 
       - name: Install dependencies
         run: flutter pub get
@@ -37,14 +49,222 @@ jobs:
       - name: Generate localization
         run: flutter gen-l10n
 
-      - name: Format generated files
-        run: dart format lib/ test/
+      - name: Check localization key parity
+        run: dart run tool/check_l10n.dart
 
+      # The generated l10n files are formatter output, not contributor code.
+      - name: Format generated localization
+        run: dart format lib/l10n
+
+      # This is the real gate: it fails instead of rewriting the tree, so an
+      # unformatted file cannot slip through.
       - name: Verify formatting
-        run: dart format --set-exit-if-changed lib/ test/
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Run flutter analyze
         run: flutter analyze
 
+      - name: dart_code_linter ratchet
+        run: dart run tool/dcl_ratchet.dart
+      - name: Check runtime asset budget
+        run: tool/asset_budget.sh
+
+      # Store screenshots (tool/store_screenshots_test.dart) are a screenshot
+      # generator, not a regression gate, and live outside test/.
       - name: Run tests
-        run: flutter test --coverage --exclude-tags golden
+        run: flutter test --coverage
+
+      # Fixtures live in the temp directory. If a test writes into the repo,
+      # this fails instead of silently dirtying the tree. It runs before the
+      # coverage uploads, whose tools write their own untracked files.
+      - name: Verify tests did not modify the tree
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "Tests modified tracked files:"
+            git status --porcelain
+            exit 1
+          fi
+
+      - name: Coverage gate (app code only, floor 55%)
+        run: tool/coverage_gate.sh coverage/lcov.info
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.app.info
+          if-no-files-found: error
+
+      - name: Upload to Codecov
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v5
+        with:
+          files: coverage/lcov.app.info
+          fail_ci_if_error: false
+  # Compiles the Android app so a manifest, Gradle or Kotlin break fails before
+  # merge. Uses the debug key, so no signing secrets are needed on PRs.
+  android_debug:
+    name: Android build (debug)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache Pub
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localization
+        run: flutter gen-l10n
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+  # A release appbundle needs the upload keystore. It is built by the release
+  # workflow (#127) on tags, not on PRs, so no signing secrets are required here.
+
+  # Compiles iOS without signing so an Xcode or plist break fails before merge.
+  ios_nocodesign:
+    name: iOS build (no codesign)
+    runs-on: macos-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache Pub
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-pods-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile') }}
+          restore-keys: |
+            ${{ runner.os }}-pods-
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Use CocoaPods, not Swift Package Manager
+        run: flutter config --no-enable-swift-package-manager
+
+      - name: Generate localization
+        run: flutter gen-l10n
+
+      - name: Build iOS without codesigning
+        run: flutter build ios --no-codesign
+
+  # The integration test boots the real app against a real Hive database.
+  # It needs a device, so it runs on an emulator rather than the unit job.
+  integration_android:
+    name: Integration (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache Pub
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localization
+        run: flutter gen-l10n
+
+      - name: Run integration test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 600
+          script: flutter test integration_test/app_test.dart -d emulator-5554

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:fox/models/note.dart';
+import 'package:fox/services/export/markdown_codec.dart';
 import 'package:share_plus/share_plus.dart';
 
 enum NoteExportFormat {
@@ -82,138 +83,115 @@ String _noteToPlainText(Note note) {
 }
 
 String _noteToMarkdown(Note note) {
+  // One markdown dialect for the app: the same writer the vault export uses.
+  final body = MarkdownCodec.deltaToMarkdown(note);
   final buffer = StringBuffer();
   if (note.title.trim().isNotEmpty) {
-    buffer.writeln('# ${note.title.trim()}');
-    buffer.writeln();
+    buffer
+      ..writeln('# ${note.title.trim()}')
+      ..writeln();
   }
-  for (final line in _linesFrom(note)) {
-    buffer.writeln(_markdownLine(line));
-  }
+  buffer.write(body.isEmpty ? note.plainText.trim() : body);
   return buffer.toString().trimRight();
 }
 
 String _noteToHtml(Note note) {
-  final body = StringBuffer();
-  var openList = '';
-  var inCodeBlock = false;
-
-  void closeList() {
-    if (openList.isNotEmpty) {
-      body.writeln('</$openList>');
-      openList = '';
-    }
-  }
-
-  void closeCode() {
-    if (inCodeBlock) {
-      body.writeln('</code></pre>');
-      inCodeBlock = false;
-    }
-  }
-
-  for (final line in _linesFrom(note)) {
-    final block = line.block;
-    final list = block['list'];
-
-    if (block['code-block'] == true) {
-      closeList();
-      if (!inCodeBlock) {
-        body.writeln('<pre><code>');
-        inCodeBlock = true;
-      }
-      body.writeln(_escapeHtml(_plainLine(line)));
-      continue;
-    }
-    closeCode();
-
-    if (list == 'bullet' || list == 'checked' || list == 'unchecked') {
-      if (openList != 'ul') {
-        closeList();
-        body.writeln('<ul class="checklist">');
-        openList = 'ul';
-      }
-      final checkbox = switch (list) {
-        'checked' => '<input type="checkbox" disabled checked> ',
-        'unchecked' => '<input type="checkbox" disabled> ',
-        _ => '',
-      };
-      body.writeln('<li>$checkbox${_htmlInline(line)}</li>');
-      continue;
-    }
-    if (list == 'ordered') {
-      if (openList != 'ol') {
-        closeList();
-        body.writeln('<ol>');
-        openList = 'ol';
-      }
-      body.writeln('<li>${_htmlInline(line)}</li>');
-      continue;
-    }
-    closeList();
-
-    final header = block['header'];
-    final text = _htmlInline(line);
-    if (header is int) {
-      final level = header.clamp(1, 6);
-      body.writeln('<h$level>$text</h$level>');
-    } else if (block['blockquote'] == true) {
-      body.writeln('<blockquote>$text</blockquote>');
-    } else if (text.isNotEmpty) {
-      body.writeln('<p>$text</p>');
-    }
-  }
-  closeCode();
-  closeList();
-
+  final body = _HtmlBody();
+  _linesFrom(note).forEach(body.add);
   final title = _escapeHtml(note.title.trim().isEmpty ? 'Note' : note.title);
   return '<!DOCTYPE html>\n'
       '<html>\n<head>\n<meta charset="utf-8">\n<title>$title</title>\n</head>\n'
       '<body>\n'
       '${note.title.trim().isNotEmpty ? '<h1>$title</h1>\n' : ''}'
-      '$body'
-      '</body>\n</html>';
+      '${body.close()}</body>\n</html>';
 }
 
-String _markdownLine(_ExportLine line) {
-  final text = line.inlines.map(_markdownInline).join();
-  final block = line.block;
-  final header = block['header'];
-  if (header is int) {
-    return '${'#' * header.clamp(1, 6)} $text';
+/// Accumulates the HTML body, keeping list and code-block runs open while
+/// consecutive lines belong to them.
+class _HtmlBody {
+  final StringBuffer _out = StringBuffer();
+  String _openList = '';
+  bool _inCode = false;
+
+  void add(_ExportLine line) {
+    if (line.block['code-block'] == true) {
+      _addCode(line);
+      return;
+    }
+    _closeCode();
+    final list = line.block['list'];
+    if (list is String) {
+      _addListItem(line, list);
+    } else {
+      _addBlock(line);
+    }
   }
-  return switch (block['list']) {
-    'checked' => '- [x] $text',
-    'unchecked' => '- [ ] $text',
-    'bullet' => '- $text',
-    'ordered' => '1. $text',
-    _ => block['blockquote'] == true
-        ? '> $text'
-        : block['code-block'] == true
-            ? '    $text'
-            : text,
-  };
-}
 
-String _markdownInline(_Inline inline) {
-  if (inline.embedType != null) {
-    final type = inline.embedType!;
-    final data = inline.embedData?.toString() ?? '';
-    return switch (type) {
-      'image' => '![image]($data)',
-      'video' => '[video]($data)',
-      _ => '[$type]($data)',
+  /// Ends any open list or code block and returns the body so far.
+  String close() {
+    _closeCode();
+    _closeList();
+    return _out.toString();
+  }
+
+  void _addCode(_ExportLine line) {
+    _closeList();
+    if (!_inCode) {
+      _out.writeln('<pre><code>');
+      _inCode = true;
+    }
+    _out.writeln(_escapeHtml(_plainLine(line)));
+  }
+
+  void _addListItem(_ExportLine line, String list) {
+    _closeCode();
+    if (list == 'ordered') {
+      _openListTag('ol');
+      _out.writeln('<li>${_htmlInline(line)}</li>');
+      return;
+    }
+    _openListTag('ul');
+    final checkbox = switch (list) {
+      'checked' => '<input type="checkbox" disabled checked> ',
+      'unchecked' => '<input type="checkbox" disabled> ',
+      _ => '',
     };
+    _out.writeln('<li>$checkbox${_htmlInline(line)}</li>');
   }
-  var text = inline.text;
-  final attrs = inline.attributes;
-  if (attrs['code'] == true) return '`$text`';
-  if (attrs['bold'] == true) text = '**$text**';
-  if (attrs['italic'] == true) text = '_${text}_';
-  if (attrs['strike'] == true) text = '~~$text~~';
-  final link = attrs['link'];
-  if (link is String && link.isNotEmpty) text = '[$text]($link)';
-  return text;
+
+  void _addBlock(_ExportLine line) {
+    _closeList();
+    final text = _htmlInline(line);
+    final header = line.block['header'];
+    if (header is int) {
+      final level = header.clamp(1, 6);
+      _out.writeln('<h$level>$text</h$level>');
+    } else if (line.block['blockquote'] == true) {
+      _out.writeln('<blockquote>$text</blockquote>');
+    } else if (text.isNotEmpty) {
+      _out.writeln('<p>$text</p>');
+    }
+  }
+
+  void _openListTag(String tag) {
+    if (_openList == tag) return;
+    _closeList();
+    final attribute = tag == 'ul' ? ' class="checklist"' : '';
+    _out.writeln('<$tag$attribute>');
+    _openList = tag;
+  }
+
+  void _closeList() {
+    if (_openList.isEmpty) return;
+    _out.writeln('</$_openList>');
+    _openList = '';
+  }
+
+  void _closeCode() {
+    if (!_inCode) return;
+    _out.writeln('</code></pre>');
+    _inCode = false;
+  }
 }
 
 String _plainLine(_ExportLine line) {
@@ -225,10 +203,11 @@ String _plainLine(_ExportLine line) {
 
 String _htmlInline(_ExportLine line) {
   return line.inlines.map((inline) {
-    if (inline.embedType != null) {
-      final type = _escapeHtml(inline.embedType!);
+    final embedType = inline.embedType;
+    if (embedType != null) {
+      final type = _escapeHtml(embedType);
       final data = _escapeHtml(inline.embedData?.toString() ?? '');
-      return switch (inline.embedType) {
+      return switch (embedType) {
         'image' => '<img src="$data" alt="image">',
         'video' => '<a href="$data">video</a>',
         _ => '<span class="embed $type">$data</span>',
@@ -281,45 +260,58 @@ class _ExportLine {
   }
 }
 
+const Set<String> _blockKeys = {'header', 'list', 'blockquote', 'code-block'};
+
 List<_ExportLine> _linesFrom(Note note) {
   final lines = <_ExportLine>[];
   var current = _ExportLine();
-  const blockKeys = {'header', 'list', 'blockquote', 'code-block'};
-
-  void finishLine(Map<String, dynamic> attrs) {
-    for (final entry in attrs.entries) {
-      if (blockKeys.contains(entry.key)) current.block[entry.key] = entry.value;
-    }
-    lines.add(current);
-    current = _ExportLine();
-  }
-
-  for (final op in note.document.toDelta().toJson()) {
-    final insert = op['insert'];
-    final attrs = (op['attributes'] as Map?)?.cast<String, dynamic>() ??
-        const <String, dynamic>{};
-    if (insert is String) {
-      for (final key in blockKeys) {
-        if (attrs.containsKey(key)) current.block[key] = attrs[key];
-      }
-      final parts = insert.split('\n');
-      for (var i = 0; i < parts.length; i++) {
-        current.addText(parts[i], attrs);
-        if (i != parts.length - 1) finishLine(attrs);
-      }
-    } else if (insert is Map && insert.isNotEmpty) {
-      for (final key in blockKeys) {
-        if (attrs.containsKey(key)) current.block[key] = attrs[key];
-      }
-      current.addEmbed(
-        insert.keys.first.toString(),
-        insert.values.first,
-        attrs,
-      );
-    }
+  for (final op in _decodeOps(note.content).whereType<Map>()) {
+    current = _consumeOp(op, current, lines);
   }
   if (current.inlines.isNotEmpty || current.block.isNotEmpty) {
     lines.add(current);
   }
   return lines;
+}
+
+/// Adds one Delta op to [current], closing a line at every newline.
+_ExportLine _consumeOp(
+  Map<dynamic, dynamic> op,
+  _ExportLine current,
+  List<_ExportLine> lines,
+) {
+  final attrs = (op['attributes'] as Map?)?.cast<String, dynamic>() ??
+      const <String, dynamic>{};
+  for (final key in _blockKeys) {
+    if (attrs.containsKey(key)) current.block[key] = attrs[key];
+  }
+
+  final insert = op['insert'];
+  if (insert is Map && insert.isNotEmpty) {
+    current.addEmbed(insert.keys.first.toString(), insert.values.first, attrs);
+    return current;
+  }
+  if (insert is! String) return current;
+
+  final parts = insert.split('\n');
+  var line = current;
+  for (var i = 0; i < parts.length; i++) {
+    line.addText(parts[i], attrs);
+    if (i == parts.length - 1) continue;
+    lines.add(line);
+    line = _ExportLine();
+  }
+  return line;
+}
+
+/// Stored Delta JSON as ops. Malformed content renders as an empty note.
+List<dynamic> _decodeOps(String content) {
+  if (content.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(content);
+    final ops = decoded is Map ? decoded['ops'] : decoded;
+    return ops is List ? ops : const [];
+  } catch (_) {
+    return const [];
+  }
 }

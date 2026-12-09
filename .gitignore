@@ -47,9 +47,9 @@ windows/flutter/ephemeral/
 # Coverage
 coverage/
 
-# Hive test artifacts
-test/hive_*/
+# Hive test artifacts (tests write to the system temp directory)
 test/**/*.hive
+!test/fixtures/**/*.hive
 
 # Golden test failure artifacts
 test/failures/
@@ -58,3 +58,11 @@ test/failures/
 assets/images/screenshots/
 
 
+
+# Android release signing material -- never commit
+android/key.properties
+android/keystore.properties
+android/*.jks
+android/*.keystore
+*.jks
+*.keystore

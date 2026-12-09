@@ -73,7 +73,7 @@ void main() {
       expect(md, contains('- [x] Done'));
       expect(md, contains('- [ ] Todo'));
       expect(md, contains('## Heading'));
-      expect(md, contains('    code line'));
+      expect(md, contains('```\ncode line\n```'));
     });
 
     test('html preserves the same structure', () {

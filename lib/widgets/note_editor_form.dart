@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_quill/flutter_quill.dart';
+import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/services/constants.dart';
+import 'package:fox/services/image_store.dart';
+import 'package:fox/widgets/input_counter.dart';
+import 'package:fox/widgets/local_image_embed.dart';
+import 'package:image_picker/image_picker.dart';
+
+/// Title field plus the optional formatting toolbar and Quill editor.
+class NoteEditorForm extends StatelessWidget {
+  const NoteEditorForm({
+    required this.titleController,
+    required this.contentController,
+    required this.showToolbar,
+    required this.autofocusTitle,
+    required this.autofocusContent,
+    required this.imageStore,
+    required this.onPickImage,
+    this.contentStyles,
+    super.key,
+  });
+
+  final TextEditingController titleController;
+  final QuillController contentController;
+  final bool showToolbar;
+  final bool autofocusTitle;
+  final bool autofocusContent;
+  final ImageStore imageStore;
+  final ValueChanged<ImageSource> onPickImage;
+  final DefaultStyles? contentStyles;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _TitleField(
+          controller: titleController,
+          autofocus: autofocusTitle,
+          hintText: AppLocalizations.of(context).noteTitle,
+        ),
+        const Divider(height: 1),
+        Expanded(child: _editor(context)),
+      ],
+    );
+  }
+
+  Widget _editor(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Column(
+        children: [
+          if (showToolbar) ...[
+            _EditorToolbar(
+              controller: contentController,
+              imageStore: imageStore,
+              onPickImage: onPickImage,
+            ),
+            const SizedBox(height: 8),
+          ],
+          Expanded(
+            child: QuillEditor.basic(
+              controller: contentController,
+              config: QuillEditorConfig(
+                placeholder: AppLocalizations.of(context).startTyping,
+                autoFocus: autofocusContent,
+                customStyles: contentStyles,
+                embedBuilders: [LocalImageEmbedBuilder(imageStore)],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TitleField extends StatelessWidget {
+  const _TitleField({
+    required this.controller,
+    required this.autofocus,
+    required this.hintText,
+  });
+
+  final TextEditingController controller;
+  final bool autofocus;
+  final String hintText;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          hintText: hintText,
+          border: InputBorder.none,
+          isDense: true,
+          contentPadding: EdgeInsets.zero,
+        ),
+        style: Theme.of(context).textTheme.headlineSmall,
+        autofocus: autofocus,
+        maxLength: AppConstants.maxTitleLength,
+        maxLengthEnforcement: MaxLengthEnforcement.none,
+        buildCounter: inputCounter,
+      ),
+    );
+  }
+}
+
+class _EditorToolbar extends StatelessWidget {
+  const _EditorToolbar({
+    required this.controller,
+    required this.imageStore,
+    required this.onPickImage,
+  });
+
+  final QuillController controller;
+  final ImageStore imageStore;
+  final ValueChanged<ImageSource> onPickImage;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: QuillSimpleToolbar(
+            controller: controller,
+            config: _config(context),
+          ),
+        ),
+        if (imageStore.isSupported && imageStore.isReady) _imageMenu(context),
+      ],
+    );
+  }
+
+  /// Toolbar layout for the note body: bold, italic, lists, headings and one
+  /// code block style, laid out multi-row so a narrow screen wraps instead of
+  /// overflowing. Every button not listed here is switched off.
+  QuillSimpleToolbarConfig _config(BuildContext context) {
+    return QuillSimpleToolbarConfig(
+      color: Theme.of(context).appBarTheme.backgroundColor,
+      // Multi-row layout stops overflow at 320 px.
+      showDividers: false,
+      showFontFamily: false,
+      showFontSize: false,
+      showStrikeThrough: false,
+      showInlineCode: false,
+      showColorButton: false,
+      showBackgroundColorButton: false,
+      showLeftAlignment: false,
+      showCenterAlignment: false,
+      showRightAlignment: false,
+      showJustifyAlignment: false,
+      showIndent: false,
+      showLink: false,
+      // One code block style, narrow header menu.
+      buttonOptions: QuillSimpleToolbarButtonOptions(
+        base: QuillToolbarBaseButtonOptions(
+          iconTheme: QuillIconTheme(
+            iconButtonSelectedData: IconButtonData(
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.1),
+              ),
+            ),
+          ),
+        ),
+        selectHeaderStyleDropdownButton:
+            QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+          attributes: const [
+            Attribute.header,
+            Attribute.h1,
+            Attribute.h2,
+            Attribute.h3,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _imageMenu(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<ImageSource>(
+      tooltip: l10n.insertImage,
+      icon: const Icon(Icons.image_outlined),
+      onSelected: onPickImage,
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: ImageSource.camera,
+          child: ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: Text(l10n.takePhoto),
+          ),
+        ),
+        PopupMenuItem(
+          value: ImageSource.gallery,
+          child: ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text(l10n.chooseFromGallery),
+          ),
+        ),
+      ],
+    );
+  }
+}
