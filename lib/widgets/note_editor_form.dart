@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -78,6 +79,14 @@ class NoteEditorForm extends StatelessWidget {
                 onLaunchUrl: onLaunchUrl,
                 customStyles: contentStyles,
                 embedBuilders: [LocalImageEmbedBuilder(imageStore)],
+                // flutter_quill only taps links on desktop or in a read-only
+                // editor; on a phone the editable body long-presses instead,
+                // so the tap never reaches onLaunchUrl.
+                customRecognizerBuilder: _linkRecognizer,
+                // Its default transform prefixes https:// to any unrecognised
+                // scheme, which turns obsidian://... into https://obsidian://...
+                // and skips the non-web confirmation. openNoteLink validates.
+                transformLink: _keepLink,
               ),
             ),
           ),
@@ -85,6 +94,19 @@ class NoteEditorForm extends StatelessWidget {
       ),
     );
   }
+
+  GestureRecognizer? _linkRecognizer(Attribute attribute, Leaf leaf) {
+    final launch = onLaunchUrl;
+    final link = attribute.value;
+    if (attribute.key != Attribute.link.key ||
+        link is! String ||
+        launch == null) {
+      return null;
+    }
+    return TapGestureRecognizer()..onTap = () => launch(link);
+  }
+
+  static String _keepLink(String link) => link;
 }
 
 class _TitleField extends StatelessWidget {

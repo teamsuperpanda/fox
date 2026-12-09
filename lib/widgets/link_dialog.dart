@@ -41,11 +41,15 @@ class _LinkDialogState extends State<LinkDialog> {
   }
 
   void _submit(LinkEditAction action) {
-    if (action != LinkEditAction.remove &&
-        !(_formKey.currentState?.validate() ?? false)) {
+    if (action == LinkEditAction.remove) {
+      Navigator.of(context).pop(LinkDialogResult(action, ''));
       return;
     }
-    Navigator.of(context).pop(LinkDialogResult(action, _link));
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final link = _normaliseLink(_link);
+    if (link != null) {
+      Navigator.of(context).pop(LinkDialogResult(action, link));
+    }
   }
 
   @override
@@ -61,7 +65,8 @@ class _LinkDialogState extends State<LinkDialog> {
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.done,
           autovalidateMode: AutovalidateMode.onUserInteraction,
-          validator: (value) => _isLink(value) ? null : l10n.invalidUrl,
+          validator: (value) =>
+              _normaliseLink(value) == null ? l10n.invalidUrl : null,
           onFieldSubmitted: (_) => _submit(LinkEditAction.save),
         ),
       ),
@@ -89,6 +94,22 @@ class _LinkDialogState extends State<LinkDialog> {
   }
 }
 
-/// Whether [raw] has a scheme, which is all `openNoteLink` needs to launch it.
-bool _isLink(String? raw) =>
-    Uri.tryParse((raw ?? '').trim())?.scheme.isNotEmpty ?? false;
+/// The link to store and launch for [raw], or null when it is not one.
+///
+/// A scheme-less host such as `example.com` gains `https://`, matching what a
+/// tap on the same text in the body accepts. `openNoteLink` then validates the
+/// scheme and confirms the non-web ones.
+String? _normaliseLink(String? raw) {
+  final trimmed = (raw ?? '').trim();
+  if (trimmed.isEmpty) return null;
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null) return null;
+  if (uri.scheme.isNotEmpty) return trimmed;
+  // A relative path (`/notes`) or anything with whitespace is not a host.
+  if (trimmed.startsWith('/') || trimmed.contains(RegExp(r'\s'))) return null;
+  final withScheme = Uri.tryParse('https://$trimmed');
+  final host = withScheme?.host ?? '';
+  if (host.isEmpty) return null;
+  if (!host.contains('.') && host != 'localhost') return null;
+  return 'https://$trimmed';
+}

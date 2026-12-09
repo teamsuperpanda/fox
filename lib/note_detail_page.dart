@@ -100,7 +100,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   /// Adds, edits, removes or visits the link on the current selection. A visit
   /// goes through `openNoteLink`, so non-web schemes are confirmed first.
   Future<void> _editLink() async {
-    final initial = QuillTextLink.prepare(_session.contentController);
+    final controller = _session.contentController;
+    final initial = QuillTextLink.prepare(controller);
     final result = await showDialog<LinkDialogResult>(
       context: context,
       builder: (_) => LinkDialog(initialLink: initial.link),
@@ -111,7 +112,21 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       return;
     }
     final link = result.action == LinkEditAction.remove ? null : result.link;
-    QuillTextLink(initial.text, link).submit(_session.contentController);
+    QuillTextLink(_linkText(controller, initial), link).submit(controller);
+  }
+
+  /// The full plain text under the link. `QuillTextLink.prepare` returns only
+  /// the leaf at the caret, so replacing or removing a link that spans several
+  /// leaves would delete the rest of the run.
+  String _linkText(QuillController controller, QuillTextLink initial) {
+    if (initial.link == null) return initial.text;
+    final leaf = controller.document
+        .querySegmentLeafNode(controller.selection.start)
+        .leaf;
+    if (leaf == null) return initial.text;
+    final range = getLinkRange(leaf);
+    return controller.document
+        .getPlainText(range.start, range.end - range.start);
   }
 
   Future<void> _launchLink(String url) => openNoteLink(

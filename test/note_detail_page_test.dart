@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1207,6 +1208,171 @@ void main() {
         tester.element(find.byType(NoteDetailPage)),
       );
       expect(find.text(l10n.imageUnavailable), findsOneWidget);
+    });
+
+    testWidgets('tapping a link in the body opens it through the launcher',
+        (tester) async {
+      final launched = <Uri>[];
+      final note = makeNote(
+        id: 'tap-link',
+        title: 'Link',
+        content: contentOf(
+          Document.fromJson([
+            {
+              'insert': 'Fox site',
+              'attributes': {'link': 'https://fox.example'},
+            },
+            {'insert': '\n'},
+          ]),
+        ).deltaJson,
+      );
+      mockRepo.notes.add(note);
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(
+            existing: note,
+            controller: controller,
+            linkLauncher: (uri) async {
+              launched.add(uri);
+              return true;
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final rich = find.descendant(
+        of: find.byType(QuillEditor),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is RichText &&
+              widget.text.toPlainText().contains('Fox site'),
+        ),
+      );
+      final paragraph = tester.renderObject<RenderParagraph>(rich);
+      final caret = paragraph.getOffsetForCaret(
+        const TextPosition(offset: 2),
+        Rect.zero,
+      );
+      await tester.tapAt(
+        paragraph.localToGlobal(
+          caret + Offset(1, paragraph.size.height / 2),
+        ),
+      );
+      await tester.pump();
+
+      expect(launched, hasLength(1));
+      expect(launched.single.toString(), 'https://fox.example');
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a scheme-less host is accepted and saved as https',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      editor.controller.replaceText(
+        0,
+        0,
+        'Fox site',
+        const TextSelection.collapsed(offset: 8),
+      );
+      editor.controller.updateSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 8),
+        ChangeSource.local,
+      );
+
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(find.byType(TextFormField), 'fox.example');
+      await tester.tap(find.text(l10n.linkApply));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(l10n.invalidUrl), findsNothing);
+
+      await tester.enterText(find.byType(TextField).first, 'Scheme-less');
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      final stored = jsonDecode(mockRepo.notes.single.content) as List;
+      expect(
+        stored.any(
+          (op) =>
+              op is Map &&
+              (op['attributes'] as Map?)?['link'] == 'https://fox.example',
+        ),
+        isTrue,
+      );
+    });
+
+    testWidgets('editing a link over mixed styles keeps the whole run',
+        (tester) async {
+      final note = makeNote(
+        id: 'mixed-link',
+        title: 'Mixed',
+        content: contentOf(
+          Document.fromJson([
+            {
+              'insert': 'Fox ',
+              'attributes': {'link': 'https://fox.example'},
+            },
+            {
+              'insert': 'site',
+              'attributes': {'link': 'https://fox.example', 'bold': true},
+            },
+            {'insert': '\n'},
+          ]),
+        ).deltaJson,
+      );
+      mockRepo.notes.add(note);
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      editor.controller.updateSelection(
+        const TextSelection.collapsed(offset: 2),
+        ChangeSource.local,
+      );
+
+      await tester.tap(find.byIcon(Icons.link));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.enterText(
+        find.byType(TextFormField),
+        'https://moved.example',
+      );
+      await tester.tap(find.text(l10n.linkApply));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(editor.controller.document.toPlainText(), 'Fox site\n');
+      expect(
+        editor.controller.document
+            .toDelta()
+            .toJson()
+            .where((op) {
+              final attributes = op['attributes'] as Map?;
+              return attributes?['link'] == 'https://moved.example';
+            })
+            .map((op) => op['insert'])
+            .join(),
+        'Fox site',
+      );
     });
   });
 
