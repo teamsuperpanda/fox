@@ -1,6 +1,7 @@
 {
   "@@locale": "cs",
   "appTitle": "Fox",
+  "settingsTitle": "Nastavení",
   "search": "Hledat...",
   "noNotesYet": "Zatím žádné poznámky...",
   "noNotesMatchSearch": "Žádné poznámky neodpovídají vašemu hledání.",
@@ -23,6 +24,15 @@
   "deleteNote": "Smazat poznámku?",
   "deleteNoteMessage": "Opravdu chcete smazat tuto poznámku?",
   "noteDeleted": "Poznámka smazána",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Zpět",
   "noteTitle": "Název poznámky...",
   "back": "Zpět",
@@ -43,6 +53,7 @@
   "errorSavingNote": "Chyba při ukládání: {error}",
   "errorDeletingNote": "Chyba při mazání: {error}",
   "sortBy": "Řadit podle",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Datum (nejnovější)",
   "dateOldestFirst": "Datum (nejstarší)",
   "titleAZ": "Název (A-Z)",
@@ -51,14 +62,176 @@
   "showNotePreviews": "Zobrazit náhled",
   "alternatingRowColors": "Střídavé barvy řádků",
   "animateAddButton": "Animovat tlačítko přidání",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Bez názvu)",
   "today": "Dnes",
   "language": "Jazyk",
   "accentColor": "Barva akcentu",
   "systemDefault": "Výchozí systémový",
-  "startupError": "Při spuštění Fox došlo k chybě.\n\nZkuste vymazat data aplikace nebo ji znovu nainstalovat.\n\nChyba: {error}",  "note": "Poznámka",
+  "note": "Poznámka",
   "emptyNoteDiscarded": "Prázdná poznámka zahozena",
-
-  "nativeName": "Čeština",
-  "retry": "Zkusit znovu"
+  "saveFailed": "Změny se nepodařilo uložit. Zkuste to prosím znovu.",
+  "addNote": "Add note",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "folderFilter": "Folder filter",
+  "searchLanguages": "Search languages",
+  "searchNotes": "Search notes",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteTitle": "This note could not be opened",
+  "copyRawContent": "Copy raw content",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noBrokenNotes": "No notes need repair",
+  "noTags": "No tags yet",
+  "rawContentCopied": "Raw content copied",
+  "renameTag": "Rename tag",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "retry": "Retry",
+  "saved": "Saved",
+  "tagFilter": "Tag filter",
+  "tagName": "Tag name",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "tagRenamed": "Tag renamed to {tag}",
+  "tooLong": "Too long: maximum {count} characters",
+  "@errorDeletingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorSavingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "startupError": "Při spuštění Fox došlo k chybě.\n\nZkuste vymazat data aplikace nebo ji znovu nainstalovat.\n\nChyba: {error}",
+  "create": "Create",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "@startupError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+,
+  "clearSearch": "Clear search",
+  "addFolder": "Add folder",
+  "folderActions": "Folder actions",
+  "noColour": "No colour",
+  "saveNote": "Save note",
+  "noteColourRed": "Red",
+  "noteColourDeepOrange": "Deep orange",
+  "noteColourAmber": "Amber",
+  "noteColourGreen": "Green",
+  "noteColourBlue": "Blue",
+  "noteColourPurple": "Purple",
+  "noteColourBrown": "Brown",
+  "noteColourBlueGrey": "Blue grey",
+  "accentColourSageGreen": "Sage green",
+  "accentColourSteelBlue": "Steel blue",
+  "accentColourTerracotta": "Terracotta",
+  "accentColourPlum": "Plum",
+  "accentColourCrimson": "Crimson",
+  "accentColourTeal": "Teal",
+  "accentColourAmberGold": "Amber gold",
+  "accentColourSlate": "Slate",
+  "accentColourRose": "Rose",
+  "accentColourIndigo": "Indigo",
+  "insertImage": "Insert image",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "imageUnavailable": "Image unavailable",
+  "imageInsertFailed": "Could not add the image",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved, but sharing failed: {error}",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}",
+  "about": "About",
+  "aboutTagline": "A simple, local-first notes app.",
+  "versionBuild": "Version {version} ({build})",
+  "openSourceLine": "Fox is free and open source.",
+  "repository": "Source code",
+  "licence": "Licence",
+  "privacy": "Privacy",
+  "privacyStatement": "Everything stays on this device. No accounts, no analytics, no network requests.",
+  "madeBy": "Made by {team}",
+  "openSourceLicences": "Open source licences",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "linkCopyFailed": "Could not copy the link",
+  "googlePlay": "Google Play",
+  "appStore": "App Store",
+  "linkOpenFailed": "Could not open the link",
+  "versionUnknown": "Version unavailable"
 }

@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Fox",
+  "settingsTitle": "Settings",
   "search": "Search...",
   "searchNotes": "Search notes",
   "addNote": "Add note",
@@ -26,7 +27,19 @@
   "deleteNote": "Delete Note?",
   "deleteNoteMessage": "Are you sure you want to delete this note?",
   "noteDeleted": "Note deleted",
+  "folderDeleted": "Folder deleted",
+  "errorDeletingFolder": "Error deleting folder: {error}",
+  "@errorDeletingFolder": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Undo",
+  "noteMoved": "Note moved",
+  "subfolder": "Subfolder",
+  "create": "Create",
   "noteTitle": "Note Title...",
   "back": "Back",
   "folder": "Folder",
@@ -43,7 +56,16 @@
   "noFolder": "No Folder",
   "note": "Note",
   "noteCannotBeEmpty": "Note cannot be empty",
+  "brokenNoteTitle": "This note could not be opened",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "copyRawContent": "Copy raw content",
+  "rawContentCopied": "Raw content copied",
+  "repairNotes": "Repair notes",
+  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "noBrokenNotes": "No notes need repair",
   "savingTitleOnly": "Saving note with title only",
+  "saved": "Saved",
+  "retry": "Retry",
   "errorSavingNote": "Error saving note: {error}",
   "@errorSavingNote": {
     "placeholders": {
@@ -61,6 +83,14 @@
     }
   },
   "sortBy": "Sort By",
+  "sortForFolder": "Sort by ({folder})",
+  "@sortForFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
   "dateNewestFirst": "Date (Newest First)",
   "dateOldestFirst": "Date (Oldest First)",
   "titleAZ": "Title (A-Z)",
@@ -69,11 +99,56 @@
   "showNotePreviews": "Show Note Previews",
   "alternatingRowColors": "Alternating Row Colors",
   "animateAddButton": "Animate Add Button",
+  "checklistProgress": "{done} of {total} done",
+  "@checklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "untitled": "(Untitled)",
   "today": "Today",
   "language": "Language",
   "accentColor": "Theme Color",
   "systemDefault": "System Default",
+  "emptyNoteDiscarded": "Empty note discarded",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "searchLanguages": "Search languages",
+  "tooLong": "Too long: maximum {count} characters",
+  "@tooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameTag": "Rename tag",
+  "tagName": "Tag name",
+  "deleteTag": "Delete tag?",
+  "deleteTagMessage": "This removes the tag from every note. The notes themselves are kept.",
+  "noTags": "No tags yet",
+  "tagNoteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@tagNoteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagRenamed": "Tag renamed to {tag}",
+  "@tagRenamed": {
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagFilter": "Tag filter",
+  "saveFailed": "Could not save your changes. Please try again.",
   "startupError": "Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}",
   "@startupError": {
     "placeholders": {
@@ -82,17 +157,135 @@
       }
     }
   },
-  "emptyNoteDiscarded": "Empty note discarded",
-  "nativeName": "English",
-  "folderAlreadyExists": "A folder with this name already exists",
-  "searchLanguages": "Search languages",
-  "startupFailed": "Startup failed: {error}",
-  "@startupFailed": {
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "@backupFailed": {
     "placeholders": {
       "error": {
         "type": "String"
       }
     }
   },
-  "retry": "Retry"
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+,
+  "emptyNoteDiscarded": "Empty note discarded",
+  "folderAlreadyExists": "A folder with this name already exists",
+  "searchLanguages": "Search languages",
+  "insertImage": "Insert image",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "imageUnavailable": "Image unavailable",
+  "imageInsertFailed": "Could not add the image",
+  "clearSearch": "Clear search",
+  "addFolder": "Add folder",
+  "folderActions": "Folder actions",
+  "noColour": "No colour",
+  "saveNote": "Save note",
+  "noteColourRed": "Red",
+  "noteColourDeepOrange": "Deep orange",
+  "noteColourAmber": "Amber",
+  "noteColourGreen": "Green",
+  "noteColourBlue": "Blue",
+  "noteColourPurple": "Purple",
+  "noteColourBrown": "Brown",
+  "noteColourBlueGrey": "Blue grey",
+  "accentColourSageGreen": "Sage green",
+  "accentColourSteelBlue": "Steel blue",
+  "accentColourTerracotta": "Terracotta",
+  "accentColourPlum": "Plum",
+  "accentColourCrimson": "Crimson",
+  "accentColourTeal": "Teal",
+  "accentColourAmberGold": "Amber gold",
+  "accentColourSlate": "Slate",
+  "accentColourRose": "Rose",
+  "accentColourIndigo": "Indigo",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}",
+  "@dateRangeValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "About",
+  "aboutTagline": "A simple, local-first notes app.",
+  "versionBuild": "Version {version} ({build})",
+  "@versionBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "openSourceLine": "Fox is free and open source.",
+  "repository": "Source code",
+  "licence": "Licence",
+  "privacy": "Privacy",
+  "privacyStatement": "Everything stays on this device. No accounts, no analytics, no network requests.",
+  "madeBy": "Made by {team}",
+  "@madeBy": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "openSourceLicences": "Open source licences",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "linkCopyFailed": "Could not copy the link",
+  "googlePlay": "Google Play",
+  "appStore": "App Store",
+  "linkOpenFailed": "Could not open the link",
+  "versionUnknown": "Version unavailable"
 }

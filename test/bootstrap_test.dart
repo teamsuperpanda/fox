@@ -1,76 +1,56 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/bootstrap.dart';
-import 'package:fox/home_page.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/settings_service.dart';
+import 'package:fox/services/storage_service.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
 
 void main() {
+  late Directory tempDir;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('fox_bootstrap_test');
+    StorageService.reset();
+    Hive.init(tempDir.path);
+  });
+
+  tearDown(() async {
+    await Hive.close();
+    StorageService.reset();
+    if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+  });
+
   group('bootstrap', () {
-    test('builds the scope from injected storage and repository', () async {
-      var inited = false;
+    test('builds the bundle from injected storage, repository and settings',
+        () async {
+      final settingsService = SettingsService();
 
-      final scope = await bootstrap(
-        initStorage: () async => inited = true,
+      final bundle = await bootstrap(
+        initStorage: () async {},
         createRepository: MockRepository.new,
-        createSettingsService: SettingsService.new,
+        createSettingsService: () => settingsService,
       );
 
-      expect(inited, isTrue);
-      expect(scope.notesController, isA<NotesController>());
-      expect(scope.settingsService, isA<SettingsService>());
+      expect(StorageService.isInitialised, isTrue);
+      expect(bundle.notesController, isA<NotesController>());
+      expect(bundle.settingsService, same(settingsService));
+      expect(bundle.themeProvider, isNotNull);
+      expect(bundle.localeProvider, isNotNull);
     });
 
-    testWidgets('startup failure shows a translated error with retry',
-        (tester) async {
-      var attempts = 0;
-      Future<void> initStorage() async {
-        attempts++;
-        if (attempts == 1) throw StateError('storage failed');
-      }
-
-      await tester.pumpWidget(
-        FoxApp(
-          initStorage: initStorage,
+    test('propagates a storage failure so the caller can retry', () async {
+      await expectLater(
+        bootstrap(
+          initStorage: () async => throw StateError('storage failed'),
           createRepository: MockRepository.new,
-          createSettingsService: SettingsService.new,
         ),
+        throwsA(isA<StateError>()),
       );
-      await tester.pumpAndSettle();
-
-      expect(
-        find.textContaining('Something went wrong starting Fox'),
-        findsOneWidget,
-      );
-      expect(find.text('Retry'), findsOneWidget);
-      expect(attempts, 1);
-      expect(find.byType(HomePage), findsNothing);
-    });
-
-    testWidgets('retry starts the app without restarting the process',
-        (tester) async {
-      var attempts = 0;
-      Future<void> initStorage() async {
-        attempts++;
-        if (attempts == 1) throw StateError('storage failed');
-      }
-
-      await tester.pumpWidget(
-        FoxApp(
-          initStorage: initStorage,
-          createRepository: MockRepository.new,
-          createSettingsService: SettingsService.new,
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Retry'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(attempts, 2);
-      expect(find.byType(HomePage), findsOneWidget);
-      expect(find.text('Retry'), findsNothing);
+      expect(StorageService.isInitialised, isFalse);
     });
   });
 }

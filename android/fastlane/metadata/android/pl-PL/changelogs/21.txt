@@ -1,0 +1,5 @@
+Co nowego w wersji 3.0.0:
+• Szybsze wyszukiwanie.
+• Naprawiono awarię podczas usuwania folderów.
+• Poprawiona niezawodność uruchamiania.
+• Dodatkowe poprawki błędów i ulepszenia wydajności.

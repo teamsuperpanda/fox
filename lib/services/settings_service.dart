@@ -1,34 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:fox/models/settings.dart';
-import 'package:fox/services/repository_hive.dart';
-import 'package:fox/services/settings_store.dart';
+import 'package:fox/services/box_names.dart';
+import 'package:hive_ce/hive.dart';
 
-/// Persisted preferences.
+/// Single owner of persisted preferences.
 ///
-/// Reads and writes go through the injected [SettingsStore]; the default is the
-/// Hive store from the repository layer, so this service never touches Hive
-/// directly.
+/// Everything (theme, locale, view flags, sort order) is one [Settings]
+/// value: read it with [settings], write the whole object with [save]. The
+/// typed helpers are thin wrappers over those two so callers never hold a
+/// second copy of a preference.
 class SettingsService {
-  SettingsService({SettingsStore? store})
-      : _store = store ?? HiveSettingsStore();
+  static const _key = 'app_settings';
 
-  final SettingsStore _store;
+  Settings _memory = Settings(themeMode: 'system');
 
-  Settings? _memory;
-
-  /// Latest value passed to [save] before the store write completes, so a
+  /// Latest value passed to [save] before the box write completes, so a
   /// synchronous read straight after a write sees the new value.
   Settings? _pending;
 
-  static final Settings _defaults = Settings(themeMode: 'system');
+  Box<Settings>? get _box {
+    try {
+      if (!Hive.isBoxOpen(BoxNames.settings)) return null;
+      return Hive.box<Settings>(BoxNames.settings);
+    } catch (_) {
+      // Storage not ready: reads and writes fall back to the in-memory copy.
+      return null;
+    }
+  }
 
-  Settings get settings => _pending ?? _store.read() ?? _memory ?? _defaults;
+  Settings get settings {
+    try {
+      return _pending ?? _box?.get(_key) ?? _memory;
+    } catch (e) {
+      // A corrupt settings record must not block startup: fall back to the
+      // in-memory defaults.
+      debugPrint('SettingsService: unreadable settings, using defaults: $e');
+      return _pending ?? _memory;
+    }
+  }
 
   Future<void> save(Settings settings) async {
     _pending = settings;
+    final box = _box;
     try {
-      await _store.write(settings);
-      _memory = settings;
+      if (box != null) {
+        await box.put(_key, settings);
+      } else {
+        _memory = settings;
+      }
     } finally {
       if (identical(_pending, settings)) _pending = null;
     }
@@ -78,5 +97,31 @@ class SettingsService {
         value == null
             ? settings.copyWith(clearLocale: true)
             : settings.copyWith(locale: value),
+      );
+
+  String getSearchScope() => settings.searchScope;
+
+  Future<void> setSearchScope(String value) =>
+      save(settings.copyWith(searchScope: value));
+
+  String? getSelectedFolderId() => settings.selectedFolderId;
+
+  Future<void> setSelectedFolderId(String? value) => save(
+        value == null
+            ? settings.copyWith(clearSelectedFolder: true)
+            : settings.copyWith(selectedFolderId: value),
+      );
+
+  String? getFolderSort(String folderId) => settings.folderSorts[folderId];
+
+  /// Sets this folder's sort override, or removes it when [sortBy] is null.
+  Future<void> setFolderSort(String folderId, String? sortBy) => save(
+        settings.copyWith(
+          folderSorts: {
+            for (final entry in settings.folderSorts.entries)
+              if (entry.key != folderId) entry.key: entry.value,
+            if (sortBy != null) folderId: sortBy,
+          },
+        ),
       );
 }

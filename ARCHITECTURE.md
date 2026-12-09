@@ -1,20 +1,28 @@
 # Architecture Overview
 
-[architecture.md](https://architecture.md/) template for rapid codebase comprehension. Update as the codebase evolves.
+A map of the Fox codebase, kept in step with the tree. If a change adds, removes
+or moves a module, a box, a dependency or a documented command, update this file
+in the same pull request.
 
 ## 1. Project Structure
 
 ```
 fox/
-├── lib/                    # Main application source code
-│   ├── main.dart           # App entry point, DI container, splash screen
-│   ├── home_page.dart      # Main note list view with search, FAB, folder filter
-│   ├── note_detail_page.dart # Note editor with Flutter Quill rich text
-│   ├── data/               # Static data
-│   │   └── locale_display_names.dart  # Native language name map for 31 locales
-│   ├── l10n/               # Localization (31 ARB files, generated code)
-│   ├── models/             # Data models
-│   │   ├── note.dart       # Note model with Quill Delta JSON content
+├── lib/                    # Application source
+│   ├── main.dart           # Entry point, DI wiring, splash and app shell
+│   ├── home_page.dart      # Note list with search, FAB and folder filter
+│   ├── note_detail_page.dart # Note editor page: composes the widgets below
+│   ├── about_page.dart     # About screen: version, licence, links, licence registry
+│   ├── settings_page.dart   # Full-screen settings, composed from task sections
+│   ├── data/
+│   │   └── locale_display_names.dart # Native language names for the locale picker
+│   ├── editor/             # Editor state and Quill-facing helpers
+│   │   ├── quill_codec.dart        # Note content to and from Quill documents
+│   │   ├── note_editor_session.dart # Editor draft state, autosave, save and delete
+│   │   └── note_editor_styles.dart # Editor text styles and note colour tint
+│   ├── l10n/               # 31 ARB files and generated AppLocalizations
+│   ├── models/
+│   │   ├── note.dart       # Note model, Quill Delta JSON content
 │   │   ├── folder.dart     # Folder model
 │   │   ├── settings.dart   # Settings model
 │   │   ├── note_colors.dart # 9 pre-defined note highlight colors
@@ -23,11 +31,19 @@ fox/
 │   │   ├── theme_provider.dart
 │   │   └── locale_provider.dart
 │   ├── services/            # Business logic layer
-│   │   ├── notes_controller.dart   # Central business logic + sort/filter/search
+│   │   ├── notes_controller.dart   # Note list state, composes query, mutations and preferences
+│   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
+│   │   ├── notes_mutations.dart    # Note and folder writes, undo stacks, attachment ref counts
+│   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
+│   │   ├── image_store.dart        # Conditional export: IO or web image store
+│   │   ├── image_store_io.dart     # Attachments directory: save, sweep, resolve
+│   │   ├── image_store_stub.dart   # Web no-op image store
+│   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
 │   │   ├── box_names.dart          # Hive box name constants
+│   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   └── app_theme.dart
@@ -37,31 +53,46 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
-│       └── view_options_sheet.dart # Bottom sheet: sort, view, accent, language
-├── test/                   # Unit and widget tests (~28 test files)
-│   ├── flutter_test_config.dart    # Custom golden comparator, font preloading
-│   ├── golden_test.dart            # Store screenshot goldens
+│       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback
+│       ├── local_image_embed.dart  # Quill embed builder for stored image files
+│       ├── note_action_bar.dart    # Save and delete FABs for the note editor
+│       ├── note_broken_view.dart   # Read-only fallback for unparseable note content
+│       ├── note_color_picker_dialog.dart # Per-note highlight colour picker
+│       ├── note_editor_app_bar.dart # Note editor app bar: back, folder, tags, pin
+│       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
+│       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
+│       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
+│       ├── data_transfer_section.dart # Export-to-zip section on the settings screen
+│       └── settings/               # Settings screen sections, one per task
+│           ├── settings_common.dart # Titled card, switch row, radio row
+│           ├── appearance_settings_section.dart # Accent colour picker
+│           ├── view_settings_section.dart  # Tags, previews, rows, FAB
+│           ├── sort_settings_section.dart  # Sort order
+│           ├── language_settings_section.dart # Language override
+│           └── about_settings_section.dart # App identity and licences
+├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
 │   ├── test_helpers.dart           # MemoryRepo, MockRepository
-│   └── hive_*/                     # Test Hive box fixtures
+│   └── fixtures/<version>/         # committed Hive boxes, copied to temp dirs by tests
+├── tool/                   # Development tools
+│   ├── ci_test.sh          # CI test script
+│   └── store_screenshots_test.dart # Store screenshot generator (not run by flutter test)
+├── flutter_test_config.dart # Font preloading, tolerant golden comparator
 ├── integration_test/       # Smoke tests
 │   └── app_test.dart
 ├── assets/                 # Static assets
 │   ├── fonts/              # Inter font family (4 weights)
 │   └── images/             # Icons, launch screen branding, GitHub banner
-├── tool/                   # Development tools
-│   └── ci_test.sh          # CI test script (excludes golden tests)
 ├── android/                # Android platform files (Gradle, Fastlane, res)
 ├── ios/                    # iOS platform files (Xcode, Fastlane, Runner)
-├── web/                    # Web platform PWA artifacts
 ├── pubspec.yaml            # Project manifest
-├── analysis_options.yaml   # Linting rules (very_good_analysis + dart_code_linter)
+├── analysis_options.yaml   # very_good_analysis + dart_code_linter
 ├── l10n.yaml               # Localization config
-├── README.md               # Project overview
-├── CONTRIBUTING.md         # Contribution guidelines
-├── ASSETS-LICENSE.md       # Asset copyright notice
-└── ARCHITECTURE.md         # This document
+└── README.md, CONTRIBUTING.md, ARCHITECTURE.md
 ```
+
+There is no `web/` directory in the repository. `.gitignore` ignores `web/`
+because it is local Flutter output only, and web is not a supported target.
 
 ## 2. High-Level System Diagram
 
@@ -72,7 +103,8 @@ fox/
                   All data stays on device.
 ```
 
-Hive (key-value NoSQL) is the sole authoritative store. The app is fully offline-first with no sync, no accounts, and no cloud dependency.
+Hive (key-value NoSQL) is the sole authoritative store. The app is offline-first
+with no sync, no accounts and no cloud dependency.
 
 ## 3. Core Components
 
@@ -80,63 +112,113 @@ Hive (key-value NoSQL) is the sole authoritative store. The app is fully offline
 
 **Name:** Fox
 
-**Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode, and 30+ languages. Zero cloud dependency.
+**Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
-**Technologies:** Flutter, Dart 3.6+, Provider, Hive, Flutter Quill
+**Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
+`package_info_plus` (runtime version), `url_launcher` (opens the repository and
+store links in the system browser), image_picker, path_provider, uuid
 
-**Deployment:** GitHub Releases (web), App Store / Play Store (mobile)
+**Platforms and distribution:** Android and iOS, through Google Play and the App
+Store. Release builds are produced by CI and the platform toolchains.
 
 ### 3.2. Data Layer
 
 **Name:** Hive Storage
 
-**Description:** Three Hive boxes (`notes_db`, `folders_db`, `settings_db`) with handwritten TypeAdapters (no build_runner dependency). Note content stored as Quill Delta JSON.
+**Description:** Four Hive boxes (`notes_db`, `folders_db`, `settings_db`,
+`schema_db`) with handwritten TypeAdapters. There is no `build_runner` step and
+no `*.g.dart` files. Note content is stored as Quill Delta JSON.
 
 **Technologies:** Hive, Hive Flutter
 
 **Storage boxes:**
-- `notes_db` — Note objects (UUID key, Quill Delta content, pinned, tags, folderId, color, timestamps)
-- `folders_db` — Folder objects (UUID key, name, timestamps)
-- `settings_db` — Single Settings object (theme, locale, view preferences, sort, accent color)
+
+- `notes_db`: Note objects (UUID key, Quill Delta content, pinned, tags, folderId,
+  colour, timestamps)
+- `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
+- `settings_db`: a single Settings object (theme, locale, view preferences, sort,
+  accent colour)
+- `schema_db`: the on-disk schema version used to pick the migrations to run
+
+**Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
 
 ### 3.3. Rich Text Editor
 
-**Name:** Flutter Quill Integration
+**Name:** Flutter Quill integration
 
-**Description:** Quill Delta-based rich text editor embedded in `NoteDetailPage`. Supports bold, italic, bullets, ordered lists. Toolbar provides formatting controls.
+**Description:** A Quill Delta-based editor embedded in `NoteDetailPage`, with
+bold, italic, bullet and ordered lists and a formatting toolbar.
 
-**Technologies:** Flutter Quill ^11.5.0
+**Technologies:** flutter_quill ^11.6.0
 
 ### 3.4. State Management
 
 **Name:** Provider (ChangeNotifier)
 
-**Description:** Three providers via the `provider` package:
-- `ThemeProvider` — Theme mode and accent color
-- `LocaleProvider` — Language override with SharedPreferences persistence
-- `NotesController` — Central notes business logic (sort, filter, search, CRUD)
+**Description:** Three ChangeNotifiers:
+
+- `ThemeProvider`: theme mode and accent colour
+- `LocaleProvider`: language override, persisted in the `settings_db` Hive box
+  through `SettingsService`
+- `NotesController`: the note list's state. Composes the pure `NotesQuery`, the
+  `NotesMutations` write layer and the `ViewPreferences` owner, and is the only
+  one that notifies listeners
 
 **Technologies:** provider ^6.1.5
 
 ### 3.5. Theme Engine
 
+
 **Name:** AppTheme
 
-**Description:** Material 3 theme system with light/dark modes and dynamic accent colors. Single `AppTheme` class with `light(Color)` and `dark(Color)` factory methods.
+**Description:** Material 3 light and dark themes with a dynamic accent colour.
+A single `AppTheme` class exposes `light(Color)` and `dark(Color)`. Ten accent
+colours are defined in `models/note_colors.dart`.
 
-**Technologies:** Material 3, `ThemeData`, Google Fonts (Inter)
+**Technologies:** Material 3, `ThemeData`, the bundled Inter font family. There
+is no `google_fonts` dependency and no runtime font download.
+
+### 3.6. Image Attachments
+
+**Name:** ImageStore
+
+**Description:** Note images picked through the system photo picker or camera
+are copied once into the app documents directory under `attachments/`, and the
+Delta stores the path relative to that directory (for example
+`attachments/0f2a.jpg`). `image_store.dart` exports the `dart:io` implementation
+on mobile and desktop and a stub on the web. The editor only renders paths inside
+`attachments/`, so a hand-edited Delta cannot point at another app file.
+
+`NotesMutations` keeps an incrementally maintained reference count per
+attachment path. A file is deleted only when it is provably unreachable: its
+note left the undo stack (`_maxUndoDepth`), it was never stored (picked then
+undone before a save, or a failed save), or a startup sweep found it referenced
+by no live note. Images removed from an editor are kept while the editor's undo
+history can restore them.
+
+**Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
+
+### 3.6. Export and Import
+
+**Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
+
+**Technologies:** `archive` (zip), `share_plus` (OS share sheet), `path_provider` (exports directory). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
+
 
 ## 4. Module Boundary Convention
 
-The app follows a simple layered architecture:
+- **`widgets/`**: reusable UI components. No business logic.
+- **Pages** (`home_page.dart`, `note_detail_page.dart`, `settings_page.dart`):
+  full-screen pages that compose widgets and may use providers and services.
+- **`providers/`**: ChangeNotifier providers for theme and locale state.
+- **`services/`**: business logic and data access. `NotesController` is the
+  central notes state holder (also a ChangeNotifier).
+- **`models/`**: pure data models with handwritten Hive adapters. No Flutter
+  widgets, no Hive box access.
 
-- **`widgets/`** — Reusable UI components that are shared across pages. No business logic.
-- **`pages/`** (root: `home_page.dart`, `note_detail_page.dart`) — Full-screen pages composing widgets. May use providers and services directly.
-- **`providers/`** — ChangeNotifier providers for theme and locale state.
-- **`services/`** — Business logic and data access. `NotesController` is the central state manager for notes (also a ChangeNotifier).
-- **`models/`** — Pure data models with Hive annotations.
-
-**Dependency rule:** `widgets/` never imports from `pages/`. `pages/` may import from `widgets/`, `providers/`, and `services/`. `services/` may import from `models/`.
+**Dependency rule:** `widgets/` never imports pages. Pages may import `widgets/`,
+`providers/` and `services/`. `services/` may import `models/`. `models/` imports
+no app code above it.
 
 ## 5. Data Stores
 
@@ -146,58 +228,130 @@ The app follows a simple layered architecture:
 
 **Type:** Key-value NoSQL (embedded)
 
-**Purpose:** Authoritative data store for all app data. Offline-first — never bypassed.
+**Purpose:** Authoritative store for all app data. Never bypassed.
 
-**Key Boxes:** notes_db, folders_db, settings_db
+**Key Boxes:** `notes_db`, `folders_db`, `settings_db`, `schema_db`
+
+**Version:** `hive_ce` 2.x / `hive_ce_flutter` 2.x (the maintained fork of
+Hive 2). Migrated from `hive` 2.2.3 / `hive_flutter` 1.1.0 with box names,
+adapter `typeId`s and field indices unchanged, so boxes written by 2.1.1 open
+as-is; `test/hive_ce_migration_test.dart` reads a committed 2.1.1 fixture to
+prove it.
+
+### 5.2 Schema versioning
+
+`StorageService.init` registers the adapters, opens every box, then runs the
+ordered migrations in `lib/services/schema_migrations.dart` before the app
+reads data. `schema_db` stores the schema version; boxes written before
+versioning existed are treated as version 1. A fresh install has no stored
+version either, so it is detected by its empty data boxes and records the
+current version instead of replaying the legacy migrations.
+
+Rules for a stored model:
+
+1. Never reuse or renumber a field index that shipped in a release.
+2. Never renumber a `typeId`.
+3. Append new fields at the next free index and give the adapter a default.
+4. Bump `currentSchemaVersion` and add a step to `schemaMigrations`.
+
+Adapters read fields tolerantly (`lib/models/adapter_utils.dart`), so a missing
+field or an unexpected type falls back to a default instead of throwing. When a
+migration fails, startup shows a recovery screen with retry and a JSON backup
+copy, not a blank error page.
+
+Committed binary fixtures live in `test/fixtures/<version>/`; each shipped
+schema version keeps one so `test/schema_migrations_test.dart` can prove it
+still opens.
+
+### 5.3. Attachments Directory
+
+**Name:** `attachments/`, inside the app documents directory
+
+**Type:** Plain files copied from the system picker
+
+**Purpose:** Holds note images. The Delta references each file by its path
+relative to the documents directory, never by an absolute path, because the iOS
+container path changes between installs and updates. Files are not part of the
+Hive boxes, so `NotesMutations` maintains the reference counts and
+`NotesController` runs the startup sweep that keeps the directory in step with
+the notes.
 
 ## 6. External Integrations / APIs
 
-None. This is a fully offline, local-first application with no network dependencies.
+`image_picker` opens the platform photo picker and camera; the app copies the
+chosen file locally and reads nothing back from the picker's temporary path.
+`path_provider` supplies the documents directory. There are no network
+requests, no analytics and no telemetry at runtime.
 
-## 7. Deployment & Infrastructure
+## 7. Deployment and Infrastructure
 
-- **CI/CD:** GitHub Actions (`ci.yml`)
-- **Platforms:** Android, iOS, Web
-- **Code Generation:** Handwritten Hive TypeAdapters (no build_runner needed)
-- **Distribution:** Google Play, Apple App Store, GitHub Releases (web)
+- **CI:** GitHub Actions, `.github/workflows/ci.yml` (format check, analyze, tests)
+- **Platforms:** Android, iOS
+- **Code generation:** localization only (`flutter gen-l10n`). Hive adapters are
+  handwritten.
+- **Distribution:** Google Play, Apple App Store
 
 ## 8. Security Considerations
 
 - **Data at rest:** Stored locally in Hive boxes via path_provider. No encryption.
-- **Network:** No network requests. No telemetry. No analytics.
+- **Backups:** the iOS app excludes its Documents and Application Support
+  directories from device backups (`NSURLIsExcludedFromBackupKey`), and Android
+  sets `android:allowBackup="false"`.
+- **Network:** No network requests, no telemetry, no analytics. The Android
+  release manifest requests no `INTERNET` permission; the debug and profile
+  manifests add it for the Flutter tool.
+- **iOS privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares the
+  required-reason APIs in use (file timestamp, user defaults), no
+  tracking and no collected data.
 
-## 9. Development & Testing
+## 9. Development and Testing
 
-- **Testing:** `flutter_test` for unit and widget tests (~28 test files). Golden screenshot tests for store listing. Integration smoke tests.
+- **Testing:** `flutter_test` for unit and widget tests (25 test files). Store screenshots are generated by `tool/store_screenshots_test.dart`, a screenshot tool that is not part of the test gate. Integration smoke tests.
 - **Linting:** `very_good_analysis` + `dart_code_linter`
 - **Localization:** ARB-based (`l10n.yaml`, 31 ARB files, 31 supported locales)
-- **CI Script:** `tool/ci_test.sh` runs `flutter test --exclude-tags golden`
+- **CI Script:** `tool/ci_test.sh` runs `flutter test`
+
+### Performance budgets
+
+`test/benchmark_test.dart` builds a 5,000 note library in memory and fails when a budget is exceeded. It runs in the normal suite, so `tool/ci_test.sh` enforces it.
+
+| Operation | Budget | Measured in this container |
+|---|---|---|
+| Load 5,000 notes and build the visible list | 2 s | ~160 ms |
+| First search (cold text cache) | 1.5 s | ~190 ms |
+| Warm search | 100 ms | ~17 ms |
+| Re-sort 5,000 notes | 100 ms | ~14 ms |
+| Pin one note | 50 ms | ~11 ms |
+
+The measurements are a container baseline, not a mid-range device baseline, so the budgets are deliberately loose: CI fails on an order-of-magnitude regression, not on noise. Four structures keep these paths cheap: `lib/services/note_search.dart` folds each note into a cached search document on first use, so a keystroke scores against prepared text instead of re-parsing content; `NotesQuery` filters and searches in one pass and folds each title once per sort rather than twice per comparison; `NotesMutations` keeps an id to index map so a lookup, update or pin touches one list slot instead of copying the whole list; and `lib/widgets/note_list.dart` uses `ListView.builder`, so only visible rows build. Memory for 10,000 notes is not measured; the cached plain text is the dominant per-note cost and is bounded by note size.
 
 ## 10. Future Considerations
 
-- **Named Routing:** Consider as pages grow beyond current two screens
-- **Data export/backup:** Add export to file or cloud backup
-- **Search improvements:** Full-text search across all notes
-- **Widget testing coverage:** Expand dialog and form interaction tests
+- Named routing as pages grow beyond the current two screens
+- Search ranking and filters
+- Wider dialog and form test coverage
 
 ## 11. Project Identification
 
 **Project Name:** Fox
 
+**Version:** 2.1.1 (build 20)
+
 **Repository URL:** https://github.com/teamsuperpanda/fox
 
-**License:** PolyForm Noncommercial 1.0.0
+**License:** PolyForm Noncommercial 1.0.0 for the code; the Fox name and brand
+assets are proprietary and not covered by that licence.
 
-**Date of Last Update:** 2026-07-24
+**Date of Last Update:** 2026-12-06
 
 ## 12. Glossary
 
-**Hive:** Lightweight, fast key-value database for Flutter/Dart
+**Hive:** fast key-value database for Flutter and Dart
 
-**Provider:** State management library using ChangeNotifier and InheritedWidget
+**Provider:** state management library built on ChangeNotifier and InheritedWidget
 
-**Flutter Quill:** Rich text editor based on the Quill Delta format
+**Flutter Quill:** rich text editor based on the Quill Delta format
 
-**ChangeNotifier:** Observable object that notifies listeners of state changes
+**ChangeNotifier:** observable object that notifies listeners of state changes
 
-**Delta:** JSON-based rich text format used by Quill editor
+**Delta:** JSON-based rich text format used by the Quill editor

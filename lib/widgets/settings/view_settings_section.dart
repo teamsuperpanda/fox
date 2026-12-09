@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/services/notes_controller.dart';
+import 'package:fox/widgets/settings/settings_common.dart';
+
+/// List display preferences (tags, previews, alternating rows, FAB animation).
+class ViewSettingsSection extends StatelessWidget {
+  const ViewSettingsSection({
+    required this.controller,
+    super.key,
+  });
+
+  final NotesController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => SettingsSection(
+        title: l10n.viewOptions,
+        children: [
+          SettingsSwitchTile(
+            title: l10n.showTags,
+            value: controller.showTags,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setShowTags(val),
+            ),
+          ),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.showNotePreviews,
+            value: controller.showContent,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setShowContent(val),
+            ),
+          ),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.alternatingRowColors,
+            value: controller.alternatingColors,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setAlternatingColors(val),
+            ),
+          ),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.animateAddButton,
+            value: controller.fabAnimation,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setFabAnimation(val),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _persist(
+    BuildContext context,
+    Future<void> Function() save,
+  ) async {
+    try {
+      await save();
+    } catch (e) {
+      debugPrint('ViewSettingsSection: failed to persist preference: $e');
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+      );
+    }
+  }
+}

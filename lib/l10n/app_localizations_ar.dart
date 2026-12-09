@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
   String get search => 'بحث...';
 
   @override
@@ -88,7 +91,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noteDeleted => 'تم حذف الملاحظة';
 
   @override
+  String get folderDeleted => 'Folder deleted';
+
+  @override
+  String errorDeletingFolder(String error) {
+    return 'Error deleting folder: $error';
+  }
+
+  @override
   String get undo => 'تراجع';
+
+  @override
+  String get noteMoved => 'Note moved';
+
+  @override
+  String get subfolder => 'Subfolder';
+
+  @override
+  String get create => 'Create';
 
   @override
   String get noteTitle => 'عنوان الملاحظة...';
@@ -139,7 +159,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noteCannotBeEmpty => 'لا يمكن أن تكون الملاحظة فارغة';
 
   @override
+  String get brokenNoteTitle => 'This note could not be opened';
+
+  @override
+  String get brokenNoteMessage =>
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+
+  @override
+  String get copyRawContent => 'Copy raw content';
+
+  @override
+  String get rawContentCopied => 'Raw content copied';
+
+  @override
+  String get repairNotes => 'Repair notes';
+
+  @override
+  String get repairNotesMessage =>
+      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+
+  @override
+  String get noBrokenNotes => 'No notes need repair';
+
+  @override
   String get savingTitleOnly => 'حفظ الملاحظة بالعنوان فقط';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get retry => 'Retry';
 
   @override
   String errorSavingNote(String error) {
@@ -153,6 +202,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sortBy => 'ترتيب حسب';
+
+  @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
 
   @override
   String get dateNewestFirst => 'التاريخ (الأحدث أولاً)';
@@ -179,6 +233,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get animateAddButton => 'تحريك زر الإضافة';
 
   @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String get untitled => '(بدون عنوان)';
 
   @override
@@ -194,15 +253,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get systemDefault => 'الافتراضي للنظام';
 
   @override
-  String startupError(String error) {
-    return 'حدث خطأ أثناء بدء تشغيل Fox.\n\nحاول مسح بيانات التطبيق أو إعادة تثبيته.\n\nخطأ: $error';
-  }
-
-  @override
   String get emptyNoteDiscarded => 'تم تجاهل الملاحظة الفارغة';
-
-  @override
-  String get nativeName => 'العربية';
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
@@ -211,10 +262,275 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchLanguages => 'Search languages';
 
   @override
-  String startupFailed(String error) {
-    return 'Startup failed: $error';
+  String tooLong(int count) {
+    return 'Too long: maximum $count characters';
   }
 
   @override
-  String get retry => 'إعادة المحاولة';
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get deleteTag => 'Delete tag?';
+
+  @override
+  String get deleteTagMessage =>
+      'This removes the tag from every note. The notes themselves are kept.';
+
+  @override
+  String get noTags => 'No tags yet';
+
+  @override
+  String tagNoteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notes',
+      one: '1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tagRenamed(String tag) {
+    return 'Tag renamed to $tag';
+  }
+
+  @override
+  String get tagFilter => 'Tag filter';
+
+  @override
+  String get saveFailed => 'تعذر حفظ تغييراتك. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String startupError(String error) {
+    return 'حدث خطأ أثناء بدء تشغيل Fox.\n\nحاول مسح بيانات التطبيق أو إعادة تثبيته.\n\nخطأ: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get aboutTagline => 'A simple, local-first notes app.';
+
+  @override
+  String versionBuild(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get openSourceLine => 'Fox is free and open source.';
+
+  @override
+  String get repository => 'Source code';
+
+  @override
+  String get licence => 'Licence';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyStatement =>
+      'Everything stays on this device. No accounts, no analytics, no network requests.';
+
+  @override
+  String madeBy(String team) {
+    return 'Made by $team';
+  }
+
+  @override
+  String get openSourceLicences => 'Open source licences';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
 }

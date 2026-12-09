@@ -3,24 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
-import 'package:fox/models/note_colors.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/settings_service.dart';
+import 'package:fox/settings_page.dart';
+import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
+import 'package:fox/widgets/folder_drop_bar.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
-import 'package:fox/widgets/view_options_sheet.dart';
+import 'package:fox/widgets/search_filters_bar.dart';
+import 'package:fox/widgets/tags_dialog.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage(
-      {required this.controller, required this.settingsService, super.key});
+  const HomePage({required this.controller, super.key});
   final NotesController controller;
-  final SettingsService settingsService;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -29,11 +29,17 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   static const _searchBreakWidth = 320.0;
 
+  /// Wider than [_searchBreakWidth]: a filtered title is a folder name, and
+  /// below this width the leading control and five actions leave it no room.
+  static const _filterBreakWidth = 360.0;
+
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
   late AnimationController _fabController;
   late Animation<double> _fabAnimation;
   bool _isSearching = false;
+  bool _reduceMotion = false;
+  bool _fabWiggleStarted = false;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -53,6 +59,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _fabAnimation = Tween<double>(begin: -0.05, end: 0.05).animate(
       CurvedAnimation(parent: _fabController, curve: Curves.easeInOut),
     );
+    // Rest upright. The tween spans -0.05 to 0.05 rad, so 0 rad is 0.5. Without
+    // this the FAB stays tilted at -0.05 rad when the animation is disabled.
+    _fabController.value = 0.5;
 
     _searchController.addListener(() {
       _searchDebounce?.cancel();
@@ -63,10 +72,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // Kick off the FAB wiggle after the first frame so it doesn't block
     // pumpAndSettle in tests (a repeating animation never "settles").
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && controller.fabAnimation) {
-        _fabController.repeat(reverse: true);
-      }
+      if (!mounted) return;
+      _fabWiggleStarted = true;
+      _syncFabAnimation();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_fabWiggleStarted) _syncFabAnimation();
   }
 
   @override
@@ -81,7 +97,34 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   void _onChanged() {
     if (!mounted) return;
-    if (controller.fabAnimation) {
+    _syncFabAnimation();
+  }
+
+  /// The active folder filter as a display name, or null when unfiltered.
+  String? _folderFilterTitle(AppLocalizations l10n) {
+    final id = controller.selectedFolderId;
+    if (id == null) return null;
+    if (id == AppConstants.unfiledFolderId) return l10n.unfiled;
+    return controller.getFolderName(id) ?? l10n.unknown;
+  }
+
+  /// Clears the folder filter. The controller rolls a failed settings write
+  /// back and rethrows, so the error is caught here rather than escaping as an
+  /// uncaught async error from an `unawaited` handler.
+  Future<void> _clearFolderFilter() async {
+    try {
+      await controller.setSelectedFolder(null);
+    } catch (e) {
+      debugPrint('HomePage: failed to persist the folder filter: $e');
+    }
+  }
+
+  /// Runs the decorative FAB wiggle only when the user allows animation.
+  ///
+  /// `MediaQuery.disableAnimationsOf` is true when the platform asks for
+  /// reduced motion, and the view option switches it off independently.
+  void _syncFabAnimation() {
+    if (controller.fabAnimation && !_reduceMotion) {
       if (!_fabController.isAnimating) {
         _fabController.repeat(reverse: true);
       }
@@ -89,7 +132,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (_fabController.isAnimating) {
         _fabController.stop();
       }
-      // Force neutral position (0 degrees). Tween is -0.05 to 0.05. Neutral is 0.0, which is t=0.5
+      // Force neutral position (0 degrees). Tween is -0.05 to 0.05.
+      // Neutral is 0.0, which is t=0.5.
       _fabController.value = 0.5;
     }
   }
@@ -103,10 +147,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Future<void> _addNote() async {
+    // Start the new note in the folder the list is currently filtered to, so
+    // it does not vanish from view as soon as it is saved.
+    final selected = controller.selectedFolderId;
     final result = await Navigator.of(context).push<NoteDetailResult>(
       MaterialPageRoute(
         builder: (_) => NoteDetailPage(
           controller: controller,
+          initialFolderId:
+              selected == AppConstants.unfiledFolderId ? null : selected,
         ),
       ),
     );
@@ -115,8 +164,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (result.deleted) {
         showUndoDeleteSnackBar(context, controller);
       }
+      // A leftover query would hide the note that was just created.
+      _clearSearch();
       setState(() {});
     }
+  }
+
+  void _clearSearch() {
+    _searchDebounce?.cancel();
+    _searchController.clear();
+    controller.setSearchTerm('');
+    _isSearching = false;
   }
 
   Future<void> _openNote(Note note) async {
@@ -134,6 +192,23 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     }
   }
 
+  Future<void> _moveNote(Note note, String? folderId) async {
+    final move = await controller.mutations.moveToFolder(note.id, folderId);
+    if (move == null || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(l10n.noteMoved),
+        action: SnackBarAction(
+          label: l10n.undo,
+          // Undo this move, not whatever moved most recently: snackbars for
+          // earlier moves can still be on screen.
+          onPressed: () => controller.mutations.undoMove(move),
+        ),
+      ),
+    );
+  }
+
   Future<void> _showFoldersDialog() async {
     await showDialog(
       context: context,
@@ -143,17 +218,23 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     setState(() {});
   }
 
-  Future<void> _showViewOptions() async {
-    await showModalBottomSheet(
+  Future<void> _showBrokenNotes() async {
+    await showBrokenNotesDialog(context, controller);
+  }
+
+  Future<void> _showTagsDialog() async {
+    await showDialog(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      builder: (_) => ViewOptionsSheet(
-        controller: controller,
-        settingsService: widget.settingsService,
-        accentColorOptions: accentColorOptions,
+      builder: (context) => TagsDialog(controller: controller),
+    );
+    if (!mounted) return;
+    setState(() {});
+  }
+
+  Future<void> _showViewOptions() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => SettingsPage(controller: controller),
       ),
     );
   }
@@ -176,14 +257,29 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ),
                 ),
               )
-            : MediaQuery.of(context).size.width <= _searchBreakWidth
-                ? null
-                : Text(l10n.appTitle),
+            : AnimatedBuilder(
+                animation: controller,
+                builder: (context, _) {
+                  final width = MediaQuery.sizeOf(context).width;
+                  final filter = _folderFilterTitle(l10n);
+                  // The folder name needs more room than the constant title
+                  // because the leading icon and five actions sit either side.
+                  final limit =
+                      filter == null ? _searchBreakWidth : _filterBreakWidth;
+                  if (width <= limit) return const SizedBox.shrink();
+                  return Text(
+                    filter ?? l10n.appTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  );
+                },
+              ),
         centerTitle: true,
         leading: GestureDetector(
+          excludeFromSemantics: true,
           onTap: _toggleRotation,
           child: Padding(
-            padding: const EdgeInsets.only(left: 16),
+            padding: const EdgeInsetsDirectional.only(start: 16),
             child: RotationTransition(
               turns:
                   Tween<double>(begin: 0, end: 1).animate(_animationController),
@@ -195,27 +291,43 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           if (_isSearching)
             IconButton(
               icon: const Icon(Icons.clear),
-              onPressed: () {
-                _searchController.clear();
-                controller.setSearchTerm('');
-                setState(() => _isSearching = false);
-              },
+              tooltip: l10n.clearSearch,
+              onPressed: () => setState(_clearSearch),
             )
           else
-            Semantics(
-              label: l10n.search,
-              child: AnimatedBuilder(
-                animation: controller,
-                builder: (context, _) => IconButton(
-                  icon: const Icon(Icons.search),
-                  onPressed: !controller.hasNotes
-                      ? null
-                      : () {
-                          setState(() => _isSearching = true);
-                        },
-                ),
+            AnimatedBuilder(
+              animation: controller,
+              builder: (context, _) => IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: l10n.search,
+                onPressed: !controller.hasNotes
+                    ? null
+                    : () {
+                        setState(() => _isSearching = true);
+                      },
               ),
             ),
+          AnimatedBuilder(
+            animation: controller,
+            builder: (context, _) {
+              if (controller.brokenNotes.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return IconButton(
+                icon: const Icon(Icons.report_outlined),
+                tooltip: l10n.repairNotes,
+                onPressed: _showBrokenNotes,
+              );
+            },
+          ),
+          Semantics(
+            label: l10n.manageTags,
+            child: IconButton(
+              icon: const Icon(Icons.label_outline),
+              onPressed: _showTagsDialog,
+              tooltip: l10n.manageTags,
+            ),
+          ),
           Semantics(
             label: l10n.folders,
             child: IconButton(
@@ -224,41 +336,33 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               tooltip: l10n.folders,
             ),
           ),
-          Semantics(
-            label: l10n.viewOptions,
-            child: IconButton(
-              icon: const Icon(Icons.tune),
-              onPressed: _showViewOptions,
-              tooltip: l10n.viewOptions,
-            ),
+          IconButton(
+            icon: const Icon(Icons.tune),
+            onPressed: _showViewOptions,
+            tooltip: l10n.viewOptions,
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: Semantics(
-              label: l10n.toggleTheme,
-              child: IconButton(
-                icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
-                onPressed: () {
-                  unawaited(context.read<ThemeProvider>().toggleTheme());
-                },
-                tooltip: l10n.toggleTheme,
-              ),
+            padding: const EdgeInsetsDirectional.only(end: 16),
+            child: IconButton(
+              icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
+              onPressed: () {
+                unawaited(context.read<ThemeProvider>().toggleTheme());
+              },
+              tooltip: l10n.toggleTheme,
             ),
           ),
         ],
       ),
-      floatingActionButton: Semantics(
-        label: l10n.addNote,
-        child: AnimatedBuilder(
-          animation: _fabAnimation,
-          builder: (context, child) => Transform.rotate(
-            angle: _fabAnimation.value,
-            child: child,
-          ),
-          child: FloatingActionButton(
-            onPressed: _addNote,
-            child: const Icon(Icons.add),
-          ),
+      floatingActionButton: AnimatedBuilder(
+        animation: _fabAnimation,
+        builder: (context, child) => Transform.rotate(
+          angle: _fabAnimation.value,
+          child: child,
+        ),
+        child: FloatingActionButton(
+          onPressed: _addNote,
+          tooltip: l10n.addNote,
+          child: const Icon(Icons.add),
         ),
       ),
       body: AnimatedBuilder(
@@ -270,6 +374,34 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           return Column(
             children: [
+              FolderDropBar(
+                controller: controller,
+                onMove: _moveNote,
+              ),
+              // Tag filter chip row
+              if (controller.tagCounts.isNotEmpty)
+                Semantics(
+                  label: l10n.tagFilter,
+                  child: SizedBox(
+                    height: 44,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      children: [
+                        for (final entry in controller.tagCounts.entries)
+                          Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: FilterChip(
+                              label: Text('${entry.key} (${entry.value})'),
+                              selected: controller.selectedTag == entry.key,
+                              onSelected: (selected) => controller
+                                  .setSelectedTag(selected ? entry.key : null),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               // Folder filter chip bar
               if (controller.selectedFolderId != null)
                 Semantics(
@@ -281,48 +413,61 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                     ),
                     child: Row(
                       children: [
+                        ActionChip(
+                          label: Text(l10n.allNotes),
+                          visualDensity: VisualDensity.compact,
+                          onPressed: _clearFolderFilter,
+                        ),
+                        const SizedBox(width: 8),
                         Icon(
                           Icons.folder,
                           size: 16,
                           color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          controller.selectedFolderId ==
-                                  AppConstants.unfiledFolderId
-                              ? l10n.unfiled
-                              : controller.getFolderName(
-                                    controller.selectedFolderId,
-                                  ) ??
-                                  l10n.unknown,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
+                        Flexible(
+                          child: Text(
+                            controller.selectedFolderId ==
+                                    AppConstants.unfiledFolderId
+                                ? l10n.unfiled
+                                : controller.getFolderName(
+                                      controller.selectedFolderId,
+                                    ) ??
+                                    l10n.unknown,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                          ),
                         ),
                         const SizedBox(width: 4),
                         IconButton(
-                          onPressed: () => controller.setSelectedFolder(null),
+                          onPressed: _clearFolderFilter,
                           icon: Icon(
                             Icons.close,
                             size: 16,
                             color: Theme.of(context).colorScheme.primary,
                           ),
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
                           tooltip: l10n.clearFolderFilter,
                         ),
                       ],
                     ),
                   ),
                 ),
+              if (_isSearching ||
+                  controller.searchTerm.isNotEmpty ||
+                  controller.filters.isActive)
+                SearchFiltersBar(controller: controller),
               Expanded(
                 child: notes.isEmpty
                     ? EmptyState(
                         isSearching:
                             _isSearching || controller.searchTerm.isNotEmpty,
+                        hasActiveFilters: controller.filters.isActive,
                       )
                     : NoteList(
                         controller: controller,
