@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/about_page.dart';
 import 'package:fox/home_page.dart';
+import 'package:fox/models/search_filters.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'test_helpers.dart';
@@ -47,7 +49,8 @@ void main() {
 
     testWidgets('shows note in list when note exists', (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test Note', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Test Note', content: noteContent());
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -68,7 +71,8 @@ void main() {
     testWidgets('Search icon toggles search bar when notes exist',
         (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Test', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -98,7 +102,8 @@ void main() {
     });
     testWidgets('creating a note clears an active search', (tester) async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Tax return', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Tax return', content: noteContent());
       await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -157,9 +162,9 @@ void main() {
     testWidgets('note created under a folder filter is filed in that folder',
         (tester) async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
+      await controller.setSelectedFolder(folderId);
       await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -188,8 +193,8 @@ void main() {
     testWidgets('note created under the Unfiled filter has no folder',
         (tester) async {
       await controller.load();
-      await controller.addFolder('Work');
-      controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.mutations.addFolder('Work');
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       await controller.setFabAnimation(false);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -239,6 +244,149 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(_fabAngle(tester).abs(), greaterThan(0.01));
+    });
+
+    testWidgets('clearing the folder filter updates the title', (tester) async {
+      await controller.load();
+      await controller.mutations.addFolder('Work');
+      await controller.setSelectedFolder(controller.folders.first.id);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Work')),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.widgetWithText(ActionChip, 'All Notes'));
+      await tester.pump();
+
+      expect(controller.selectedFolderId, isNull);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Work')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Fox')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('search shows the filters bar with a result count',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+
+      expect(find.byType(SearchFiltersBar), findsOneWidget);
+      expect(find.text('1 result'), findsOneWidget);
+    });
+
+    testWidgets('filter chip bar stays visible after clearing the query',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.byType(SearchFiltersBar), findsOneWidget);
+      expect(find.text('Clear filters'), findsOneWidget);
+    });
+
+    testWidgets('a filter that matches nothing shows the filtered empty state',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Unpinned', content: noteContent());
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('No notes match the filters.'), findsOneWidget);
+      expect(find.text('No notes yet...'), findsNothing);
+      expect(find.text('No results'), findsOneWidget);
+    });
+
+    testWidgets('a failed filter write keeps the folder name and the filter',
+        (tester) async {
+      final settings = ArmableSettingsService();
+      final failController = NotesController(
+        MockRepository(),
+        settingsRepository: settings,
+      );
+      await failController.load();
+      await failController.mutations.addFolder('Work');
+      await failController.setSelectedFolder(failController.folders.single.id);
+      settings.failFolderWrites = true;
+
+      await tester.pumpWidget(
+        buildTestApp(_buildHome(controller: failController)),
+      );
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(ActionChip, 'All Notes'));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(failController.selectedFolderId, failController.folders.single.id);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('Work')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the folder name is hidden on a bar too narrow for it',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations.addFolder(
+        'A very long folder name that could overflow',
+      );
+      await controller.setSelectedFolder(controller.folders.single.id);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('A very long folder name that could overflow'),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a long folder name in the chip bar does not overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations.addFolder(
+        'A very long folder name that could overflow',
+      );
+      await controller.setSelectedFolder(controller.folders.single.id);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(ActionChip, 'All Notes'), findsOneWidget);
     });
 
     testWidgets('About in the view options sheet opens the About page',

@@ -35,7 +35,7 @@ class _TagsDialogState extends State<TagsDialog> {
       return;
     }
 
-    final renamed = await controller.renameTag(tag, newName);
+    final renamed = await controller.mutations.renameTag(tag, newName);
     if (!mounted) return;
     if (!renamed) return;
     setState(() {});
@@ -47,7 +47,7 @@ class _TagsDialogState extends State<TagsDialog> {
         action: SnackBarAction(
           label: l10n.undo,
           onPressed: () async {
-            await controller.undoRenameTag();
+            await controller.mutations.undoRenameTag();
             if (!mounted) return;
             setState(() {});
           },
@@ -80,7 +80,7 @@ class _TagsDialogState extends State<TagsDialog> {
     );
     if (!mounted) return;
     if (confirmed ?? false) {
-      await controller.deleteTag(tag);
+      await controller.mutations.deleteTag(tag);
       if (!mounted) return;
       setState(() {});
     }

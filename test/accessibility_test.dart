@@ -123,7 +123,7 @@ void main() {
     });
 
     testWidgets('folder tiles are announced once', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -159,8 +159,8 @@ void main() {
     testWidgets('folder filter clear button is at least 48x48', (tester) async {
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.addFolder('Work');
-      controller.setSelectedFolder(controller.folders.first.id);
+      await controller.mutations.addFolder('Work');
+      await controller.setSelectedFolder(controller.folders.first.id);
 
       await tester.pumpWidget(
         buildTestApp(
@@ -281,10 +281,11 @@ void main() {
 
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.addFolder('A very long folder name that could overflow');
+      await controller.mutations
+          .addFolder('A very long folder name that could overflow');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
-      await controller.addOrUpdate(
+      await controller.setSelectedFolder(folderId);
+      await controller.mutations.addOrUpdate(
         title: 'A note with a very long title that should wrap instead of clip',
         content: contentOf(
           Document.fromJson([
@@ -319,7 +320,7 @@ void main() {
         (tester) async {
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'ملاحظة',
         content: contentOf(
           Document.fromJson([

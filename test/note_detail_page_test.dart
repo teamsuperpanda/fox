@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +12,9 @@ import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:image_picker/image_picker.dart';
 import 'test_helpers.dart';
 
 class FailingSaveRepository extends MockRepository {
@@ -92,6 +95,25 @@ Document headingAndCodeDocument() => Document.fromJson([
 String headingAndCodeContent() =>
     const NoteContentCodec().fromDocument(headingAndCodeDocument()).deltaJson;
 
+class RecordingImagePicker extends ImagePicker {
+  ImageSource? lastSource;
+  bool? lastRequestFullMetadata;
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    lastSource = source;
+    lastRequestFullMetadata = requestFullMetadata;
+    return null;
+  }
+}
+
 void main() {
   group('NoteDetailPage - Basic Tests', () {
     test('Note copyWith updates pinned state', () {
@@ -122,7 +144,7 @@ void main() {
     });
 
     test('controller adds new note', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'New Note',
         content: noteContent(),
       );
@@ -136,7 +158,7 @@ void main() {
 
       mockRepo.notes.add(originalNote);
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         id: 'test-id',
         title: 'Updated',
         content: noteContent(),
@@ -149,7 +171,7 @@ void main() {
     });
 
     test('controller saves pinned state', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Pinned Note',
         content: noteContent(),
         pinned: true,
@@ -161,7 +183,7 @@ void main() {
     });
 
     test('controller allows title-only notes', () async {
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'Title Only',
         content: noteContent(),
       );
@@ -278,7 +300,7 @@ void main() {
     testWidgets('new note is saved in the folder it was started from',
         (tester) async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final folderId = controller.folders.first.id;
 
       await tester.pumpWidget(
@@ -580,7 +602,7 @@ void main() {
       final failingController = NotesController(failingRepo);
 
       await failingController.load();
-      await failingController.addOrUpdate(
+      await failingController.mutations.addOrUpdate(
         title: 'Delete Me',
         content: noteContent(),
       );
@@ -607,7 +629,7 @@ void main() {
 
       await delayedController.load();
       delayedRepo.upsertCompleter.complete();
-      await delayedController.addOrUpdate(
+      await delayedController.mutations.addOrUpdate(
         title: 'Delayed Delete',
         content: noteContent(),
       );
@@ -811,6 +833,158 @@ void main() {
       );
       expect((copyCall.arguments as Map)['text'], raw);
       expect(mockRepo.notes.single.content, raw);
+    });
+    testWidgets('image button is hidden when image storage is not ready',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: controller)),
+      );
+      await tester.pump();
+
+      expect(find.byIcon(Icons.image_outlined), findsNothing);
+
+      // Pop the page so the editor's caret timer is disposed.
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('image button offers camera and gallery', (tester) async {
+      final root = Directory.systemTemp.createTempSync('fox_ui_images');
+      addTearDown(() {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+      });
+      final store = ImageStore(rootPath: root.path);
+      final imageController =
+          NotesController(MockRepository(), imageStore: store);
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(controller: imageController)),
+      );
+      await tester.pump();
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byIcon(Icons.image_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text(l10n.takePhoto), findsOneWidget);
+      expect(find.text(l10n.chooseFromGallery), findsOneWidget);
+
+      // Close the menu without picking a source, then leave the page so the
+      // editor's caret timer is disposed.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a gallery pick requests no photo permission', (tester) async {
+      final root = Directory.systemTemp.createTempSync('fox_ui_pick');
+      addTearDown(() {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+      });
+      final store = ImageStore(rootPath: root.path);
+      final imageController =
+          NotesController(MockRepository(), imageStore: store);
+      final picker = RecordingImagePicker();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(controller: imageController, imagePicker: picker),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byIcon(Icons.image_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.chooseFromGallery));
+      await tester.pumpAndSettle();
+
+      expect(picker.lastSource, ImageSource.gallery);
+      expect(picker.lastRequestFullMetadata, isFalse);
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('an image-only note is not treated as empty on back',
+        (tester) async {
+      final root = Directory.systemTemp.createTempSync('fox_ui_image_note');
+      addTearDown(() {
+        if (root.existsSync()) root.deleteSync(recursive: true);
+      });
+      final store = ImageStore(rootPath: root.path);
+      final repo = CountingRepository();
+      final imageController = NotesController(repo, imageStore: store);
+      final note = makeNote(
+        id: 'image-only',
+        content: contentOf(
+          Document.fromJson([
+            {
+              'insert': {'image': 'attachments/a.jpg'},
+            },
+            {'insert': '\n'},
+          ]),
+        ).deltaJson,
+      );
+      await repo.upsert(note);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(existing: note, controller: imageController),
+        ),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(find.text(l10n.noteCannotBeEmpty), findsNothing);
+      expect(repo.notes.single.embeddedImagePaths, ['attachments/a.jpg']);
+    });
+
+    testWidgets('renders a placeholder when an image cannot be resolved',
+        (tester) async {
+      final imageController = NotesController(MockRepository());
+      final note = makeNote(
+        id: 'with-image',
+        title: 'Has image',
+        content: contentOf(
+          Document.fromJson([
+            {'insert': 'text\n'},
+            {
+              'insert': {'image': 'attachments/missing.jpg'},
+            },
+            {'insert': '\n'},
+          ]),
+        ).deltaJson,
+      );
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(
+            existing: note,
+            controller: imageController,
+            showToolbar: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+      expect(find.text(l10n.imageUnavailable), findsOneWidget);
     });
   });
 
@@ -1061,7 +1235,8 @@ void main() {
       final controller = NotesController(repo);
 
       await controller.load();
-      await controller.addOrUpdate(title: 'Doomed', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Doomed', content: noteContent());
       final existing = controller.notes.first;
 
       await tester.pumpWidget(

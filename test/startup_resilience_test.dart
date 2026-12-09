@@ -226,5 +226,39 @@ void main() {
 
       expect(find.textContaining('disk is full'), findsOneWidget);
     });
+
+    testWidgets('keeps the failure UI and a spinner up while retrying', (
+      tester,
+    ) async {
+      final retry = Completer<StartupBundle>();
+      var attempts = 0;
+
+      Future<StartupBundle> startup() {
+        attempts++;
+        if (attempts == 1) return Future.error(StateError('storage broken'));
+        return retry.future;
+      }
+
+      await tester.pumpWidget(FoxRoot(startup: startup));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('storage broken'), findsOneWidget);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+
+      expect(
+        find.byType(CircularProgressIndicator),
+        findsOneWidget,
+        reason: 'the retry is still running, so the spinner is on screen',
+      );
+      expect(find.textContaining('storage broken'), findsOneWidget);
+
+      retry.completeError(StateError('still broken'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('still broken'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
   });
 }

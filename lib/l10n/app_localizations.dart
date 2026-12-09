@@ -104,7 +104,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -112,7 +113,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -517,6 +520,12 @@ abstract class AppLocalizations {
   /// **'Sort By'**
   String get sortBy;
 
+  /// No description provided for @sortForFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by ({folder})'**
+  String sortForFolder(String folder);
+
   /// No description provided for @dateNewestFirst.
   ///
   /// In en, this message translates to:
@@ -685,6 +694,102 @@ abstract class AppLocalizations {
   /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
   String startupError(String error);
 
+  /// No description provided for @copyBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy backup to clipboard'**
+  String get copyBackup;
+
+  /// No description provided for @backupCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup copied to the clipboard'**
+  String get backupCopied;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create a backup: {error}'**
+  String backupFailed(String error);
+
+  /// No description provided for @searchScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get searchScopeAll;
+
+  /// No description provided for @searchScopeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder'**
+  String get searchScopeFolder;
+
+  /// No description provided for @filterPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get filterPinned;
+
+  /// No description provided for @filterTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get filterTag;
+
+  /// No description provided for @filterColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get filterColor;
+
+  /// No description provided for @filterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get filterDateRange;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
+
+  /// No description provided for @insertImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert image'**
+  String get insertImage;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @imageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image unavailable'**
+  String get imageUnavailable;
+
+  /// No description provided for @imageInsertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the image'**
+  String get imageInsertFailed;
+
   /// No description provided for @clearSearch.
   ///
   /// In en, this message translates to:
@@ -822,6 +927,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Indigo'**
   String get accentColourIndigo;
+
+  /// No description provided for @dataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get dataSection;
+
+  /// No description provided for @exportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export all notes'**
+  String get exportNotes;
+
+  /// No description provided for @exportNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zip with a JSON backup and Markdown files'**
+  String get exportNotesSubtitle;
+
+  /// No description provided for @exportInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting notes...'**
+  String get exportInProgress;
+
+  /// No description provided for @exportComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported 1 note} other{Exported {count} notes}}'**
+  String exportComplete(int count);
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @exportShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.'**
+  String exportShareFailed(String error);
+
+  /// No description provided for @noNotesMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match the filters.'**
+  String get noNotesMatchFilters;
+
+  /// No description provided for @dateRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String dateRangeValue(String start, String end);
 
   /// No description provided for @about.
   ///

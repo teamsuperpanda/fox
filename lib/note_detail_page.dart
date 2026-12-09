@@ -12,6 +12,8 @@ import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/input_counter.dart';
+import 'package:fox/widgets/local_image_embed.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
 class NoteDetailResult {
@@ -29,6 +31,7 @@ class NoteDetailPage extends StatefulWidget {
     this.existing,
     this.initialFolderId,
     this.showToolbar = true,
+    this.imagePicker,
   });
   final Note? existing;
 
@@ -37,6 +40,9 @@ class NoteDetailPage extends StatefulWidget {
   final String? initialFolderId;
   final NotesController controller;
   final bool showToolbar;
+
+  /// Test seam; production picks with a plain [ImagePicker].
+  final ImagePicker? imagePicker;
 
   @override
   State<NoteDetailPage> createState() => _NoteDetailPageState();
@@ -178,11 +184,10 @@ class _NoteDetailPageState extends State<NoteDetailPage>
   Future<bool> _persistNote() async {
     final title = _titleCtrl.text.trim();
     final content = _codec.fromDocument(_contentCtrl.document);
-    final plainText = content.plainText.trim();
     final signature = _contentSignature();
-    if (title.isEmpty && plainText.isEmpty) return false;
+    if (title.isEmpty && !content.hasContent) return false;
 
-    await widget.controller.addOrUpdate(
+    await widget.controller.mutations.addOrUpdate(
       id: _noteId,
       title: title,
       content: content,
@@ -235,27 +240,63 @@ class _NoteDetailPageState extends State<NoteDetailPage>
     );
   }
 
-  String _noteColorLabel(AppLocalizations l10n, String hex) {
-    switch (hex) {
-      case '#FF5252':
-        return l10n.noteColourRed;
-      case '#FF7043':
-        return l10n.noteColourDeepOrange;
-      case '#FFCA28':
-        return l10n.noteColourAmber;
-      case '#66BB6A':
-        return l10n.noteColourGreen;
-      case '#42A5F5':
-        return l10n.noteColourBlue;
-      case '#AB47BC':
-        return l10n.noteColourPurple;
-      case '#8D6E63':
-        return l10n.noteColourBrown;
-      case '#78909C':
-        return l10n.noteColourBlueGrey;
-      default:
-        return l10n.noColour;
+  Future<void> _pickImage(ImageSource source) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = AppLocalizations.of(context);
+    try {
+      final picked = await (widget.imagePicker ?? ImagePicker()).pickImage(
+        source: source,
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 90,
+        // The app declares no photo permission: PHPicker needs none, while
+        // full metadata would request it and terminate the app on iOS.
+        requestFullMetadata: false,
+      );
+      if (picked == null || !mounted) return;
+      final relativePath = await widget.controller.imageStore.save(picked.path);
+      if (!mounted) return;
+      _insertImage(relativePath);
+    } catch (e) {
+      debugPrint('Fox: image insert failed: $e');
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.imageInsertFailed)));
     }
+  }
+
+  void _insertImage(String relativePath) {
+    final offset = _contentCtrl.selection.baseOffset;
+    final index = offset < 0
+        ? (_contentCtrl.document.length - 1).clamp(0, 1 << 31)
+        : offset;
+    _contentCtrl.document.insert(index, BlockEmbed.image(relativePath));
+    _contentCtrl.updateSelection(
+      TextSelection.collapsed(offset: index + 1),
+      ChangeSource.local,
+    );
+  }
+
+  Widget _buildImageMenu(AppLocalizations l10n) {
+    return PopupMenuButton<ImageSource>(
+      tooltip: l10n.insertImage,
+      icon: const Icon(Icons.image_outlined),
+      onSelected: _pickImage,
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: ImageSource.camera,
+          child: ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: Text(l10n.takePhoto),
+          ),
+        ),
+        PopupMenuItem(
+          value: ImageSource.gallery,
+          child: ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text(l10n.chooseFromGallery),
+          ),
+        ),
+      ],
+    );
   }
 
   Future<void> _showColorPicker() async {
@@ -279,7 +320,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
               return Semantics(
                 button: true,
                 selected: isSelected,
-                label: _noteColorLabel(l10n, hex),
+                label: noteColorLabel(l10n, hex),
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
@@ -403,13 +444,13 @@ class _NoteDetailPageState extends State<NoteDetailPage>
 
     final title = _titleCtrl.text.trim();
     final content = _codec.fromDocument(_contentCtrl.document);
-    final plainText = content.plainText.trim();
+    final hasContent = content.hasContent;
 
-    if (title.isEmpty && plainText.isEmpty && widget.existing == null) {
+    if (title.isEmpty && !hasContent && widget.existing == null) {
       await _waitForInFlightWrite();
       if (!mounted) return;
       try {
-        await widget.controller.remove(_noteId);
+        await widget.controller.mutations.remove(_noteId);
       } catch (e) {
         messenger?.showSnackBar(
           SnackBar(
@@ -427,7 +468,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       return;
     }
 
-    if (title.isEmpty && plainText.isEmpty && widget.existing != null) {
+    if (title.isEmpty && !hasContent && widget.existing != null) {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(l10n.noteCannotBeEmpty),
@@ -447,7 +488,7 @@ class _NoteDetailPageState extends State<NoteDetailPage>
       return;
     }
 
-    if (title.isNotEmpty && plainText.isEmpty) {
+    if (title.isNotEmpty && !hasContent) {
       messenger?.showSnackBar(
         SnackBar(
           content: Text(l10n.savingTitleOnly),
@@ -632,7 +673,8 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                     _autosaveTimer?.cancel();
                     await _waitForInFlightWrite();
                     try {
-                      await widget.controller.remove(widget.existing!.id);
+                      await widget.controller.mutations
+                          .remove(widget.existing!.id);
                       if (!context.mounted) return;
                       navigator.pop(
                           const NoteDetailResult(changed: true, deleted: true));
@@ -702,55 +744,62 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                   child: Column(
                     children: [
                       if (_showToolbar)
-                        QuillSimpleToolbar(
-                          controller: _contentCtrl,
-                          config: QuillSimpleToolbarConfig(
-                            color:
-                                Theme.of(context).appBarTheme.backgroundColor,
-                            // Default multi-row layout, so the toolbar wraps
-                            // instead of overflowing on a 320 px screen.
-                            showDividers: false,
-                            showFontFamily: false,
-                            showFontSize: false,
-                            showStrikeThrough: false,
-                            showInlineCode: false,
-                            showColorButton: false,
-                            showBackgroundColorButton: false,
-                            showLeftAlignment: false,
-                            showCenterAlignment: false,
-                            showRightAlignment: false,
-                            showJustifyAlignment: false,
-                            showIndent: false,
-                            showLink: false,
-                            // Headings stay H1-H3 and there is one code
-                            // block style: both are defaults, and the header
-                            // dropdown is restricted below.
-                            buttonOptions: QuillSimpleToolbarButtonOptions(
-                              base: QuillToolbarBaseButtonOptions(
-                                iconTheme: QuillIconTheme(
-                                  iconButtonSelectedData: IconButtonData(
-                                    style: IconButton.styleFrom(
-                                      backgroundColor: Theme.of(context)
-                                          .colorScheme
-                                          .primary
-                                          .withValues(alpha: 0.1),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: QuillSimpleToolbar(
+                                controller: _contentCtrl,
+                                config: QuillSimpleToolbarConfig(
+                                  color: Theme.of(context)
+                                      .appBarTheme
+                                      .backgroundColor,
+                                  // Multi-row layout stops overflow at 320 px.
+                                  showDividers: false,
+                                  showFontFamily: false,
+                                  showFontSize: false,
+                                  showStrikeThrough: false,
+                                  showInlineCode: false,
+                                  showColorButton: false,
+                                  showBackgroundColorButton: false,
+                                  showLeftAlignment: false,
+                                  showCenterAlignment: false,
+                                  showRightAlignment: false,
+                                  showJustifyAlignment: false,
+                                  showIndent: false,
+                                  showLink: false,
+                                  // One code block style, narrow header menu.
+                                  buttonOptions:
+                                      QuillSimpleToolbarButtonOptions(
+                                    base: QuillToolbarBaseButtonOptions(
+                                      iconTheme: QuillIconTheme(
+                                        iconButtonSelectedData: IconButtonData(
+                                          style: IconButton.styleFrom(
+                                            backgroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .primary
+                                                .withValues(alpha: 0.1),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    selectHeaderStyleDropdownButton:
+                                        QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+                                      attributes: const [
+                                        Attribute.header,
+                                        Attribute.h1,
+                                        Attribute.h2,
+                                        Attribute.h3,
+                                      ],
                                     ),
                                   ),
                                 ),
                               ),
-                              // H1-H3 only; the editor deliberately stays a
-                              // narrow set of block styles.
-                              selectHeaderStyleDropdownButton:
-                                  QuillToolbarSelectHeaderStyleDropdownButtonOptions(
-                                attributes: const [
-                                  Attribute.header,
-                                  Attribute.h1,
-                                  Attribute.h2,
-                                  Attribute.h3,
-                                ],
-                              ),
                             ),
-                          ),
+                            if (widget.controller.imageStore.isSupported &&
+                                widget.controller.imageStore.isReady)
+                              _buildImageMenu(l10n),
+                          ],
                         ),
                       if (_showToolbar) const SizedBox(height: 8),
                       Expanded(
@@ -761,6 +810,10 @@ class _NoteDetailPageState extends State<NoteDetailPage>
                             autoFocus:
                                 widget.existing?.title.isNotEmpty ?? false,
                             customStyles: _editorStyles(context),
+                            embedBuilders: [
+                              LocalImageEmbedBuilder(
+                                  widget.controller.imageStore),
+                            ],
                           ),
                         ),
                       ),

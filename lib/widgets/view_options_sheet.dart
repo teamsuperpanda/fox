@@ -7,6 +7,7 @@ import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/widgets/app_version_text.dart';
+import 'package:fox/widgets/data_transfer_section.dart';
 import 'package:fox/widgets/language_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
@@ -98,6 +99,10 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
                                 ..._buildLanguageSection(
                                     context, setDialogState),
                                 const SizedBox(height: 24),
+                                DataTransferSection(
+                                  controller: widget.controller,
+                                ),
+                                const SizedBox(height: 24),
                                 _buildAboutTile(context),
                                 const SizedBox(height: 16),
                               ],
@@ -121,8 +126,16 @@ class _ViewOptionsSheetState extends State<ViewOptionsSheet> {
     StateSetter setDialogState,
   ) {
     final l10n = AppLocalizations.of(context);
+    final folderId = widget.controller.selectedFolderId;
+    final folderSort =
+        folderId != null && folderId != AppConstants.unfiledFolderId;
+    final title = folderSort
+        ? l10n.sortForFolder(
+            widget.controller.getFolderName(folderId) ?? l10n.unknown,
+          )
+        : l10n.sortBy;
     return [
-      _buildSectionHeader(context, l10n.sortBy),
+      _buildSectionHeader(context, title),
       _buildCardGroup(context, [
         _sortRadioTile(
             context, setDialogState, l10n.dateNewestFirst, SortBy.dateDesc),

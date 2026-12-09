@@ -52,6 +52,7 @@
   "errorSavingNote": "Fejl ved lagring: {error}",
   "errorDeletingNote": "Fejl ved sletning: {error}",
   "sortBy": "Sorter efter",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Dato (nyeste først)",
   "dateOldestFirst": "Dato (ældste først)",
   "titleAZ": "Titel (A-Z)",
@@ -138,6 +139,25 @@
       }
     }
   },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+,
   "clearSearch": "Clear search",
   "addFolder": "Add folder",
   "folderActions": "Folder actions",
@@ -161,6 +181,41 @@
   "accentColourSlate": "Slate",
   "accentColourRose": "Rose",
   "accentColourIndigo": "Indigo",
+  "insertImage": "Insert image",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "imageUnavailable": "Image unavailable",
+  "imageInsertFailed": "Could not add the image",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved, but sharing failed: {error}",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}",
   "about": "About",
   "aboutTagline": "A simple, local-first notes app.",
   "versionBuild": "Version {version} ({build})",
@@ -177,4 +232,5 @@
   "googlePlay": "Google Play",
   "appStore": "App Store",
   "linkOpenFailed": "Could not open the link",
-  "versionUnknown": "Version unavailable"}
+  "versionUnknown": "Version unavailable"
+}

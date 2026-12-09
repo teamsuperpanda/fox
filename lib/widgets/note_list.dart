@@ -125,7 +125,7 @@ class _NoteListTile extends StatelessWidget {
           final confirmed = await showDeleteConfirmDialog(context);
           if (confirmed != true) return false;
           try {
-            await controller.remove(note.id);
+            await controller.mutations.remove(note.id);
           } catch (e) {
             messenger?.showSnackBar(
               SnackBar(
@@ -142,7 +142,7 @@ class _NoteListTile extends StatelessWidget {
         } else if (direction == DismissDirection.startToEnd) {
           // Pin action - toggle pin
           try {
-            await controller.setPinned(note.id, !note.pinned);
+            await controller.mutations.setPinned(note.id, !note.pinned);
           } catch (e) {
             messenger?.showSnackBar(
               SnackBar(

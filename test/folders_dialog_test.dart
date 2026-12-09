@@ -100,8 +100,8 @@ void main() {
     });
 
     testWidgets('tapping All Notes clears folder filter', (tester) async {
-      await controller.addFolder('TestFolder');
-      controller.setSelectedFolder(controller.folders.first.id);
+      await controller.mutations.addFolder('TestFolder');
+      await controller.setSelectedFolder(controller.folders.first.id);
       expect(controller.selectedFolderId, isNotNull);
 
       await tester.pumpWidget(
@@ -127,6 +127,44 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.selectedFolderId, isNull);
+    });
+
+    testWidgets('a failed filter write neither throws nor clears the filter',
+        (tester) async {
+      final settings = ArmableSettingsService();
+      final failing = NotesController(
+        MemoryRepo(),
+        settingsRepository: settings,
+      );
+      await failing.load();
+      await failing.mutations.addFolder('TestFolder');
+      await failing.setSelectedFolder(failing.folders.first.id);
+      settings.failFolderWrites = true;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: failing),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('All Notes'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(failing.selectedFolderId, failing.folders.first.id);
     });
 
     testWidgets('rejects a folder name over the limit', (tester) async {
@@ -166,7 +204,7 @@ void main() {
     });
 
     testWidgets('rejects renaming a folder over the limit', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -208,7 +246,7 @@ void main() {
     });
 
     testWidgets('delete folder offers undo that restores it', (tester) async {
-      await controller.addFolder('Temporary');
+      await controller.mutations.addFolder('Temporary');
       final folderId = controller.folders.first.id;
       await tester.pumpWidget(
         buildTestApp(
@@ -250,7 +288,7 @@ void main() {
     });
 
     testWidgets('announces each folder name once', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
         buildTestApp(
@@ -282,7 +320,7 @@ void main() {
     });
 
     testWidgets('rejects a duplicate folder name on create', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -313,8 +351,8 @@ void main() {
 
     testWidgets('rejects renaming a folder to an existing name',
         (tester) async {
-      await controller.addFolder('Work');
-      await controller.addFolder('Play');
+      await controller.mutations.addFolder('Work');
+      await controller.mutations.addFolder('Play');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -375,8 +413,8 @@ void main() {
     });
 
     testWidgets('nested folders show a breadcrumb in the list', (tester) async {
-      await controller.addFolder('Work');
-      await controller.addFolder(
+      await controller.mutations.addFolder('Work');
+      await controller.mutations.addFolder(
         'Recipes',
         parentId: controller.rootFolders.single.id,
       );
@@ -405,7 +443,7 @@ void main() {
     });
 
     testWidgets('can add a subfolder from a folder menu', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
 
       await tester.pumpWidget(
         buildTestApp(
