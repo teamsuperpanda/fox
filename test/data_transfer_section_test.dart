@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
+import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/data_transfer_section.dart';
@@ -206,5 +207,72 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('disk full'), findsOneWidget);
+  });
+
+  testWidgets('imports a backup and reports the merge counts', (tester) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    final source = FoxExportArchive(
+      exportedAt: DateTime.utc(2026),
+      appVersion: '3.0.0+21',
+      notes: [makeNote(id: 'note-1', title: 'Imported')],
+      folders: const [],
+      settings: Settings(themeMode: 'system'),
+    ).encode();
+    final file = File('${tempDir.path}/fox-backup.json')
+      ..writeAsStringSync(source);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              pickImportFile: () async => file,
+              backupDirectoryProvider: () async => tempDir,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Import a Fox backup'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 added, 0 updated, 0 skipped'), findsOneWidget);
+    expect(controller.allNotes.single.title, 'Imported');
+  });
+
+  testWidgets('shows a readable error for a corrupt backup', (tester) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    final file = File('${tempDir.path}/broken.json')
+      ..writeAsStringSync('{"format": "fox-backup",');
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              pickImportFile: () async => file,
+              backupDirectoryProvider: () async => tempDir,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Import a Fox backup'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Import failed'), findsOneWidget);
+    expect(controller.allNotes, isEmpty);
   });
 }

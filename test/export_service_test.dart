@@ -315,7 +315,7 @@ void main() {
         utf8.decode(decodeArchive(result).findFile('README.txt')!.content);
     expect(readme, contains('fox-backup.json'));
     expect(readme, isNot(contains('choose Import')));
-    expect(readme, contains('cannot import a backup yet'));
+    expect(readme, contains('Import fox-backup.json'));
   });
 
   test('exports 500 notes in under five seconds', () async {

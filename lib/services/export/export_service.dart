@@ -228,7 +228,7 @@ markdown/
   without Fox.
 
 Your data is yours: this export is a copy. The app's own data is untouched.
-Fox cannot import a backup yet, so keep this zip somewhere safe.
+Import fox-backup.json from Settings > Data to merge this backup into Fox.
 ''';
   }
 }

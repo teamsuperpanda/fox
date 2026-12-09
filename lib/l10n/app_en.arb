@@ -217,6 +217,11 @@
   "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.",
+  "importBackup": "Import a Fox backup",
+  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importInProgress": "Importing notes...",
+  "importComplete": "{added} added, {updated} updated, {skipped} skipped",
+  "importFailed": "Import failed: {error}",
   "@exportComplete": {
     "placeholders": {
       "count": {
@@ -232,6 +237,26 @@
     }
   },
   "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@importComplete": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "@importFailed": {
     "placeholders": {
       "error": {
         "type": "String"

@@ -31,6 +31,9 @@ class NotesController extends ChangeNotifier {
 
   final NoteAndFolderRepository _repo;
 
+  /// The backing store, for flows that write directly (import).
+  NoteAndFolderRepository get repository => _repo;
+
   final SettingsService _settingsRepository;
 
   /// Local image storage, shared with the editor so deletes can clean up files.
