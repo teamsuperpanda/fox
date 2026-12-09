@@ -973,6 +973,36 @@ abstract class AppLocalizations {
   /// **'Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.'**
   String exportShareFailed(String error);
 
+  /// No description provided for @importBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a Fox backup'**
+  String get importBackup;
+
+  /// No description provided for @importBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge notes from a fox-backup.json file'**
+  String get importBackupSubtitle;
+
+  /// No description provided for @importInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing notes...'**
+  String get importInProgress;
+
+  /// No description provided for @importComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} added, {updated} updated, {skipped} skipped'**
+  String importComplete(int added, int updated, int skipped);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String importFailed(String error);
+
   /// No description provided for @noNotesMatchFilters.
   ///
   /// In en, this message translates to:

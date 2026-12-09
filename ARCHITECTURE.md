@@ -41,7 +41,7 @@ fox/
 │   │   ├── image_store.dart        # Conditional export: IO or web image store
 │   │   ├── image_store_io.dart     # Attachments directory: save, sweep, resolve
 │   │   ├── image_store_stub.dart   # Web no-op image store
-│   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
+│   │   ├── export/                 # Zip export and JSON import: envelope, codecs
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   └── constants.dart          # Locale helpers, app constants
@@ -62,7 +62,7 @@ fox/
 │       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
 │       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
 │       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
-│       ├── data_transfer_section.dart # Export-to-zip section on the settings screen
+│       ├── data_transfer_section.dart # Export and import section on the settings screen
 │       └── settings/               # Settings screen sections, one per task
 │           ├── settings_common.dart # Titled card, switch row, radio row
 │           ├── appearance_settings_section.dart # Accent colour picker
@@ -202,7 +202,9 @@ history can restore them.
 
 **Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
 
-**Technologies:** `archive` (zip), `share_plus` (OS share sheet), `path_provider` (exports directory). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
+`FoxImporter` decodes the same envelope, writes a pre-import backup of the current library into `backups/`, then merges: an existing note id wins unless the imported note has a newer `updatedAt`; folders match by id first, then by name case-insensitively. A corrupt or newer envelope is rejected before any write. Plain Markdown and text import is not implemented.
+
+**Technologies:** `archive` (zip), `share_plus` (OS share sheet), `path_provider` (exports and backups directory), `file_picker` (choosing a backup to import). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
 
 
 ## 4. Module Boundary Convention

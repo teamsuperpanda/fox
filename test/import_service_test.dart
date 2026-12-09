@@ -1,0 +1,232 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/models/folder.dart';
+import 'package:fox/models/note.dart';
+import 'package:fox/models/settings.dart';
+import 'package:fox/services/export/export_codec.dart';
+import 'package:fox/services/export/import_service.dart';
+
+import 'test_helpers.dart';
+
+FoxExportArchive buildArchive({
+  List<Note>? notes,
+  List<Folder>? folders,
+}) {
+  return FoxExportArchive(
+    exportedAt: DateTime.utc(2026, 11, 7, 8, 9, 10),
+    appVersion: '3.0.0+21',
+    notes: notes ??
+        [
+          makeNote(
+            id: 'note-1',
+            title: 'Groceries',
+            content: r'[{"insert":"milk\n"}]',
+            pinned: true,
+            updatedAt: DateTime.utc(2026, 3, 4, 5, 6, 7),
+            tags: ['home', 'food'],
+            folderId: 'folder-1',
+            color: '#FF5252',
+          ),
+        ],
+    folders: folders ??
+        [
+          Folder(
+            id: 'folder-1',
+            name: 'Home',
+            createdAt: DateTime.utc(2026, 1, 2, 3, 4, 5),
+          ),
+        ],
+    settings: Settings(themeMode: 'system'),
+  );
+}
+
+/// Records whether the backup existed when the first write happened.
+class _RecordingRepo extends MemoryRepo {
+  _RecordingRepo(this.backupDir);
+
+  final Directory backupDir;
+  bool? backupPresentOnFirstWrite;
+
+  void _record() {
+    backupPresentOnFirstWrite ??= backupDir.existsSync() &&
+        backupDir.listSync().any((e) => e.path.endsWith('.json'));
+  }
+
+  @override
+  Future<void> upsert(Note note) async {
+    _record();
+    await super.upsert(note);
+  }
+
+  @override
+  Future<void> upsertAll(List<Note> notes) async {
+    _record();
+    await super.upsertAll(notes);
+  }
+
+  @override
+  Future<void> upsertFolder(Folder folder) async {
+    _record();
+    await super.upsertFolder(folder);
+  }
+}
+
+void main() {
+  late Directory tempDir;
+
+  setUp(() async {
+    tempDir = await Directory.systemTemp.createTemp('fox_import_test');
+  });
+
+  tearDown(() async {
+    if (tempDir.existsSync()) await tempDir.delete(recursive: true);
+  });
+
+  test('round trip: exported archive imports into an empty library', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final source = buildArchive().encode();
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+      clock: () => DateTime.utc(2026, 12, 9),
+    ).importJson(source);
+
+    final notes = await repo.getAll();
+    final folders = await repo.getAllFolders();
+    expect(result.addedNotes, 1);
+    expect(result.addedFolders, 1);
+    expect(notes, hasLength(1));
+    expect(folders, hasLength(1));
+    expect(
+      FoxExportArchive.noteToJson(notes.single),
+      FoxExportArchive.noteToJson(buildArchive().notes.single),
+    );
+    expect(folders.single.name, 'Home');
+    expect(notes.single.folderId, folders.single.id);
+  });
+
+  test('importing the same archive twice does not duplicate notes', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final source = buildArchive().encode();
+    final importer = FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+      clock: () => DateTime.utc(2026, 12, 9),
+    );
+
+    await importer.importJson(source);
+    final second = await importer.importJson(source);
+
+    expect(await repo.getAll(), hasLength(1));
+    expect(await repo.getAllFolders(), hasLength(1));
+    expect(second.addedNotes, 0);
+    expect(second.skippedNotes, 1);
+  });
+
+  test('a newer imported note replaces the older stored one', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final older = makeNote(
+      id: 'note-1',
+      title: 'Old',
+      updatedAt: DateTime.utc(2026),
+    );
+    final newer = makeNote(
+      id: 'note-1',
+      title: 'New',
+      updatedAt: DateTime.utc(2026, 6),
+    );
+    await repo.upsert(older);
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+    ).importJson(buildArchive(notes: [newer], folders: []).encode());
+
+    expect(result.updatedNotes, 1);
+    expect((await repo.getAll()).single.title, 'New');
+  });
+
+  test('a corrupt envelope is rejected with no partial writes', () async {
+    final repo = _RecordingRepo(tempDir);
+    await repo.init();
+    await repo.upsert(makeNote(id: 'keep'));
+    repo.backupPresentOnFirstWrite = null;
+
+    await expectLater(
+      FoxImporter(repository: repo, backupDirectory: tempDir)
+          .importJson('{"format": "fox-backup",'),
+      throwsA(isA<ExportFormatException>()),
+    );
+
+    expect((await repo.getAll()).single.id, 'keep');
+    expect(await repo.getAllFolders(), isEmpty);
+    expect(repo.backupPresentOnFirstWrite, isNull);
+  });
+
+  test('a newer schema version is rejected with a readable message', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final json = buildArchive().toJson()
+      ..['schemaVersion'] = FoxExportArchive.currentSchemaVersion + 1;
+
+    await expectLater(
+      FoxImporter(repository: repo, backupDirectory: tempDir)
+          .importJson(const JsonEncoder().convert(json)),
+      throwsA(
+        isA<ExportFormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('Update Fox'),
+        ),
+      ),
+    );
+    expect(await repo.getAll(), isEmpty);
+  });
+
+  test('writes a pre-import backup before the first mutation', () async {
+    final repo = _RecordingRepo(tempDir);
+    await repo.init();
+    await repo.upsert(makeNote(id: 'existing', title: 'Mine'));
+    repo.backupPresentOnFirstWrite = null;
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+      clock: () => DateTime.utc(2026, 12, 9),
+    ).importJson(buildArchive().encode());
+
+    expect(repo.backupPresentOnFirstWrite, isTrue);
+    expect(result.backup.existsSync(), isTrue);
+    final backup = FoxExportArchive.decode(
+      result.backup.readAsStringSync(),
+    );
+    expect(backup.notes.single.id, 'existing');
+  });
+
+  test('folder names merge case-insensitively', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    await repo.upsertFolder(
+      Folder(
+        id: 'existing-folder',
+        name: 'home',
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+    ).importJson(buildArchive().encode());
+
+    expect(result.addedFolders, 0);
+    expect(await repo.getAllFolders(), hasLength(1));
+    expect((await repo.getAll()).single.folderId, 'existing-folder');
+  });
+}

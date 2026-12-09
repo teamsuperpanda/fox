@@ -1,14 +1,17 @@
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_service.dart';
+import 'package:fox/services/export/import_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// "Data" section on the settings screen: export the library to a zip.
+/// "Data" section on the settings screen: export the library to a zip and
+/// merge a Fox backup back in.
 ///
 /// Dependencies are injectable so the flow can be widget tested.
 class DataTransferSection extends StatefulWidget {
@@ -17,6 +20,8 @@ class DataTransferSection extends StatefulWidget {
     this.exporter,
     this.outputDirectoryProvider,
     this.shareFile,
+    this.pickImportFile,
+    this.backupDirectoryProvider,
     super.key,
   });
 
@@ -24,6 +29,8 @@ class DataTransferSection extends StatefulWidget {
   final FoxExporter? exporter;
   final Future<Directory> Function()? outputDirectoryProvider;
   final Future<void> Function(File file)? shareFile;
+  final Future<File?> Function()? pickImportFile;
+  final Future<Directory> Function()? backupDirectoryProvider;
 
   @override
   State<DataTransferSection> createState() => _DataTransferSectionState();
@@ -31,6 +38,7 @@ class DataTransferSection extends StatefulWidget {
 
 class _DataTransferSectionState extends State<DataTransferSection> {
   bool _exporting = false;
+  bool _importing = false;
   ExportProgress? _progress;
   String? _status;
   bool _statusIsError = false;
@@ -40,6 +48,20 @@ class _DataTransferSectionState extends State<DataTransferSection> {
   Future<Directory> _defaultOutputDirectory() async {
     final documents = await getApplicationDocumentsDirectory();
     return Directory('${documents.path}/exports');
+  }
+
+  Future<Directory> _backupDirectory() async {
+    final documents = await getApplicationDocumentsDirectory();
+    return Directory('${documents.path}/backups');
+  }
+
+  Future<File?> _defaultPickImportFile() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    final path = files.isEmpty ? null : files.single.path;
+    return path == null ? null : File(path);
   }
 
   /// Reports the outcome inline so the result stays with the action.
@@ -87,6 +109,58 @@ class _DataTransferSectionState extends State<DataTransferSection> {
         _statusIsError = true;
       });
     }
+  }
+
+  /// Merges a chosen backup and reports the counts inline.
+  Future<void> _import() async {
+    final file = await _pickImport();
+    if (!mounted || file == null) return;
+
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _importing = true;
+      _status = null;
+    });
+    try {
+      final result = await _applyImport(file);
+      if (!mounted) return;
+      setState(() {
+        _importing = false;
+        _status = l10n.importComplete(
+          result.addedNotes,
+          result.updatedNotes,
+          result.skippedNotes,
+        );
+        _statusIsError = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _importing = false);
+      await _showFailure(l10n.importFailed('$error'));
+    }
+  }
+
+  Future<File?> _pickImport() async {
+    try {
+      return await (widget.pickImportFile ?? _defaultPickImportFile)();
+    } catch (error) {
+      if (mounted) {
+        await _showFailure(AppLocalizations.of(context).importFailed('$error'));
+      }
+      return null;
+    }
+  }
+
+  Future<ImportResult> _applyImport(File file) async {
+    final importer = FoxImporter(
+      repository: widget.controller.repository,
+      backupDirectory:
+          await (widget.backupDirectoryProvider ?? _backupDirectory)(),
+      settings: () => widget.controller.settings,
+    );
+    final result = await importer.importJson(await file.readAsString());
+    await widget.controller.load();
+    return result;
   }
 
   Future<ExportResult> _runExport() async {
@@ -143,30 +217,29 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _SectionHeader(title: l10n.dataSection),
-        Card(
-          elevation: 0,
-          margin: EdgeInsets.zero,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.5),
-            ),
-          ),
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-          child: Column(
-            children: [
-              _buildExportTile(l10n, colorScheme),
-              if (_exporting)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: LinearProgressIndicator(value: _progressFraction),
-                ),
-              if (_status case final status?) _buildStatus(status, colorScheme),
-            ],
-          ),
+        _SectionCard(
+          children: [
+            _buildExportTile(l10n, colorScheme),
+            _buildDivider(colorScheme),
+            _buildImportTile(l10n, colorScheme),
+            if (_exporting || _importing)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: LinearProgressIndicator(value: _progressFraction),
+              ),
+            if (_status case final status?) _buildStatus(status, colorScheme),
+          ],
         ),
       ],
+    );
+  }
+
+  Widget _buildDivider(ColorScheme colorScheme) {
+    return Divider(
+      height: 1,
+      indent: 16,
+      endIndent: 16,
+      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
     );
   }
 
@@ -196,6 +269,24 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     );
   }
 
+  ListTile _buildImportTile(AppLocalizations l10n, ColorScheme colorScheme) {
+    return ListTile(
+      leading: Icon(Icons.unarchive_outlined, color: colorScheme.primary),
+      title: Text(l10n.importBackup),
+      subtitle: Text(
+        _importing ? l10n.importInProgress : l10n.importBackupSubtitle,
+      ),
+      trailing: _importing
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.chevron_right),
+      onTap: _importing ? null : _import,
+    );
+  }
+
   ListTile _buildExportTile(AppLocalizations l10n, ColorScheme colorScheme) {
     return ListTile(
       leading: Icon(Icons.archive_outlined, color: colorScheme.primary),
@@ -219,6 +310,30 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     final progress = _progress;
     if (progress == null || progress.total == 0) return null;
     return progress.fraction;
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Card(
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+      child: Column(children: children),
+    );
   }
 }
 

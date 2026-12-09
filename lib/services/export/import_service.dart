@@ -1,0 +1,166 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:fox/models/folder.dart';
+import 'package:fox/models/note.dart';
+import 'package:fox/models/settings.dart';
+import 'package:fox/services/export/export_codec.dart';
+import 'package:fox/services/repository_hive.dart';
+
+/// Counts and the backup path produced by one import.
+@immutable
+class ImportResult {
+  const ImportResult({
+    required this.addedNotes,
+    required this.updatedNotes,
+    required this.skippedNotes,
+    required this.addedFolders,
+    required this.backup,
+  });
+
+  final int addedNotes;
+  final int updatedNotes;
+  final int skippedNotes;
+  final int addedFolders;
+
+  /// The backup written before any note or folder was changed.
+  final File backup;
+}
+
+/// Merges a Fox export into the current library without duplicating notes.
+///
+/// An existing id wins unless the imported note has a newer `updatedAt`.
+/// Folders are matched by id first, then by name case-insensitively, and a
+/// pre-import backup is always written before the first write.
+class FoxImporter {
+  FoxImporter({
+    required NoteAndFolderRepository repository,
+    required Directory backupDirectory,
+    Settings Function()? settings,
+    DateTime Function()? clock,
+  })  : _repository = repository,
+        _backupDirectory = backupDirectory,
+        _settings = settings ?? (() => Settings(themeMode: 'system')),
+        _clock = clock ?? DateTime.now;
+
+  final NoteAndFolderRepository _repository;
+  final Directory _backupDirectory;
+  final Settings Function() _settings;
+  final DateTime Function() _clock;
+
+  /// Decodes [source] first, so a bad or newer envelope writes nothing.
+  Future<ImportResult> importJson(String source) {
+    final FoxExportArchive archive;
+    try {
+      archive = FoxExportArchive.decode(source);
+    } on ExportFormatException catch (error) {
+      return Future.error(error);
+    }
+    return importArchive(archive);
+  }
+
+  Future<ImportResult> importArchive(FoxExportArchive archive) async {
+    final existingNotes = await _repository.getAll();
+    final existingFolders = await _repository.getAllFolders();
+    final backup = await _writeBackup(existingNotes, existingFolders);
+
+    final folders = _resolveFolders(existingFolders, archive.folders);
+    final notes = _mergeNotes(existingNotes, archive.notes, folders.idMap);
+
+    for (final folder in folders.toCreate) {
+      await _repository.upsertFolder(folder);
+    }
+    await _repository.upsertAll(notes.toWrite);
+
+    return ImportResult(
+      addedNotes: notes.added,
+      updatedNotes: notes.updated,
+      skippedNotes: notes.skipped,
+      addedFolders: folders.toCreate.length,
+      backup: backup,
+    );
+  }
+
+  ({Map<String, String> idMap, List<Folder> toCreate}) _resolveFolders(
+    List<Folder> existing,
+    List<Folder> imported,
+  ) {
+    final byId = {for (final folder in existing) folder.id: folder};
+    final byName = {
+      for (final folder in existing) folder.name.toLowerCase(): folder,
+    };
+    final idMap = <String, String>{};
+    final toCreate = <Folder>[];
+    for (final folder in imported) {
+      final match = byId[folder.id] ?? byName[folder.name.toLowerCase()];
+      if (match != null) {
+        idMap[folder.id] = match.id;
+        continue;
+      }
+      idMap[folder.id] = folder.id;
+      toCreate.add(folder);
+    }
+    return (
+      idMap: idMap,
+      toCreate: [
+        for (final folder in toCreate)
+          folder.copyWith(parentId: idMap[folder.parentId]),
+      ],
+    );
+  }
+
+  ({List<Note> toWrite, int added, int updated, int skipped}) _mergeNotes(
+    List<Note> existing,
+    List<Note> imported,
+    Map<String, String> folderIds,
+  ) {
+    final byId = {for (final note in existing) note.id: note};
+    final toWrite = <Note>[];
+    var added = 0;
+    var updated = 0;
+    var skipped = 0;
+    for (final note in imported) {
+      final merged = note.folderId == null
+          ? note
+          : note.copyWith(folderId: folderIds[note.folderId] ?? note.folderId);
+      final current = byId[note.id];
+      if (current == null) {
+        toWrite.add(merged);
+        added++;
+      } else if (merged.updatedAt.isAfter(current.updatedAt)) {
+        toWrite.add(merged);
+        updated++;
+      } else {
+        skipped++;
+      }
+    }
+    return (toWrite: toWrite, added: added, updated: updated, skipped: skipped);
+  }
+
+  Future<File> _writeBackup(List<Note> notes, List<Folder> folders) async {
+    final now = _clock();
+    if (!_backupDirectory.existsSync()) {
+      await _backupDirectory.create(recursive: true);
+    }
+    final envelope = FoxExportArchive(
+      exportedAt: now,
+      appVersion: 'pre-import',
+      notes: notes,
+      folders: folders,
+      settings: _settings(),
+    );
+    final file = File(
+      '${_backupDirectory.path}/fox-backup-pre-import-${_stamp(now)}.json',
+    );
+    final temp = File('${file.path}.tmp');
+    await temp.writeAsString(envelope.encode(), flush: true);
+    await temp.rename(file.path);
+    return file;
+  }
+
+  static String _stamp(DateTime time) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${time.year}${two(time.month)}${two(time.day)}'
+        '-${two(time.hour)}${two(time.minute)}';
+  }
+}

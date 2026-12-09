@@ -471,6 +471,25 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get importBackup => 'Import a Fox backup';
+
+  @override
+  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+
+  @override
+  String get importInProgress => 'Importing notes...';
+
+  @override
+  String importComplete(int added, int updated, int skipped) {
+    return '$added added, $updated updated, $skipped skipped';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
   String get noNotesMatchFilters => 'No notes match the filters.';
 
   @override
