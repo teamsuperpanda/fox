@@ -4,71 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:fox/app.dart';
+import 'package:fox/bootstrap.dart';
 import 'package:fox/l10n/app_localizations.dart';
-import 'package:fox/providers/locale_provider.dart';
-import 'package:fox/providers/theme_provider.dart';
-import 'package:fox/services/image_store.dart';
-import 'package:fox/services/notes_controller.dart';
-import 'package:fox/services/repository_hive.dart';
-import 'package:fox/services/settings_service.dart';
-import 'package:fox/services/storage_service.dart';
 import 'package:fox/widgets/startup_failure_screen.dart';
 
-/// Everything a successful startup produces.
-class StartupBundle {
-  const StartupBundle({
-    required this.notesController,
-    required this.settingsService,
-    required this.themeProvider,
-    required this.localeProvider,
-  });
-
-  final NotesController notesController;
-  final SettingsService settingsService;
-  final ThemeProvider themeProvider;
-  final LocaleProvider localeProvider;
-}
+export 'package:fox/bootstrap.dart' show StartupBundle;
 
 typedef StartupTask = Future<StartupBundle> Function();
 
-/// The real startup: open storage, load the library and providers.
+/// The real startup: set the orientation, open storage, then build the app.
 ///
 /// [initStorage] is injectable so tests can run Hive against a temp directory
 /// without the path_provider plugin.
-Future<StartupBundle> defaultStartup({
-  Future<void> Function()? initStorage,
-}) async {
+Future<StartupBundle> defaultStartup({StorageInitializer? initStorage}) async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  await StorageService.init(initFlutter: initStorage);
-
-  final repository = HiveNoteRepository.create();
-  final settingsService = SettingsService();
-  final imageStore = ImageStore();
-  try {
-    await imageStore.init();
-  } catch (_) {
-    // No documents directory: the editor hides the attach button, the library
-    // still opens.
-  }
-  final notesController = NotesController(
-    repository,
-    settingsRepository: settingsService,
-    imageStore: imageStore,
-  );
-  await notesController.load();
-
-  final themeProvider = ThemeProvider(settingsRepository: settingsService);
-  await themeProvider.load();
-
-  final localeProvider = LocaleProvider(settingsRepository: settingsService);
-  await localeProvider.load();
-
-  return StartupBundle(
-    notesController: notesController,
-    settingsService: settingsService,
-    themeProvider: themeProvider,
-    localeProvider: localeProvider,
-  );
+  final bundle = await bootstrap(initStorage: initStorage);
+  return bundle;
 }
 
 /// Runs [startup] and shows the failure screen with a working Retry.
