@@ -74,6 +74,8 @@ class FeedbackService {
   }
 
   void _show(BuildContext context, SnackBar snackBar) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(snackBar);
+    ScaffoldMessenger.maybeOf(context)
+      ?..removeCurrentSnackBar()
+      ..showSnackBar(snackBar);
   }
 }

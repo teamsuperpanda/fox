@@ -3,34 +3,33 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/feedback_service.dart';
+import 'package:fox/services/note_search.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:intl/intl.dart';
 
 InlineSpan _highlightText(
   String text,
-  String query,
+  List<String> tokens,
   TextStyle? style,
   Color highlightColor,
 ) {
-  if (query.isEmpty) return TextSpan(text: text, style: style);
-  final lower = text.toLowerCase();
-  final q = query.toLowerCase();
+  final ranges = findMatchRanges(text, tokens);
+  if (ranges.isEmpty) return TextSpan(text: text, style: style);
   final spans = <InlineSpan>[];
   var start = 0;
-  while (true) {
-    final idx = lower.indexOf(q, start);
-    if (idx < 0) break;
-    if (idx > start) {
-      spans.add(TextSpan(text: text.substring(start, idx), style: style));
+  for (final range in ranges) {
+    if (range.start > start) {
+      spans.add(
+          TextSpan(text: text.substring(start, range.start), style: style));
     }
     spans.add(TextSpan(
-      text: text.substring(idx, idx + q.length),
+      text: text.substring(range.start, range.end),
       style: style?.copyWith(
         backgroundColor: highlightColor,
       ),
     ));
-    start = idx + q.length;
+    start = range.end;
   }
   if (start < text.length) {
     spans.add(TextSpan(text: text.substring(start), style: style));
@@ -54,7 +53,7 @@ class NoteList extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     final highlightColor = colorScheme.tertiaryContainer.withValues(alpha: 0.5);
-    final highlightQuery = controller.searchTerm.toLowerCase();
+    final highlightTokens = SearchQuery(controller.searchTerm).tokens;
     final folderNames = {
       for (final folder in controller.folders) folder.id: folder.name,
     };
@@ -68,7 +67,7 @@ class NoteList extends StatelessWidget {
         onNoteTap: onNoteTap,
         l10n: l10n,
         folderNames: folderNames,
-        highlightQuery: highlightQuery,
+        highlightTokens: highlightTokens,
         highlightColor: highlightColor,
       ),
     );
@@ -83,7 +82,7 @@ class _NoteListTile extends StatelessWidget {
     required this.onNoteTap,
     required this.l10n,
     required this.folderNames,
-    required this.highlightQuery,
+    required this.highlightTokens,
     required this.highlightColor,
   });
 
@@ -107,7 +106,7 @@ class _NoteListTile extends StatelessWidget {
   final void Function(Note note)? onNoteTap;
   final AppLocalizations l10n;
   final Map<String, String> folderNames;
-  final String highlightQuery;
+  final List<String> highlightTokens;
   final Color highlightColor;
 
   @override
@@ -115,6 +114,7 @@ class _NoteListTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final noteColor = parseHexColor(note.color);
     final trimmedText = note.plainText.trim();
+    final progress = note.checklistProgress;
     return Dismissible(
       key: ValueKey(note.id),
       // Deletion is handled inside confirmDismiss so Dismissible never removes
@@ -125,7 +125,6 @@ class _NoteListTile extends StatelessWidget {
           if (confirmed != true || !context.mounted) return false;
           await _delete(context);
         } else if (direction == DismissDirection.startToEnd) {
-          // Pin action - toggle pin
           await _togglePin(context);
         }
         // Never let Dismissible remove the widget: the list updates through
@@ -135,20 +134,22 @@ class _NoteListTile extends StatelessWidget {
       // Background for Pin Action (Left to Right)
       background: Container(
         color: colorScheme.tertiary,
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(
           children: [
             Icon(
               note.pinned ? Icons.push_pin_outlined : Icons.push_pin,
-              color: Colors.white,
+              color: colorScheme.onTertiary,
             ),
             const SizedBox(width: 8),
-            Text(
-              note.pinned ? l10n.unpin : l10n.pin,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+            Flexible(
+              child: Text(
+                note.pinned ? l10n.unpin : l10n.pin,
+                style: TextStyle(
+                  color: colorScheme.onTertiary,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -157,26 +158,32 @@ class _NoteListTile extends StatelessWidget {
       // Background for Delete Action (Right to Left)
       secondaryBackground: Container(
         color: colorScheme.error,
-        alignment: Alignment.centerRight,
+        alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            Text(
-              l10n.delete,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
+            Flexible(
+              child: Text(
+                l10n.delete,
+                style: TextStyle(
+                  color: colorScheme.onError,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.delete, color: Colors.white),
+            Icon(Icons.delete, color: colorScheme.onError),
           ],
         ),
       ),
-      child: Semantics(
-        label:
-            '${l10n.note}: ${note.title.isEmpty ? l10n.untitled : note.title}',
+      child: LongPressDraggable<Note>(
+        data: note,
+        feedback: _dragFeedback(context),
+        childWhenDragging: Opacity(
+          opacity: 0.4,
+          child: _dragFeedback(context),
+        ),
         child: InkWell(
           onTap: onNoteTap == null ? null : () => onNoteTap!(note),
           child: Container(
@@ -185,7 +192,9 @@ class _NoteListTile extends StatelessWidget {
                   ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.3)
                   : null,
               border: noteColor != null
-                  ? Border(left: BorderSide(color: noteColor, width: 4))
+                  ? BorderDirectional(
+                      start: BorderSide(color: noteColor, width: 4),
+                    )
                   : null,
             ),
             padding: const EdgeInsets.all(16),
@@ -199,7 +208,7 @@ class _NoteListTile extends StatelessWidget {
                       child: Text.rich(
                         _highlightText(
                           note.title.isEmpty ? l10n.untitled : note.title,
-                          highlightQuery,
+                          highlightTokens,
                           Theme.of(context).textTheme.titleMedium?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 0.15,
@@ -223,7 +232,7 @@ class _NoteListTile extends StatelessWidget {
                   Text.rich(
                     _highlightText(
                       trimmedText,
-                      highlightQuery,
+                      highlightTokens,
                       Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                             height: 1.2,
@@ -232,6 +241,28 @@ class _NoteListTile extends StatelessWidget {
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+                if (progress.total > 0) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.check_box_outlined,
+                        size: 14,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        l10n.checklistProgress(
+                          progress.done,
+                          progress.total,
+                        ),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                      ),
+                    ],
                   ),
                 ],
                 if (controller.showTags && note.tags.isNotEmpty) ...[
@@ -263,11 +294,15 @@ class _NoteListTile extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Text(
-                      _formatDate(note.updatedAt, l10n),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colorScheme.outline,
-                          ),
+                    Flexible(
+                      child: Text(
+                        _formatDate(note.updatedAt, l10n),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: colorScheme.outline,
+                            ),
+                      ),
                     ),
                     if (note.folderId != null) ...[
                       const SizedBox(width: 8),
@@ -277,11 +312,16 @@ class _NoteListTile extends StatelessWidget {
                         color: colorScheme.outline,
                       ),
                       const SizedBox(width: 2),
-                      Text(
-                        folderNames[note.folderId] ?? l10n.unknown,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: colorScheme.outline,
-                            ),
+                      Flexible(
+                        child: Text(
+                          folderNames[note.folderId] ?? l10n.unknown,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: colorScheme.outline,
+                                  ),
+                        ),
                       ),
                     ],
                   ],
@@ -296,7 +336,7 @@ class _NoteListTile extends StatelessWidget {
 
   Future<void> _delete(BuildContext context) async {
     try {
-      await controller.remove(note.id);
+      await controller.mutations.remove(note.id);
       if (context.mounted) showUndoDeleteSnackBar(context, controller);
     } catch (e) {
       if (!context.mounted) return;
@@ -311,7 +351,7 @@ class _NoteListTile extends StatelessWidget {
 
   Future<void> _togglePin(BuildContext context) async {
     try {
-      await controller.setPinned(note.id, !note.pinned);
+      await controller.mutations.setPinned(note.id, !note.pinned);
     } catch (e) {
       if (!context.mounted) return;
       const FeedbackService().error(
@@ -321,5 +361,23 @@ class _NoteListTile extends StatelessWidget {
         onRetry: () => _togglePin(context),
       );
     }
+  }
+
+  Widget _dragFeedback(BuildContext context) {
+    return Material(
+      elevation: 4,
+      borderRadius: BorderRadius.circular(12),
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      child: Container(
+        width: 240,
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          note.title.isEmpty ? l10n.untitled : note.title,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+      ),
+    );
   }
 }

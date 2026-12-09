@@ -11,29 +11,51 @@ Contributions are welcome! Please follow these guidelines.
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
 ```
 
-> `*.g.dart` files are gitignored -- you must run code generation before building.
+> Hive adapters in `lib/models/` are handwritten. There is no `build_runner` step
+> and no `*.g.dart` files to generate.
 
 ## Running Tests
 
-**Fast tests (no golden comparisons):**
 ```bash
-flutter test --exclude-tags golden
+flutter test
 ```
 
-**Golden screenshot tests:**
+The suite under `test/` is the regression gate and runs in CI.
+
+### Integration test
+
+`integration_test/app_test.dart` runs the real app against a real Hive database on an Android
+emulator. CI runs it in the `Integration (Android)` job on every PR. Locally:
+
 ```bash
-flutter test test/golden_test.dart
+flutter test integration_test/app_test.dart -d <device-id>
 ```
 
-**Update golden screenshots (after intentional UI changes):**
+### Store screenshots
+
+`tool/store_screenshots_test.dart` is a screenshot generator, not a regression test. It renders the
+store listing frames for five device sizes and writes PNGs to `assets/images/screenshots/`, which is
+gitignored. Because it is outside `test/`, `flutter test` does not pick it up, and CI does not run
+it. A widget test change can never be blocked by a screenshot diff.
+
+Regenerate the store screenshots in one command:
+
 ```bash
-flutter test test/golden_test.dart --update-goldens
+flutter test tool/store_screenshots_test.dart --update-goldens
 ```
 
-Golden test failures with small pixel diffs? Regenerate with `--update-goldens` and commit the new goldens.
+Treat the output as build artifacts: preview it locally, then copy the images into the store
+listing. Do not commit them.
+
+**Coverage:** measured on hand-written app code only (`lib/l10n/**` and generated sources are
+stripped) and enforced at a 55% floor in CI:
+
+```bash
+flutter test --coverage --exclude-tags golden
+tool/coverage_gate.sh coverage/lcov.info
+```
 
 ## Architecture
 
@@ -50,35 +72,95 @@ Golden test failures with small pixel diffs? Regenerate with `--update-goldens` 
 - Run `dart fix --apply` before committing
 - Run `flutter analyze` -- zero issues required
 - Run `dart format lib/ test/` to auto-format
+- Run `dart run tool/dcl_ratchet.dart` -- dart_code_linter findings are ratcheted against
+  `tool/dcl_baseline.json`; a new finding fails CI. Burn the baseline down with refactors, not by
+  running `--update`.
+
+## Dependencies
+
+Direct dependencies use caret ranges and `pubspec.lock` is committed. Patch and
+minor updates are grouped and merged after green CI; majors need a manual
+checklist: read the upstream changelog and migration notes, bump and resolve,
+run the full gate, exercise the affected feature, and record the new version in
+the table below. The flutter_quill upgrade runbook follows the same steps for
+every major upgrade, and any unfinished upgrade is reverted with its migration.
+
+## Dependency pinning
+
+Packages pinned deliberately, with the reason:
+
+| Package | Pinned version | Reason |
+| --- | --- | --- |
+| `flutter_quill` | ^11.6.0 | Editor and document model churn between majors; upgrades follow the migration runbook. |
+| `dart_code_linter` | ^4.4.5 | CI-gated ratchet against `tool/dcl_baseline.json`, so its finding set must stay stable. |
 
 ## Localization
 
-This app supports 30+ languages via ARB files in `lib/l10n/`.
+This app supports 31 locales via ARB files in `lib/l10n/`.
 
 **Adding a new locale:**
 1. Create `lib/l10n/app_{locale}.arb` (copy `app_en.arb` as a template)
 2. Run `flutter gen-l10n` to regenerate localizations
-3. Add the locale to any locale picker UI
+3. Add the locale to `lib/data/locale_display_names.dart`
+
+**Adding or changing a string:**
+1. Add the key to `app_en.arb` first (it is the source of truth).
+2. Add the same key to every other `app_*.arb`. If there is no translation
+   yet, copy the English value: the checker reports these as untranslated, and
+   a real translation can replace them later. Do not machine-translate.
+3. Run `flutter gen-l10n`.
+4. Run `dart run tool/check_l10n.dart`. It fails when an ARB key set differs
+   from `app_en.arb`, when a key is never used in `lib/`, or when a locale has
+   no display name, and it lists the keys that still carry the English text.
 
 **Rules:**
 - Always include all keys from `app_en.arb` (the source of truth)
 - Do not modify generated `AppLocalizations` files directly
 - Run `flutter gen-l10n` after any ARB change
+- Keep `tool/check_l10n.dart` green; CI runs it before the tests
+
+## Releasing
+
+Releases are tag driven: a `vMAJOR.MINOR.PATCH` tag matching the `pubspec.yaml`
+version runs `.github/workflows/release.yml`, which publishes to the Play
+internal track and TestFlight. It needs the upload keystore configured in
+android/key.properties (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`)
+or the matching `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and
+`KEY_PASSWORD` environment variables; there is no debug-key fallback. Gradle
+resolves `storeFile` relative to `android/app/`, so `../upload-keystore.jks`
+means a keystore at android/upload-keystore.jks. `release_notes.json` is the
+single source of store changelog copy. Re-audit the iOS privacy manifest
+(`ios/Runner/PrivacyInfo.xcprivacy`), which declares the required-reason codes
+`C617.1` and `CA92.1` and must keep `ITSAppUsesNonExemptEncryption` false, and
+the Play Data safety form on every dependency bump.
 
 ## Release Screenshots
 
-Store screenshots are auto-generated via golden tests. Run locally to preview:
+Store screenshots are generated by the screenshot tool. Run locally to preview
+and regenerate:
 
 ```bash
-flutter test test/golden_test.dart --update-goldens
+flutter test tool/store_screenshots_test.dart --update-goldens
 ```
 
-The `release_screenshots.yml` workflow copies generated goldens to Android/iOS Fastlane metadata on release commits. Generated images live in `assets/images/screenshots/`.
+The images are written to `assets/images/screenshots/`, which is gitignored and
+not committed. There are two workflows: `.github/workflows/ci.yml` runs
+`flutter analyze` and the test suite on every push and pull request, and
+`.github/workflows/release.yml` builds and publishes a tagged release; neither
+generates release screenshots.
+
+## Security
+
+Do not open a public issue for a vulnerability. Report it privately through
+GitHub's [private vulnerability reporting](https://github.com/teamsuperpanda/fox/security/advisories/new).
+Security fixes ship on the latest 3.x release; 2.x is unsupported. Expect an
+acknowledgement within 72 hours, triage within 7 days, and a fix or mitigation
+plan within 30 days for high and critical issues.
 
 ## Pull Request Process
 
-1. Create a feature branch from `main`
+1. Create a feature branch from `v3`
 2. Make your changes
-3. Ensure `flutter analyze` and all tests pass
+3. Ensure `flutter analyze` and `flutter test --exclude-tags golden` pass
 4. Update tests if adding functionality
-5. Submit a PR with a clear description
+5. Submit a PR against `v3` with a clear description

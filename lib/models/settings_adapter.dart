@@ -1,10 +1,24 @@
 // Handwritten Hive TypeAdapter for Settings to avoid build_runner for now.
+// Stored-field rules: see lib/services/schema_migrations.dart.
+import 'package:fox/models/adapter_utils.dart';
 import 'package:fox/models/settings.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 class SettingsAdapter extends TypeAdapter<Settings> {
   @override
   final int typeId = 2;
+
+  /// Number of fields written by this version. Append at this index next.
+  static const int fieldCount = 11;
+
+  /// Reads the per-folder sort map without trusting its runtime type.
+  Map<String, String> _readFolderSorts(Object? value) {
+    if (value is! Map) return const <String, String>{};
+    return {
+      for (final entry in value.entries)
+        entry.key.toString(): entry.value.toString(),
+    };
+  }
 
   @override
   Settings read(BinaryReader reader) {
@@ -15,20 +29,23 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       fields[field] = reader.read();
     }
     return Settings(
-      themeMode: fields[0] as String? ?? 'system',
-      locale: fields[1] as String?,
-      showTags: fields[2] as bool? ?? true,
-      alternatingColors: fields[3] as bool? ?? false,
-      fabAnimation: fields[4] as bool? ?? true,
-      showContent: fields[5] as bool? ?? true,
-      sortBy: fields[6] as String? ?? 'dateDesc',
-      accentColor: fields[7] as String?,
+      themeMode: readString(fields[0]) ?? 'system',
+      locale: readString(fields[1]),
+      showTags: readBool(fields[2]) ?? true,
+      alternatingColors: readBool(fields[3]) ?? false,
+      fabAnimation: readBool(fields[4]) ?? true,
+      showContent: readBool(fields[5]) ?? true,
+      sortBy: readString(fields[6]) ?? 'dateDesc',
+      accentColor: readString(fields[7]),
+      searchScope: readString(fields[8]) ?? 'all',
+      selectedFolderId: readString(fields[9]),
+      folderSorts: _readFolderSorts(fields[10]),
     );
   }
 
   @override
   void write(BinaryWriter writer, Settings obj) {
-    writer.writeByte(8); // Number of fields
+    writer.writeByte(fieldCount);
     writer.writeByte(0);
     writer.write(obj.themeMode);
     writer.writeByte(1);
@@ -45,6 +62,12 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.write(obj.sortBy);
     writer.writeByte(7);
     writer.write(obj.accentColor);
+    writer.writeByte(8);
+    writer.write(obj.searchScope);
+    writer.writeByte(9);
+    writer.write(obj.selectedFolderId);
+    writer.writeByte(10);
+    writer.write(obj.folderSorts);
   }
 
   @override

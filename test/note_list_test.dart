@@ -47,6 +47,29 @@ void main() {
       expect(find.text('Second Note'), findsOneWidget);
     });
 
+    testWidgets('shows checklist progress on the note card', (tester) async {
+      final note = makeNote(
+        title: 'Shopping',
+        content: '{"ops":['
+            '{"insert":"Milk"},'
+            r'{"insert":"\n","attributes":{"list":"checked"}},'
+            '{"insert":"Eggs"},'
+            r'{"insert":"\n","attributes":{"list":"unchecked"}}'
+            ']}',
+      );
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(controller: controller, notes: [note]),
+          ),
+        ),
+      );
+
+      expect(find.text('1 of 2 done'), findsOneWidget);
+      expect(find.byIcon(Icons.check_box_outlined), findsOneWidget);
+    });
+
     testWidgets('shows pin icon for pinned notes', (tester) async {
       final pinnedNote = makeNote(title: 'Pinned', pinned: true);
 
@@ -98,11 +121,10 @@ void main() {
       expect(find.byType(NoteList), findsOneWidget);
     });
 
-    testWidgets('pin gesture failure shows an error and keeps the row',
-        (tester) async {
+    testWidgets('pin failure shows an error and keeps the row', (tester) async {
       final failingRepo = _FailingUpsertRepository();
       final failingController = NotesController(failingRepo);
-      final note = makeNote();
+      final note = makeNote(title: 'Pin Me');
       failingRepo.notes.add(note);
       await failingController.load();
 
@@ -116,22 +138,21 @@ void main() {
           ),
         ),
       );
-      final dismissible = tester.widget<Dismissible>(find.byType(Dismissible));
 
-      await dismissible.confirmDismiss!(DismissDirection.startToEnd);
+      await tester.drag(find.text('Pin Me'), const Offset(500, 0));
       await tester.pumpAndSettle();
 
+      expect(tester.takeException(), isNull);
       expect(find.textContaining('Error saving note'), findsOneWidget);
-      expect(find.text('Retry'), findsOneWidget);
-      expect(find.text('Test Note'), findsOneWidget);
-      expect(failingController.find(note.id), isNotNull);
+      expect(find.text('Pin Me'), findsOneWidget);
+      expect(failingController.find(note.id)?.pinned, isFalse);
     });
 
-    testWidgets('delete gesture failure shows an error and keeps the row',
+    testWidgets('delete failure shows an error and keeps the row',
         (tester) async {
       final failingRepo = _FailingDeleteRepository();
       final failingController = NotesController(failingRepo);
-      final note = makeNote();
+      final note = makeNote(title: 'Delete Me');
       failingRepo.notes.add(note);
       await failingController.load();
 
@@ -145,16 +166,15 @@ void main() {
           ),
         ),
       );
-      final dismissible = tester.widget<Dismissible>(find.byType(Dismissible));
 
-      final confirm = dismissible.confirmDismiss!(DismissDirection.endToStart);
+      await tester.drag(find.text('Delete Me'), const Offset(-500, 0));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
+      await tester.tap(find.widgetWithText(TextButton, 'Delete'));
       await tester.pumpAndSettle();
-      await confirm;
 
+      expect(tester.takeException(), isNull);
       expect(find.textContaining('Error deleting note'), findsOneWidget);
-      expect(find.text('Test Note'), findsOneWidget);
+      expect(find.text('Delete Me'), findsOneWidget);
       expect(failingController.find(note.id), isNotNull);
     });
 

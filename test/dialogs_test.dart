@@ -100,9 +100,12 @@ void main() {
         (tester) async {
       final controller = NotesController(MemoryRepo());
       await controller.load();
-      await controller.addOrUpdate(title: 'Restore Me', content: Document());
+      await controller.mutations.addOrUpdate(
+        title: 'Restore Me',
+        content: contentOf(Document()),
+      );
       final id = controller.notes.first.id;
-      await controller.remove(id);
+      await controller.mutations.remove(id);
 
       await tester.pumpWidget(
         buildTestApp(

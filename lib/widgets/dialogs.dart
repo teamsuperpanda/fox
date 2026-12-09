@@ -39,6 +39,26 @@ void showUndoDeleteSnackBar(BuildContext context, NotesController controller) {
     context,
     message: l10n.noteDeleted,
     actionLabel: l10n.undo,
-    onUndo: controller.undoRemove,
+    onUndo: () async {
+      await controller.mutations.undoRemove();
+      return true;
+    },
+  );
+}
+
+/// Shows a "Folder deleted" snackbar with an Undo action.
+void showUndoDeleteFolderSnackBar(
+  BuildContext context,
+  NotesController controller,
+) {
+  final l10n = AppLocalizations.of(context);
+  const FeedbackService().undo(
+    context,
+    message: l10n.folderDeleted,
+    actionLabel: l10n.undo,
+    onUndo: () async {
+      await controller.mutations.undoDeleteFolder();
+      return true;
+    },
   );
 }
