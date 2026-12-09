@@ -196,6 +196,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'לא ניתן לשמור את ההגדרות: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'שגיאה במחיקה: $error';
   }

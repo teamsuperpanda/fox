@@ -198,6 +198,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Instellingen konden niet worden opgeslagen: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Fout bij verwijderen: $error';
   }

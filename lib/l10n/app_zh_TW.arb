@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "筆記不能為空",
   "savingTitleOnly": "僅儲存標題",
   "errorSavingNote": "儲存出錯：{error}",
+  "errorSavingSettings": "無法儲存設定：{error}",
   "errorDeletingNote": "刪除出錯：{error}",
   "sortBy": "排序方式",
   "sortForFolder": "Sort by ({folder})",

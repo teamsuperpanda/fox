@@ -197,6 +197,11 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Indstillingerne kunne ikke gemmes: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Fejl ved sletning: $error';
   }

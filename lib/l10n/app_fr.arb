@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "La note ne peut pas être vide",
   "savingTitleOnly": "Enregistrement de la note avec titre uniquement",
   "errorSavingNote": "Erreur lors de l'enregistrement : {error}",
+  "errorSavingSettings": "Impossible d'enregistrer les paramètres : {error}",
   "errorDeletingNote": "Erreur lors de la suppression : {error}",
   "sortBy": "Trier par",
   "sortForFolder": "Sort by ({folder})",

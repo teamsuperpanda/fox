@@ -198,6 +198,11 @@ class AppLocalizationsFi extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Asetusten tallentaminen epäonnistui: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Virhe poistamisessa: $error';
   }

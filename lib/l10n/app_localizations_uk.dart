@@ -196,6 +196,11 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Не вдалося зберегти налаштування: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Помилка видалення: $error';
   }

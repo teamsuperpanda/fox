@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/settings/settings_common.dart';
 
@@ -57,8 +58,12 @@ class SortSettingsSection extends StatelessWidget {
     } catch (e) {
       debugPrint('SortSettingsSection: failed to persist sortBy: $e');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).saveFailed)),
+      final l10n = AppLocalizations.of(context);
+      const FeedbackService().error(
+        context,
+        l10n.errorSavingSettings(e.toString()),
+        retryLabel: l10n.retry,
+        onRetry: () => _select(context, value),
       );
     }
   }

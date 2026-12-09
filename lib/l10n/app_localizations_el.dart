@@ -198,6 +198,11 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Σφάλμα κατά τη διαγραφή: $error';
   }

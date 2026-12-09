@@ -197,6 +197,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Não foi possível guardar as definições: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Erro ao excluir nota: $error';
   }
@@ -766,6 +771,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Não foi possível guardar as definições: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Erro ao excluir nota: $error';
   }
@@ -1331,6 +1341,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String errorSavingNote(String error) {
     return 'Erro ao guardar nota: $error';
+  }
+
+  @override
+  String errorSavingSettings(String error) {
+    return 'Não foi possível guardar as definições: $error';
   }
 
   @override

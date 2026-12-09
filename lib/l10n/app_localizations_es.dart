@@ -197,6 +197,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'No se pudo guardar la configuración: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Error al eliminar nota: $error';
   }
@@ -764,6 +769,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String errorSavingNote(String error) {
     return 'Error al guardar: $error';
+  }
+
+  @override
+  String errorSavingSettings(String error) {
+    return 'No se pudo guardar la configuración: $error';
   }
 
   @override

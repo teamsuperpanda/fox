@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Notiz darf nicht leer sein",
   "savingTitleOnly": "Notiz nur mit Titel speichern",
   "errorSavingNote": "Fehler beim Speichern: {error}",
+  "errorSavingSettings": "Einstellungen konnten nicht gespeichert werden: {error}",
   "errorDeletingNote": "Fehler beim Löschen: {error}",
   "sortBy": "Sortieren nach",
   "sortForFolder": "Sort by ({folder})",

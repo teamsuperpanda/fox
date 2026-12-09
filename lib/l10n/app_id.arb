@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Catatan tidak boleh kosong",
   "savingTitleOnly": "Menyimpan catatan dengan judul saja",
   "errorSavingNote": "Kesalahan menyimpan: {error}",
+  "errorSavingSettings": "Tidak dapat menyimpan pengaturan: {error}",
   "errorDeletingNote": "Kesalahan menghapus: {error}",
   "sortBy": "Urutkan berdasarkan",
   "sortForFolder": "Sort by ({folder})",

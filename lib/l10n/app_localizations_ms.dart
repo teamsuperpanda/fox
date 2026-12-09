@@ -196,6 +196,11 @@ class AppLocalizationsMs extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Tetapan tidak dapat disimpan: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Ralat semasa memadam: $error';
   }

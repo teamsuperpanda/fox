@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Ghi chú không được để trống",
   "savingTitleOnly": "Lưu ghi chú chỉ có tiêu đề",
   "errorSavingNote": "Lỗi khi lưu: {error}",
+  "errorSavingSettings": "Không thể lưu cài đặt: {error}",
   "errorDeletingNote": "Lỗi khi xóa: {error}",
   "sortBy": "Sắp xếp theo",
   "sortForFolder": "Sort by ({folder})",

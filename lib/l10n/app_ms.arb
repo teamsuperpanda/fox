@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Nota tidak boleh kosong",
   "savingTitleOnly": "Menyimpan nota dengan tajuk sahaja",
   "errorSavingNote": "Ralat semasa menyimpan: {error}",
+  "errorSavingSettings": "Tetapan tidak dapat disimpan: {error}",
   "errorDeletingNote": "Ralat semasa memadam: {error}",
   "sortBy": "Isih mengikut",
   "sortForFolder": "Sort by ({folder})",

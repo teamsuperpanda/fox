@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Заметка не может быть пустой",
   "savingTitleOnly": "Сохранение заметки только с заголовком",
   "errorSavingNote": "Ошибка сохранения: {error}",
+  "errorSavingSettings": "Не удалось сохранить настройки: {error}",
   "errorDeletingNote": "Ошибка удаления: {error}",
   "sortBy": "Сортировка",
   "sortForFolder": "Sort by ({folder})",

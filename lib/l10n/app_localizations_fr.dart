@@ -199,6 +199,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Impossible d\'enregistrer les paramètres : $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Erreur lors de la suppression : $error';
   }

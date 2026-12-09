@@ -196,6 +196,11 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'सेटिंग्स सहेजी नहीं जा सकीं: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'हटाने में त्रुटि: $error';
   }

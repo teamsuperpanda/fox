@@ -195,6 +195,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return '設定を保存できませんでした: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return '削除エラー: $error';
   }

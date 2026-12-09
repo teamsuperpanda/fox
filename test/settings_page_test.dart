@@ -198,8 +198,8 @@ void main() {
       expect(_radioIcon(tester, 'Date (Newest First)'),
           Icons.radio_button_checked);
       expect(_radioIcon(tester, 'Title (A-Z)'), Icons.radio_button_off);
-      expect(find.text('Could not save your changes. Please try again.'),
-          findsOneWidget);
+      expect(find.textContaining('Could not save settings:'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
     });
   });
 
@@ -269,8 +269,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_switchValue(tester, 'Show Tags'), isTrue);
-      expect(find.text('Could not save your changes. Please try again.'),
-          findsOneWidget);
+      expect(find.textContaining('Could not save settings:'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
     });
   });
 

@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Not boş olamaz",
   "savingTitleOnly": "Yalnızca başlıklı not kaydediliyor",
   "errorSavingNote": "Kaydetme hatası: {error}",
+  "errorSavingSettings": "Ayarlar kaydedilemedi: {error}",
   "errorDeletingNote": "Silme hatası: {error}",
   "sortBy": "Sıralama",
   "sortForFolder": "Sort by ({folder})",

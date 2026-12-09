@@ -511,6 +511,12 @@ abstract class AppLocalizations {
   /// **'Error saving note: {error}'**
   String errorSavingNote(String error);
 
+  /// No description provided for @errorSavingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings: {error}'**
+  String errorSavingSettings(String error);
+
   /// No description provided for @errorDeletingNote.
   ///
   /// In en, this message translates to:

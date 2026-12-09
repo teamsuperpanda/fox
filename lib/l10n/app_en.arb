@@ -67,6 +67,14 @@
   "saved": "Saved",
   "retry": "Retry",
   "errorSavingNote": "Error saving note: {error}",
+  "errorSavingSettings": "Could not save settings: {error}",
+  "@errorSavingSettings": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "@errorSavingNote": {
     "placeholders": {
       "error": {

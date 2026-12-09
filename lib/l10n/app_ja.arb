@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "ノートは空にできません",
   "savingTitleOnly": "タイトルのみでノートを保存",
   "errorSavingNote": "保存エラー: {error}",
+  "errorSavingSettings": "設定を保存できませんでした: {error}",
   "errorDeletingNote": "削除エラー: {error}",
   "sortBy": "並べ替え",
   "sortForFolder": "Sort by ({folder})",

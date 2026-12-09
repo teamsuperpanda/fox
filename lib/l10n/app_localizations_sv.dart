@@ -197,6 +197,11 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Det gick inte att spara inställningarna: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Fel vid borttagning: $error';
   }

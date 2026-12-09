@@ -196,6 +196,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Impossibile salvare le impostazioni: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Errore nell\'eliminazione: $error';
   }

@@ -196,6 +196,11 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Nie udało się zapisać ustawień: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Błąd usuwania: $error';
   }

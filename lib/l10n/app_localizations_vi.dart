@@ -197,6 +197,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Không thể lưu cài đặt: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Lỗi khi xóa: $error';
   }

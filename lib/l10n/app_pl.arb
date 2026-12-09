@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Notatka nie może być pusta",
   "savingTitleOnly": "Zapisywanie notatki tylko z tytułem",
   "errorSavingNote": "Błąd zapisu: {error}",
+  "errorSavingSettings": "Nie udało się zapisać ustawień: {error}",
   "errorDeletingNote": "Błąd usuwania: {error}",
   "sortBy": "Sortuj według",
   "sortForFolder": "Sort by ({folder})",

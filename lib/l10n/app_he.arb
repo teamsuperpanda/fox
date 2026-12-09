@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "הפתק לא יכול להיות ריק",
   "savingTitleOnly": "שומר פתק עם כותרת בלבד",
   "errorSavingNote": "שגיאה בשמירה: {error}",
+  "errorSavingSettings": "לא ניתן לשמור את ההגדרות: {error}",
   "errorDeletingNote": "שגיאה במחיקה: {error}",
   "sortBy": "מיין לפי",
   "sortForFolder": "Sort by ({folder})",

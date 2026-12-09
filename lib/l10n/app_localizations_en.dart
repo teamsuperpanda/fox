@@ -196,6 +196,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Could not save settings: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Error deleting note: $error';
   }

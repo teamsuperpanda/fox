@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Nota nu poate fi goală",
   "savingTitleOnly": "Se salvează nota doar cu titlul",
   "errorSavingNote": "Eroare la salvare: {error}",
+  "errorSavingSettings": "Setările nu au putut fi salvate: {error}",
   "errorDeletingNote": "Eroare la ștergere: {error}",
   "sortBy": "Sortare după",
   "sortForFolder": "Sort by ({folder})",

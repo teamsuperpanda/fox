@@ -196,6 +196,11 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Ayarlar kaydedilemedi: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Silme hatası: $error';
   }

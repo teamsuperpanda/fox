@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Notitie kan niet leeg zijn",
   "savingTitleOnly": "Notitie opslaan met alleen titel",
   "errorSavingNote": "Fout bij opslaan: {error}",
+  "errorSavingSettings": "Instellingen konden niet worden opgeslagen: {error}",
   "errorDeletingNote": "Fout bij verwijderen: {error}",
   "sortBy": "Sorteren op",
   "sortForFolder": "Sort by ({folder})",

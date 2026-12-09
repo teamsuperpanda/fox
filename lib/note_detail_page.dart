@@ -5,6 +5,7 @@ import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/note_export.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
@@ -172,12 +173,12 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   }
 
   void _showMessage(String text, {bool error = false}) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        content: Text(text),
-        backgroundColor: error ? Theme.of(context).colorScheme.error : null,
-      ),
-    );
+    const feedback = FeedbackService();
+    if (error) {
+      feedback.error(context, text);
+    } else {
+      feedback.success(context, text);
+    }
   }
 
   void _popOnce(NavigatorState navigator, NoteDetailResult result) {
@@ -190,16 +191,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (_session.isSaving || _hasPopped) return;
 
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = AppLocalizations.of(context);
 
     final result = await _session.save(
-      onTitleOnly: () => messenger?.showSnackBar(
-        SnackBar(
-          content: Text(l10n.savingTitleOnly),
-          duration: _snackBarDuration,
-        ),
-      ),
+      onTitleOnly: () =>
+          const FeedbackService().success(context, l10n.savingTitleOnly),
     );
     if (!mounted) return;
 
@@ -214,13 +210,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       case NoteSaveOutcome.tooLong:
         _showMessage(l10n.tooLong(AppConstants.maxTitleLength), error: true);
       case NoteSaveOutcome.failed:
-        messenger?.hideCurrentSnackBar();
-        messenger?.showSnackBar(
-          SnackBar(
-            content: Text(l10n.errorSavingNote(result.error.toString())),
-            backgroundColor: Theme.of(context).colorScheme.error,
-            action: SnackBarAction(label: l10n.retry, onPressed: _saveAndPop),
-          ),
+        const FeedbackService().error(
+          context,
+          l10n.errorSavingNote(result.error.toString()),
+          retryLabel: l10n.retry,
+          onRetry: _saveAndPop,
         );
     }
   }
@@ -240,7 +234,18 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         canPop: false,
         onPopInvokedWithResult: (didPop, _) async {
           if (didPop) return;
-          await _saveAndPop();
+          final navigator = Navigator.of(context);
+          var timedOut = false;
+          try {
+            await _saveAndPop().timeout(_snackBarDuration);
+          } catch (_) {
+            // A save that outlived the timeout is resolved by _saveAndPop; leave
+            // the page rather than trapping the user on a stalled write.
+            timedOut = true;
+          }
+          if (timedOut && mounted) {
+            _popOnce(navigator, const NoteDetailResult());
+          }
         },
         child: Scaffold(
           appBar: NoteEditorAppBar(

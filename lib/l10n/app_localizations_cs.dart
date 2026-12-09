@@ -197,6 +197,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Nastavení se nepodařilo uložit: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Chyba při mazání: $error';
   }

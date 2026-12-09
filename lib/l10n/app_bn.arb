@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "নোট খালি থাকতে পারে না",
   "savingTitleOnly": "শুধু শিরোনাম সহ নোট সংরক্ষণ করা হচ্ছে",
   "errorSavingNote": "সংরক্ষণে ত্রুটি: {error}",
+  "errorSavingSettings": "সেটিংস সংরক্ষণ করা যায়নি: {error}",
   "errorDeletingNote": "মুছতে ত্রুটি: {error}",
   "sortBy": "সাজানোর ক্রম",
   "sortForFolder": "Sort by ({folder})",

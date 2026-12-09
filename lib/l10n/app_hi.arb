@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "नोट खाली नहीं हो सकता",
   "savingTitleOnly": "केवल शीर्षक वाला नोट सहेजा जा रहा है",
   "errorSavingNote": "सहेजने में त्रुटि: {error}",
+  "errorSavingSettings": "सेटिंग्स सहेजी नहीं जा सकीं: {error}",
   "errorDeletingNote": "हटाने में त्रुटि: {error}",
   "sortBy": "इसके अनुसार क्रमबद्ध करें",
   "sortForFolder": "Sort by ({folder})",

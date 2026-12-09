@@ -195,6 +195,11 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return '설정을 저장하지 못했습니다: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return '삭제 오류: $error';
   }

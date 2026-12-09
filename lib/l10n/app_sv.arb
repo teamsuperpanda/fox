@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Anteckningen kan inte vara tom",
   "savingTitleOnly": "Sparar anteckning med enbart titel",
   "errorSavingNote": "Fel vid sparning: {error}",
+  "errorSavingSettings": "Det gick inte att spara inställningarna: {error}",
   "errorDeletingNote": "Fel vid borttagning: {error}",
   "sortBy": "Sortera efter",
   "sortForFolder": "Sort by ({folder})",

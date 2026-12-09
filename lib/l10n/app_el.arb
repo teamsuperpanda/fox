@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Η σημείωση δεν μπορεί να είναι κενή",
   "savingTitleOnly": "Αποθήκευση σημείωσης μόνο με τίτλο",
   "errorSavingNote": "Σφάλμα κατά την αποθήκευση: {error}",
+  "errorSavingSettings": "Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων: {error}",
   "errorDeletingNote": "Σφάλμα κατά τη διαγραφή: {error}",
   "sortBy": "Ταξινόμηση κατά",
   "sortForFolder": "Sort by ({folder})",

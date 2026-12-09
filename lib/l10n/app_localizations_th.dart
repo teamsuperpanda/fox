@@ -196,6 +196,11 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'ไม่สามารถบันทึกการตั้งค่า: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'เกิดข้อผิดพลาดในการลบ: $error';
   }

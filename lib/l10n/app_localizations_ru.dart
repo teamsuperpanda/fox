@@ -196,6 +196,11 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Не удалось сохранить настройки: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Ошибка удаления: $error';
   }

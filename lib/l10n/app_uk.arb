@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Нотатка не може бути порожньою",
   "savingTitleOnly": "Збереження нотатки лише з назвою",
   "errorSavingNote": "Помилка збереження: {error}",
+  "errorSavingSettings": "Не вдалося зберегти налаштування: {error}",
   "errorDeletingNote": "Помилка видалення: {error}",
   "sortBy": "Сортувати за",
   "sortForFolder": "Sort by ({folder})",

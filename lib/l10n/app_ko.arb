@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "노트는 비어 있을 수 없습니다",
   "savingTitleOnly": "제목만으로 노트 저장",
   "errorSavingNote": "저장 오류: {error}",
+  "errorSavingSettings": "설정을 저장하지 못했습니다: {error}",
   "errorDeletingNote": "삭제 오류: {error}",
   "sortBy": "정렬 기준",
   "sortForFolder": "Sort by ({folder})",

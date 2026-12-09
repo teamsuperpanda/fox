@@ -196,6 +196,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'تعذر حفظ الإعدادات: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'خطأ في الحذف: $error';
   }

@@ -196,6 +196,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'সেটিংস সংরক্ষণ করা যায়নি: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'মুছতে ত্রুটি: $error';
   }

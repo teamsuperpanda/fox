@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "A nota não pode estar vazia",
   "savingTitleOnly": "A guardar nota apenas com título",
   "errorSavingNote": "Erro ao guardar nota: {error}",
+  "errorSavingSettings": "Não foi possível guardar as definições: {error}",
   "errorDeletingNote": "Erro ao eliminar nota: {error}",
   "sortBy": "Ordenar por",
   "sortForFolder": "Sort by ({folder})",

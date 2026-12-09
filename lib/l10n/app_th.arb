@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "บันทึกต้องไม่ว่างเปล่า",
   "savingTitleOnly": "บันทึกเฉพาะชื่อเรื่อง",
   "errorSavingNote": "เกิดข้อผิดพลาดในการบันทึก: {error}",
+  "errorSavingSettings": "ไม่สามารถบันทึกการตั้งค่า: {error}",
   "errorDeletingNote": "เกิดข้อผิดพลาดในการลบ: {error}",
   "sortBy": "เรียงตาม",
   "sortForFolder": "Sort by ({folder})",

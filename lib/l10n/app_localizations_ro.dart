@@ -196,6 +196,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Setările nu au putut fi salvate: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Eroare la ștergere: $error';
   }

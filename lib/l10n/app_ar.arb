@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "لا يمكن أن تكون الملاحظة فارغة",
   "savingTitleOnly": "حفظ الملاحظة بالعنوان فقط",
   "errorSavingNote": "خطأ في الحفظ: {error}",
+  "errorSavingSettings": "تعذر حفظ الإعدادات: {error}",
   "errorDeletingNote": "خطأ في الحذف: {error}",
   "sortBy": "ترتيب حسب",
   "sortForFolder": "Sort by ({folder})",

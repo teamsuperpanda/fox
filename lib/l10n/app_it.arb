@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "La nota non può essere vuota",
   "savingTitleOnly": "Salvataggio nota con solo titolo",
   "errorSavingNote": "Errore nel salvataggio: {error}",
+  "errorSavingSettings": "Impossibile salvare le impostazioni: {error}",
   "errorDeletingNote": "Errore nell'eliminazione: {error}",
   "sortBy": "Ordina per",
   "sortForFolder": "Sort by ({folder})",

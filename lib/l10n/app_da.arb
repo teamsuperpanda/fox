@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Noten må ikke være tom",
   "savingTitleOnly": "Gemmer note kun med titel",
   "errorSavingNote": "Fejl ved lagring: {error}",
+  "errorSavingSettings": "Indstillingerne kunne ikke gemmes: {error}",
   "errorDeletingNote": "Fejl ved sletning: {error}",
   "sortBy": "Sorter efter",
   "sortForFolder": "Sort by ({folder})",

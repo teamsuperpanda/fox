@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Muistiinpano ei voi olla tyhjä",
   "savingTitleOnly": "Tallennetaan muistiinpano vain otsikolla",
   "errorSavingNote": "Virhe tallennuksessa: {error}",
+  "errorSavingSettings": "Asetusten tallentaminen epäonnistui: {error}",
   "errorDeletingNote": "Virhe poistamisessa: {error}",
   "sortBy": "Lajittele",
   "sortForFolder": "Sort by ({folder})",

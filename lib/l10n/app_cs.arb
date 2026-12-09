@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Poznámka nesmí být prázdná",
   "savingTitleOnly": "Ukládání poznámky pouze s názvem",
   "errorSavingNote": "Chyba při ukládání: {error}",
+  "errorSavingSettings": "Nastavení se nepodařilo uložit: {error}",
   "errorDeletingNote": "Chyba při mazání: {error}",
   "sortBy": "Řadit podle",
   "sortForFolder": "Sort by ({folder})",

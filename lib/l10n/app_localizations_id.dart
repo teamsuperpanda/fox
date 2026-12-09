@@ -198,6 +198,11 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Tidak dapat menyimpan pengaturan: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Kesalahan menghapus: $error';
   }

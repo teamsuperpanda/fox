@@ -195,6 +195,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return '无法保存设置：$error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return '删除出错：$error';
   }
@@ -758,6 +763,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String errorSavingNote(String error) {
     return '儲存出錯：$error';
+  }
+
+  @override
+  String errorSavingSettings(String error) {
+    return '無法儲存設定：$error';
   }
 
   @override
