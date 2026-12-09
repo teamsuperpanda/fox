@@ -86,12 +86,24 @@ void main() {
       expect(schema.get(schemaVersionKey), currentSchemaVersion);
     });
 
+    test('a v1 database upgrades to v2 with every note intact', () async {
+      await StorageService.openBoxes();
+
+      final notes = Hive.box<Note>(BoxNames.notes);
+      expect(notes.length, 2);
+      expect(notes.get('note-1')!.tags, ['work', 'important']);
+      expect(notes.get('note-1')!.isArchived, isFalse);
+      expect(notes.get('note-2')!.title, isNotEmpty);
+      expect(Hive.box<int>(BoxNames.schema).get(schemaVersionKey), 2);
+    });
+
     test('a migration that adds a nullable field does not throw', () async {
       final visited = <String>[];
 
       await StorageService.openBoxes(
         targetVersion: currentSchemaVersion + 1,
         migrations: {
+          ...schemaMigrations,
           currentSchemaVersion: (boxes) async {
             for (final key in boxes.notes.keys.toList()) {
               final note = boxes.notes.get(key);

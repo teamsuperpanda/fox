@@ -1,10 +1,9 @@
 {
-  "total": 39,
+  "total": 38,
   "findings": {
     "lib/services/constants.dart|issue:avoid-non-null-assertion": 1,
     "lib/services/note_search.dart|issue:avoid-non-null-assertion": 2,
     "lib/services/note_search.dart|metric:maintainability-index": 3,
-    "lib/services/notes_mutations.dart|metric:number-of-methods": 1,
     "lib/theme/app_theme.dart|issue:avoid-non-null-assertion": 2,
     "lib/widgets/broken_notes_dialog.dart|metric:maintainability-index": 1,
     "lib/widgets/folder_drop_bar.dart|metric:maintainability-index": 1,

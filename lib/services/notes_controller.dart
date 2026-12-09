@@ -266,10 +266,10 @@ class NotesController extends ChangeNotifier {
   }
 
   /// Archives a note so it leaves the main list but is not deleted.
-  Future<void> archive(String id) => _mutations.archive(id);
+  Future<void> archive(String id) => _mutations.archiver.archive(id);
 
   /// Moves an archived note back to the main list.
-  Future<void> unarchive(String id) => _mutations.unarchive(id);
+  Future<void> unarchive(String id) => _mutations.archiver.unarchive(id);
 
   Future<void> setShowTags(bool value) =>
       _persistPreference(_preferences.setShowTags(value));

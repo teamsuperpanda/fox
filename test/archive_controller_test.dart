@@ -91,7 +91,7 @@ void main() {
       expect(restarted.notes, isEmpty);
     });
 
-    test('editing an archived note moves it back to the main list', () async {
+    test('editing an archived note keeps it archived', () async {
       await controller.load();
       await controller.mutations.addOrUpdate(
         title: 'Keep',
@@ -106,8 +106,8 @@ void main() {
         content: noteContent('Keep edited'),
       );
 
-      expect(controller.archivedNotes, isEmpty);
-      expect(controller.notes.single.title, 'Keep edited');
+      expect(controller.notes, isEmpty);
+      expect(controller.archivedNotes.single.title, 'Keep edited');
     });
 
     test('deleting an archived note removes it from the archive', () async {

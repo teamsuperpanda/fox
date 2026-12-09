@@ -176,6 +176,24 @@ void main() {
       expect(settings.searchScope, 'folder');
     });
 
+    test('writes and reads includeArchived in settings', () {
+      final archive = FoxExportArchive(
+        exportedAt: DateTime.utc(2026),
+        appVersion: 'test',
+        notes: const [],
+        folders: const [],
+        settings: Settings(themeMode: 'system', includeArchived: true),
+      );
+
+      final json = jsonDecode(archive.encode()) as Map<String, dynamic>;
+      final settings = json['settings'] as Map<String, dynamic>;
+      expect(settings['includeArchived'], isTrue);
+      expect(
+        FoxExportArchive.decode(archive.encode()).settings.includeArchived,
+        isTrue,
+      );
+    });
+
     test('defaults a missing search scope to all', () {
       final json = jsonDecode(buildArchive().encode()) as Map<String, dynamic>;
       (json['settings'] as Map<String, dynamic>).remove('searchScope');

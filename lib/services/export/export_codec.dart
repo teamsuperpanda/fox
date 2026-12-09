@@ -203,6 +203,7 @@ class FoxExportArchive {
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
       'searchScope': settings.searchScope,
+      'includeArchived': settings.includeArchived,
     };
   }
 

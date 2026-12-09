@@ -5,7 +5,9 @@ import 'package:hive_ce/hive.dart';
 
 /// On-disk schema version. Bump for every model or adapter change.
 /// Field indices and typeIds are permanent; append fields and add a migration.
-const int currentSchemaVersion = 1;
+///
+/// 2 added `Note.archivedAt` as field 8.
+const int currentSchemaVersion = 2;
 
 /// Pre-versioning releases wrote the 2.1.1 schema, which is version 1.
 const int legacySchemaVersion = 1;
@@ -31,8 +33,19 @@ class SchemaBoxes {
 /// One ordered migration step. Step `n` upgrades schema `n` to `n + 1`.
 typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 
-/// Ordered migrations keyed by the version they upgrade from (none at v1).
-const Map<int, SchemaStep> schemaMigrations = {};
+/// Ordered migrations keyed by the version they upgrade from.
+const Map<int, SchemaStep> schemaMigrations = {
+  1: _rewriteNotesWithArchivedAt,
+};
+
+/// v2 appended `archivedAt`; rewriting each note through the adapter gives it
+/// the new field shape, and an already-migrated note rewrites unchanged.
+Future<void> _rewriteNotesWithArchivedAt(SchemaBoxes boxes) async {
+  for (final key in boxes.notes.keys.toList()) {
+    final note = boxes.notes.get(key);
+    if (note != null) await boxes.notes.put(key, note.copyWith());
+  }
+}
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

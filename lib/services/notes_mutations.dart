@@ -5,6 +5,7 @@ import 'package:fox/models/note.dart';
 import 'package:fox/models/note_content.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/image_store.dart';
+import 'package:fox/services/note_archive.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/view_preferences.dart';
@@ -35,6 +36,15 @@ class NotesMutations {
 
   /// Called after an in-memory change, so the owner can refresh its view.
   final VoidCallback? onChanged;
+
+  /// Archiving and restoring, kept out of this class so the write paths stay
+  /// small.
+  late final NoteArchive archiver = NoteArchive(
+    repo: _repo,
+    find: find,
+    replace: (note) => _putNote(_notes, _noteIndex, note),
+    onChanged: onChanged,
+  );
 
   static const Uuid _uuid = Uuid();
   static const int _maxUndoDepth = 20;
@@ -132,6 +142,8 @@ class NotesMutations {
       tags: tags,
       folderId: folderId,
       color: color,
+      // An edit must not unarchive the note it is saving.
+      archivedAt: existing?.archivedAt,
     );
     final previous = find(note.id);
     await _repo.upsert(note);
@@ -150,26 +162,6 @@ class NotesMutations {
     final updated = note.copyWith(pinned: pinned, updatedAt: DateTime.now());
     await _repo.upsert(updated);
     _putNote(_notes, _noteIndex, updated);
-    onChanged?.call();
-  }
-
-  /// Archives a note so it leaves the main list but is not deleted.
-  Future<void> archive(String id) async {
-    final note = find(id);
-    if (note == null || note.isArchived) return;
-    final archived = note.copyWith(archivedAt: DateTime.now());
-    await _repo.upsert(archived);
-    _putNote(_notes, _noteIndex, archived);
-    onChanged?.call();
-  }
-
-  /// Moves an archived note back to the main list.
-  Future<void> unarchive(String id) async {
-    final note = find(id);
-    if (note == null || !note.isArchived) return;
-    final restored = note.copyWith(archivedAt: null);
-    await _repo.upsert(restored);
-    _putNote(_notes, _noteIndex, restored);
     onChanged?.call();
   }
 
