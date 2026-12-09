@@ -11,10 +11,14 @@ fox/
 ├── lib/                    # Application source
 │   ├── main.dart           # Entry point, DI wiring, splash and app shell
 │   ├── home_page.dart      # Note list with search, FAB and folder filter
-│   ├── note_detail_page.dart # Note editor with Flutter Quill
+│   ├── note_detail_page.dart # Note editor page: composes the widgets below
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
+│   ├── editor/             # Editor state and Quill-facing helpers
+│   │   ├── quill_codec.dart        # Note content to and from Quill documents
+│   │   ├── note_editor_session.dart # Editor draft state, autosave, save and delete
+│   │   └── note_editor_styles.dart # Editor text styles and note colour tint
 │   ├── l10n/               # 31 ARB files and generated AppLocalizations
 │   ├── models/
 │   │   ├── note.dart       # Note model, Quill Delta JSON content
@@ -48,6 +52,13 @@ fox/
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       ├── local_image_embed.dart  # Quill embed builder for stored image files
+│       ├── note_action_bar.dart    # Save and delete FABs for the note editor
+│       ├── note_broken_view.dart   # Read-only fallback for unparseable note content
+│       ├── note_color_picker_dialog.dart # Per-note highlight colour picker
+│       ├── note_editor_app_bar.dart # Note editor app bar: back, folder, tags, pin
+│       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
+│       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
+│       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
 │       ├── data_transfer_section.dart # Export-to-zip section on the settings screen
 │       └── settings/               # Settings screen sections, one per task
 │           ├── settings_common.dart # Titled card, switch row, radio row
@@ -295,6 +306,20 @@ requests, no analytics and no telemetry at runtime.
 - **Linting:** `very_good_analysis` + `dart_code_linter`
 - **Localization:** ARB-based (`l10n.yaml`, 31 ARB files, 31 supported locales)
 - **CI Script:** `tool/ci_test.sh` runs `flutter test`
+
+### Performance budgets
+
+`test/benchmark_test.dart` builds a 5,000 note library in memory and fails when a budget is exceeded. It runs in the normal suite, so `tool/ci_test.sh` enforces it.
+
+| Operation | Budget | Measured in this container |
+|---|---|---|
+| Load 5,000 notes and build the visible list | 2 s | ~160 ms |
+| First search (cold text cache) | 1.5 s | ~190 ms |
+| Warm search | 100 ms | ~17 ms |
+| Re-sort 5,000 notes | 100 ms | ~14 ms |
+| Pin one note | 50 ms | ~11 ms |
+
+The measurements are a container baseline, not a mid-range device baseline, so the budgets are deliberately loose: CI fails on an order-of-magnitude regression, not on noise. Four structures keep these paths cheap: `lib/services/note_search.dart` folds each note into a cached search document on first use, so a keystroke scores against prepared text instead of re-parsing content; `NotesQuery` filters and searches in one pass and folds each title once per sort rather than twice per comparison; `NotesMutations` keeps an id to index map so a lookup, update or pin touches one list slot instead of copying the whole list; and `lib/widgets/note_list.dart` uses `ListView.builder`, so only visible rows build. Memory for 10,000 notes is not measured; the cached plain text is the dominant per-note cost and is bounded by note size.
 
 ## 10. Future Considerations
 

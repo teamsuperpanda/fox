@@ -398,6 +398,88 @@ void main() {
       expect(markdown, '- [ ] milk\n- [x] eggs');
     });
 
+    test('renders code blocks as a single fence', () {
+      final note = makeNote(
+        id: 'n',
+        title: '',
+        content: jsonEncode([
+          {'insert': 'run'},
+          {
+            'insert': '\n',
+            'attributes': {'code-block': true},
+          },
+          {'insert': 'the thing'},
+          {
+            'insert': '\n',
+            'attributes': {'code-block': true},
+          },
+          {'insert': 'after'},
+          {'insert': '\n'},
+        ]),
+      );
+
+      final markdown = MarkdownCodec.deltaToMarkdown(note);
+      expect(markdown, '```\nrun\nthe thing\n```\nafter');
+    });
+
+    test('round-trips headings and code blocks', () {
+      final note = makeNote(
+        id: 'n',
+        title: '',
+        content: jsonEncode([
+          {
+            'insert': 'One',
+            'attributes': {'header': 1},
+          },
+          {
+            'insert': '\n',
+            'attributes': {'header': 1},
+          },
+          {
+            'insert': 'Two',
+            'attributes': {'header': 2},
+          },
+          {
+            'insert': '\n',
+            'attributes': {'header': 2},
+          },
+          {
+            'insert': 'Three',
+            'attributes': {'header': 3},
+          },
+          {
+            'insert': '\n',
+            'attributes': {'header': 3},
+          },
+          {'insert': 'code'},
+          {
+            'insert': '\n',
+            'attributes': {'code-block': true},
+          },
+        ]),
+      );
+
+      final markdown = MarkdownCodec.deltaToMarkdown(note);
+      expect(markdown, '# One\n## Two\n### Three\n```\ncode\n```');
+
+      final restored = makeNote(
+        id: 'n',
+        title: '',
+        content: MarkdownCodec.markdownToDelta(markdown),
+      );
+      expect(MarkdownCodec.deltaToMarkdown(restored), markdown);
+    });
+
+    test('ignores headings deeper than H3 when importing', () {
+      final content = MarkdownCodec.markdownToDelta('#### Deep\nplain');
+      expect(jsonDecode(content), [
+        {'insert': '#### Deep'},
+        {'insert': '\n'},
+        {'insert': 'plain'},
+        {'insert': '\n'},
+      ]);
+    });
+
     test('converts plain text to Delta content', () {
       final content = MarkdownCodec.plainTextToContent('first\nsecond');
       expect(jsonDecode(content), [

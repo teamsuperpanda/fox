@@ -26,33 +26,52 @@ class NotesQuery {
     String? tag,
     String searchTerm = '',
   }) {
-    final copy = [...notes];
-
-    if (folderId != null) {
-      if (folderId == AppConstants.unfiledFolderId) {
-        copy.retainWhere((note) => note.folderId == null);
-      } else {
-        copy.retainWhere((note) => note.folderId == folderId);
-      }
-    }
-
-    if (tag != null) {
-      copy.retainWhere((note) => note.tags.contains(tag));
-    }
-
     final query = SearchQuery(searchTerm);
     final relevance = <String, int>{};
-    if (!query.isEmpty) {
-      copy.retainWhere((note) {
-        final score = scoreNote(note, query);
-        if (score == null) return false;
-        relevance[note.id] = score;
-        return true;
-      });
-    }
+    // Folder, tag and search run together, so a keystroke walks the library
+    // once instead of rescanning it for every filter.
+    final visible = [
+      for (final note in notes)
+        if (_matches(note, folderId, tag, query, relevance)) note,
+    ];
 
-    copy.sort((a, b) => _compare(a, b, sortBy, relevance));
-    return copy;
+    // Folding a title decodes and normalises it, which is too much work to
+    // repeat twice per comparison: fold each once, before the sort.
+    final foldedTitles = _foldedTitles(visible, sortBy);
+    visible.sort((a, b) => _compare(a, b, sortBy, relevance, foldedTitles));
+    return visible;
+  }
+
+  bool _matches(
+    Note note,
+    String? folderId,
+    String? tag,
+    SearchQuery query,
+    Map<String, int> relevance,
+  ) {
+    if (folderId != null && !_inFolder(note, folderId)) return false;
+    if (tag != null && !note.tags.contains(tag)) return false;
+    if (query.isEmpty) return true;
+    final score = scoreNote(note, query);
+    if (score == null) return false;
+    relevance[note.id] = score;
+    return true;
+  }
+
+  static bool _inFolder(Note note, String folderId) =>
+      folderId == AppConstants.unfiledFolderId
+          ? note.folderId == null
+          : note.folderId == folderId;
+
+  static Map<String, String> _foldedTitles(List<Note> notes, SortBy sortBy) {
+    switch (sortBy) {
+      case SortBy.titleAsc:
+      case SortBy.titleDesc:
+        return {for (final note in notes) note.id: foldText(note.title)};
+      case SortBy.dateAsc:
+      case SortBy.dateDesc:
+        return const {};
+    }
   }
 
   int _compare(
@@ -60,6 +79,7 @@ class NotesQuery {
     Note b,
     SortBy sortBy,
     Map<String, int> relevance,
+    Map<String, String> foldedTitles,
   ) {
     if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
 
@@ -68,9 +88,9 @@ class NotesQuery {
 
     switch (sortBy) {
       case SortBy.titleAsc:
-        return _compareTitles(a, b);
+        return _compareTitles(a, b, foldedTitles);
       case SortBy.titleDesc:
-        return _compareTitles(b, a);
+        return _compareTitles(b, a, foldedTitles);
       case SortBy.dateAsc:
         return a.updatedAt.compareTo(b.updatedAt);
       case SortBy.dateDesc:
@@ -80,8 +100,14 @@ class NotesQuery {
 
   /// Case and diacritic insensitive title ordering. Equal titles fall back to
   /// newest first, then to id, so the order is deterministic.
-  static int _compareTitles(Note a, Note b) {
-    final byTitle = foldText(a.title).compareTo(foldText(b.title));
+  static int _compareTitles(
+    Note a,
+    Note b,
+    Map<String, String> foldedTitles,
+  ) {
+    final aTitle = foldedTitles[a.id] ?? foldText(a.title);
+    final bTitle = foldedTitles[b.id] ?? foldText(b.title);
+    final byTitle = aTitle.compareTo(bTitle);
     if (byTitle != 0) return byTitle;
     final byDate = b.updatedAt.compareTo(a.updatedAt);
     if (byDate != 0) return byDate;

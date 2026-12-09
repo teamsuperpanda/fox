@@ -1,5 +1,5 @@
 {
-  "total": 45,
+  "total": 38,
   "findings": {
     "lib/services/constants.dart|issue:avoid-non-null-assertion": 1,
     "lib/services/note_search.dart|issue:avoid-non-null-assertion": 2,
@@ -12,6 +12,7 @@
     "lib/widgets/settings/language_settings_section.dart|metric:maintainability-index": 1,
     "lib/widgets/settings/settings_common.dart|metric:maintainability-index": 1,
     "lib/widgets/settings/view_settings_section.dart|metric:maintainability-index": 1,
+    "lib/widgets/note_editor_form.dart|metric:maintainability-index": 1,
     "lib/widgets/folders_dialog.dart|issue:no-empty-block": 5,
     "lib/widgets/folders_dialog.dart|metric:maintainability-index": 3,
     "lib/widgets/note_list.dart|issue:avoid-non-null-assertion": 1,
@@ -20,9 +21,6 @@
     "lib/widgets/tags_dialog.dart|issue:no-empty-block": 3,
     "lib/widgets/tags_dialog.dart|metric:maintainability-index": 3,
     "lib/home_page.dart|issue:no-empty-block": 3,
-    "lib/note_detail_page.dart|issue:avoid-non-null-assertion": 1,
-    "lib/note_detail_page.dart|issue:no-empty-block": 2,
-    "lib/note_detail_page.dart|metric:maintainability-index": 5,
-    "lib/note_detail_page.dart|metric:cyclomatic-complexity": 2
+    "lib/note_detail_page.dart|metric:maintainability-index": 2
   }
 }

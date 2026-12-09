@@ -464,6 +464,69 @@ void main() {
       expect(find.byIcon(Icons.push_pin), findsOneWidget);
     });
 
+    testWidgets('a colour swatch marks the draft dirty and autosaves it',
+        (tester) async {
+      final note = makeNote(id: 'tint', title: 'Tint me');
+      mockRepo.notes.add(note);
+      await controller.load();
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byTooltip(l10n.noteColour));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(l10n.noteColourRed));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byIcon(Icons.circle), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+
+      expect(mockRepo.notes.single.color, noteColorOptions[1]);
+      handle.dispose();
+    });
+
+    testWidgets('the folder picker moves the note to the chosen folder',
+        (tester) async {
+      final note = makeNote(id: 'movable', title: 'Move me');
+      mockRepo.notes.add(note);
+      await controller.load();
+      await controller.mutations.addFolder('Work');
+      final folderId = controller.folders.single.id;
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byTooltip(l10n.folder));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.moveToFolder), findsOneWidget);
+
+      await tester.tap(find.text('Work'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      // The move is a metadata edit, so it autosaves like a text edit.
+      expect(find.byIcon(Icons.folder), findsOneWidget);
+
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+
+      expect(mockRepo.notes.single.folderId, folderId);
+    });
+
     testWidgets('tags dialog allows adding and removing tags', (tester) async {
       await tester.pumpWidget(
         buildTestApp(

@@ -18,6 +18,15 @@ class AppConstants {
   static const int maxTagLength = 50;
 }
 
+/// Canonical form of a tag: trimmed and lowercased, the shape the tag manager,
+/// the tag rename and the selected-tag filter all compare against.
+String normalizeTag(String raw) => raw.trim().toLowerCase();
+
+/// Whether [value] fits in [maxLength] characters, counted as the user sees
+/// them rather than as UTF-16 code units.
+bool isWithinLength(String value, int maxLength) =>
+    value.characters.length <= maxLength;
+
 /// Locale Flutter should use for the app.
 ///
 /// An exact match wins, then a language-only match (so `pt_BR` falls back to
