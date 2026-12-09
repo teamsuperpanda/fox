@@ -202,6 +202,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sortBy => 'Ordenar por';
 
   @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
+
+  @override
   String get dateNewestFirst => 'Data (mais recente)';
 
   @override
@@ -224,6 +229,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get animateAddButton => 'Animar botão de adicionar';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
 
   @override
   String get untitled => '(Sem título)';
@@ -296,6 +306,175 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String startupError(String error) {
     return 'Algo deu errado ao iniciar o Fox.\n\nTente limpar os dados do app ou reinstalá-lo.\n\nErro: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
   }
 }
 
@@ -497,6 +676,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get sortBy => 'Ordenar por';
 
   @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
+
+  @override
   String get dateNewestFirst => 'Data (mais recente)';
 
   @override
@@ -519,6 +703,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get animateAddButton => 'Animar botão de adicionar';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
 
   @override
   String get untitled => '(Sem título)';
@@ -590,6 +779,175 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String startupError(String error) {
     return 'Algo deu errado ao iniciar o Fox.\n\nTente limpar os dados do app ou reinstalá-lo.\n\nErro: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
   }
 }
 
@@ -791,6 +1149,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get sortBy => 'Ordenar por';
 
   @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
+
+  @override
   String get dateNewestFirst => 'Data (mais recente)';
 
   @override
@@ -813,6 +1176,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get animateAddButton => 'Animar botão de adicionar';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
 
   @override
   String get untitled => '(Sem título)';
@@ -885,5 +1253,174 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String startupError(String error) {
     return 'Algo correu mal ao iniciar o Fox.\n\nTente limpar os dados da aplicação ou reinstalá-la.\n\nErro: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
   }
 }

@@ -39,7 +39,7 @@ void showUndoDeleteSnackBar(BuildContext context, NotesController controller) {
       content: Text(l10n.noteDeleted),
       action: SnackBarAction(
         label: l10n.undo,
-        onPressed: () => controller.undoRemove(),
+        onPressed: () => controller.mutations.undoRemove(),
       ),
     ),
   );
@@ -56,7 +56,7 @@ void showUndoDeleteFolderSnackBar(
       content: Text(l10n.folderDeleted),
       action: SnackBarAction(
         label: l10n.undo,
-        onPressed: () => controller.undoDeleteFolder(),
+        onPressed: () => controller.mutations.undoDeleteFolder(),
       ),
     ),
   );

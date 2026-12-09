@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/image_store.dart';
 import 'package:fox/widgets/input_counter.dart';
+import 'package:fox/widgets/local_image_embed.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Title field plus the optional formatting toolbar and Quill editor.
 class NoteEditorForm extends StatelessWidget {
@@ -13,6 +16,8 @@ class NoteEditorForm extends StatelessWidget {
     required this.showToolbar,
     required this.autofocusTitle,
     required this.autofocusContent,
+    required this.imageStore,
+    required this.onPickImage,
     this.contentStyles,
     super.key,
   });
@@ -22,41 +27,51 @@ class NoteEditorForm extends StatelessWidget {
   final bool showToolbar;
   final bool autofocusTitle;
   final bool autofocusContent;
+  final ImageStore imageStore;
+  final ValueChanged<ImageSource> onPickImage;
   final DefaultStyles? contentStyles;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return Column(
       children: [
         _TitleField(
           controller: titleController,
           autofocus: autofocusTitle,
-          hintText: l10n.noteTitle,
+          hintText: AppLocalizations.of(context).noteTitle,
         ),
         const Divider(height: 1),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              children: [
-                if (showToolbar) _EditorToolbar(controller: contentController),
-                if (showToolbar) const SizedBox(height: 8),
-                Expanded(
-                  child: QuillEditor.basic(
-                    controller: contentController,
-                    config: QuillEditorConfig(
-                      placeholder: l10n.startTyping,
-                      autoFocus: autofocusContent,
-                      customStyles: contentStyles,
-                    ),
-                  ),
-                ),
-              ],
+        Expanded(child: _editor(context)),
+      ],
+    );
+  }
+
+  Widget _editor(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Column(
+        children: [
+          if (showToolbar) ...[
+            _EditorToolbar(
+              controller: contentController,
+              imageStore: imageStore,
+              onPickImage: onPickImage,
+            ),
+            const SizedBox(height: 8),
+          ],
+          Expanded(
+            child: QuillEditor.basic(
+              controller: contentController,
+              config: QuillEditorConfig(
+                placeholder: AppLocalizations.of(context).startTyping,
+                autoFocus: autofocusContent,
+                customStyles: contentStyles,
+                embedBuilders: [LocalImageEmbedBuilder(imageStore)],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -95,60 +110,101 @@ class _TitleField extends StatelessWidget {
 }
 
 class _EditorToolbar extends StatelessWidget {
-  const _EditorToolbar({required this.controller});
+  const _EditorToolbar({
+    required this.controller,
+    required this.imageStore,
+    required this.onPickImage,
+  });
 
   final QuillController controller;
+  final ImageStore imageStore;
+  final ValueChanged<ImageSource> onPickImage;
 
   @override
   Widget build(BuildContext context) {
-    return QuillSimpleToolbar(
-      controller: controller,
-      config: QuillSimpleToolbarConfig(
-        color: Theme.of(context).appBarTheme.backgroundColor,
-        // Default multi-row layout, so the toolbar wraps
-        // instead of overflowing on a 320 px screen.
-        showDividers: false,
-        showFontFamily: false,
-        showFontSize: false,
-        showStrikeThrough: false,
-        showInlineCode: false,
-        showColorButton: false,
-        showBackgroundColorButton: false,
-        showLeftAlignment: false,
-        showCenterAlignment: false,
-        showRightAlignment: false,
-        showJustifyAlignment: false,
-        showListCheck: false,
-        showIndent: false,
-        showLink: false,
-        buttonOptions: _buttonOptions(context),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: QuillSimpleToolbar(
+            controller: controller,
+            config: _config(context),
+          ),
+        ),
+        if (imageStore.isSupported && imageStore.isReady) _imageMenu(context),
+      ],
+    );
+  }
+
+  /// Toolbar layout for the note body: bold, italic, lists, headings and one
+  /// code block style, laid out multi-row so a narrow screen wraps instead of
+  /// overflowing. Every button not listed here is switched off.
+  QuillSimpleToolbarConfig _config(BuildContext context) {
+    return QuillSimpleToolbarConfig(
+      color: Theme.of(context).appBarTheme.backgroundColor,
+      // Multi-row layout stops overflow at 320 px.
+      showDividers: false,
+      showFontFamily: false,
+      showFontSize: false,
+      showStrikeThrough: false,
+      showInlineCode: false,
+      showColorButton: false,
+      showBackgroundColorButton: false,
+      showLeftAlignment: false,
+      showCenterAlignment: false,
+      showRightAlignment: false,
+      showJustifyAlignment: false,
+      showIndent: false,
+      showLink: false,
+      // One code block style, narrow header menu.
+      buttonOptions: QuillSimpleToolbarButtonOptions(
+        base: QuillToolbarBaseButtonOptions(
+          iconTheme: QuillIconTheme(
+            iconButtonSelectedData: IconButtonData(
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withValues(alpha: 0.1),
+              ),
+            ),
+          ),
+        ),
+        selectHeaderStyleDropdownButton:
+            QuillToolbarSelectHeaderStyleDropdownButtonOptions(
+          attributes: const [
+            Attribute.header,
+            Attribute.h1,
+            Attribute.h2,
+            Attribute.h3,
+          ],
+        ),
       ),
     );
   }
 
-  QuillSimpleToolbarButtonOptions _buttonOptions(BuildContext context) {
-    return QuillSimpleToolbarButtonOptions(
-      base: QuillToolbarBaseButtonOptions(
-        iconTheme: QuillIconTheme(
-          iconButtonSelectedData: IconButtonData(
-            style: IconButton.styleFrom(
-              backgroundColor:
-                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-            ),
+  Widget _imageMenu(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<ImageSource>(
+      tooltip: l10n.insertImage,
+      icon: const Icon(Icons.image_outlined),
+      onSelected: onPickImage,
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: ImageSource.camera,
+          child: ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: Text(l10n.takePhoto),
           ),
         ),
-      ),
-      // Headings stay H1-H3 and there is one code block style: both are
-      // defaults, and the header dropdown is restricted below.
-      selectHeaderStyleDropdownButton:
-          QuillToolbarSelectHeaderStyleDropdownButtonOptions(
-        attributes: const [
-          Attribute.header,
-          Attribute.h1,
-          Attribute.h2,
-          Attribute.h3,
-        ],
-      ),
+        PopupMenuItem(
+          value: ImageSource.gallery,
+          child: ListTile(
+            leading: const Icon(Icons.photo_library_outlined),
+            title: Text(l10n.chooseFromGallery),
+          ),
+        ),
+      ],
     );
   }
 }

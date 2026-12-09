@@ -1,4 +1,3 @@
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -17,10 +16,10 @@ void main() {
 
     test('a folder can have one level of children', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final work = controller.rootFolders.single;
 
-      await controller.addFolder('Recipes', parentId: work.id);
+      await controller.mutations.addFolder('Recipes', parentId: work.id);
 
       expect(controller.childFolders(work.id).single.name, 'Recipes');
       expect(controller.folderPath(work.id), 'Work');
@@ -32,13 +31,13 @@ void main() {
 
     test('a third level is rejected', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final work = controller.rootFolders.single;
-      await controller.addFolder('Recipes', parentId: work.id);
+      await controller.mutations.addFolder('Recipes', parentId: work.id);
       final recipes = controller.childFolders(work.id).single;
 
       expect(
-        () => controller.addFolder('Cakes', parentId: recipes.id),
+        () => controller.mutations.addFolder('Cakes', parentId: recipes.id),
         throwsA(isA<ArgumentError>()),
       );
     });
@@ -46,32 +45,32 @@ void main() {
     test('an unknown parent is rejected', () async {
       await controller.load();
       expect(
-        () => controller.addFolder('Orphan', parentId: 'missing'),
+        () => controller.mutations.addFolder('Orphan', parentId: 'missing'),
         throwsA(isA<ArgumentError>()),
       );
     });
 
     test('moving a note files it and undo restores the old folder', () async {
       await controller.load();
-      await controller.addFolder('Work');
-      await controller.addFolder('Personal');
+      await controller.mutations.addFolder('Work');
+      await controller.mutations.addFolder('Personal');
       final work = controller.folders.firstWhere((f) => f.name == 'Work');
       final personal =
           controller.folders.firstWhere((f) => f.name == 'Personal');
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
       final previousUpdatedAt = note.updatedAt;
 
-      await controller.moveToFolder(note.id, personal.id);
+      await controller.mutations.moveToFolder(note.id, personal.id);
 
       expect(controller.find(note.id)?.folderId, personal.id);
       expect(controller.canUndoMove, isTrue);
 
-      await controller.undoMove();
+      await controller.mutations.undoMove();
 
       final restored = controller.find(note.id);
       expect(restored?.folderId, work.id);
@@ -82,28 +81,29 @@ void main() {
     test('undoing a stale snackbar reverts that move, not the newest one',
         () async {
       await controller.load();
-      await controller.addFolder('Work');
-      await controller.addFolder('Personal');
+      await controller.mutations.addFolder('Work');
+      await controller.mutations.addFolder('Personal');
       final work = controller.folders.firstWhere((f) => f.name == 'Work');
       final personal =
           controller.folders.firstWhere((f) => f.name == 'Personal');
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
 
-      final first = await controller.moveToFolder(note.id, personal.id);
-      await controller.moveToFolder(note.id, null);
+      final first =
+          await controller.mutations.moveToFolder(note.id, personal.id);
+      await controller.mutations.moveToFolder(note.id, null);
 
       // An older snackbar's Undo must not revert the newest move.
-      await controller.undoMove(first);
+      await controller.mutations.undoMove(first);
 
       expect(controller.find(note.id)?.folderId, isNull);
       expect(controller.canUndoMove, isTrue);
 
-      await controller.undoMove();
+      await controller.mutations.undoMove();
 
       expect(controller.find(note.id)?.folderId, personal.id);
       expect(controller.canUndoMove, isFalse);
@@ -112,18 +112,18 @@ void main() {
     test('undo after the source folder was deleted leaves the note unfiled',
         () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final work = controller.folders.single;
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
-      final move = await controller.moveToFolder(note.id, null);
+      final move = await controller.mutations.moveToFolder(note.id, null);
 
-      await controller.deleteFolder(work.id);
-      await controller.undoMove(move);
+      await controller.mutations.deleteFolder(work.id);
+      await controller.mutations.undoMove(move);
 
       // The old folder is gone, so the note must not point at a ghost id.
       expect(controller.find(note.id)?.folderId, isNull);
@@ -131,16 +131,16 @@ void main() {
 
     test('moving a note to unfiled clears its folder', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final work = controller.folders.single;
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'File me',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
       final note = controller.notes.single;
 
-      await controller.moveToFolder(note.id, null);
+      await controller.mutations.moveToFolder(note.id, null);
 
       expect(controller.find(note.id)?.folderId, isNull);
     });
@@ -148,9 +148,9 @@ void main() {
     test('deleting a parent reparents children and unfiles their notes',
         () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final work = controller.rootFolders.single;
-      await controller.addFolder('Recipes', parentId: work.id);
+      await controller.mutations.addFolder('Recipes', parentId: work.id);
       final recipes = controller.childFolders(work.id).single;
 
       await repo.upsert(
@@ -161,7 +161,7 @@ void main() {
       );
       await controller.load();
 
-      await controller.deleteFolder(work.id);
+      await controller.mutations.deleteFolder(work.id);
 
       expect(controller.folders.map((f) => f.id), [recipes.id]);
       expect(controller.childFolders(work.id), isEmpty);
@@ -174,17 +174,17 @@ void main() {
       final failing = _FailingRepo();
       final controller = NotesController(failing);
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final work = controller.rootFolders.single;
-      await controller.addFolder('Recipes', parentId: work.id);
-      await controller.addOrUpdate(
+      await controller.mutations.addFolder('Recipes', parentId: work.id);
+      await controller.mutations.addOrUpdate(
         title: 'In parent',
-        content: Document(),
+        content: noteContent(),
         folderId: work.id,
       );
 
       await expectLater(
-        controller.deleteFolder(work.id),
+        controller.mutations.deleteFolder(work.id),
         throwsA(isA<StateError>()),
       );
 
@@ -198,9 +198,9 @@ void main() {
 
     test('deleting a child folder unfiles only its notes', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final work = controller.rootFolders.single;
-      await controller.addFolder('Recipes', parentId: work.id);
+      await controller.mutations.addFolder('Recipes', parentId: work.id);
       final recipes = controller.childFolders(work.id).single;
       await repo.upsert(
         makeNote(id: 'in-parent', title: 'In parent', folderId: work.id),
@@ -210,7 +210,7 @@ void main() {
       );
       await controller.load();
 
-      await controller.deleteFolder(recipes.id);
+      await controller.mutations.deleteFolder(recipes.id);
 
       expect(controller.folders.single.id, work.id);
       expect(controller.find('in-child')?.folderId, isNull);

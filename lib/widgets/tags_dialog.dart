@@ -28,14 +28,14 @@ class _TagsDialogState extends State<TagsDialog> {
     );
     if (!mounted) return;
     if (newName == null || newName.trim().isEmpty) return;
-    if (newName.trim().characters.length > AppConstants.maxTagLength) {
+    if (!isWithinLength(newName.trim(), AppConstants.maxTagLength)) {
       messenger?.showSnackBar(
         SnackBar(content: Text(l10n.tooLong(AppConstants.maxTagLength))),
       );
       return;
     }
 
-    final renamed = await controller.renameTag(tag, newName);
+    final renamed = await controller.mutations.renameTag(tag, newName);
     if (!mounted) return;
     if (!renamed) return;
     setState(() {});
@@ -47,7 +47,7 @@ class _TagsDialogState extends State<TagsDialog> {
         action: SnackBarAction(
           label: l10n.undo,
           onPressed: () async {
-            await controller.undoRenameTag();
+            await controller.mutations.undoRenameTag();
             if (!mounted) return;
             setState(() {});
           },
@@ -80,7 +80,7 @@ class _TagsDialogState extends State<TagsDialog> {
     );
     if (!mounted) return;
     if (confirmed ?? false) {
-      await controller.deleteTag(tag);
+      await controller.mutations.deleteTag(tag);
       if (!mounted) return;
       setState(() {});
     }
@@ -236,9 +236,9 @@ class _NoteTagsDialogState extends State<NoteTagsDialog> {
       widget.suggest?.call(_query, _tags) ?? const [];
 
   String? _normalizeTag(String raw) {
-    final normalized = raw.trim().toLowerCase();
+    final normalized = normalizeTag(raw);
     if (normalized.isEmpty || _tags.contains(normalized)) return null;
-    if (normalized.characters.length > AppConstants.maxTagLength) {
+    if (!isWithinLength(normalized, AppConstants.maxTagLength)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -338,6 +338,7 @@ class _TagInputField extends StatelessWidget {
         hintText: hintText,
         suffixIcon: IconButton(
           icon: const Icon(Icons.add),
+          tooltip: AppLocalizations.of(context).newTag,
           onPressed: onAdd,
         ),
       ),

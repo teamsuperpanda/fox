@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/note_search.dart';
@@ -62,6 +64,20 @@ void main() {
       expect(scoreNote(note, SearchQuery('recept')), isNotNull);
       // Tokens of four characters or fewer stay exact.
       expect(scoreNote(note, SearchQuery('rept')), isNull);
+    });
+
+    test('matches checklist item text', () {
+      final note = makeNote(
+        title: 'Shopping',
+        content: jsonEncode([
+          {'insert': 'milk'},
+          {
+            'insert': '\n',
+            'attributes': {'list': 'unchecked'},
+          },
+        ]),
+      );
+      expect(scoreNote(note, SearchQuery('milk')), isNotNull);
     });
 
     test('matches tags', () {

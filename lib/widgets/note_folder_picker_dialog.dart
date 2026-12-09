@@ -19,8 +19,32 @@ class NoteFolderPickerDialog extends StatelessWidget {
   final String? selectedFolderId;
   final ValueChanged<String?> onSelected;
 
-  /// Label shown for a folder, so nested folders can show their full path.
+  /// Label shown for a folder. Defaults to the folder's path through
+  /// [folders], so two nested folders named the same stay distinguishable.
   final String Function(Folder folder)? folderLabel;
+
+  String _labelFor(Folder folder) {
+    final custom = folderLabel;
+    if (custom != null) return custom(folder);
+
+    final names = [folder.name];
+    var parentId = folder.parentId;
+    // A cycle in stored parents must not spin here.
+    for (var depth = 0; parentId != null && depth < folders.length; depth++) {
+      final parent = _folderById(parentId);
+      if (parent == null) break;
+      names.insert(0, parent.name);
+      parentId = parent.parentId;
+    }
+    return names.join(' / ');
+  }
+
+  Folder? _folderById(String id) {
+    for (final folder in folders) {
+      if (folder.id == id) return folder;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +67,7 @@ class NoteFolderPickerDialog extends StatelessWidget {
             for (final folder in folders)
               _FolderTile(
                 icon: Icons.folder,
-                label: folderLabel?.call(folder) ?? folder.name,
+                label: _labelFor(folder),
                 selected: selectedFolderId == folder.id,
                 onTap: () {
                   onSelected(folder.id);
