@@ -2,12 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/about_page.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/models/search_filters.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/search_filters_bar.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'test_helpers.dart';
 
@@ -385,6 +387,32 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.widgetWithText(ActionChip, 'All Notes'), findsOneWidget);
+    });
+
+    testWidgets('About in settings opens the About page', (tester) async {
+      PackageInfo.setMockInitialValues(
+        appName: 'Fox',
+        packageName: 'fox',
+        version: '1.0.0',
+        buildNumber: '1',
+        buildSignature: '',
+      );
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.tune));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(find.text('About'), 300);
+      await tester.tap(find.text('About'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AboutPage), findsOneWidget);
     });
   });
 }

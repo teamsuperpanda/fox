@@ -477,4 +477,60 @@ class AppLocalizationsEn extends AppLocalizations {
   String dateRangeValue(String start, String end) {
     return '$start to $end';
   }
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get aboutTagline => 'A simple, local-first notes app.';
+
+  @override
+  String versionBuild(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get openSourceLine => 'Fox is free and open source.';
+
+  @override
+  String get repository => 'Source code';
+
+  @override
+  String get licence => 'Licence';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyStatement =>
+      'Everything stays on this device. No accounts, no analytics, no network requests.';
+
+  @override
+  String madeBy(String team) {
+    return 'Made by $team';
+  }
+
+  @override
+  String get openSourceLicences => 'Open source licences';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
 }

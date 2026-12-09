@@ -216,5 +216,22 @@
     }
   },
   "noNotesMatchFilters": "No notes match the filters.",
-  "dateRangeValue": "{start} to {end}"
+  "dateRangeValue": "{start} to {end}",
+  "about": "About",
+  "aboutTagline": "A simple, local-first notes app.",
+  "versionBuild": "Version {version} ({build})",
+  "openSourceLine": "Fox is free and open source.",
+  "repository": "Source code",
+  "licence": "Licence",
+  "privacy": "Privacy",
+  "privacyStatement": "Everything stays on this device. No accounts, no analytics, no network requests.",
+  "madeBy": "Made by {team}",
+  "openSourceLicences": "Open source licences",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "linkCopyFailed": "Could not copy the link",
+  "googlePlay": "Google Play",
+  "appStore": "App Store",
+  "linkOpenFailed": "Could not open the link",
+  "versionUnknown": "Version unavailable"
 }

@@ -12,6 +12,7 @@ fox/
 │   ├── main.dart           # Entry point, DI wiring, splash and app shell
 │   ├── home_page.dart      # Note list with search, FAB and folder filter
 │   ├── note_detail_page.dart # Note editor page: composes the widgets below
+│   ├── about_page.dart     # About screen: version, licence, links, licence registry
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
@@ -42,6 +43,7 @@ fox/
 │   │   ├── image_store_stub.dart   # Web no-op image store
 │   │   ├── export/                 # Zip export: JSON envelope, Markdown codec
 │   │   ├── box_names.dart          # Hive box name constants
+│   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   └── app_theme.dart
@@ -51,6 +53,7 @@ fox/
 │       ├── empty_state.dart        # Empty state widget
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
+│       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback
 │       ├── local_image_embed.dart  # Quill embed builder for stored image files
 │       ├── note_action_bar.dart    # Save and delete FABs for the note editor
 │       ├── note_broken_view.dart   # Read-only fallback for unparseable note content
@@ -112,7 +115,8 @@ with no sync, no accounts and no cloud dependency.
 **Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
 **Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
-image_picker, path_provider, uuid
+`package_info_plus` (runtime version), `url_launcher` (opens the repository and
+store links in the system browser), image_picker, path_provider, uuid
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
