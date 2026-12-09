@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/storage_service.dart';
 import 'package:fox/startup.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
 
@@ -52,7 +53,7 @@ void main() {
         makeNote(id: 'good', title: 'Readable', content: '[]'),
       );
       // A Settings object in the notes box has typeId 2, so reading it as a
-      // Note throws exactly like a truncated record would.
+      // Note throws exactly like any record stored under the wrong type.
       await raw.put('bad', Settings(themeMode: 'dark'));
       await raw.close();
 
@@ -140,6 +141,38 @@ void main() {
   });
 
   group('FoxRoot', () {
+    testWidgets('clears the splash only after startup settles', (tester) async {
+      final completer = Completer<StartupBundle>();
+      var cleared = 0;
+
+      await tester.pumpWidget(
+        FoxRoot(
+          startup: () => completer.future,
+          onStartupComplete: () => cleared++,
+          appBuilder: (_) => MaterialApp(home: Scaffold(body: Text('ready'))),
+        ),
+      );
+      await tester.pump();
+      expect(cleared, 0, reason: 'the splash covers the loading frame');
+
+      final repository = MemoryRepo();
+      await repository.init();
+      final controller = NotesController(repository);
+      await controller.load();
+      completer.complete(
+        StartupBundle(
+          notesController: controller,
+          settingsService: SettingsService(),
+          themeProvider: ThemeProvider(),
+          localeProvider: LocaleProvider(),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(cleared, 1);
+      expect(find.text('ready'), findsOneWidget);
+    });
+
     testWidgets('shows the failure screen and retries into the app', (
       tester,
     ) async {
@@ -192,6 +225,40 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('disk is full'), findsOneWidget);
+    });
+
+    testWidgets('keeps the failure UI and a spinner up while retrying', (
+      tester,
+    ) async {
+      final retry = Completer<StartupBundle>();
+      var attempts = 0;
+
+      Future<StartupBundle> startup() {
+        attempts++;
+        if (attempts == 1) return Future.error(StateError('storage broken'));
+        return retry.future;
+      }
+
+      await tester.pumpWidget(FoxRoot(startup: startup));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('storage broken'), findsOneWidget);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+
+      expect(
+        find.byType(CircularProgressIndicator),
+        findsOneWidget,
+        reason: 'the retry is still running, so the spinner is on screen',
+      );
+      expect(find.textContaining('storage broken'), findsOneWidget);
+
+      retry.completeError(StateError('still broken'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('still broken'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
     });
   });
 }

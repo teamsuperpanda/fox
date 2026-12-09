@@ -6,7 +6,7 @@ import 'package:fox/models/folder_adapter.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_adapter.dart';
 import 'package:fox/services/box_names.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 /// The shape of a note before tags, folders, colour and pinning existed:
 /// only id, title and content were written.

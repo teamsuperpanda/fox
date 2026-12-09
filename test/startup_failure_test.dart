@@ -14,7 +14,7 @@ void main() {
     testWidgets('renders the error and a Retry button', (tester) async {
       await tester.pumpWidget(
         buildTestApp(
-          StartupFailureScreen(error: 'box is locked', onRetry: () {}),
+          StartupFailureScreen(error: 'box is locked', onRetry: () async {}),
         ),
       );
 
@@ -27,7 +27,12 @@ void main() {
       var retries = 0;
       await tester.pumpWidget(
         buildTestApp(
-          StartupFailureScreen(error: 'boom', onRetry: () => retries++),
+          StartupFailureScreen(
+            error: 'boom',
+            onRetry: () async {
+              retries++;
+            },
+          ),
         ),
       );
 

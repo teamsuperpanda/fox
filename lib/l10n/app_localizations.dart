@@ -104,8 +104,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -113,9 +112,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -141,6 +138,7 @@ abstract class AppLocalizations {
     Locale('nl'),
     Locale('pl'),
     Locale('pt'),
+    Locale('pt', 'BR'),
     Locale('pt', 'PT'),
     Locale('ro'),
     Locale('ru'),
@@ -158,6 +156,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fox'**
   String get appTitle;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
 
   /// No description provided for @search.
   ///
@@ -309,11 +313,41 @@ abstract class AppLocalizations {
   /// **'Note deleted'**
   String get noteDeleted;
 
+  /// No description provided for @folderDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder deleted'**
+  String get folderDeleted;
+
+  /// No description provided for @errorDeletingFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting folder: {error}'**
+  String errorDeletingFolder(String error);
+
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
+
+  /// No description provided for @noteMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Note moved'**
+  String get noteMoved;
+
+  /// No description provided for @subfolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Subfolder'**
+  String get subfolder;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
 
   /// No description provided for @noteTitle.
   ///
@@ -411,17 +445,77 @@ abstract class AppLocalizations {
   /// **'Note cannot be empty'**
   String get noteCannotBeEmpty;
 
+  /// No description provided for @brokenNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This note could not be opened'**
+  String get brokenNoteTitle;
+
+  /// No description provided for @brokenNoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.'**
+  String get brokenNoteMessage;
+
+  /// No description provided for @copyRawContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy raw content'**
+  String get copyRawContent;
+
+  /// No description provided for @rawContentCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw content copied'**
+  String get rawContentCopied;
+
+  /// No description provided for @repairNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair notes'**
+  String get repairNotes;
+
+  /// No description provided for @repairNotesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'These notes contain content Fox cannot read. Copy the raw data out before deleting them.'**
+  String get repairNotesMessage;
+
+  /// No description provided for @noBrokenNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes need repair'**
+  String get noBrokenNotes;
+
   /// No description provided for @savingTitleOnly.
   ///
   /// In en, this message translates to:
   /// **'Saving note with title only'**
   String get savingTitleOnly;
 
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
   /// No description provided for @errorSavingNote.
   ///
   /// In en, this message translates to:
   /// **'Error saving note: {error}'**
   String errorSavingNote(String error);
+
+  /// No description provided for @errorSavingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings: {error}'**
+  String errorSavingSettings(String error);
 
   /// No description provided for @errorDeletingNote.
   ///
@@ -434,6 +528,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sort By'**
   String get sortBy;
+
+  /// No description provided for @sortForFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by ({folder})'**
+  String sortForFolder(String folder);
 
   /// No description provided for @dateNewestFirst.
   ///
@@ -483,6 +583,12 @@ abstract class AppLocalizations {
   /// **'Animate Add Button'**
   String get animateAddButton;
 
+  /// No description provided for @checklistProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String checklistProgress(int done, int total);
+
   /// No description provided for @untitled.
   ///
   /// In en, this message translates to:
@@ -513,23 +619,11 @@ abstract class AppLocalizations {
   /// **'System Default'**
   String get systemDefault;
 
-  /// No description provided for @startupError.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
-  String startupError(String error);
-
   /// No description provided for @emptyNoteDiscarded.
   ///
   /// In en, this message translates to:
   /// **'Empty note discarded'**
   String get emptyNoteDiscarded;
-
-  /// No description provided for @nativeName.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get nativeName;
 
   /// No description provided for @folderAlreadyExists.
   ///
@@ -543,23 +637,521 @@ abstract class AppLocalizations {
   /// **'Search languages'**
   String get searchLanguages;
 
-  /// No description provided for @startupFailed.
+  /// No description provided for @tooLong.
   ///
   /// In en, this message translates to:
-  /// **'Startup failed: {error}'**
-  String startupFailed(String error);
+  /// **'Too long: maximum {count} characters'**
+  String tooLong(int count);
 
-  /// No description provided for @retry.
+  /// No description provided for @renameTag.
   ///
   /// In en, this message translates to:
-  /// **'Retry'**
-  String get retry;
+  /// **'Rename tag'**
+  String get renameTag;
 
-  /// No description provided for @savePreferencesFailed.
+  /// No description provided for @tagName.
   ///
   /// In en, this message translates to:
-  /// **'Could not save your changes'**
-  String get savePreferencesFailed;
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @deleteTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete tag?'**
+  String get deleteTag;
+
+  /// No description provided for @deleteTagMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the tag from every note. The notes themselves are kept.'**
+  String get deleteTagMessage;
+
+  /// No description provided for @noTags.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet'**
+  String get noTags;
+
+  /// No description provided for @tagNoteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 note} other{{count} notes}}'**
+  String tagNoteCount(int count);
+
+  /// No description provided for @tagRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag renamed to {tag}'**
+  String tagRenamed(String tag);
+
+  /// No description provided for @tagFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag filter'**
+  String get tagFilter;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your changes. Please try again.'**
+  String get saveFailed;
+
+  /// No description provided for @startupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
+  String startupError(String error);
+
+  /// No description provided for @copyBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy backup to clipboard'**
+  String get copyBackup;
+
+  /// No description provided for @backupCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup copied to the clipboard'**
+  String get backupCopied;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not create a backup: {error}'**
+  String backupFailed(String error);
+
+  /// No description provided for @searchScopeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes'**
+  String get searchScopeAll;
+
+  /// No description provided for @searchScopeFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder'**
+  String get searchScopeFolder;
+
+  /// No description provided for @filterPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get filterPinned;
+
+  /// No description provided for @filterTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag'**
+  String get filterTag;
+
+  /// No description provided for @filterColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get filterColor;
+
+  /// No description provided for @filterDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date range'**
+  String get filterDateRange;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @searchResultCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No results} =1{1 result} other{{count} results}}'**
+  String searchResultCount(int count);
+
+  /// No description provided for @insertImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert image'**
+  String get insertImage;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @imageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Image unavailable'**
+  String get imageUnavailable;
+
+  /// No description provided for @imageInsertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the image'**
+  String get imageInsertFailed;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @addFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add folder'**
+  String get addFolder;
+
+  /// No description provided for @folderActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Folder actions'**
+  String get folderActions;
+
+  /// No description provided for @noColour.
+  ///
+  /// In en, this message translates to:
+  /// **'No colour'**
+  String get noColour;
+
+  /// No description provided for @saveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get saveNote;
+
+  /// No description provided for @noteColourRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get noteColourRed;
+
+  /// No description provided for @noteColourDeepOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep orange'**
+  String get noteColourDeepOrange;
+
+  /// No description provided for @noteColourAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get noteColourAmber;
+
+  /// No description provided for @noteColourGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get noteColourGreen;
+
+  /// No description provided for @noteColourBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get noteColourBlue;
+
+  /// No description provided for @noteColourPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get noteColourPurple;
+
+  /// No description provided for @noteColourBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get noteColourBrown;
+
+  /// No description provided for @noteColourBlueGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue grey'**
+  String get noteColourBlueGrey;
+
+  /// No description provided for @accentColourSageGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sage green'**
+  String get accentColourSageGreen;
+
+  /// No description provided for @accentColourSteelBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Steel blue'**
+  String get accentColourSteelBlue;
+
+  /// No description provided for @accentColourTerracotta.
+  ///
+  /// In en, this message translates to:
+  /// **'Terracotta'**
+  String get accentColourTerracotta;
+
+  /// No description provided for @accentColourPlum.
+  ///
+  /// In en, this message translates to:
+  /// **'Plum'**
+  String get accentColourPlum;
+
+  /// No description provided for @accentColourCrimson.
+  ///
+  /// In en, this message translates to:
+  /// **'Crimson'**
+  String get accentColourCrimson;
+
+  /// No description provided for @accentColourTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentColourTeal;
+
+  /// No description provided for @accentColourAmberGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber gold'**
+  String get accentColourAmberGold;
+
+  /// No description provided for @accentColourSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get accentColourSlate;
+
+  /// No description provided for @accentColourRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get accentColourRose;
+
+  /// No description provided for @accentColourIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get accentColourIndigo;
+
+  /// No description provided for @dataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get dataSection;
+
+  /// No description provided for @exportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Export all notes'**
+  String get exportNotes;
+
+  /// No description provided for @exportNotesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Zip with a JSON backup and Markdown files'**
+  String get exportNotesSubtitle;
+
+  /// No description provided for @exportInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Exporting notes...'**
+  String get exportInProgress;
+
+  /// No description provided for @exportComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Exported 1 note} other{Exported {count} notes}}'**
+  String exportComplete(int count);
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String exportFailed(String error);
+
+  /// No description provided for @exportShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.'**
+  String exportShareFailed(String error);
+
+  /// No description provided for @importBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a Fox backup'**
+  String get importBackup;
+
+  /// No description provided for @importBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge notes from a fox-backup.json file'**
+  String get importBackupSubtitle;
+
+  /// No description provided for @importInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing notes...'**
+  String get importInProgress;
+
+  /// No description provided for @importComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} added, {updated} updated, {skipped} skipped'**
+  String importComplete(int added, int updated, int skipped);
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String importFailed(String error);
+
+  /// No description provided for @noNotesMatchFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes match the filters.'**
+  String get noNotesMatchFilters;
+
+  /// No description provided for @dateRangeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String dateRangeValue(String start, String end);
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @aboutTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'A simple, local-first notes app.'**
+  String get aboutTagline;
+
+  /// No description provided for @versionBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String versionBuild(String version, String build);
+
+  /// No description provided for @openSourceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Fox is free and open source.'**
+  String get openSourceLine;
+
+  /// No description provided for @repository.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get repository;
+
+  /// No description provided for @licence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get licence;
+
+  /// No description provided for @privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacy;
+
+  /// No description provided for @privacyStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything stays on this device. No accounts, no analytics, no network requests.'**
+  String get privacyStatement;
+
+  /// No description provided for @madeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Made by {team}'**
+  String madeBy(String team);
+
+  /// No description provided for @openSourceLicences.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licences'**
+  String get openSourceLicences;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @linkCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the link'**
+  String get linkCopyFailed;
+
+  /// No description provided for @googlePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play'**
+  String get googlePlay;
+
+  /// No description provided for @appStore.
+  ///
+  /// In en, this message translates to:
+  /// **'App Store'**
+  String get appStore;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link'**
+  String get linkOpenFailed;
+
+  /// No description provided for @versionUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Version unavailable'**
+  String get versionUnknown;
+
+  /// No description provided for @shareNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Share note'**
+  String get shareNote;
+
+  /// No description provided for @shareAsMarkdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Markdown (.md)'**
+  String get shareAsMarkdown;
+
+  /// No description provided for @shareAsPlainText.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text (.txt)'**
+  String get shareAsPlainText;
+
+  /// No description provided for @shareAsHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML (.html)'**
+  String get shareAsHtml;
+
+  /// No description provided for @errorSharingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not share note: {error}'**
+  String errorSharingNote(String error);
 }
 
 class _AppLocalizationsDelegate
@@ -621,6 +1213,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     case 'pt':
       {
         switch (locale.countryCode) {
+          case 'BR':
+            return AppLocalizationsPtBr();
           case 'PT':
             return AppLocalizationsPtPt();
         }
