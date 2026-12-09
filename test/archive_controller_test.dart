@@ -1,4 +1,3 @@
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/services/notes_controller.dart';
 
@@ -16,7 +15,10 @@ void main() {
 
     test('archiving hides a note from the main list and search', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Reference', content: Document());
+      await controller.mutations.addOrUpdate(
+        title: 'Reference',
+        content: noteContent('Reference'),
+      );
       final id = controller.notes.first.id;
 
       await controller.archive(id);
@@ -30,7 +32,10 @@ void main() {
     test('include archived puts archived notes back in the list and search',
         () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Reference', content: Document());
+      await controller.mutations.addOrUpdate(
+        title: 'Reference',
+        content: noteContent('Reference'),
+      );
       final id = controller.notes.first.id;
       await controller.archive(id);
 
@@ -44,7 +49,7 @@ void main() {
 
     test('restore returns the note to its folder and position', () async {
       await controller.load();
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       final folderId = controller.folders.first.id;
       await repo.upsert(
         makeNote(
@@ -54,7 +59,10 @@ void main() {
           updatedAt: DateTime.now().subtract(const Duration(hours: 2)),
         ),
       );
-      await controller.addOrUpdate(title: 'Newer', content: Document());
+      await controller.mutations.addOrUpdate(
+        title: 'Newer',
+        content: noteContent('Newer'),
+      );
       await controller.load();
 
       await controller.archive('older');
@@ -69,7 +77,10 @@ void main() {
 
     test('archived notes survive a restart', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Keep', content: Document());
+      await controller.mutations.addOrUpdate(
+        title: 'Keep',
+        content: noteContent('Keep'),
+      );
       final id = controller.notes.first.id;
       await controller.archive(id);
 
@@ -82,14 +93,17 @@ void main() {
 
     test('editing an archived note moves it back to the main list', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Keep', content: Document());
+      await controller.mutations.addOrUpdate(
+        title: 'Keep',
+        content: noteContent('Keep'),
+      );
       final id = controller.notes.first.id;
       await controller.archive(id);
 
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         id: id,
         title: 'Keep edited',
-        content: Document(),
+        content: noteContent('Keep edited'),
       );
 
       expect(controller.archivedNotes, isEmpty);
@@ -98,11 +112,14 @@ void main() {
 
     test('deleting an archived note removes it from the archive', () async {
       await controller.load();
-      await controller.addOrUpdate(title: 'Keep', content: Document());
+      await controller.mutations.addOrUpdate(
+        title: 'Keep',
+        content: noteContent('Keep'),
+      );
       final id = controller.notes.first.id;
       await controller.archive(id);
 
-      await controller.remove(id);
+      await controller.mutations.remove(id);
 
       expect(controller.archivedNotes, isEmpty);
       expect(await repo.getAll(), isEmpty);

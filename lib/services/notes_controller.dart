@@ -1,104 +1,228 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
-import 'package:fox/services/constants.dart';
+import 'package:fox/models/search_filters.dart';
+import 'package:fox/models/settings.dart';
+import 'package:fox/services/image_store.dart';
+import 'package:fox/services/notes_mutations.dart';
+import 'package:fox/services/notes_query.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
-import 'package:uuid/uuid.dart';
+import 'package:fox/services/view_preferences.dart';
 
-enum SortBy {
-  titleAsc,
-  titleDesc,
-  dateAsc,
-  dateDesc,
-}
+export 'package:fox/services/notes_mutations.dart' show NoteMove;
+export 'package:fox/services/notes_query.dart' show SortBy;
+export 'package:fox/services/view_preferences.dart' show SearchScope;
 
+/// The note list's state: composes the pure query layer, the mutation layer
+/// and the view preferences, and notifies listeners when any of them changes.
 class NotesController extends ChangeNotifier {
-  NotesController(this._repo, {SettingsService? settingsRepository})
-      : _settingsRepository = settingsRepository ?? SettingsService();
+  NotesController(
+    this._repo, {
+    SettingsService? settingsRepository,
+    ImageStore? imageStore,
+    NotesQuery? query,
+  })  : _settingsRepository = settingsRepository ?? SettingsService(),
+        imageStore = imageStore ?? ImageStore(),
+        _query = query ?? const NotesQuery();
+
   final NoteAndFolderRepository _repo;
 
   final SettingsService _settingsRepository;
 
-  static const Uuid _uuid = Uuid();
+  /// Local image storage, shared with the editor so deletes can clean up files.
+  final ImageStore imageStore;
+
+  final NotesQuery _query;
+
+  late final ViewPreferences _preferences =
+      ViewPreferences(_settingsRepository);
+
+  late final NotesMutations _mutations = NotesMutations(
+    _repo,
+    preferences: _preferences,
+    imageStore: imageStore,
+    onChanged: () {
+      _updateView();
+      notifyListeners();
+    },
+  );
+
+  /// Note and folder writes, with their undo stacks.
+  NotesMutations get mutations => _mutations;
+
+  /// View preferences and the selected folder and tag.
+  ViewPreferences get preferences => _preferences;
 
   bool _loading = false;
   bool get loading => _loading;
 
-  SortBy _sortBy = SortBy.dateDesc;
-  SortBy get sortBy => _sortBy;
+  int _unreadableNotes = 0;
 
-  bool _showTags = true;
-  bool get showTags => _showTags;
+  /// Notes and folders skipped because Hive could not decode them.
+  int get unreadableNotes => _unreadableNotes;
 
-  bool _showContent = true;
-  bool get showContent => _showContent;
+  /// Sort for the current folder filter.
+  SortBy get sortBy => _preferences.sortFor(_preferences.selectedFolderId);
 
-  bool _alternatingColors = false;
-  bool get alternatingColors => _alternatingColors;
+  /// Sort used when the selected folder has no override.
+  SortBy get globalSortBy => _preferences.globalSort;
 
-  bool _fabAnimation = true;
-  bool get fabAnimation => _fabAnimation;
+  /// Sort for [folderId], falling back to the global sort when the folder has
+  /// no override.
+  SortBy sortByFor(String? folderId) => _preferences.sortFor(folderId);
 
-  List<Note> _unfilteredNotes = const [];
+  bool get showTags => _preferences.showTags;
+
+  bool get showContent => _preferences.showContent;
+
+  bool get alternatingColors => _preferences.alternatingColors;
+
+  bool get fabAnimation => _preferences.fabAnimation;
+
+  /// The whole persisted [Settings] value, for callers that need a snapshot.
+  Settings get settings => _preferences.settings;
+
+  List<Note> get _unfilteredNotes => _mutations.notes;
+
   List<Note> _visibleNotes = const [];
   List<Note> get notes => _visibleNotes;
 
-  /// Notes that are archived and therefore out of the main list.
-  List<Note> _archivedNotes = const [];
-  List<Note> get archivedNotes => _archivedNotes;
+  /// Notes that are archived and therefore out of the main list, newest first.
+  List<Note> get archivedNotes {
+    int archivedAt(Note note) => note.archivedAt?.millisecondsSinceEpoch ?? 0;
+    return _unfilteredNotes.where((note) => note.isArchived).toList()
+      ..sort((a, b) => archivedAt(b).compareTo(archivedAt(a)));
+  }
 
-  bool get hasNotes => _unfilteredNotes.isNotEmpty;
+  bool get includeArchived => _preferences.includeArchived;
 
-  bool _includeArchived = false;
-  bool get includeArchived => _includeArchived;
+  /// Notes the list and the tag counts cover: everything, or only the notes
+  /// that are not archived.
+  Iterable<Note> get _activeNotes => includeArchived
+      ? _unfilteredNotes
+      : _unfilteredNotes.where((note) => !note.isArchived);
 
-  Note? _lastRemovedNote;
-  Note? get lastRemovedNote => _lastRemovedNote;
+  bool get hasNotes => _activeNotes.isNotEmpty;
+
+  List<Note> get allNotes => List.unmodifiable(_unfilteredNotes);
+
+  /// Notes whose stored content cannot be parsed and must not be overwritten.
+  List<Note> get brokenNotes => _unfilteredNotes
+      .where((note) => note.contentStatus == NoteContentStatus.unparseable)
+      .toList();
+
+  Note? get lastRemovedNote => _mutations.lastRemovedNote;
+
+  bool get canUndoMove => _mutations.canUndoMove;
+
+  Folder? get lastDeletedFolder => _mutations.lastDeletedFolder;
 
   String _searchTerm = '';
   String get searchTerm => _searchTerm;
   String _lastSearchTerm = '';
 
-  List<Folder> _folders = const [];
-  List<Folder> get folders => _folders;
+  List<Folder> get folders => _mutations.folders;
 
-  String? _selectedFolderId;
-  String? get selectedFolderId => _selectedFolderId;
+  /// Top-level folders, in creation order.
+  List<Folder> get rootFolders =>
+      _mutations.folders.where((f) => f.parentId == null).toList();
+
+  /// Children of [parentId], in creation order.
+  List<Folder> childFolders(String parentId) =>
+      _mutations.folders.where((f) => f.parentId == parentId).toList();
+
+  /// Folder name with its parent as a breadcrumb, e.g. "Work / Recipes".
+  String folderPath(String id) {
+    final folder = _mutations.folders.firstWhereOrNull((f) => f.id == id);
+    if (folder == null) return '';
+    final parent = folder.parentId == null
+        ? null
+        : _mutations.folders.firstWhereOrNull((f) => f.id == folder.parentId);
+    return parent == null ? folder.name : '${parent.name} / ${folder.name}';
+  }
+
+  String? get selectedFolderId => _preferences.selectedFolderId;
+
+  SearchScope get searchScope => _preferences.searchScope;
+
+  SearchFilters _filters = const SearchFilters();
+  SearchFilters get filters => _filters;
+
+  String? get selectedTag => _preferences.selectedTag;
+
+  /// Every tag in use, mapped to the number of notes carrying it. Ordered by
+  /// note count (descending) and then alphabetically, so the chip row and the
+  /// tag manager stay stable between rebuilds.
+  Map<String, int> get tagCounts {
+    final counts = <String, int>{};
+    for (final note in _activeNotes) {
+      for (final tag in note.tags) {
+        counts[tag] = (counts[tag] ?? 0) + 1;
+      }
+    }
+    final entries = counts.entries.toList()
+      ..sort((a, b) {
+        final byCount = b.value.compareTo(a.value);
+        return byCount != 0 ? byCount : a.key.compareTo(b.key);
+      });
+    return {for (final entry in entries) entry.key: entry.value};
+  }
+
+  List<String> get allTags => tagCounts.keys.toList(growable: false);
+
+  /// Tag completions for [query]. Returns nothing until at least two
+  /// characters have been typed, and skips tags already in [exclude].
+  List<String> suggestTags(String query, {List<String> exclude = const []}) {
+    final needle = query.trim().toLowerCase();
+    if (needle.length < 2) return const [];
+    return allTags
+        .where((tag) => tag.startsWith(needle) && !exclude.contains(tag))
+        .take(5)
+        .toList(growable: false);
+  }
 
   Future<void> load() async {
     _loading = true;
     notifyListeners();
-    await _repo.init();
-    final all = await _repo.getAll();
-    _unfilteredNotes = all.where((n) => n.archivedAt == null).toList();
-    _archivedNotes = all.where((n) => n.archivedAt != null).toList()
-      ..sort((a, b) => b.archivedAt!.compareTo(a.archivedAt!));
-    _folders = await _repo.getAllFolders();
-    _loadSettings();
+    await _mutations.load();
+    _unreadableNotes = _mutations.unreadableRecords;
+    // A corrupt or skipped record reports no images, so a sweep would delete.
+    final hasUnparseable = _unfilteredNotes.any(
+      (note) => note.contentStatus == NoteContentStatus.unparseable,
+    );
+    if (!hasUnparseable && _unreadableNotes == 0) {
+      await imageStore.sweep(_mutations.referencedImages);
+    }
+    await _preferences.restoreFolderSelection(_mutations.folders);
     _updateView();
     _loading = false;
     notifyListeners();
   }
 
-  void _loadSettings() {
-    _showTags = _settingsRepository.getShowTags();
-    _showContent = _settingsRepository.getShowContent();
-    _alternatingColors = _settingsRepository.getAlternatingColors();
-    _fabAnimation = _settingsRepository.getFabAnimation();
-    final sortStr = _settingsRepository.getSortBy();
-    final sort = SortBy.values.where((e) => e.name == sortStr).firstOrNull;
-    if (sort != null) _sortBy = sort;
-    _includeArchived = _settingsRepository.getIncludeArchived();
-  }
-
   void _updateView() {
-    final source = _includeArchived
-        ? [..._unfilteredNotes, ..._archivedNotes]
-        : _unfilteredNotes;
-    _visibleNotes = _filterAndSort(source);
+    // A selected tag that no longer exists would hide every note with no way
+    // back, so drop the filter once its tag disappears.
+    final tag = _preferences.selectedTag;
+    if (tag != null && !tagCounts.containsKey(tag)) {
+      _preferences.selectTag(null);
+    }
+    final scopeToFolder =
+        _searchTerm.isEmpty || searchScope == SearchScope.folder;
+    final active = _activeNotes.toList(growable: false);
+    final candidates = _filters.isActive
+        ? active.where(_matchesFilters).toList(growable: false)
+        : active;
+    _visibleNotes = _query.apply(
+      candidates,
+      folderId: scopeToFolder ? _preferences.selectedFolderId : null,
+      tag: _preferences.selectedTag,
+      searchTerm: _searchTerm,
+      sortBy: sortBy,
+    );
   }
 
   void setSearchTerm(String term) {
@@ -109,240 +233,136 @@ class NotesController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setSortBy(SortBy value) {
-    _sortBy = value;
+  /// Persists the sort order. In a folder it writes that folder's override;
+  /// with no folder filter it changes the global sort. The view updates with
+  /// the pending value first, so a caller that does not await still sees the
+  /// new order; a failed write rolls the view back and rethrows so the caller
+  /// can surface it.
+  Future<void> setSortBy(SortBy value) async {
+    final write = _preferences.setSort(value, _preferences.selectedFolderId);
     _updateView();
     notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      _updateView();
+      notifyListeners();
+      rethrow;
+    }
   }
 
-  void setShowTags(bool value) {
-    _showTags = value;
-    notifyListeners();
-  }
-
-  void setShowContent(bool value) {
-    _showContent = value;
-    notifyListeners();
-  }
-
-  void setAlternatingColors(bool value) {
-    _alternatingColors = value;
-    notifyListeners();
-  }
-
-  void setFabAnimation(bool value) {
-    _fabAnimation = value;
-    notifyListeners();
-  }
-
-  void setSelectedFolder(String? folderId) {
-    _selectedFolderId = folderId;
-    _updateView();
-    notifyListeners();
-  }
-
+  /// Whether archived notes appear in the list and in search.
   Future<void> setIncludeArchived(bool value) async {
-    _includeArchived = value;
-    await _settingsRepository.setIncludeArchived(value);
+    final write = _preferences.setIncludeArchived(value);
     _updateView();
     notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      _updateView();
+      notifyListeners();
+      rethrow;
+    }
   }
 
   /// Archives a note so it leaves the main list but is not deleted.
-  Future<void> archive(String id) async {
-    final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
-    if (note == null) return;
-    final archived = note.copyWith(archivedAt: DateTime.now());
-    await _repo.upsert(archived);
-    _unfilteredNotes = _unfilteredNotes.where((n) => n.id != id).toList();
-    _archivedNotes = [archived, ..._archivedNotes];
-    _updateView();
-    notifyListeners();
-  }
+  Future<void> archive(String id) => _mutations.archive(id);
 
   /// Moves an archived note back to the main list.
-  Future<void> unarchive(String id) async {
-    final note = _archivedNotes.firstWhereOrNull((n) => n.id == id);
-    if (note == null) return;
-    final restored = note.copyWith(clearArchivedAt: true);
-    await _repo.upsert(restored);
-    _archivedNotes = _archivedNotes.where((n) => n.id != id).toList();
-    _unfilteredNotes = [..._unfilteredNotes, restored];
-    _updateView();
+  Future<void> unarchive(String id) => _mutations.unarchive(id);
+
+  Future<void> setShowTags(bool value) =>
+      _persistPreference(_preferences.setShowTags(value));
+
+  Future<void> setShowContent(bool value) =>
+      _persistPreference(_preferences.setShowContent(value));
+
+  Future<void> setAlternatingColors(bool value) =>
+      _persistPreference(_preferences.setAlternatingColors(value));
+
+  Future<void> setFabAnimation(bool value) =>
+      _persistPreference(_preferences.setFabAnimation(value));
+
+  /// Notifies with the pending value, then rolls back and rethrows when the
+  /// write fails so the UI never keeps a preference that was not saved.
+  Future<void> _persistPreference(Future<void> write) async {
     notifyListeners();
-  }
-
-  Future<void> addFolder(String name) async {
-    final folder = Folder(
-      id: _uuid.v4(),
-      name: name.trim(),
-      createdAt: DateTime.now(),
-    );
-    await _repo.upsertFolder(folder);
-    _folders = [..._folders, folder];
-    notifyListeners();
-  }
-
-  Future<void> renameFolder(String id, String newName) async {
-    final folder = _folders.firstWhereOrNull((f) => f.id == id);
-    if (folder == null) return;
-    final updated = folder.copyWith(name: newName.trim());
-    await _repo.upsertFolder(updated);
-    _folders = _folders.map((f) => f.id == id ? updated : f).toList();
-    notifyListeners();
-  }
-
-  List<Note> _clearFolderFrom(List<Note> notes, String folderId, DateTime now) {
-    return notes
-        .map((n) => n.folderId == folderId
-            ? n.copyWith(clearFolder: true, updatedAt: now)
-            : n)
-        .toList();
-  }
-
-  Future<void> deleteFolder(String id) async {
-    final now = DateTime.now();
-    final cleared = _clearFolderFrom(_unfilteredNotes, id, now);
-    final batch = [
-      for (var i = 0; i < cleared.length; i++)
-        if (_unfilteredNotes[i].folderId == id) cleared[i],
-    ];
-    if (batch.isNotEmpty) await _repo.upsertAll(batch);
-    await _repo.deleteFolder(id);
-    _folders = _folders.where((f) => f.id != id).toList();
-    if (_selectedFolderId == id) {
-      _selectedFolderId = null;
+    try {
+      await write;
+    } catch (e) {
+      notifyListeners();
+      rethrow;
     }
-    _unfilteredNotes = cleared;
+  }
+
+  Future<void> setSelectedFolder(String? folderId) async {
+    final previous = _preferences.selectedFolderId;
+    _preferences.selectedFolderId = folderId;
+    _updateView();
+    notifyListeners();
+    try {
+      await _preferences.persistFolderSelection();
+    } catch (e) {
+      _preferences.selectedFolderId = previous;
+      _updateView();
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  void setSelectedTag(String? tag) {
+    _preferences.selectTag(tag);
     _updateView();
     notifyListeners();
   }
+
+  void setSearchScope(SearchScope scope) {
+    if (searchScope == scope) return;
+    final write = _preferences.setSearchScope(scope);
+    _updateView();
+    notifyListeners();
+    unawaited(write);
+  }
+
+  void setFilters(SearchFilters filters) {
+    if (_filters == filters) return;
+    _filters = filters;
+    _updateView();
+    notifyListeners();
+  }
+
+  void clearFilters() => setFilters(const SearchFilters());
 
   String? getFolderName(String? folderId) {
     if (folderId == null) return null;
-    return _folders.firstWhereOrNull((f) => f.id == folderId)?.name;
+    return _mutations.folders.firstWhereOrNull((f) => f.id == folderId)?.name;
   }
 
-  Future<void> addOrUpdate({
-    required String title,
-    required Document content,
-    String? id,
-    bool pinned = false,
-    List<String> tags = const [],
-    String? folderId,
-    String? color,
-  }) async {
-    final trimmedTitle = title.trim();
-    final plainText = content.toPlainText().trim();
-
-    if (trimmedTitle.isEmpty && plainText.isEmpty) {
-      throw ArgumentError(
-          'Note cannot be empty - title and content are both blank');
-    }
-
-    final note = Note(
-      id: id ?? _uuid.v4(),
-      title: trimmedTitle,
-      content: Note.documentToContent(content),
-      pinned: pinned,
-      updatedAt: DateTime.now(),
-      tags: tags,
-      folderId: folderId,
-      color: color,
+  /// True when a folder other than [exceptId] already uses [name], compared
+  /// trimmed and case-insensitively.
+  bool folderNameExists(String name, {String? exceptId}) {
+    final normalized = name.trim().toLowerCase();
+    return _mutations.folders.any(
+      (f) => f.id != exceptId && f.name.trim().toLowerCase() == normalized,
     );
-    await _repo.upsert(note);
-    _lastRemovedNote = null;
-    _archivedNotes = _archivedNotes.where((n) => n.id != note.id).toList();
-    _unfilteredNotes = [
-      ...(_unfilteredNotes.where((n) => n.id != note.id)),
-      note,
-    ];
-    _updateView();
-    notifyListeners();
   }
 
-  Future<void> setPinned(String id, bool pinned) async {
-    final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id);
-    if (note == null) return;
-    final updated = note.copyWith(pinned: pinned, updatedAt: DateTime.now());
-    await _repo.upsert(updated);
-    _lastRemovedNote = null;
-    _unfilteredNotes = [
-      ...(_unfilteredNotes.where((n) => n.id != id)),
-      updated,
-    ];
-    _updateView();
-    notifyListeners();
-  }
+  Note? find(String id) => _mutations.find(id);
 
-  Future<void> remove(String id) async {
-    final note = _unfilteredNotes.firstWhereOrNull((n) => n.id == id) ??
-        _archivedNotes.firstWhereOrNull((n) => n.id == id);
-    if (note == null) return;
-    await _repo.delete(id);
-    _lastRemovedNote = note;
-    _unfilteredNotes = _unfilteredNotes.where((n) => n.id != id).toList();
-    _archivedNotes = _archivedNotes.where((n) => n.id != id).toList();
-    _updateView();
-    notifyListeners();
-  }
-
-  Future<void> undoRemove() async {
-    final note = _lastRemovedNote;
-    if (note != null) {
-      await _repo.upsert(note);
-      if (note.archivedAt != null) {
-        _archivedNotes = [..._archivedNotes, note];
-      } else {
-        _unfilteredNotes = [..._unfilteredNotes, note];
-      }
-      if (identical(_lastRemovedNote, note)) {
-        _lastRemovedNote = null;
-      }
-      _updateView();
-      notifyListeners();
+  bool _matchesFilters(Note note) {
+    final filters = _filters;
+    if (filters.pinnedOnly && !note.pinned) return false;
+    final tag = filters.tag;
+    if (tag != null) {
+      final wanted = tag.toLowerCase();
+      if (!note.tags.any((t) => t.toLowerCase() == wanted)) return false;
     }
-  }
-
-  Note? find(String id) =>
-      _unfilteredNotes.firstWhereOrNull((n) => n.id == id) ??
-      _archivedNotes.firstWhereOrNull((n) => n.id == id);
-
-  List<Note> _filterAndSort(List<Note> list) {
-    final copy = [...list];
-
-    if (_selectedFolderId != null) {
-      if (_selectedFolderId == AppConstants.unfiledFolderId) {
-        copy.retainWhere((note) => note.folderId == null);
-      } else {
-        copy.retainWhere((note) => note.folderId == _selectedFolderId);
-      }
-    }
-
-    if (_searchTerm.isNotEmpty) {
-      final term = _searchTerm.toLowerCase();
-      copy.retainWhere(
-        (note) =>
-            note.lowerTitle.contains(term) ||
-            note.plainText.toLowerCase().contains(term) ||
-            note.lowerTags.any((t) => t.contains(term)),
-      );
-    }
-
-    copy.sort((a, b) {
-      if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
-
-      switch (_sortBy) {
-        case SortBy.titleAsc:
-          return a.title.compareTo(b.title);
-        case SortBy.titleDesc:
-          return b.title.compareTo(a.title);
-        case SortBy.dateAsc:
-          return a.updatedAt.compareTo(b.updatedAt);
-        case SortBy.dateDesc:
-          return b.updatedAt.compareTo(a.updatedAt);
-      }
-    });
-    return copy;
+    final color = filters.color;
+    if (color != null && (note.color ?? '') != color) return false;
+    final from = filters.from;
+    if (from != null && note.updatedAt.isBefore(from)) return false;
+    final to = filters.to;
+    if (to != null && note.updatedAt.isAfter(to)) return false;
+    return true;
   }
 }

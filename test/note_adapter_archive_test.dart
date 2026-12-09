@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_adapter.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 void main() {
   test('NoteAdapter round-trips archivedAt', () async {

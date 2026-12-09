@@ -3,16 +3,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/settings_service.dart';
-import 'package:hive/hive.dart';
+import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
+
+class _FailingSettingsService extends SettingsService {
+  @override
+  Future<void> save(Settings settings) =>
+      Future.error(StateError('write failed'));
+}
 
 void main() {
   group('SettingsService', () {
     late SettingsService settingsService;
 
     setUp(() async {
-      await hiveTestSetup('./test/hive_settings_test');
+      await hiveTestSetup();
       settingsService = SettingsService();
     });
 
@@ -28,7 +34,55 @@ void main() {
       expect(settingsService.getAlternatingColors(), isFalse);
       expect(settingsService.getFabAnimation(), isTrue);
       expect(settingsService.getSortBy(), 'dateDesc');
-      expect(settingsService.getIncludeArchived(), isFalse);
+      expect(settingsService.getSelectedFolderId(), isNull);
+      expect(settingsService.getFolderSort('any'), isNull);
+    });
+
+    test('settings getter returns the whole stored value', () async {
+      await settingsService.save(
+        Settings(
+          themeMode: 'dark',
+          locale: 'fr',
+          showTags: false,
+          showContent: false,
+          alternatingColors: true,
+          fabAnimation: false,
+          sortBy: 'titleAsc',
+          accentColor: '#8B9A6B',
+        ),
+      );
+
+      final settings = settingsService.settings;
+      expect(settings.themeMode, 'dark');
+      expect(settings.locale, 'fr');
+      expect(settings.showTags, isFalse);
+      expect(settings.showContent, isFalse);
+      expect(settings.alternatingColors, isTrue);
+      expect(settings.fabAnimation, isFalse);
+      expect(settings.sortBy, 'titleAsc');
+      expect(settings.accentColor, '#8B9A6B');
+    });
+
+    test('save replaces the stored value in one write', () async {
+      await settingsService.save(Settings(themeMode: 'light'));
+      await settingsService.save(
+        Settings(themeMode: 'dark', showTags: false),
+      );
+
+      expect(settingsService.getThemeMode(), ThemeMode.dark);
+      expect(settingsService.getShowTags(), isFalse);
+      expect(settingsService.getLocale(), isNull);
+    });
+
+    test('a failed write propagates and keeps the old settings', () async {
+      final failing = _FailingSettingsService();
+
+      await expectLater(
+        failing.setShowTags(false),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(failing.getShowTags(), isTrue);
     });
 
     test('getThemeMode returns system by default', () {
@@ -148,10 +202,25 @@ void main() {
       expect(settingsService.getSortBy(), 'titleAsc');
     });
 
-    test('setIncludeArchived persists value', () async {
-      expect(settingsService.getIncludeArchived(), isFalse);
-      await settingsService.setIncludeArchived(true);
-      expect(settingsService.getIncludeArchived(), isTrue);
+    test('setSelectedFolderId persists and clears the folder filter', () async {
+      await settingsService.setSelectedFolderId('folder-1');
+      expect(settingsService.getSelectedFolderId(), 'folder-1');
+
+      await settingsService.setSelectedFolderId(null);
+      expect(settingsService.getSelectedFolderId(), isNull);
+    });
+
+    test('setFolderSort keeps an override per folder', () async {
+      await settingsService.setFolderSort('folder-1', 'titleAsc');
+      await settingsService.setFolderSort('folder-2', 'dateAsc');
+
+      expect(settingsService.getFolderSort('folder-1'), 'titleAsc');
+      expect(settingsService.getFolderSort('folder-2'), 'dateAsc');
+      expect(settingsService.getFolderSort('folder-3'), isNull);
+
+      await settingsService.setFolderSort('folder-1', null);
+      expect(settingsService.getFolderSort('folder-1'), isNull);
+      expect(settingsService.getFolderSort('folder-2'), 'dateAsc');
     });
 
     test('getShowTags returns true by default', () {
@@ -172,6 +241,9 @@ void main() {
         alternatingColors: true,
         fabAnimation: false,
         sortBy: 'titleDesc',
+        searchScope: 'folder',
+        selectedFolderId: 'folder-1',
+        folderSorts: const {'folder-1': 'titleAsc'},
       );
       final copy = s.copyWith();
       expect(copy.themeMode, s.themeMode);
@@ -181,6 +253,29 @@ void main() {
       expect(copy.alternatingColors, s.alternatingColors);
       expect(copy.fabAnimation, s.fabAnimation);
       expect(copy.sortBy, s.sortBy);
+      expect(copy.searchScope, s.searchScope);
+      expect(copy.selectedFolderId, 'folder-1');
+      expect(copy.folderSorts, {'folder-1': 'titleAsc'});
+    });
+
+    test('getSearchScope returns all by default', () {
+      expect(settingsService.getSearchScope(), 'all');
+    });
+
+    test('setSearchScope persists the scope', () async {
+      await settingsService.setSearchScope('folder');
+      expect(settingsService.getSearchScope(), 'folder');
+
+      await settingsService.setSearchScope('all');
+      expect(settingsService.getSearchScope(), 'all');
+    });
+
+    test('setSearchScope preserves other settings', () async {
+      await settingsService.setThemeMode(ThemeMode.dark);
+      await settingsService.setSearchScope('folder');
+
+      expect(settingsService.getThemeMode(), ThemeMode.dark);
+      expect(settingsService.getSearchScope(), 'folder');
     });
 
     test('Settings.copyWith clearLocale sets locale to null', () {
