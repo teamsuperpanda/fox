@@ -146,10 +146,46 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   Future<void> _archiveAndPop() async {
     final existing = widget.existing;
     if (existing == null) return;
+
     final navigator = Navigator.of(context);
-    await widget.controller.archive(existing.id);
+
+    final result = await _session.save();
+    if (!mounted) return;
+    if (result.outcome != NoteSaveOutcome.saved) {
+      _reportSaveProblem(result);
+      return;
+    }
+
+    try {
+      await widget.controller.archive(existing.id);
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage(
+        AppLocalizations.of(context).errorSavingNote(e.toString()),
+        error: true,
+      );
+      return;
+    }
     if (!mounted) return;
     _popOnce(navigator, const NoteDetailResult(changed: true));
+  }
+
+  void _reportSaveProblem(NoteSaveResult result) {
+    final l10n = AppLocalizations.of(context);
+    switch (result.outcome) {
+      case NoteSaveOutcome.empty:
+        _showMessage(l10n.noteCannotBeEmpty, error: true);
+      case NoteSaveOutcome.tooLong:
+        _showMessage(l10n.tooLong(AppConstants.maxTitleLength), error: true);
+      case NoteSaveOutcome.failed:
+        _showMessage(
+          l10n.errorSavingNote(result.error.toString()),
+          error: true,
+        );
+      case NoteSaveOutcome.saved:
+      case NoteSaveOutcome.discarded:
+        return;
+    }
   }
 
   Future<void> _saveAndPop() async {

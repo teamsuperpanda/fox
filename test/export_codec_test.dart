@@ -210,6 +210,19 @@ void main() {
       );
     });
 
+    test('imports a version 1 backup with no archivedAt as active', () {
+      final json = jsonDecode(buildArchive().encode()) as Map<String, dynamic>;
+      json['schemaVersion'] = 1;
+      for (final note in json['notes'] as List<dynamic>) {
+        (note as Map<String, dynamic>).remove('archivedAt');
+      }
+
+      final decoded = FoxExportArchive.decode(jsonEncode(json));
+      expect(decoded.schemaVersion, 1);
+      expect(decoded.notes.single.isArchived, isFalse);
+      expect(decoded.notes.single.archivedAt, isNull);
+    });
+
     test('rejects files that are not a Fox backup', () {
       expect(
         () => FoxExportArchive.decode('{"notes": []}'),

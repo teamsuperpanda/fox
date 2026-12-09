@@ -253,10 +253,18 @@ class _NoteListTile extends StatelessWidget {
                       tooltip: note.isArchived ? l10n.restore : l10n.archive,
                       icon: const Icon(Icons.more_vert, size: 18),
                       onSelected: (_) async {
-                        if (note.isArchived) {
-                          await controller.unarchive(note.id);
-                        } else {
-                          await controller.archive(note.id);
+                        final messenger = ScaffoldMessenger.maybeOf(context);
+                        try {
+                          if (note.isArchived) {
+                            await controller.unarchive(note.id);
+                          } else {
+                            await controller.archive(note.id);
+                          }
+                        } catch (e) {
+                          debugPrint('Fox: archive write failed: $e');
+                          messenger?.showSnackBar(
+                            SnackBar(content: Text(l10n.saveFailed)),
+                          );
                         }
                       },
                       itemBuilder: (_) => [

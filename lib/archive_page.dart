@@ -89,7 +89,15 @@ class _ArchivedNoteTile extends StatelessWidget {
       trailing: IconButton(
         tooltip: l10n.restore,
         icon: const Icon(Icons.unarchive),
-        onPressed: () => controller.unarchive(note.id),
+        onPressed: () async {
+          final messenger = ScaffoldMessenger.maybeOf(context);
+          try {
+            await controller.unarchive(note.id);
+          } catch (e) {
+            debugPrint('Fox: unarchive write failed: $e');
+            messenger?.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+          }
+        },
       ),
     );
   }

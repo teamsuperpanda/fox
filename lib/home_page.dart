@@ -307,7 +307,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               builder: (context, _) => IconButton(
                 icon: const Icon(Icons.search),
                 tooltip: l10n.search,
-                onPressed: !controller.hasNotes
+                onPressed: controller.allNotes.isEmpty
                     ? null
                     : () {
                         setState(() => _isSearching = true);
@@ -324,8 +324,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       ? Icons.archive
                       : Icons.archive_outlined,
                 ),
-                onPressed: () =>
-                    controller.setIncludeArchived(!controller.includeArchived),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.maybeOf(context);
+                  final value = !controller.includeArchived;
+                  try {
+                    await controller.setIncludeArchived(value);
+                  } catch (e) {
+                    debugPrint('Fox: include-archived write failed: $e');
+                    messenger?.showSnackBar(
+                      SnackBar(content: Text(l10n.saveFailed)),
+                    );
+                  }
+                },
               ),
             ),
           AnimatedBuilder(

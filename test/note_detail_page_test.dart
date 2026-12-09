@@ -464,6 +464,33 @@ void main() {
       expect(find.byIcon(Icons.push_pin), findsOneWidget);
     });
 
+    testWidgets('archiving flushes the pending edit and leaves the main list',
+        (tester) async {
+      final note = makeNote(id: 'archivable', title: 'Archive me');
+      mockRepo.notes.add(note);
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Edited before archive',
+      );
+      // No debounce pump: the autosave has not fired yet.
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+      await tester.tap(find.byTooltip(l10n.archive));
+      await tester.pumpAndSettle();
+
+      expect(mockRepo.notes.single.isArchived, isTrue);
+      expect(mockRepo.notes.single.title, 'Edited before archive');
+      expect(controller.notes, isEmpty);
+    });
+
     testWidgets('a colour swatch marks the draft dirty and autosaves it',
         (tester) async {
       final note = makeNote(id: 'tint', title: 'Tint me');

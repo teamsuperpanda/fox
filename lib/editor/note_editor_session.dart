@@ -200,6 +200,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     if (title.isNotEmpty && !content.hasContent) onTitleOnly?.call();
+    await _waitForInFlightWrite();
     return await _write();
   }
 

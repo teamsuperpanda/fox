@@ -26,7 +26,10 @@ class FoxExportArchive {
   });
 
   /// Bump when the on-disk shape changes in a way older builds cannot read.
-  static const int currentSchemaVersion = 1;
+  ///
+  /// 2 added `archivedAt`; a version 1 build refuses a version 2 file instead
+  /// of silently restoring every archived note to the main list.
+  static const int currentSchemaVersion = 2;
 
   static const String formatId = 'fox-backup';
 
