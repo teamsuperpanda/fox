@@ -12,6 +12,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => '설정';
+
+  @override
   String get search => '검색...';
 
   @override
@@ -200,6 +203,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sortBy => '정렬 기준';
 
   @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
+
+  @override
   String get dateNewestFirst => '날짜 (최신순)';
 
   @override
@@ -222,6 +230,11 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get animateAddButton => '추가 버튼 애니메이션';
+
+  @override
+  String checklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
 
   @override
   String get untitled => '(제목 없음)';
@@ -293,5 +306,174 @@ class AppLocalizationsKo extends AppLocalizations {
   @override
   String startupError(String error) {
     return 'Fox 시작 중 문제가 발생했습니다.\n\n앱 데이터를 지우거나 다시 설치해 보세요.\n\n오류: $error';
+  }
+
+  @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get addFolder => 'Add folder';
+
+  @override
+  String get folderActions => 'Folder actions';
+
+  @override
+  String get noColour => 'No colour';
+
+  @override
+  String get saveNote => 'Save note';
+
+  @override
+  String get noteColourRed => 'Red';
+
+  @override
+  String get noteColourDeepOrange => 'Deep orange';
+
+  @override
+  String get noteColourAmber => 'Amber';
+
+  @override
+  String get noteColourGreen => 'Green';
+
+  @override
+  String get noteColourBlue => 'Blue';
+
+  @override
+  String get noteColourPurple => 'Purple';
+
+  @override
+  String get noteColourBrown => 'Brown';
+
+  @override
+  String get noteColourBlueGrey => 'Blue grey';
+
+  @override
+  String get accentColourSageGreen => 'Sage green';
+
+  @override
+  String get accentColourSteelBlue => 'Steel blue';
+
+  @override
+  String get accentColourTerracotta => 'Terracotta';
+
+  @override
+  String get accentColourPlum => 'Plum';
+
+  @override
+  String get accentColourCrimson => 'Crimson';
+
+  @override
+  String get accentColourTeal => 'Teal';
+
+  @override
+  String get accentColourAmberGold => 'Amber gold';
+
+  @override
+  String get accentColourSlate => 'Slate';
+
+  @override
+  String get accentColourRose => 'Rose';
+
+  @override
+  String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
   }
 }

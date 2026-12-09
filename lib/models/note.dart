@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_quill/flutter_quill.dart';
+import 'package:fox/editor/quill_codec.dart';
 
 /// Whether a note's stored Delta JSON can be read back into an editor.
 enum NoteContentStatus {
@@ -56,10 +56,47 @@ class Note {
 
   String? _plainText;
   NoteContentStatus? _contentStatus;
+  ({int done, int total})? _checklistProgress;
 
-  // Create content JSON from a Document
-  static String documentToContent(Document document) =>
-      jsonEncode(document.toDelta().toJson());
+  /// Checked and total checklist items in the note. Both are zero when the
+  /// note has no checklist. Cached after the first access.
+  ({int done, int total}) get checklistProgress {
+    final cached = _checklistProgress;
+    if (cached != null) return cached;
+    var done = 0;
+    var total = 0;
+    for (final state in _checklistLineStates()) {
+      if (state == null) continue;
+      total++;
+      if (state == 'checked') done++;
+    }
+    final progress = (done: done, total: total);
+    _checklistProgress = progress;
+    return progress;
+  }
+
+  /// One entry per line: `checked`, `unchecked` or `null`.
+  Iterable<String?> _checklistLineStates() sync* {
+    String? current;
+    for (final op in _decodeOps(content)) {
+      if (op is! Map) continue;
+      final attrs = op['attributes'];
+      if (attrs is Map) {
+        final list = attrs['list'];
+        if (list == 'checked' || list == 'unchecked') current = list as String;
+      }
+      final insert = op['insert'];
+      if (insert is String && insert.contains('\n')) {
+        final breaks = '\n'.allMatches(insert).length;
+        for (var i = 0; i < breaks; i++) {
+          yield current;
+          current = null;
+        }
+      }
+    }
+  }
+
+  static const NoteContentCodec _codec = NoteContentCodec();
 
   /// The parse state of [content]. Cached after the first access.
   NoteContentStatus get contentStatus {
@@ -109,12 +146,9 @@ class Note {
     if (ops.isEmpty) return NoteContentStatus.empty;
     if (!ops.every(_isValidOp)) return NoteContentStatus.unparseable;
 
-    try {
-      Document.fromJson(ops);
-      return NoteContentStatus.valid;
-    } catch (_) {
-      return NoteContentStatus.unparseable;
-    }
+    return _codec.isValidOps(ops)
+        ? NoteContentStatus.valid
+        : NoteContentStatus.unparseable;
   }
 
   static bool _isValidOp(Object? op) {
@@ -128,37 +162,29 @@ class Note {
     return false;
   }
 
-  /// Parses the content. Returns an empty document for empty or unparseable
-  /// content; callers that write back must check [contentStatus] first.
-  Document get document {
-    if (contentStatus != NoteContentStatus.valid) return Document();
-    try {
-      return Document.fromJson(_decodeOps(content));
-    } catch (_) {
-      return Document();
-    }
-  }
-
-  // Get plain text from the Document for search/display.
+  // Get plain text from the stored content for search/display.
   // Computed lazily and cached after the first access.
   String get plainText {
     final cached = _plainText;
     if (cached != null) return cached;
-    final computed = contentStatus == NoteContentStatus.valid
-        ? _parsePlainText(content)
-        : '';
+    final computed = _codec.plainTextOf(content);
     _plainText = computed;
     return computed;
   }
 
-  static String _parsePlainText(String content) {
+  // Image paths embedded in the Delta, used for orphan cleanup.
+  List<String> get embeddedImagePaths {
     final ops = _decodeOps(content);
-    if (ops.isEmpty) return '';
-    try {
-      return Document.fromJson(ops).toPlainText();
-    } catch (e) {
-      return '';
+    final paths = <String>[];
+    for (final op in ops) {
+      if (op is! Map) continue;
+      final insert = op['insert'];
+      if (insert is Map && insert['image'] is String) {
+        final path = insert['image'] as String;
+        if (path.isNotEmpty) paths.add(path);
+      }
     }
+    return paths;
   }
 
   static List<dynamic> _decodeOps(String content) {
@@ -212,7 +238,6 @@ class Note {
     );
   }
 
-  @visibleForTesting
   Map<String, Object?> toMap() {
     return {
       'id': id,

@@ -15,45 +15,48 @@ class ViewSettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SettingsSection(
-      title: l10n.viewOptions,
-      children: [
-        SettingsSwitchTile(
-          title: l10n.showTags,
-          value: controller.showTags,
-          onChanged: (val) => _persist(
-            context,
-            () => controller.setShowTags(val),
+    return ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => SettingsSection(
+        title: l10n.viewOptions,
+        children: [
+          SettingsSwitchTile(
+            title: l10n.showTags,
+            value: controller.showTags,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setShowTags(val),
+            ),
           ),
-        ),
-        settingsDivider(context),
-        SettingsSwitchTile(
-          title: l10n.showNotePreviews,
-          value: controller.showContent,
-          onChanged: (val) => _persist(
-            context,
-            () => controller.setShowContent(val),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.showNotePreviews,
+            value: controller.showContent,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setShowContent(val),
+            ),
           ),
-        ),
-        settingsDivider(context),
-        SettingsSwitchTile(
-          title: l10n.alternatingRowColors,
-          value: controller.alternatingColors,
-          onChanged: (val) => _persist(
-            context,
-            () => controller.setAlternatingColors(val),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.alternatingRowColors,
+            value: controller.alternatingColors,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setAlternatingColors(val),
+            ),
           ),
-        ),
-        settingsDivider(context),
-        SettingsSwitchTile(
-          title: l10n.animateAddButton,
-          value: controller.fabAnimation,
-          onChanged: (val) => _persist(
-            context,
-            () => controller.setFabAnimation(val),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.animateAddButton,
+            value: controller.fabAnimation,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setFabAnimation(val),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

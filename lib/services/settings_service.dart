@@ -98,4 +98,30 @@ class SettingsService {
             ? settings.copyWith(clearLocale: true)
             : settings.copyWith(locale: value),
       );
+
+  String getSearchScope() => settings.searchScope;
+
+  Future<void> setSearchScope(String value) =>
+      save(settings.copyWith(searchScope: value));
+
+  String? getSelectedFolderId() => settings.selectedFolderId;
+
+  Future<void> setSelectedFolderId(String? value) => save(
+        value == null
+            ? settings.copyWith(clearSelectedFolder: true)
+            : settings.copyWith(selectedFolderId: value),
+      );
+
+  String? getFolderSort(String folderId) => settings.folderSorts[folderId];
+
+  /// Sets this folder's sort override, or removes it when [sortBy] is null.
+  Future<void> setFolderSort(String folderId, String? sortBy) => save(
+        settings.copyWith(
+          folderSorts: {
+            for (final entry in settings.folderSorts.entries)
+              if (entry.key != folderId) entry.key: entry.value,
+            if (sortBy != null) folderId: sortBy,
+          },
+        ),
+      );
 }

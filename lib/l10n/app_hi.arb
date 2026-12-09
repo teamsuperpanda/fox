@@ -1,6 +1,7 @@
 {
   "@@locale": "hi",
   "appTitle": "Fox",
+  "settingsTitle": "सेटिंग्स",
   "search": "खोजें...",
   "noNotesYet": "अभी तक कोई नोट नहीं...",
   "noNotesMatchSearch": "आपकी खोज से मेल खाने वाला कोई नोट नहीं।",
@@ -52,6 +53,7 @@
   "errorSavingNote": "सहेजने में त्रुटि: {error}",
   "errorDeletingNote": "हटाने में त्रुटि: {error}",
   "sortBy": "इसके अनुसार क्रमबद्ध करें",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "तिथि (नवीनतम पहले)",
   "dateOldestFirst": "तिथि (पुराना पहले)",
   "titleAZ": "शीर्षक (अ-ह)",
@@ -60,6 +62,7 @@
   "showNotePreviews": "पूर्वावलोकन दिखाएं",
   "alternatingRowColors": "वैकल्पिक पंक्ति रंग",
   "animateAddButton": "जोड़ें बटन एनिमेट करें",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(शीर्षकहीन)",
   "today": "आज",
   "language": "भाषा",
@@ -136,5 +139,82 @@
         "type": "String"
       }
     }
+  },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
+,
+  "clearSearch": "Clear search",
+  "addFolder": "Add folder",
+  "folderActions": "Folder actions",
+  "noColour": "No colour",
+  "saveNote": "Save note",
+  "noteColourRed": "Red",
+  "noteColourDeepOrange": "Deep orange",
+  "noteColourAmber": "Amber",
+  "noteColourGreen": "Green",
+  "noteColourBlue": "Blue",
+  "noteColourPurple": "Purple",
+  "noteColourBrown": "Brown",
+  "noteColourBlueGrey": "Blue grey",
+  "accentColourSageGreen": "Sage green",
+  "accentColourSteelBlue": "Steel blue",
+  "accentColourTerracotta": "Terracotta",
+  "accentColourPlum": "Plum",
+  "accentColourCrimson": "Crimson",
+  "accentColourTeal": "Teal",
+  "accentColourAmberGold": "Amber gold",
+  "accentColourSlate": "Slate",
+  "accentColourRose": "Rose",
+  "accentColourIndigo": "Indigo",
+  "insertImage": "Insert image",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "imageUnavailable": "Image unavailable",
+  "imageInsertFailed": "Could not add the image",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved, but sharing failed: {error}",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}"
 }

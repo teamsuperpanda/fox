@@ -9,13 +9,7 @@ import 'package:provider/provider.dart';
 
 /// Language override picker.
 class LanguageSettingsSection extends StatelessWidget {
-  const LanguageSettingsSection({
-    required this.onLocaleChanged,
-    super.key,
-  });
-
-  /// Called after the locale has been persisted so the section can rebuild.
-  final VoidCallback onLocaleChanged;
+  const LanguageSettingsSection({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -41,46 +35,30 @@ class LanguageSettingsSection extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.language,
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context)
-              .colorScheme
-              .surfaceContainerHighest
-              .withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Theme.of(context)
-                .colorScheme
-                .outlineVariant
-                .withValues(alpha: 0.5),
-          ),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: () => _pickLocale(context, l10n, localeProvider, currentTag),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.language,
-                  size: 22,
-                  color: Theme.of(context).colorScheme.primary,
+      child: InkWell(
+        onTap: () => _pickLocale(context, l10n, localeProvider, currentTag),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Row(
+            children: [
+              Icon(
+                Icons.language,
+                size: 22,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  displayText,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Text(
-                    displayText,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ],
-            ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ],
           ),
         ),
       ),
@@ -103,12 +81,8 @@ class LanguageSettingsSection extends StatelessWidget {
     );
     if (selected == LanguagePickerDialog.sentinelSystemDefault) {
       await localeProvider.setLocale(null);
-      if (!context.mounted) return;
-      onLocaleChanged();
     } else if (selected != null) {
       await localeProvider.setLocale(selected);
-      if (!context.mounted) return;
-      onLocaleChanged();
     }
   }
 }

@@ -1,6 +1,7 @@
 {
   "@@locale": "pt_PT",
   "appTitle": "Fox",
+  "settingsTitle": "Definições",
   "search": "Pesquisar...",
   "noNotesYet": "Ainda sem notas...",
   "noNotesMatchSearch": "Nenhuma nota corresponde à sua pesquisa.",
@@ -52,6 +53,7 @@
   "errorSavingNote": "Erro ao guardar nota: {error}",
   "errorDeletingNote": "Erro ao eliminar nota: {error}",
   "sortBy": "Ordenar por",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "Data (mais recente)",
   "dateOldestFirst": "Data (mais antiga)",
   "titleAZ": "Título (A-Z)",
@@ -60,6 +62,7 @@
   "showNotePreviews": "Mostrar pré-visualização",
   "alternatingRowColors": "Cores de linha alternadas",
   "animateAddButton": "Animar botão de adicionar",
+  "checklistProgress": "{done} of {total} done",
   "untitled": "(Sem título)",
   "today": "Hoje",
   "language": "Idioma",
@@ -136,5 +139,82 @@
         "type": "String"
       }
     }
+  },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
+,
+  "clearSearch": "Clear search",
+  "addFolder": "Add folder",
+  "folderActions": "Folder actions",
+  "noColour": "No colour",
+  "saveNote": "Save note",
+  "noteColourRed": "Red",
+  "noteColourDeepOrange": "Deep orange",
+  "noteColourAmber": "Amber",
+  "noteColourGreen": "Green",
+  "noteColourBlue": "Blue",
+  "noteColourPurple": "Purple",
+  "noteColourBrown": "Brown",
+  "noteColourBlueGrey": "Blue grey",
+  "accentColourSageGreen": "Sage green",
+  "accentColourSteelBlue": "Steel blue",
+  "accentColourTerracotta": "Terracotta",
+  "accentColourPlum": "Plum",
+  "accentColourCrimson": "Crimson",
+  "accentColourTeal": "Teal",
+  "accentColourAmberGold": "Amber gold",
+  "accentColourSlate": "Slate",
+  "accentColourRose": "Rose",
+  "accentColourIndigo": "Indigo",
+  "insertImage": "Insert image",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "imageUnavailable": "Image unavailable",
+  "imageInsertFailed": "Could not add the image",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved, but sharing failed: {error}",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}"
 }

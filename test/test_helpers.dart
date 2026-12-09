@@ -4,17 +4,34 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/note_content.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/models/settings_adapter.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/repository_hive.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
+
+/// Persists normally until [failFolderWrites] is set, so a test can make only
+/// the next folder-filter write fail.
+class ArmableSettingsService extends SettingsService {
+  bool failFolderWrites = false;
+
+  @override
+  Future<void> setSelectedFolderId(String? value) {
+    if (failFolderWrites) {
+      return Future.error(StateError('write failed'));
+    }
+    return super.setSelectedFolderId(value);
+  }
+}
 
 Widget buildTestApp(
   Widget child, {
@@ -23,6 +40,8 @@ Widget buildTestApp(
   ThemeData? theme,
   ThemeProvider? themeProvider,
   LocaleProvider? localeProvider,
+  TextScaler? textScaler,
+  bool? disableAnimations,
 }) {
   return MultiProvider(
     providers: [
@@ -41,6 +60,15 @@ Widget buildTestApp(
       locale: locale,
       themeMode: themeMode,
       theme: theme,
+      builder: textScaler == null && disableAnimations == null
+          ? null
+          : (context, appChild) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: textScaler,
+                  disableAnimations: disableAnimations,
+                ),
+                child: appChild!,
+              ),
       home: child,
     ),
   );
@@ -122,13 +150,26 @@ Note makeNote({
   );
 }
 
+/// Wraps an editor document as stored note content.
+NoteContent contentOf(Document document) =>
+    const NoteContentCodec().fromDocument(document);
+
+/// Builds note content from plain [text], or empty content when omitted.
+NoteContent noteContent([String text = '']) => text.isEmpty
+    ? contentOf(Document())
+    : contentOf(Document.fromJson([
+        {'insert': '$text\n'},
+      ]));
+
 class MemoryRepo implements NoteAndFolderRepository {
   final List<Note> _data = [];
   final List<Folder> _folders = [];
   bool _inited = false;
 
+  int unreadable = 0;
+
   @override
-  int get unreadableRecords => 0;
+  int get unreadableRecords => unreadable;
 
   @override
   Future<void> init() async {
@@ -213,10 +254,10 @@ class MockRepository implements NoteAndFolderRepository {
   }
 
   @override
-  Future<List<Note>> getAll() async => notes;
+  Future<List<Note>> getAll() async => List.unmodifiable(notes);
 
   @override
-  Future<List<Folder>> getAllFolders() async => folders;
+  Future<List<Folder>> getAllFolders() async => List.unmodifiable(folders);
 
   @override
   Future<void> upsertFolder(Folder folder) async {

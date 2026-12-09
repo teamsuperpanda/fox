@@ -24,6 +24,15 @@ flutter test
 
 The suite under `test/` is the regression gate and runs in CI.
 
+### Integration test
+
+`integration_test/app_test.dart` runs the real app against a real Hive database on an Android
+emulator. CI runs it in the `Integration (Android)` job on every PR. Locally:
+
+```bash
+flutter test integration_test/app_test.dart -d <device-id>
+```
+
 ### Store screenshots
 
 `tool/store_screenshots_test.dart` is a screenshot generator, not a regression test. It renders the

@@ -8,10 +8,12 @@ import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:fox/settings_page.dart';
+import 'package:fox/widgets/data_transfer_section.dart';
 import 'package:fox/widgets/language_picker_dialog.dart';
 import 'package:fox/widgets/settings/about_settings_section.dart';
 import 'package:fox/widgets/settings/appearance_settings_section.dart';
 import 'package:fox/widgets/settings/language_settings_section.dart';
+import 'package:fox/widgets/settings/settings_common.dart';
 import 'package:fox/widgets/settings/sort_settings_section.dart';
 import 'package:fox/widgets/settings/view_settings_section.dart';
 import 'package:provider/provider.dart';
@@ -66,6 +68,7 @@ void main() {
         buildTestApp(SettingsPage(controller: controller)),
       );
 
+      expect(find.text('Settings'), findsOneWidget);
       expect(find.text('Theme Color'), findsOneWidget);
       expect(find.text('Show Tags'), findsOneWidget);
 
@@ -74,6 +77,9 @@ void main() {
 
       await tester.scrollUntilVisible(find.text('Language'), 200);
       expect(find.text('Language'), findsOneWidget);
+
+      await tester.scrollUntilVisible(find.byType(DataTransferSection), 200);
+      expect(find.byType(DataTransferSection), findsOneWidget);
 
       await tester.scrollUntilVisible(find.byType(AboutSettingsSection), 200);
       expect(find.byType(AboutSettingsSection), findsOneWidget);
@@ -112,28 +118,33 @@ void main() {
           NotesController(MockRepository(), settingsRepository: settings);
     });
 
-    testWidgets('toggling show tags updates controller and service',
-        (tester) async {
+    testWidgets('toggling show tags flips the rendered switch', (tester) async {
       await tester.pumpWidget(
         _scaffold(ViewSettingsSection(controller: controller)),
       );
+
+      expect(_switchValue(tester, 'Show Tags'), isTrue);
 
       await tester.tap(find.text('Show Tags'));
       await tester.pumpAndSettle();
 
+      expect(_switchValue(tester, 'Show Tags'), isFalse);
       expect(controller.showTags, isFalse);
       expect(settings.getShowTags(), isFalse);
     });
 
-    testWidgets('toggling note previews persists the preference',
+    testWidgets('toggling note previews flips the rendered switch',
         (tester) async {
       await tester.pumpWidget(
         _scaffold(ViewSettingsSection(controller: controller)),
       );
 
+      expect(_switchValue(tester, 'Show Note Previews'), isTrue);
+
       await tester.tap(find.text('Show Note Previews'));
       await tester.pumpAndSettle();
 
+      expect(_switchValue(tester, 'Show Note Previews'), isFalse);
       expect(controller.showContent, isFalse);
       expect(settings.getShowContent(), isFalse);
     });
@@ -149,17 +160,46 @@ void main() {
           NotesController(MockRepository(), settingsRepository: settings);
     });
 
-    testWidgets('selecting a sort order updates controller and service',
+    testWidgets('selecting a sort order moves the rendered radio',
         (tester) async {
       await tester.pumpWidget(
         _scaffold(SortSettingsSection(controller: controller)),
       );
 
+      expect(_radioIcon(tester, 'Date (Newest First)'),
+          Icons.radio_button_checked);
+      expect(_radioIcon(tester, 'Title (A-Z)'), Icons.radio_button_off);
+
       await tester.tap(find.text('Title (A-Z)'));
       await tester.pumpAndSettle();
 
+      expect(_radioIcon(tester, 'Title (A-Z)'), Icons.radio_button_checked);
+      expect(_radioIcon(tester, 'Date (Newest First)'), Icons.radio_button_off);
       expect(controller.sortBy, SortBy.titleAsc);
       expect(settings.getSortBy(), 'titleAsc');
+    });
+
+    testWidgets('a failed sort write rolls the radio back and reports it',
+        (tester) async {
+      final controller = NotesController(
+        MemoryRepo(),
+        settingsRepository: _FailingSettingsService(),
+      );
+      await controller.load();
+      await tester.pumpWidget(
+        buildTestApp(
+            Scaffold(body: SortSettingsSection(controller: controller))),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Title (A-Z)'));
+      await tester.pumpAndSettle();
+
+      expect(_radioIcon(tester, 'Date (Newest First)'),
+          Icons.radio_button_checked);
+      expect(_radioIcon(tester, 'Title (A-Z)'), Icons.radio_button_off);
+      expect(find.text('Could not save your changes. Please try again.'),
+          findsOneWidget);
     });
   });
 
@@ -228,6 +268,7 @@ void main() {
       await tester.tap(find.text('Show Tags'));
       await tester.pumpAndSettle();
 
+      expect(_switchValue(tester, 'Show Tags'), isTrue);
       expect(find.text('Could not save your changes. Please try again.'),
           findsOneWidget);
     });
@@ -237,7 +278,7 @@ void main() {
     testWidgets('shows the system default and opens the language picker',
         (tester) async {
       await tester.pumpWidget(
-        _scaffold(const LanguageSettingsSection(onLocaleChanged: _noop)),
+        _scaffold(const LanguageSettingsSection()),
       );
 
       expect(find.text('System Default'), findsOneWidget);
@@ -256,7 +297,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestApp(
-          Scaffold(body: const LanguageSettingsSection(onLocaleChanged: _noop)),
+          Scaffold(body: const LanguageSettingsSection()),
           localeProvider: localeProvider,
         ),
       );
@@ -282,4 +323,18 @@ void main() {
   });
 }
 
-void _noop() {}
+/// The rendered [Switch] value of the switch row titled [title].
+bool _switchValue(WidgetTester tester, String title) {
+  final row = find.widgetWithText(SettingsSwitchTile, title);
+  return tester
+      .widget<Switch>(find.descendant(of: row, matching: find.byType(Switch)))
+      .value;
+}
+
+/// The selection icon of the radio row titled [title].
+IconData? _radioIcon(WidgetTester tester, String title) {
+  final row = find.widgetWithText(SettingsRadioTile, title);
+  return tester
+      .widget<Icon>(find.descendant(of: row, matching: find.byType(Icon)))
+      .icon;
+}
