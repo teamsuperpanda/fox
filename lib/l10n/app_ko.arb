@@ -1,6 +1,7 @@
 {
   "@@locale": "ko",
   "appTitle": "Fox",
+  "settingsTitle": "설정",
   "search": "검색...",
   "noNotesYet": "아직 노트가 없습니다...",
   "noNotesMatchSearch": "검색과 일치하는 노트가 없습니다.",
@@ -50,8 +51,10 @@
   "noteCannotBeEmpty": "노트는 비어 있을 수 없습니다",
   "savingTitleOnly": "제목만으로 노트 저장",
   "errorSavingNote": "저장 오류: {error}",
+  "errorSavingSettings": "설정을 저장하지 못했습니다: {error}",
   "errorDeletingNote": "삭제 오류: {error}",
   "sortBy": "정렬 기준",
+  "sortForFolder": "Sort by ({folder})",
   "dateNewestFirst": "날짜 (최신순)",
   "dateOldestFirst": "날짜 (오래된순)",
   "titleAZ": "제목 (가-하)",
@@ -138,6 +141,24 @@
       }
     }
   },
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "clearSearch": "Clear search",
   "addFolder": "Add folder",
   "folderActions": "Folder actions",
@@ -171,5 +192,86 @@
   "linkTooltip": "Add or edit link",
   "linkApply": "Apply",
   "removeLink": "Remove link",
-  "linkUnavailable": "This device cannot open that link."
-}
+  "linkUnavailable": "This device cannot open that link.",
+  "insertImage": "Insert image",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "imageUnavailable": "Image unavailable",
+  "imageInsertFailed": "Could not add the image",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved, but sharing failed: {error}",
+  "importBackup": "Import a Fox backup",
+  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importInProgress": "Importing notes...",
+  "importComplete": "{added} added, {updated} updated, {skipped} skipped",
+  "importFailed": "Import failed: {error}",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@importComplete": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}",
+  "about": "About",
+  "aboutTagline": "A simple, local-first notes app.",
+  "versionBuild": "Version {version} ({build})",
+  "openSourceLine": "Fox is free and open source.",
+  "repository": "Source code",
+  "licence": "Licence",
+  "privacy": "Privacy",
+  "privacyStatement": "Everything stays on this device. No accounts, no analytics, no network requests.",
+  "madeBy": "Made by {team}",
+  "openSourceLicences": "Open source licences",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "linkCopyFailed": "Could not copy the link",
+  "googlePlay": "Google Play",
+  "appStore": "App Store",
+  "linkOpenFailed": "Could not open the link",
+  "versionUnknown": "Version unavailable",
+  "shareNote": "Share note",
+  "shareAsMarkdown": "Markdown (.md)",
+  "shareAsPlainText": "Plain text (.txt)",
+  "shareAsHtml": "HTML (.html)",
+  "errorSharingNote": "Could not share note: {error}"}

@@ -15,21 +15,38 @@ import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/repository_hive.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
+
+/// Persists normally until [failFolderWrites] is set, so a test can make only
+/// the next folder-filter write fail.
+class ArmableSettingsService extends SettingsService {
+  bool failFolderWrites = false;
+
+  @override
+  Future<void> setSelectedFolderId(String? value) {
+    if (failFolderWrites) {
+      return Future.error(StateError('write failed'));
+    }
+    return super.setSelectedFolderId(value);
+  }
+}
 
 Widget buildTestApp(
   Widget child, {
   ThemeMode themeMode = ThemeMode.system,
   Locale? locale,
   ThemeData? theme,
+  ThemeProvider? themeProvider,
+  LocaleProvider? localeProvider,
   TextScaler? textScaler,
   bool? disableAnimations,
 }) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider.value(value: ThemeProvider()),
-      ChangeNotifierProvider.value(value: LocaleProvider()),
+      ChangeNotifierProvider.value(value: themeProvider ?? ThemeProvider()),
+      ChangeNotifierProvider.value(value: localeProvider ?? LocaleProvider()),
     ],
     child: MaterialApp(
       localizationsDelegates: const [
@@ -149,8 +166,10 @@ class MemoryRepo implements NoteAndFolderRepository {
   final List<Folder> _folders = [];
   bool _inited = false;
 
+  int unreadable = 0;
+
   @override
-  int get unreadableRecords => 0;
+  int get unreadableRecords => unreadable;
 
   @override
   Future<void> init() async {
@@ -235,10 +254,10 @@ class MockRepository implements NoteAndFolderRepository {
   }
 
   @override
-  Future<List<Note>> getAll() async => notes;
+  Future<List<Note>> getAll() async => List.unmodifiable(notes);
 
   @override
-  Future<List<Folder>> getAllFolders() async => folders;
+  Future<List<Folder>> getAllFolders() async => List.unmodifiable(folders);
 
   @override
   Future<void> upsertFolder(Folder folder) async {

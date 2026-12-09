@@ -11,7 +11,7 @@ import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
-import 'package:fox/widgets/view_options_sheet.dart';
+import 'package:fox/widgets/settings/appearance_settings_section.dart';
 import 'package:provider/provider.dart';
 
 import 'test_helpers.dart';
@@ -123,7 +123,7 @@ void main() {
     });
 
     testWidgets('folder tiles are announced once', (tester) async {
-      await controller.addFolder('Work');
+      await controller.mutations.addFolder('Work');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -159,8 +159,8 @@ void main() {
     testWidgets('folder filter clear button is at least 48x48', (tester) async {
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.addFolder('Work');
-      controller.setSelectedFolder(controller.folders.first.id);
+      await controller.mutations.addFolder('Work');
+      await controller.setSelectedFolder(controller.folders.first.id);
 
       await tester.pumpWidget(
         buildTestApp(
@@ -191,8 +191,7 @@ void main() {
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
-            body: ViewOptionsSheet(
-              controller: controller,
+            body: AppearanceSettingsSection(
               accentColorOptions: accentColorOptions,
             ),
           ),
@@ -201,7 +200,7 @@ void main() {
       await tester.pump();
 
       final provider = Provider.of<ThemeProvider>(
-        tester.element(find.byType(ViewOptionsSheet)),
+        tester.element(find.byType(AppearanceSettingsSection)),
         listen: false,
       );
       final second = find.byType(AnimatedContainer).at(1);
@@ -281,10 +280,11 @@ void main() {
 
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.addFolder('A very long folder name that could overflow');
+      await controller.mutations
+          .addFolder('A very long folder name that could overflow');
       final folderId = controller.folders.first.id;
-      controller.setSelectedFolder(folderId);
-      await controller.addOrUpdate(
+      await controller.setSelectedFolder(folderId);
+      await controller.mutations.addOrUpdate(
         title: 'A note with a very long title that should wrap instead of clip',
         content: contentOf(
           Document.fromJson([
@@ -319,7 +319,7 @@ void main() {
         (tester) async {
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.addOrUpdate(
+      await controller.mutations.addOrUpdate(
         title: 'ملاحظة',
         content: contentOf(
           Document.fromJson([

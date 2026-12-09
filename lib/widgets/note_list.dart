@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/note_search.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
@@ -119,40 +120,15 @@ class _NoteListTile extends StatelessWidget {
       // Deletion is handled inside confirmDismiss so Dismissible never removes
       // the widget itself — the list updates via notifyListeners instead.
       confirmDismiss: (direction) async {
-        final messenger = ScaffoldMessenger.maybeOf(context);
-        final errorColor = Theme.of(context).colorScheme.error;
         if (direction == DismissDirection.endToStart) {
           final confirmed = await showDeleteConfirmDialog(context);
-          if (confirmed != true) return false;
-          try {
-            await controller.remove(note.id);
-          } catch (e) {
-            messenger?.showSnackBar(
-              SnackBar(
-                content: Text(l10n.errorDeletingNote(e.toString())),
-                backgroundColor: errorColor,
-              ),
-            );
-            return false;
-          }
-          if (context.mounted) {
-            showUndoDeleteSnackBar(context, controller);
-          }
-          return false; // Never let Dismissible remove the widget
+          if (confirmed != true || !context.mounted) return false;
+          await _delete(context);
         } else if (direction == DismissDirection.startToEnd) {
-          // Pin action - toggle pin
-          try {
-            await controller.setPinned(note.id, !note.pinned);
-          } catch (e) {
-            messenger?.showSnackBar(
-              SnackBar(
-                content: Text(l10n.errorSavingNote(e.toString())),
-                backgroundColor: errorColor,
-              ),
-            );
-          }
-          return false;
+          await _togglePin(context);
         }
+        // Never let Dismissible remove the widget: the list updates through
+        // the controller, and a failed write leaves the row in place.
         return false;
       },
       // Background for Pin Action (Left to Right)
@@ -356,6 +332,35 @@ class _NoteListTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    try {
+      await controller.mutations.remove(note.id);
+      if (context.mounted) showUndoDeleteSnackBar(context, controller);
+    } catch (e) {
+      if (!context.mounted) return;
+      const FeedbackService().error(
+        context,
+        AppLocalizations.of(context).errorDeletingNote(e.toString()),
+        retryLabel: AppLocalizations.of(context).retry,
+        onRetry: () => _delete(context),
+      );
+    }
+  }
+
+  Future<void> _togglePin(BuildContext context) async {
+    try {
+      await controller.mutations.setPinned(note.id, !note.pinned);
+    } catch (e) {
+      if (!context.mounted) return;
+      const FeedbackService().error(
+        context,
+        AppLocalizations.of(context).errorSavingNote(e.toString()),
+        retryLabel: AppLocalizations.of(context).retry,
+        onRetry: () => _togglePin(context),
+      );
+    }
   }
 
   Widget _dragFeedback(BuildContext context) {

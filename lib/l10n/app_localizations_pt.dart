@@ -12,6 +12,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get appTitle => 'Fox';
 
   @override
+  String get settingsTitle => 'Configurações';
+
+  @override
   String get search => 'Pesquisar...';
 
   @override
@@ -231,12 +234,22 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Não foi possível guardar as definições: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Erro ao excluir nota: $error';
   }
 
   @override
   String get sortBy => 'Ordenar por';
+
+  @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
 
   @override
   String get dateNewestFirst => 'Data (mais recente)';
@@ -341,6 +354,65 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -408,6 +480,139 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get importBackup => 'Import a Fox backup';
+
+  @override
+  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+
+  @override
+  String get importInProgress => 'Importing notes...';
+
+  @override
+  String importComplete(int added, int updated, int skipped) {
+    return '$added added, $updated updated, $skipped skipped';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get aboutTagline => 'A simple, local-first notes app.';
+
+  @override
+  String versionBuild(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get openSourceLine => 'Fox is free and open source.';
+
+  @override
+  String get repository => 'Source code';
+
+  @override
+  String get licence => 'Licence';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyStatement =>
+      'Everything stays on this device. No accounts, no analytics, no network requests.';
+
+  @override
+  String madeBy(String team) {
+    return 'Made by $team';
+  }
+
+  @override
+  String get openSourceLicences => 'Open source licences';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
+
+  @override
+  String get shareNote => 'Share note';
+
+  @override
+  String get shareAsMarkdown => 'Markdown (.md)';
+
+  @override
+  String get shareAsPlainText => 'Plain text (.txt)';
+
+  @override
+  String get shareAsHtml => 'HTML (.html)';
+
+  @override
+  String errorSharingNote(String error) {
+    return 'Could not share note: $error';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -416,6 +621,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get appTitle => 'Fox';
+
+  @override
+  String get settingsTitle => 'Configurações';
 
   @override
   String get search => 'Pesquisar...';
@@ -637,12 +845,22 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Não foi possível guardar as definições: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Erro ao excluir nota: $error';
   }
 
   @override
   String get sortBy => 'Ordenar por';
+
+  @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
 
   @override
   String get dateNewestFirst => 'Data (mais recente)';
@@ -746,6 +964,65 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -813,6 +1090,139 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get importBackup => 'Import a Fox backup';
+
+  @override
+  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+
+  @override
+  String get importInProgress => 'Importing notes...';
+
+  @override
+  String importComplete(int added, int updated, int skipped) {
+    return '$added added, $updated updated, $skipped skipped';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get aboutTagline => 'A simple, local-first notes app.';
+
+  @override
+  String versionBuild(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get openSourceLine => 'Fox is free and open source.';
+
+  @override
+  String get repository => 'Source code';
+
+  @override
+  String get licence => 'Licence';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyStatement =>
+      'Everything stays on this device. No accounts, no analytics, no network requests.';
+
+  @override
+  String madeBy(String team) {
+    return 'Made by $team';
+  }
+
+  @override
+  String get openSourceLicences => 'Open source licences';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
+
+  @override
+  String get shareNote => 'Share note';
+
+  @override
+  String get shareAsMarkdown => 'Markdown (.md)';
+
+  @override
+  String get shareAsPlainText => 'Plain text (.txt)';
+
+  @override
+  String get shareAsHtml => 'HTML (.html)';
+
+  @override
+  String errorSharingNote(String error) {
+    return 'Could not share note: $error';
+  }
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -821,6 +1231,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get appTitle => 'Fox';
+
+  @override
+  String get settingsTitle => 'Definições';
 
   @override
   String get search => 'Pesquisar...';
@@ -1042,12 +1455,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String errorSavingSettings(String error) {
+    return 'Não foi possível guardar as definições: $error';
+  }
+
+  @override
   String errorDeletingNote(String error) {
     return 'Erro ao eliminar nota: $error';
   }
 
   @override
   String get sortBy => 'Ordenar por';
+
+  @override
+  String sortForFolder(String folder) {
+    return 'Sort by ($folder)';
+  }
 
   @override
   String get dateNewestFirst => 'Data (mais recente)';
@@ -1152,6 +1575,65 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   }
 
   @override
+  String get copyBackup => 'Copy backup to clipboard';
+
+  @override
+  String get backupCopied => 'Backup copied to the clipboard';
+
+  @override
+  String backupFailed(String error) {
+    return 'Could not create a backup: $error';
+  }
+
+  @override
+  String get searchScopeAll => 'All notes';
+
+  @override
+  String get searchScopeFolder => 'This folder';
+
+  @override
+  String get filterPinned => 'Pinned';
+
+  @override
+  String get filterTag => 'Tag';
+
+  @override
+  String get filterColor => 'Colour';
+
+  @override
+  String get filterDateRange => 'Date range';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String searchResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count results',
+      one: '1 result',
+      zero: 'No results',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insertImage => 'Insert image';
+
+  @override
+  String get takePhoto => 'Take photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String get imageUnavailable => 'Image unavailable';
+
+  @override
+  String get imageInsertFailed => 'Could not add the image';
+
+  @override
   String get clearSearch => 'Clear search';
 
   @override
@@ -1219,4 +1701,137 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get accentColourIndigo => 'Indigo';
+
+  @override
+  String get dataSection => 'Data';
+
+  @override
+  String get exportNotes => 'Export all notes';
+
+  @override
+  String get exportNotesSubtitle => 'Zip with a JSON backup and Markdown files';
+
+  @override
+  String get exportInProgress => 'Exporting notes...';
+
+  @override
+  String exportComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Exported $count notes',
+      one: 'Exported 1 note',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String exportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String exportShareFailed(String error) {
+    return 'Export saved, but sharing failed: $error';
+  }
+
+  @override
+  String get importBackup => 'Import a Fox backup';
+
+  @override
+  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+
+  @override
+  String get importInProgress => 'Importing notes...';
+
+  @override
+  String importComplete(int added, int updated, int skipped) {
+    return '$added added, $updated updated, $skipped skipped';
+  }
+
+  @override
+  String importFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get noNotesMatchFilters => 'No notes match the filters.';
+
+  @override
+  String dateRangeValue(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get aboutTagline => 'A simple, local-first notes app.';
+
+  @override
+  String versionBuild(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get openSourceLine => 'Fox is free and open source.';
+
+  @override
+  String get repository => 'Source code';
+
+  @override
+  String get licence => 'Licence';
+
+  @override
+  String get privacy => 'Privacy';
+
+  @override
+  String get privacyStatement =>
+      'Everything stays on this device. No accounts, no analytics, no network requests.';
+
+  @override
+  String madeBy(String team) {
+    return 'Made by $team';
+  }
+
+  @override
+  String get openSourceLicences => 'Open source licences';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get linkCopyFailed => 'Could not copy the link';
+
+  @override
+  String get googlePlay => 'Google Play';
+
+  @override
+  String get appStore => 'App Store';
+
+  @override
+  String get linkOpenFailed => 'Could not open the link';
+
+  @override
+  String get versionUnknown => 'Version unavailable';
+
+  @override
+  String get shareNote => 'Share note';
+
+  @override
+  String get shareAsMarkdown => 'Markdown (.md)';
+
+  @override
+  String get shareAsPlainText => 'Plain text (.txt)';
+
+  @override
+  String get shareAsHtml => 'HTML (.html)';
+
+  @override
+  String errorSharingNote(String error) {
+    return 'Could not share note: $error';
+  }
 }

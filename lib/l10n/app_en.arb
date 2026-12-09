@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Fox",
+  "settingsTitle": "Settings",
   "search": "Search...",
   "searchNotes": "Search notes",
   "addNote": "Add note",
@@ -91,6 +92,14 @@
   "saved": "Saved",
   "retry": "Retry",
   "errorSavingNote": "Error saving note: {error}",
+  "errorSavingSettings": "Could not save settings: {error}",
+  "@errorSavingSettings": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "@errorSavingNote": {
     "placeholders": {
       "error": {
@@ -107,6 +116,14 @@
     }
   },
   "sortBy": "Sort By",
+  "sortForFolder": "Sort by ({folder})",
+  "@sortForFolder": {
+    "placeholders": {
+      "folder": {
+        "type": "String"
+      }
+    }
+  },
   "dateNewestFirst": "Date (Newest First)",
   "dateOldestFirst": "Date (Oldest First)",
   "titleAZ": "Title (A-Z)",
@@ -173,9 +190,36 @@
       }
     }
   },
-  "emptyNoteDiscarded": "Empty note discarded",
-  "folderAlreadyExists": "A folder with this name already exists",
-  "searchLanguages": "Search languages",
+  "copyBackup": "Copy backup to clipboard",
+  "backupCopied": "Backup copied to the clipboard",
+  "backupFailed": "Could not create a backup: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "searchScopeAll": "All notes",
+  "searchScopeFolder": "This folder",
+  "filterPinned": "Pinned",
+  "filterTag": "Tag",
+  "filterColor": "Colour",
+  "filterDateRange": "Date range",
+  "clearFilters": "Clear filters",
+  "searchResultCount": "{count, plural, =0{No results} =1{1 result} other{{count} results}}",
+  "@searchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "insertImage": "Insert image",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "imageUnavailable": "Image unavailable",
+  "imageInsertFailed": "Could not add the image",
   "clearSearch": "Clear search",
   "addFolder": "Add folder",
   "folderActions": "Folder actions",
@@ -198,5 +242,116 @@
   "accentColourAmberGold": "Amber gold",
   "accentColourSlate": "Slate",
   "accentColourRose": "Rose",
-  "accentColourIndigo": "Indigo"
+  "accentColourIndigo": "Indigo",
+  "dataSection": "Data",
+  "exportNotes": "Export all notes",
+  "exportNotesSubtitle": "Zip with a JSON backup and Markdown files",
+  "exportInProgress": "Exporting notes...",
+  "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
+  "exportFailed": "Export failed: {error}",
+  "exportShareFailed": "Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.",
+  "importBackup": "Import a Fox backup",
+  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importInProgress": "Importing notes...",
+  "importComplete": "{added} added, {updated} updated, {skipped} skipped",
+  "importFailed": "Import failed: {error}",
+  "@exportComplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@exportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@exportShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@importComplete": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "updated": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noNotesMatchFilters": "No notes match the filters.",
+  "dateRangeValue": "{start} to {end}",
+  "@dateRangeValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "about": "About",
+  "aboutTagline": "A simple, local-first notes app.",
+  "versionBuild": "Version {version} ({build})",
+  "@versionBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "openSourceLine": "Fox is free and open source.",
+  "repository": "Source code",
+  "licence": "Licence",
+  "privacy": "Privacy",
+  "privacyStatement": "Everything stays on this device. No accounts, no analytics, no network requests.",
+  "madeBy": "Made by {team}",
+  "@madeBy": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      }
+    }
+  },
+  "openSourceLicences": "Open source licences",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "linkCopyFailed": "Could not copy the link",
+  "googlePlay": "Google Play",
+  "appStore": "App Store",
+  "linkOpenFailed": "Could not open the link",
+  "versionUnknown": "Version unavailable",
+  "shareNote": "Share note",
+  "shareAsMarkdown": "Markdown (.md)",
+  "shareAsPlainText": "Plain text (.txt)",
+  "shareAsHtml": "HTML (.html)",
+  "errorSharingNote": "Could not share note: {error}",
+  "@errorSharingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
