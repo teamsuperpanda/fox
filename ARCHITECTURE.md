@@ -42,6 +42,7 @@ fox/
 │   │   ├── image_store_io.dart     # Attachments directory: save, sweep, resolve
 │   │   ├── image_store_stub.dart   # Web no-op image store
 │   │   ├── export/                 # Zip export and JSON import: envelope, codecs
+│   │   ├── note_export.dart        # Share a note as Markdown, plain text or HTML
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   └── constants.dart          # Locale helpers, app constants
@@ -61,6 +62,7 @@ fox/
 │       ├── note_editor_app_bar.dart # Note editor app bar: back, folder, tags, pin
 │       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
 │       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
+│       ├── note_share_dialog.dart  # Format picker for sharing a note as a file
 │       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
 │       ├── data_transfer_section.dart # Export and import section on the settings screen
 │       └── settings/               # Settings screen sections, one per task

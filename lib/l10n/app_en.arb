@@ -181,11 +181,7 @@
         "type": "int"
       }
     }
-  }
-,
-  "emptyNoteDiscarded": "Empty note discarded",
-  "folderAlreadyExists": "A folder with this name already exists",
-  "searchLanguages": "Search languages",
+  },
   "insertImage": "Insert image",
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
@@ -312,5 +308,17 @@
   "googlePlay": "Google Play",
   "appStore": "App Store",
   "linkOpenFailed": "Could not open the link",
-  "versionUnknown": "Version unavailable"
+  "versionUnknown": "Version unavailable",
+  "shareNote": "Share note",
+  "shareAsMarkdown": "Markdown (.md)",
+  "shareAsPlainText": "Plain text (.txt)",
+  "shareAsHtml": "HTML (.html)",
+  "errorSharingNote": "Could not share note: {error}",
+  "@errorSharingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }
