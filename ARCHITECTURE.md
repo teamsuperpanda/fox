@@ -289,6 +289,20 @@ requests, no analytics and no telemetry at runtime.
 - **Localization:** ARB-based (`l10n.yaml`, 31 ARB files, 31 supported locales)
 - **CI Script:** `tool/ci_test.sh` runs `flutter test`
 
+### Performance budgets
+
+`test/benchmark_test.dart` builds a 5,000 note library in memory and fails when a budget is exceeded. It runs in the normal suite, so `tool/ci_test.sh` enforces it.
+
+| Operation | Budget | Measured in this container |
+|---|---|---|
+| Load 5,000 notes and build the visible list | 2 s | ~160 ms |
+| First search (cold text cache) | 1.5 s | ~190 ms |
+| Warm search | 100 ms | ~17 ms |
+| Re-sort 5,000 notes | 100 ms | ~14 ms |
+| Pin one note | 50 ms | ~11 ms |
+
+The measurements are a container baseline, not a mid-range device baseline, so the budgets are deliberately loose: CI fails on an order-of-magnitude regression, not on noise. Four structures keep these paths cheap: `lib/services/note_search.dart` folds each note into a cached search document on first use, so a keystroke scores against prepared text instead of re-parsing content; `NotesQuery` filters and searches in one pass and folds each title once per sort rather than twice per comparison; `NotesMutations` keeps an id to index map so a lookup, update or pin touches one list slot instead of copying the whole list; and `lib/widgets/note_list.dart` uses `ListView.builder`, so only visible rows build. Memory for 10,000 notes is not measured; the cached plain text is the dominant per-note cost and is bounded by note size.
+
 ## 10. Future Considerations
 
 - Named routing as pages grow beyond the current two screens

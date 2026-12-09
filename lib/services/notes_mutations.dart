@@ -42,7 +42,12 @@ class NotesMutations {
 
   /// The live, unfiltered notes. Treat as read-only.
   List<Note> get notes => _notes;
-  List<Note> _notes = const [];
+  List<Note> _notes = [];
+
+  /// Note id to position in [_notes]. A whole-list write goes through
+  /// [_replaceNotes] so the index never drifts; a single note is updated in
+  /// place, which keeps lookup, pinning and editing O(1).
+  final Map<String, int> _noteIndex = {};
 
   /// The live folders. Treat as read-only.
   List<Folder> get folders => _folders;
@@ -78,13 +83,22 @@ class NotesMutations {
   /// Reloads every note and folder and rebuilds the attachment index.
   Future<void> load() async {
     await _repo.init();
-    _notes = await _repo.getAll();
+    _replaceNotes(await _repo.getAll());
     _folders = await _repo.getAllFolders();
     _imageRefCounts.clear();
     _notes.forEach(_index);
   }
 
-  Note? find(String id) => _notes.firstWhereOrNull((n) => n.id == id);
+  Note? find(String id) {
+    final index = _noteIndex[id];
+    return index == null ? null : _notes[index];
+  }
+
+  /// Replaces the whole note list and rebuilds the id index once.
+  void _replaceNotes(List<Note> notes) {
+    _notes = List<Note>.of(notes);
+    _reindexNotes(_noteIndex, _notes);
+  }
 
   void _index(Note note, {int delta = 1}) {
     for (final path in note.embeddedImagePaths) {
@@ -106,8 +120,7 @@ class NotesMutations {
     String? folderId,
     String? color,
   }) async {
-    final existing =
-        id == null ? null : _notes.firstWhereOrNull((n) => n.id == id);
+    final existing = id == null ? null : find(id);
     final trimmedTitle = _validatedTitle(title, content, existing);
     _validateTags(tags, existing);
 
@@ -124,7 +137,7 @@ class NotesMutations {
     final previous = find(note.id);
     await _repo.upsert(note);
     _lastTagRename = null;
-    _notes = _withNotesReplaced(_notes, [note]);
+    _putNote(_notes, _noteIndex, note);
     if (previous != null) _index(previous, delta: -1);
     _index(note);
     // Anything still unreferenced after this save is an orphan.
@@ -133,16 +146,16 @@ class NotesMutations {
   }
 
   Future<void> setPinned(String id, bool pinned) async {
-    final note = _notes.firstWhereOrNull((n) => n.id == id);
+    final note = find(id);
     if (note == null) return;
     final updated = note.copyWith(pinned: pinned, updatedAt: DateTime.now());
     await _repo.upsert(updated);
-    _notes = [...(_notes.where((n) => n.id != id)), updated];
+    _putNote(_notes, _noteIndex, updated);
     onChanged?.call();
   }
 
   Future<void> remove(String id) async {
-    final note = _notes.firstWhereOrNull((n) => n.id == id);
+    final note = find(id);
     if (note == null) return;
     await _repo.delete(id);
     _removedNotes.add(note);
@@ -157,7 +170,10 @@ class NotesMutations {
       );
     }
     _lastTagRename = null;
-    _notes = _notes.where((n) => n.id != id).toList();
+    // Stored records without a unique id can share one, so drop every match
+    // rather than leaving a duplicate behind in the index.
+    _notes.removeWhere((n) => n.id == id);
+    _reindexNotes(_noteIndex, _notes);
     onChanged?.call();
   }
 
@@ -173,7 +189,7 @@ class NotesMutations {
         : stashed;
     await _repo.upsert(note);
     _removedNotes.remove(stashed);
-    _notes = [..._notes, note];
+    _putNote(_notes, _noteIndex, note);
     onChanged?.call();
   }
 
@@ -182,7 +198,7 @@ class NotesMutations {
   /// Returns the move so the caller can undo this exact move later; a stale
   /// snackbar must not revert whatever happened most recently.
   Future<NoteMove?> moveToFolder(String noteId, String? folderId) async {
-    final note = _notes.firstWhereOrNull((n) => n.id == noteId);
+    final note = find(noteId);
     if (note == null || note.folderId == folderId) return null;
     final updated = note.copyWith(
       folderId: folderId,
@@ -196,7 +212,7 @@ class NotesMutations {
       fromUpdatedAt: note.updatedAt,
     );
     _lastMove = move;
-    _notes = _notes.map((n) => n.id == noteId ? updated : n).toList();
+    _putNote(_notes, _noteIndex, updated);
     onChanged?.call();
     return move;
   }
@@ -206,7 +222,7 @@ class NotesMutations {
   Future<void> undoMove([NoteMove? move]) async {
     final target = move ?? _lastMove;
     if (target == null) return;
-    final note = _notes.firstWhereOrNull((n) => n.id == target.noteId);
+    final note = find(target.noteId);
     // A newer move owns the note now: this stale snackbar must do nothing.
     if (note != null && note.folderId == target.toFolderId) {
       // The source folder may have been deleted while the snackbar was up.
@@ -219,7 +235,7 @@ class NotesMutations {
         updatedAt: target.fromUpdatedAt,
       );
       await _repo.upsert(restored);
-      _notes = _notes.map((n) => n.id == target.noteId ? restored : n).toList();
+      _putNote(_notes, _noteIndex, restored);
     }
     if (identical(_lastMove, target)) _lastMove = null;
     onChanged?.call();
@@ -249,7 +265,7 @@ class NotesMutations {
       previous: previous,
       previousSelectedTag: preferences.selectedTag,
     );
-    _notes = _withNotesReplaced(_notes, updated);
+    _replaceNotes(_withNotesReplaced(_notes, updated));
     if (preferences.selectedTag == source) preferences.selectTag(target);
     onChanged?.call();
     return true;
@@ -260,7 +276,7 @@ class NotesMutations {
     final rename = _lastTagRename;
     if (rename == null) return;
     await _repo.upsertAll(rename.previous);
-    _notes = _withNotesReplaced(_notes, rename.previous);
+    _replaceNotes(_withNotesReplaced(_notes, rename.previous));
     preferences.selectTag(rename.previousSelectedTag);
     if (identical(_lastTagRename, rename)) _lastTagRename = null;
     onChanged?.call();
@@ -280,7 +296,7 @@ class NotesMutations {
 
     await _repo.upsertAll(updated);
     _lastTagRename = null;
-    _notes = _withNotesReplaced(_notes, updated);
+    _replaceNotes(_withNotesReplaced(_notes, updated));
     if (preferences.selectedTag == target) preferences.selectTag(null);
     onChanged?.call();
   }
@@ -343,7 +359,7 @@ class NotesMutations {
       unfiled,
     );
 
-    _notes = _withNotesReplaced(_notes, unfiled);
+    _replaceNotes(_withNotesReplaced(_notes, unfiled));
     _folders = _foldersWithout(_folders, id, reparented);
     _lastDeletedFolder = folder;
     _lastDeletedFolderIndex = index;
@@ -373,7 +389,7 @@ class NotesMutations {
 
     await _writeFolderRestore(_repo, folder, restored, restoredChildren);
 
-    _notes = _withNotesReplaced(_notes, restored);
+    _replaceNotes(_withNotesReplaced(_notes, restored));
     _folders = _foldersWithRestored(
       _folders,
       restoredChildren,
@@ -425,6 +441,25 @@ class _TagRename {
 void _checkLength(String value, int maxLength, String field) {
   if (value.characters.length > maxLength) {
     throw ArgumentError('$field cannot be longer than $maxLength characters');
+  }
+}
+
+/// Swaps [note] into [notes] at its indexed position, or appends it.
+void _putNote(List<Note> notes, Map<String, int> index, Note note) {
+  final at = index[note.id];
+  if (at == null) {
+    index[note.id] = notes.length;
+    notes.add(note);
+  } else {
+    notes[at] = note;
+  }
+}
+
+/// Points [index] at the current positions in [notes], in one pass.
+void _reindexNotes(Map<String, int> index, List<Note> notes) {
+  index.clear();
+  for (var i = 0; i < notes.length; i++) {
+    index[notes[i].id] = i;
   }
 }
 

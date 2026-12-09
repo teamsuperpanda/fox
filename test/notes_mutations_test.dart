@@ -7,6 +7,35 @@ import 'package:fox/services/view_preferences.dart';
 
 import 'test_helpers.dart';
 
+/// Returns two records that both decode with an empty id, as a stored map
+/// missing `id` would.
+class _DuplicateIdRepo extends MemoryRepo {
+  @override
+  Future<List<Note>> getAll() async => [
+        Note(
+          id: '',
+          title: 'First duplicate',
+          content: '{}',
+          pinned: false,
+          updatedAt: DateTime(2026),
+        ),
+        Note(
+          id: '',
+          title: 'Second duplicate',
+          content: '{}',
+          pinned: false,
+          updatedAt: DateTime(2026),
+        ),
+        Note(
+          id: 'keeper',
+          title: 'Keeper',
+          content: '{}',
+          pinned: false,
+          updatedAt: DateTime(2026),
+        ),
+      ];
+}
+
 void main() {
   group('NotesMutations', () {
     late MemoryRepo repo;
@@ -97,6 +126,33 @@ void main() {
       await mutations.undoRemove();
       expect(mutations.notes.single.id, note.id);
       expect(mutations.lastRemovedNote, isNull);
+    });
+
+    test('removing from the middle keeps the remaining lookups working',
+        () async {
+      final first = await addNote(title: 'First');
+      final middle = await addNote(title: 'Middle');
+      final last = await addNote(title: 'Last');
+
+      await mutations.remove(middle.id);
+
+      expect(mutations.notes.map((note) => note.id), [first.id, last.id]);
+      expect(mutations.find(first.id)?.title, 'First');
+      expect(mutations.find(last.id)?.title, 'Last');
+      expect(mutations.find(middle.id), isNull);
+    });
+
+    test('removing an id drops every record that shares it', () async {
+      final repo = _DuplicateIdRepo();
+      final duplicates = NotesMutations(repo, preferences: preferences);
+      await duplicates.load();
+
+      expect(duplicates.notes, hasLength(3));
+      await duplicates.remove('');
+
+      expect(duplicates.notes.single.id, 'keeper');
+      expect(duplicates.find(''), isNull);
+      expect(duplicates.find('keeper')?.title, 'Keeper');
     });
 
     test('the undo stack keeps only the last 20 notes', () async {
