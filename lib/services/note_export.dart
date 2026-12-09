@@ -42,8 +42,11 @@ String noteExportFileName(String title, NoteExportFormat format) {
       .trim()
       .replaceAll(RegExp(r'[. ]+$'), '');
   if (base.isEmpty) base = 'note';
-  if (base.length > 80) {
-    base = base.substring(0, 80).trim().replaceAll(RegExp(r'[. ]+$'), '');
+  final runes = base.runes.toList();
+  if (runes.length > 80) {
+    base = String.fromCharCodes(runes.take(80))
+        .trim()
+        .replaceAll(RegExp(r'[. ]+$'), '');
   }
   return '$base.${format.extension}';
 }
@@ -82,22 +85,23 @@ String _noteToPlainText(Note note) {
   return parts.join('\n\n');
 }
 
-String _noteToMarkdown(Note note) {
-  // One markdown dialect for the app: the same writer the vault export uses.
-  final body = MarkdownCodec.deltaToMarkdown(note);
-  final buffer = StringBuffer();
-  if (note.title.trim().isNotEmpty) {
-    buffer
-      ..writeln('# ${note.title.trim()}')
-      ..writeln();
-  }
-  buffer.write(body.isEmpty ? note.plainText.trim() : body);
-  return buffer.toString().trimRight();
-}
+// One markdown dialect for the app: the same writer the vault export uses.
+String _noteToMarkdown(Note note) =>
+    MarkdownCodec.noteToMarkdown(note).trimRight();
 
 String _noteToHtml(Note note) {
   final body = _HtmlBody();
-  _linesFrom(note).forEach(body.add);
+  final lines = _linesFrom(note);
+  if (lines.isEmpty) {
+    // A note whose content is not Delta JSON stores plain text in `content`.
+    final fallback = note.contentStatus == NoteContentStatus.unparseable
+        ? note.content
+        : note.plainText;
+    for (final text in fallback.split('\n')) {
+      lines.add(_ExportLine()..addText(text, const {}));
+    }
+  }
+  lines.forEach(body.add);
   final title = _escapeHtml(note.title.trim().isEmpty ? 'Note' : note.title);
   return '<!DOCTYPE html>\n'
       '<html>\n<head>\n<meta charset="utf-8">\n<title>$title</title>\n</head>\n'
@@ -111,6 +115,7 @@ String _noteToHtml(Note note) {
 class _HtmlBody {
   final StringBuffer _out = StringBuffer();
   String _openList = '';
+  bool _checklist = false;
   bool _inCode = false;
 
   void add(_ExportLine line) {
@@ -150,7 +155,7 @@ class _HtmlBody {
       _out.writeln('<li>${_htmlInline(line)}</li>');
       return;
     }
-    _openListTag('ul');
+    _openListTag('ul', checklist: list != 'bullet');
     final checkbox = switch (list) {
       'checked' => '<input type="checkbox" disabled checked> ',
       'unchecked' => '<input type="checkbox" disabled> ',
@@ -173,18 +178,20 @@ class _HtmlBody {
     }
   }
 
-  void _openListTag(String tag) {
-    if (_openList == tag) return;
+  void _openListTag(String tag, {bool checklist = false}) {
+    if (_openList == tag && _checklist == checklist) return;
     _closeList();
-    final attribute = tag == 'ul' ? ' class="checklist"' : '';
+    final attribute = checklist ? ' class="checklist"' : '';
     _out.writeln('<$tag$attribute>');
     _openList = tag;
+    _checklist = checklist;
   }
 
   void _closeList() {
     if (_openList.isEmpty) return;
     _out.writeln('</$_openList>');
     _openList = '';
+    _checklist = false;
   }
 
   void _closeCode() {
@@ -208,7 +215,8 @@ String _htmlInline(_ExportLine line) {
       final type = _escapeHtml(embedType);
       final data = _escapeHtml(inline.embedData?.toString() ?? '');
       return switch (embedType) {
-        'image' => '<img src="$data" alt="image">',
+        // An image's data is a device-local path, meaningless in an exported file.
+        'image' => '',
         'video' => '<a href="$data">video</a>',
         _ => '<span class="embed $type">$data</span>',
       };

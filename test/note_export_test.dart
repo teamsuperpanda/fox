@@ -62,11 +62,11 @@ void main() {
       expect(text, contains('Item'));
     });
 
-    test('markdown preserves headings, inline styles, lists and checklists',
-        () {
+    test('markdown uses the app dialect: front matter plus the note body', () {
       final md = exportNote(_structuredNote(), NoteExportFormat.markdown);
 
-      expect(md, contains('# Shopping'));
+      expect(md, startsWith('---\n'));
+      expect(md, contains('title: "Shopping"'));
       expect(md, contains('**Bold**'));
       expect(md, contains('[Link](https://example.com)'));
       expect(md, contains('- Item'));
@@ -87,6 +87,49 @@ void main() {
       expect(html, contains('<h2>Heading</h2>'));
       expect(html, contains('<pre><code>'));
       expect(html, contains('code line'));
+    });
+
+    test('html lists plain bullets without the checklist class', () {
+      final note = _note('List', [
+        {
+          'insert': 'Item',
+          'attributes': {'list': 'bullet'},
+        },
+        {'insert': '\n'},
+      ]);
+
+      final html = exportNote(note, NoteExportFormat.html);
+
+      expect(html, contains('<ul>'));
+      expect(html, isNot(contains('class="checklist"')));
+    });
+
+    test('html falls back to plain text cells for legacy content', () {
+      final note = Note(
+        id: 'legacy',
+        title: 'Legacy',
+        content: 'not delta json',
+        pinned: false,
+        updatedAt: DateTime(2026),
+      );
+
+      final html = exportNote(note, NoteExportFormat.html);
+
+      expect(html, contains('<p>not delta json</p>'));
+    });
+
+    test('html skips image embeds with device-local paths', () {
+      final note = _note('Photo', [
+        {
+          'insert': {'image': '/data/user/0/fox/cache/photo.jpg'},
+        },
+        {'insert': '\n'},
+      ]);
+
+      final html = exportNote(note, NoteExportFormat.html);
+
+      expect(html, isNot(contains('<img')));
+      expect(html, isNot(contains('/data/user/0')));
     });
 
     test('html escapes user text', () {
@@ -146,6 +189,15 @@ void main() {
 
       expect(name.endsWith('.html'), isTrue);
       expect(name.length, lessThanOrEqualTo(85));
+    });
+
+    test('truncates on runes so an emoji title keeps whole characters', () {
+      final name = noteExportFileName(
+        '😀' * 100,
+        NoteExportFormat.markdown,
+      );
+
+      expect(name, '${'😀' * 80}.md');
     });
   });
 }
