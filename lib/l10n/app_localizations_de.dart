@@ -34,6 +34,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Notizen stimmen mit deiner Suche überein.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Ordner';
 
   @override

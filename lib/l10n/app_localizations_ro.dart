@@ -33,6 +33,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noNotesMatchSearch => 'Nicio notă nu corespunde căutării.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Dosare';
 
   @override

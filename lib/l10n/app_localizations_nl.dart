@@ -34,6 +34,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen notities komen overeen met uw zoekopdracht.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Mappen';
 
   @override

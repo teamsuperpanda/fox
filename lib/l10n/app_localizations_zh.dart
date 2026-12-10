@@ -33,6 +33,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noNotesMatchSearch => '没有匹配搜索的笔记。';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => '文件夹';
 
   @override
@@ -771,6 +774,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get noNotesMatchSearch => '沒有符合搜尋的筆記。';
+
+  @override
+  String get selectNoteToEdit => 'Select a note to edit';
 
   @override
   String get folders => '資料夾';

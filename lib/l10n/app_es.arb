@@ -5,6 +5,7 @@
   "search": "Buscar...",
   "noNotesYet": "Aún no hay notas...",
   "noNotesMatchSearch": "Ninguna nota coincide con tu búsqueda.",
+  "selectNoteToEdit": "Select a note to edit",
   "folders": "Carpetas",
   "viewOptions": "Opciones de vista",
   "toggleTheme": "Cambiar tema",

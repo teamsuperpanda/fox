@@ -33,6 +33,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get noNotesMatchSearch => 'Brak notatek pasujących do wyszukiwania.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Foldery';
 
   @override

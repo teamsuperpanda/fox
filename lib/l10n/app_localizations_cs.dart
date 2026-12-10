@@ -34,6 +34,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Žádné poznámky neodpovídají vašemu hledání.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Složky';
 
   @override

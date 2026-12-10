@@ -33,6 +33,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get noNotesMatchSearch => 'ไม่มีบันทึกที่ตรงกับการค้นหา';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'โฟลเดอร์';
 
   @override

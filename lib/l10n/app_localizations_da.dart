@@ -33,6 +33,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get noNotesMatchSearch => 'Ingen noter matcher din søgning.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Mapper';
 
   @override

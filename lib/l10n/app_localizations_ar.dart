@@ -33,6 +33,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noNotesMatchSearch => 'لا توجد ملاحظات تطابق بحثك.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'المجلدات';
 
   @override

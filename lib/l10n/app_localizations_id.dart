@@ -34,6 +34,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada catatan yang cocok dengan pencarian Anda.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Folder';
 
   @override

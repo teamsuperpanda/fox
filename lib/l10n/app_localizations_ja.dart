@@ -33,6 +33,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noNotesMatchSearch => '検索に一致するノートがありません。';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'フォルダ';
 
   @override

@@ -34,6 +34,9 @@ class AppLocalizationsFi extends AppLocalizations {
       'Hakuasi vastaavia muistiinpanoja ei löytynyt.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'Kansiot';
 
   @override

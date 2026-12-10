@@ -33,6 +33,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noNotesMatchSearch => 'आपकी खोज से मेल खाने वाला कोई नोट नहीं।';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get folders => 'फ़ोल्डर';
 
   @override

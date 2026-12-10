@@ -43,6 +43,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _isSearching = false;
   bool _reduceMotion = false;
   bool _fabWiggleStarted = false;
+
+  /// The note open in the tablet detail pane, or null when nothing is open.
+  Note? _paneNote;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -181,6 +184,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Future<void> _openNote(Note note) async {
+    // A tablet sized window in both directions gets the two pane layout; a
+    // landscape phone keeps the pushed editor.
+    if (MediaQuery.sizeOf(context).shortestSide >=
+        AppConstants.twoPaneBreakWidth) {
+      setState(() => _paneNote = note);
+      return;
+    }
     final result = await Navigator.of(context).push<NoteDetailResult>(
       MaterialPageRoute(
         builder: (_) => NoteDetailPage(
@@ -193,6 +203,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     if (result != null && result.deleted) {
       showUndoDeleteSnackBar(context, controller);
     }
+  }
+
+  void _closePane(NoteDetailResult result) {
+    setState(() => _paneNote = null);
+    if (result.deleted) showUndoDeleteSnackBar(context, controller);
   }
 
   Future<void> _moveNote(Note note, String? folderId) async {
@@ -393,7 +408,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           final selectedFolder =
               controller.findFolder(controller.selectedFolderId);
-          return Column(
+          final list = Column(
             children: [
               FolderDropBar(
                 controller: controller,
@@ -503,6 +518,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         notes: notes,
                         onNoteTap: _openNote,
                       ),
+              ),
+            ],
+          );
+          if (MediaQuery.sizeOf(context).shortestSide <
+              AppConstants.twoPaneBreakWidth) {
+            return list;
+          }
+          return Row(
+            children: [
+              Expanded(flex: 2, child: list),
+              const VerticalDivider(width: 1),
+              Expanded(
+                flex: 3,
+                child: NoteDetailPane(
+                  controller: controller,
+                  note: _paneNote,
+                  onClosed: _closePane,
+                ),
               ),
             ],
           );
