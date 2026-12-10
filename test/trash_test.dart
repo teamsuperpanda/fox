@@ -139,7 +139,6 @@ void main() {
         controller.mutations.undoRemove(),
         throwsA(isA<StateError>()),
       );
-      // The failed write must not consume the newest undo target.
       expect(controller.lastRemovedNote?.id, second.id);
 
       repo.failWrites = false;

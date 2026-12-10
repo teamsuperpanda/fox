@@ -55,8 +55,6 @@ class DelayedRepository extends MockRepository {
   final Completer<void> upsertCompleter = Completer<void>();
   final Completer<void> deleteCompleter = Completer<void>();
 
-  /// Blocks the next upsert on [deleteCompleter] too, so a trash write can be
-  /// held after the save gate above has opened.
   bool deferUpsertOnDelete = false;
 
   @override

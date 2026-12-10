@@ -70,21 +70,14 @@ class NotesMutations {
 
   Set<String> get referencedImages => _imageRefCounts.keys.toSet();
 
-  /// Trashed notes, newest deletion first. They still own their images until
-  /// they are permanently deleted or purged.
   List<Note> _trashedNotes = [];
 
   List<Note> get trash => _trashedNotes;
 
-  /// Ids of notes deleted this session, oldest first. Bounded, so an old delete
-  /// simply stops being undoable; the note stays in the trash.
   final List<String> _undoStack = [];
 
-  /// Notes whose restore write is in flight, so a double tap cannot append one
-  /// note twice.
   final Set<String> _restoring = {};
 
-  /// The newest delete that can still be undone, or null when none can.
   Note? get lastRemovedNote {
     for (final id in _undoStack.reversed) {
       final note = _trashedNotes.firstWhereOrNull((n) => n.id == id);
@@ -199,8 +192,7 @@ class NotesMutations {
     onChanged?.call();
   }
 
-  /// Restores the most recent delete that is still in the trash. An id whose
-  /// note was permanently deleted is skipped.
+  /// Restores the newest delete still in the trash, skipping purged ids.
   Future<void> undoRemove() async {
     while (_undoStack.isNotEmpty) {
       final id = _undoStack.last;
@@ -213,7 +205,6 @@ class NotesMutations {
     }
   }
 
-  /// Restores one note from the trash to its folder and sort position.
   Future<void> restore(String id) async {
     final note = _trashedNotes.firstWhereOrNull((n) => n.id == id);
     if (note == null) return;
@@ -236,8 +227,7 @@ class NotesMutations {
     }
   }
 
-  /// Permanently deletes a note, whether it is trashed or a draft the editor
-  /// never committed. Frees its now-unreachable images.
+  /// Permanently deletes a trashed note or draft and frees its images.
   Future<void> deleteNow(String id) async {
     final note = _trashedNotes.firstWhereOrNull((n) => n.id == id) ?? find(id);
     if (note == null) return;
@@ -368,8 +358,7 @@ class NotesMutations {
   }
 }
 
-/// Permanently removes trashed notes older than [Note.trashRetention]. Runs
-/// before the image index is built, so their images are swept as orphans.
+/// Purges trash older than [Note.trashRetention] before images are indexed.
 Future<void> _purgeExpired(NoteAndFolderRepository repo, List<Note> all) async {
   final cutoff = DateTime.now().subtract(Note.trashRetention);
   final expired =

@@ -105,11 +105,9 @@ class NotesController extends ChangeNotifier {
 
   Note? get lastRemovedNote => _mutations.lastRemovedNote;
 
-  /// Notes in the trash, newest deletion first.
   List<Note> get trash => _mutations.trash;
 
-  /// Permanently deletes every trashed note. Each note leaves the list as soon
-  /// as its write succeeds, so a failure midway keeps the rest visible.
+  /// Deletes each trashed note in turn, so a failure keeps the rest listed.
   Future<void> emptyTrash() async {
     for (final note in [...trash]) {
       await _mutations.deleteNow(note.id);

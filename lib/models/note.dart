@@ -36,10 +36,8 @@ class Note {
   final String? folderId;
   final String? color; // Hex string e.g. '#FF5252'
 
-  /// When the note was moved to the trash, or null while it is active.
   final DateTime? deletedAt;
 
-  /// How long a trashed note is kept before it is purged forever.
   static const Duration trashRetention = Duration(days: 30);
 
   /// Every stored field, in one place.

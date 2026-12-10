@@ -5,7 +5,6 @@ import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:intl/intl.dart';
 
-/// Lists trashed notes with restore and permanent delete actions.
 class TrashPage extends StatelessWidget {
   const TrashPage({required this.controller, super.key});
 
@@ -42,8 +41,7 @@ class TrashPage extends StatelessWidget {
   }
 }
 
-/// Dismisses a still-visible delete snackbar, whose target is gone after a
-/// trash action.
+/// Hides a delete snackbar whose target a trash action removed.
 void _dismissUndoSnackBar(BuildContext context) {
   ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
 }
@@ -117,8 +115,7 @@ Future<bool> _confirm(
   return confirmed == true;
 }
 
-/// Runs a trash write, dismisses the stale undo snackbar on success, and
-/// reports a failure instead of throwing out of the tap handler.
+/// Runs a trash write, hides the stale snackbar and reports failures.
 Future<void> _run(
   BuildContext context,
   Future<void> Function() write,
@@ -133,7 +130,6 @@ Future<void> _run(
   }
 }
 
-/// The trash list, or the empty-state message.
 class _TrashBody extends StatelessWidget {
   const _TrashBody({
     required this.controller,
@@ -188,7 +184,6 @@ class _TrashBody extends StatelessWidget {
       );
 }
 
-/// One trashed note, with restore and permanent-delete actions.
 class _TrashTile extends StatelessWidget {
   const _TrashTile({
     required this.note,
@@ -200,8 +195,7 @@ class _TrashTile extends StatelessWidget {
   final VoidCallback onRestore;
   final VoidCallback onDelete;
 
-  /// Formats the delete time in the app's locale, which the ambient default
-  /// locale does not follow.
+  /// Formats in the app locale; the ambient default is not set.
   static String _formatDate(BuildContext context, DateTime deletedAt) {
     final format =
         DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_jm();

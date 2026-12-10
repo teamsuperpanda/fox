@@ -292,7 +292,6 @@ class FoxExportArchive {
   }
 }
 
-/// One value per [Note.fieldNames] entry, throwing on a field with no mapping.
 Object? _noteField(Note note, String field) {
   return switch (field) {
     'id' => note.id,
