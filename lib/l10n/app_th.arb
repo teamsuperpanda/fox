@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "รวมโน้ตจากแบ็กอัป Fox ทั้งแบบเข้ารหัสและไม่เข้ารหัส",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "เข้ารหัสการส่งออก",
+  "encryptExportSubtitle": "ต้องใช้รหัสผ่านเพื่อเปิดแบ็กอัป",
+  "openEncryptedBackup": "เปิดแบ็กอัปที่เข้ารหัส",
+  "passphrase": "รหัสผ่าน",
+  "confirmPassphrase": "ยืนยันรหัสผ่าน",
+  "passphraseRequired": "ป้อนรหัสผ่าน",
+  "passphraseTooShort": "ใช้อย่างน้อย 8 ตัวอักษร",
+  "passphraseMismatch": "รหัสผ่านไม่ตรงกัน",
+  "passphraseNoRecovery": "กู้คืนไม่ได้ หากทำรหัสผ่านนี้หาย จะไม่มีใครเปิดแบ็กอัปนี้ได้",
   "@exportComplete": {
     "placeholders": {
       "count": {

@@ -565,7 +565,8 @@ class AppLocalizationsMs extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Gabungkan nota daripada sandaran Fox, disulitkan atau tidak';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,35 @@ class AppLocalizationsMs extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Enkripsi eksport';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Frasa laluan diperlukan untuk membuka sandaran';
+
+  @override
+  String get openEncryptedBackup => 'Buka sandaran disulitkan';
+
+  @override
+  String get passphrase => 'Frasa laluan';
+
+  @override
+  String get confirmPassphrase => 'Sahkan frasa laluan';
+
+  @override
+  String get passphraseRequired => 'Masukkan frasa laluan';
+
+  @override
+  String get passphraseTooShort => 'Gunakan sekurang-kurangnya 8 aksara';
+
+  @override
+  String get passphraseMismatch => 'Frasa laluan tidak sepadan';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Tiada pemulihan. Jika frasa laluan ini hilang, tiada siapa dapat membuka sandaran ini.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

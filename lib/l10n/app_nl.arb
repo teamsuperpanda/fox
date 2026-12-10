@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Notities samenvoegen uit een Fox-back-up, versleuteld of niet",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Export versleutelen",
+  "encryptExportSubtitle": "Een wachtwoordzin is nodig om de back-up te openen",
+  "openEncryptedBackup": "Versleutelde back-up openen",
+  "passphrase": "Wachtwoordzin",
+  "confirmPassphrase": "Wachtwoordzin bevestigen",
+  "passphraseRequired": "Voer een wachtwoordzin in",
+  "passphraseTooShort": "Gebruik minstens 8 tekens",
+  "passphraseMismatch": "De wachtwoordzinnen komen niet overeen",
+  "passphraseNoRecovery": "Er is geen herstel. Raak je deze wachtwoordzin kwijt, dan kan niemand deze back-up meer openen.",
   "@exportComplete": {
     "placeholders": {
       "count": {

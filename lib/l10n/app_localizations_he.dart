@@ -564,7 +564,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle => 'מיזוג פתקים מגיבוי Fox, מוצפן או לא';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -578,6 +578,34 @@ class AppLocalizationsHe extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'הצפנת ייצוא';
+
+  @override
+  String get encryptExportSubtitle => 'נדרשת סיסמה לפתיחת הגיבוי';
+
+  @override
+  String get openEncryptedBackup => 'פתיחת גיבוי מוצפן';
+
+  @override
+  String get passphrase => 'סיסמה';
+
+  @override
+  String get confirmPassphrase => 'אימות סיסמה';
+
+  @override
+  String get passphraseRequired => 'הזינו סיסמה';
+
+  @override
+  String get passphraseTooShort => 'השתמשו ב-8 תווים לפחות';
+
+  @override
+  String get passphraseMismatch => 'הסיסמאות אינן תואמות';
+
+  @override
+  String get passphraseNoRecovery =>
+      'אין שחזור. אם תאבדו את הסיסמה, איש לא יוכל לפתוח את הגיבוי.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

@@ -565,7 +565,8 @@ class AppLocalizationsTh extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'รวมโน้ตจากแบ็กอัป Fox ทั้งแบบเข้ารหัสและไม่เข้ารหัส';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,34 @@ class AppLocalizationsTh extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'เข้ารหัสการส่งออก';
+
+  @override
+  String get encryptExportSubtitle => 'ต้องใช้รหัสผ่านเพื่อเปิดแบ็กอัป';
+
+  @override
+  String get openEncryptedBackup => 'เปิดแบ็กอัปที่เข้ารหัส';
+
+  @override
+  String get passphrase => 'รหัสผ่าน';
+
+  @override
+  String get confirmPassphrase => 'ยืนยันรหัสผ่าน';
+
+  @override
+  String get passphraseRequired => 'ป้อนรหัสผ่าน';
+
+  @override
+  String get passphraseTooShort => 'ใช้อย่างน้อย 8 ตัวอักษร';
+
+  @override
+  String get passphraseMismatch => 'รหัสผ่านไม่ตรงกัน';
+
+  @override
+  String get passphraseNoRecovery =>
+      'กู้คืนไม่ได้ หากทำรหัสผ่านนี้หาย จะไม่มีใครเปิดแบ็กอัปนี้ได้';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

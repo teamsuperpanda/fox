@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Fox ব্যাকআপ থেকে নোট একত্র করুন, এনক্রিপ্টেড হোক বা না হোক",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "এক্সপোর্ট এনক্রিপ্ট করুন",
+  "encryptExportSubtitle": "ব্যাকআপ খুলতে পাসফ্রেজ লাগবে",
+  "openEncryptedBackup": "এনক্রিপ্ট করা ব্যাকআপ খুলুন",
+  "passphrase": "পাসফ্রেজ",
+  "confirmPassphrase": "পাসফ্রেজ নিশ্চিত করুন",
+  "passphraseRequired": "একটি পাসফ্রেজ দিন",
+  "passphraseTooShort": "অন্তত ৮টি অক্ষর ব্যবহার করুন",
+  "passphraseMismatch": "পাসফ্রেজ দুটি মেলেনি",
+  "passphraseNoRecovery": "কোনো রিকভারি নেই। এই পাসফ্রেজ হারালে কেউই ব্যাকআপটি খুলতে পারবে না।",
   "@exportComplete": {
     "placeholders": {
       "count": {

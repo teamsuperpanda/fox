@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Sloučit poznámky ze zálohy Fox, šifrované i nešifrované",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Šifrovat export",
+  "encryptExportSubtitle": "K otevření zálohy je potřeba přístupová fráze",
+  "openEncryptedBackup": "Otevřít šifrovanou zálohu",
+  "passphrase": "Přístupová fráze",
+  "confirmPassphrase": "Potvrdit přístupovou frázi",
+  "passphraseRequired": "Zadej přístupovou frázi",
+  "passphraseTooShort": "Použij alespoň 8 znaků",
+  "passphraseMismatch": "Přístupové fráze se neshodují",
+  "passphraseNoRecovery": "Obnova neexistuje. Když tuto frázi ztratíš, zálohu už nikdo neotevře.",
   "@exportComplete": {
     "placeholders": {
       "count": {

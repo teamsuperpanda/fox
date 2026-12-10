@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Gabungkan catatan dari cadangan Fox, terenkripsi atau tidak",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Enkripsi ekspor",
+  "encryptExportSubtitle": "Frasa sandi diperlukan untuk membuka cadangan",
+  "openEncryptedBackup": "Buka cadangan terenkripsi",
+  "passphrase": "Frasa sandi",
+  "confirmPassphrase": "Konfirmasi frasa sandi",
+  "passphraseRequired": "Masukkan frasa sandi",
+  "passphraseTooShort": "Gunakan minimal 8 karakter",
+  "passphraseMismatch": "Frasa sandi tidak cocok",
+  "passphraseNoRecovery": "Tidak ada pemulihan. Jika frasa sandi ini hilang, tidak ada yang bisa membuka cadangan ini.",
   "@exportComplete": {
     "placeholders": {
       "count": {

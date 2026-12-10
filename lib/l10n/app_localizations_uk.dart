@@ -564,7 +564,8 @@ class AppLocalizationsUk extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Об\'єднати нотатки з копії Fox, зашифрованої чи ні';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -578,6 +579,35 @@ class AppLocalizationsUk extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Шифрувати експорт';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Для відкриття резервної копії потрібна парольна фраза';
+
+  @override
+  String get openEncryptedBackup => 'Відкрити зашифровану копію';
+
+  @override
+  String get passphrase => 'Парольна фраза';
+
+  @override
+  String get confirmPassphrase => 'Підтвердьте парольну фразу';
+
+  @override
+  String get passphraseRequired => 'Введіть парольну фразу';
+
+  @override
+  String get passphraseTooShort => 'Використовуйте щонайменше 8 символів';
+
+  @override
+  String get passphraseMismatch => 'Парольні фрази не збігаються';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Відновлення немає. Якщо ви втратите цю фразу, копію не зможе відкрити ніхто.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

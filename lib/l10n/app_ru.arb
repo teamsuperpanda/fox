@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Объединить заметки из копии Fox, зашифрованной или нет",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Шифровать экспорт",
+  "encryptExportSubtitle": "Для открытия резервной копии нужна парольная фраза",
+  "openEncryptedBackup": "Открыть зашифрованную копию",
+  "passphrase": "Парольная фраза",
+  "confirmPassphrase": "Подтвердите парольную фразу",
+  "passphraseRequired": "Введите парольную фразу",
+  "passphraseTooShort": "Используйте не менее 8 символов",
+  "passphraseMismatch": "Парольные фразы не совпадают",
+  "passphraseNoRecovery": "Восстановления нет. Если вы потеряете эту фразу, никто не сможет открыть копию.",
   "@exportComplete": {
     "placeholders": {
       "count": {

@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Gabungkan nota daripada sandaran Fox, disulitkan atau tidak",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Enkripsi eksport",
+  "encryptExportSubtitle": "Frasa laluan diperlukan untuk membuka sandaran",
+  "openEncryptedBackup": "Buka sandaran disulitkan",
+  "passphrase": "Frasa laluan",
+  "confirmPassphrase": "Sahkan frasa laluan",
+  "passphraseRequired": "Masukkan frasa laluan",
+  "passphraseTooShort": "Gunakan sekurang-kurangnya 8 aksara",
+  "passphraseMismatch": "Frasa laluan tidak sepadan",
+  "passphraseNoRecovery": "Tiada pemulihan. Jika frasa laluan ini hilang, tiada siapa dapat membuka sandaran ini.",
   "@exportComplete": {
     "placeholders": {
       "count": {

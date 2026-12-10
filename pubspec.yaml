@@ -24,6 +24,7 @@ dependencies:
   uuid: ^4.6.0
   flutter_quill: ^11.6.0
   archive: ^4.6.0
+  cryptography: ^2.9.0
   hive_ce: ^2.23.0
   hive_ce_flutter: ^2.5.0
   image_picker: ^1.2.0

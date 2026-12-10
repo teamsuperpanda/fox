@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Combină notițe dintr-o copie Fox, criptată sau nu",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Criptează exportul",
+  "encryptExportSubtitle": "Este necesară o frază de acces pentru a deschide copia",
+  "openEncryptedBackup": "Deschide copia criptată",
+  "passphrase": "Frază de acces",
+  "confirmPassphrase": "Confirmă fraza de acces",
+  "passphraseRequired": "Introdu o frază de acces",
+  "passphraseTooShort": "Folosește cel puțin 8 caractere",
+  "passphraseMismatch": "Frazele de acces nu coincid",
+  "passphraseNoRecovery": "Nu există recuperare. Dacă pierzi această frază, nimeni nu mai poate deschide copia.",
   "@exportComplete": {
     "placeholders": {
       "count": {

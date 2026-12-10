@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Συγχώνευση σημειώσεων από αντίγραφο Fox, κρυπτογραφημένο ή όχι",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Κρυπτογράφηση εξαγωγής",
+  "encryptExportSubtitle": "Απαιτείται φράση πρόσβασης για το άνοιγμα του αντιγράφου",
+  "openEncryptedBackup": "Άνοιγμα κρυπτογραφημένου αντιγράφου",
+  "passphrase": "Φράση πρόσβασης",
+  "confirmPassphrase": "Επιβεβαίωση φράσης πρόσβασης",
+  "passphraseRequired": "Εισαγάγετε φράση πρόσβασης",
+  "passphraseTooShort": "Χρησιμοποιήστε τουλάχιστον 8 χαρακτήρες",
+  "passphraseMismatch": "Οι φράσεις πρόσβασης δεν ταιριάζουν",
+  "passphraseNoRecovery": "Δεν υπάρχει ανάκτηση. Αν χάσετε αυτή τη φράση, κανείς δεν μπορεί να ανοίξει το αντίγραφο.",
   "@exportComplete": {
     "placeholders": {
       "count": {

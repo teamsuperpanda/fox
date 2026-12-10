@@ -212,9 +212,11 @@ history can restore them.
 
 **Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
 
-`FoxImporter` decodes the same envelope, writes a pre-import backup of the current library into `backups/`, then merges: an existing note id wins unless the imported note has a newer `updatedAt`; folders match by id first, then by name case-insensitively. A corrupt or newer envelope is rejected before any write. Plain Markdown and text import is not implemented.
+With "Encrypt export" on, the same zip is sealed into `fox-export-YYYYMMDD-HHMM.foxenc`: one JSON container with PBKDF2-HMAC-SHA256 (per-file iteration count in the header) and AES-256-GCM. The passphrase is never stored. The zip and the key derivation run on a worker isolate, and the file is written to a temporary name and renamed, so a cancelled run leaves nothing behind. The at-rest encryption decision is recorded in `docs/adr/0001-at-rest-encryption.md`.
 
-**Technologies:** `archive` (zip), `share_plus` (OS share sheet), `path_provider` (exports and backups directory), `file_picker` (choosing a backup to import). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
+`FoxImporter` decodes the same envelope, writes a pre-import backup of the current library into `backups/`, then merges: an existing note id wins unless the imported note has a newer `updatedAt`; folders match by id first, then by name case-insensitively. It accepts a bare `fox-backup.json`, an export zip or a `.foxenc` container, asking for the passphrase of an encrypted file and refusing everything before the first write. A corrupt or newer envelope is rejected before any write. Plain Markdown and text import is not implemented.
+
+**Technologies:** `archive` (zip), `cryptography` (PBKDF2 and AES-GCM), `share_plus` (OS share sheet), `path_provider` (exports and backups directory), `file_picker` (choosing a backup to import). The codec lives in `lib/services/export/` and has no Flutter plugin dependency, so it is unit tested directly.
 
 
 ## 4. Module Boundary Convention
@@ -311,7 +313,11 @@ requests, no analytics and no telemetry at runtime.
 
 ## 8. Security Considerations
 
-- **Data at rest:** Stored locally in Hive boxes via path_provider. No encryption.
+- **Data at rest:** Stored locally in Hive boxes via path_provider. No encryption; the
+  decision and its cost are recorded in `docs/adr/0001-at-rest-encryption.md`.
+- **Exports:** the default zip is plain, with Markdown and JSON intact. "Encrypt export"
+  seals the same zip with AES-256-GCM under a PBKDF2-derived key from a passphrase that
+  is never stored, and states in the UI that a lost passphrase means a lost backup.
 - **Backups:** the iOS app excludes its Documents and Application Support
   directories from device backups (`NSURLIsExcludedFromBackupKey`), and Android
   sets `android:allowBackup="false"`.

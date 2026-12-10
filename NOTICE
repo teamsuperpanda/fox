@@ -24,6 +24,7 @@ The table lists the direct dependencies `pubspec.yaml` declares.
 | `characters` (Dart project authors) | BSD-3-Clause |
 | `file_picker` (Miguel Ruivo) | MIT |
 | `collection` (Dart project authors) | BSD-3-Clause |
+| `cryptography` (Dint Dev) | Apache-2.0 |
 | `intl` (Dart project authors) | BSD-3-Clause |
 | `package_info_plus` (Flutter Community) | BSD-3-Clause |
 | `provider` (Remi Rousselet) | MIT |

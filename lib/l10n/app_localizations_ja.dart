@@ -563,7 +563,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle => 'Foxのバックアップからノートを統合（暗号化の有無を問わず）';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -577,6 +577,34 @@ class AppLocalizationsJa extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'エクスポートを暗号化';
+
+  @override
+  String get encryptExportSubtitle => 'バックアップを開くにはパスフレーズが必要です';
+
+  @override
+  String get openEncryptedBackup => '暗号化されたバックアップを開く';
+
+  @override
+  String get passphrase => 'パスフレーズ';
+
+  @override
+  String get confirmPassphrase => 'パスフレーズを確認';
+
+  @override
+  String get passphraseRequired => 'パスフレーズを入力';
+
+  @override
+  String get passphraseTooShort => '8文字以上にしてください';
+
+  @override
+  String get passphraseMismatch => 'パスフレーズが一致しません';
+
+  @override
+  String get passphraseNoRecovery =>
+      '復元はできません。このパスフレーズを失うと、誰もこのバックアップを開けなくなります。';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

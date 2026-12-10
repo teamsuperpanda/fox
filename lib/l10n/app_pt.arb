@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Misturar notas de uma cópia do Fox, encriptada ou não",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Encriptar exportação",
+  "encryptExportSubtitle": "É necessária uma palavra-passe para abrir a cópia",
+  "openEncryptedBackup": "Abrir cópia encriptada",
+  "passphrase": "Palavra-passe",
+  "confirmPassphrase": "Confirmar palavra-passe",
+  "passphraseRequired": "Introduza uma palavra-passe",
+  "passphraseTooShort": "Use pelo menos 8 caracteres",
+  "passphraseMismatch": "As palavras-passe não coincidem",
+  "passphraseNoRecovery": "Não há recuperação. Se perder esta palavra-passe, ninguém poderá abrir esta cópia.",
   "@exportComplete": {
     "placeholders": {
       "count": {

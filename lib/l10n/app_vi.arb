@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Gộp ghi chú từ bản sao lưu Fox, có mã hóa hay không",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Mã hóa bản xuất",
+  "encryptExportSubtitle": "Cần cụm mật khẩu để mở bản sao lưu",
+  "openEncryptedBackup": "Mở bản sao lưu đã mã hóa",
+  "passphrase": "Cụm mật khẩu",
+  "confirmPassphrase": "Xác nhận cụm mật khẩu",
+  "passphraseRequired": "Nhập cụm mật khẩu",
+  "passphraseTooShort": "Dùng ít nhất 8 ký tự",
+  "passphraseMismatch": "Cụm mật khẩu không khớp",
+  "passphraseNoRecovery": "Không thể khôi phục. Nếu mất cụm mật khẩu này, sẽ không ai mở được bản sao lưu.",
   "@exportComplete": {
     "placeholders": {
       "count": {

@@ -565,7 +565,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Gộp ghi chú từ bản sao lưu Fox, có mã hóa hay không';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,34 @@ class AppLocalizationsVi extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Mã hóa bản xuất';
+
+  @override
+  String get encryptExportSubtitle => 'Cần cụm mật khẩu để mở bản sao lưu';
+
+  @override
+  String get openEncryptedBackup => 'Mở bản sao lưu đã mã hóa';
+
+  @override
+  String get passphrase => 'Cụm mật khẩu';
+
+  @override
+  String get confirmPassphrase => 'Xác nhận cụm mật khẩu';
+
+  @override
+  String get passphraseRequired => 'Nhập cụm mật khẩu';
+
+  @override
+  String get passphraseTooShort => 'Dùng ít nhất 8 ký tự';
+
+  @override
+  String get passphraseMismatch => 'Cụm mật khẩu không khớp';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Không thể khôi phục. Nếu mất cụm mật khẩu này, sẽ không ai mở được bản sao lưu.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

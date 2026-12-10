@@ -567,7 +567,8 @@ class AppLocalizationsEl extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Συγχώνευση σημειώσεων από αντίγραφο Fox, κρυπτογραφημένο ή όχι';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -581,6 +582,35 @@ class AppLocalizationsEl extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Κρυπτογράφηση εξαγωγής';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Απαιτείται φράση πρόσβασης για το άνοιγμα του αντιγράφου';
+
+  @override
+  String get openEncryptedBackup => 'Άνοιγμα κρυπτογραφημένου αντιγράφου';
+
+  @override
+  String get passphrase => 'Φράση πρόσβασης';
+
+  @override
+  String get confirmPassphrase => 'Επιβεβαίωση φράσης πρόσβασης';
+
+  @override
+  String get passphraseRequired => 'Εισαγάγετε φράση πρόσβασης';
+
+  @override
+  String get passphraseTooShort => 'Χρησιμοποιήστε τουλάχιστον 8 χαρακτήρες';
+
+  @override
+  String get passphraseMismatch => 'Οι φράσεις πρόσβασης δεν ταιριάζουν';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Δεν υπάρχει ανάκτηση. Αν χάσετε αυτή τη φράση, κανείς δεν μπορεί να ανοίξει το αντίγραφο.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

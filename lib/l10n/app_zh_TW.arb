@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "合併 Fox 備份中的筆記，加密或未加密皆可",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "加密匯出",
+  "encryptExportSubtitle": "開啟備份需要通關密語",
+  "openEncryptedBackup": "開啟加密備份",
+  "passphrase": "通關密語",
+  "confirmPassphrase": "確認通關密語",
+  "passphraseRequired": "輸入通關密語",
+  "passphraseTooShort": "至少使用 8 個字元",
+  "passphraseMismatch": "通關密語不一致",
+  "passphraseNoRecovery": "無法復原。一旦遺失此通關密語，任何人都無法開啟此備份。",
   "@exportComplete": {
     "placeholders": {
       "count": {

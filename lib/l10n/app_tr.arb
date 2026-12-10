@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Fox yedeğinden notları birleştir, şifreli olsun olmasın",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "Dışa aktarımı şifrele",
+  "encryptExportSubtitle": "Yedeği açmak için bir parola gerekir",
+  "openEncryptedBackup": "Şifreli yedeği aç",
+  "passphrase": "Parola",
+  "confirmPassphrase": "Parolayı onayla",
+  "passphraseRequired": "Bir parola girin",
+  "passphraseTooShort": "En az 8 karakter kullanın",
+  "passphraseMismatch": "Parolalar eşleşmiyor",
+  "passphraseNoRecovery": "Kurtarma yok. Bu parolayı kaybederseniz yedeği kimse açamaz.",
   "@exportComplete": {
     "placeholders": {
       "count": {

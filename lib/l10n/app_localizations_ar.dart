@@ -564,7 +564,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'دمج الملاحظات من نسخة Fox الاحتياطية، مشفرة أو غير مشفرة';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -578,6 +579,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'تشفير التصدير';
+
+  @override
+  String get encryptExportSubtitle => 'تلزم عبارة مرور لفتح النسخة الاحتياطية';
+
+  @override
+  String get openEncryptedBackup => 'فتح نسخة احتياطية مشفرة';
+
+  @override
+  String get passphrase => 'عبارة المرور';
+
+  @override
+  String get confirmPassphrase => 'تأكيد عبارة المرور';
+
+  @override
+  String get passphraseRequired => 'أدخل عبارة مرور';
+
+  @override
+  String get passphraseTooShort => 'استخدم 8 أحرف على الأقل';
+
+  @override
+  String get passphraseMismatch => 'عبارتا المرور غير متطابقتين';
+
+  @override
+  String get passphraseNoRecovery =>
+      'لا يوجد استرداد. إذا فقدت عبارة المرور هذه، لن يستطيع أحد فتح النسخة الاحتياطية.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

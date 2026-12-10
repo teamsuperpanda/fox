@@ -222,10 +222,19 @@
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved, but sharing failed: {error}",
   "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a fox-backup.json file",
+  "importBackupSubtitle": "Fox 백업의 노트 병합(암호화 여부 무관)",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
+  "encryptExport": "내보내기 암호화",
+  "encryptExportSubtitle": "백업을 열려면 암호 문구가 필요합니다",
+  "openEncryptedBackup": "암호화된 백업 열기",
+  "passphrase": "암호 문구",
+  "confirmPassphrase": "암호 문구 확인",
+  "passphraseRequired": "암호 문구를 입력하세요",
+  "passphraseTooShort": "8자 이상 사용하세요",
+  "passphraseMismatch": "암호 문구가 일치하지 않습니다",
+  "passphraseNoRecovery": "복구할 수 없습니다. 이 암호 문구를 잃으면 아무도 이 백업을 열 수 없습니다.",
   "@exportComplete": {
     "placeholders": {
       "count": {

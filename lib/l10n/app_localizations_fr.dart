@@ -568,7 +568,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Fusionner les notes d\'une sauvegarde Fox, chiffrée ou non';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -582,6 +583,35 @@ class AppLocalizationsFr extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Chiffrer l\'export';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Une phrase secrète sera requise pour ouvrir la sauvegarde';
+
+  @override
+  String get openEncryptedBackup => 'Ouvrir une sauvegarde chiffrée';
+
+  @override
+  String get passphrase => 'Phrase secrète';
+
+  @override
+  String get confirmPassphrase => 'Confirmer la phrase secrète';
+
+  @override
+  String get passphraseRequired => 'Saisissez une phrase secrète';
+
+  @override
+  String get passphraseTooShort => 'Utilisez au moins 8 caractères';
+
+  @override
+  String get passphraseMismatch => 'Les phrases secrètes ne correspondent pas';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Aucune récupération possible. Si vous perdez cette phrase secrète, personne ne pourra plus ouvrir cette sauvegarde.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

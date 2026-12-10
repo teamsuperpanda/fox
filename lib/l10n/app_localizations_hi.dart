@@ -565,7 +565,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Fox बैकअप से नोट्स मिलाएँ, एन्क्रिप्टेड हो या नहीं';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,34 @@ class AppLocalizationsHi extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'निर्यात एन्क्रिप्ट करें';
+
+  @override
+  String get encryptExportSubtitle => 'बैकअप खोलने के लिए पासफ़्रेज़ चाहिए';
+
+  @override
+  String get openEncryptedBackup => 'एन्क्रिप्टेड बैकअप खोलें';
+
+  @override
+  String get passphrase => 'पासफ़्रेज़';
+
+  @override
+  String get confirmPassphrase => 'पासफ़्रेज़ की पुष्टि करें';
+
+  @override
+  String get passphraseRequired => 'पासफ़्रेज़ दर्ज करें';
+
+  @override
+  String get passphraseTooShort => 'कम से कम 8 अक्षर इस्तेमाल करें';
+
+  @override
+  String get passphraseMismatch => 'पासफ़्रेज़ मेल नहीं खाते';
+
+  @override
+  String get passphraseNoRecovery =>
+      'कोई रिकवरी नहीं है। यह पासफ़्रेज़ खोने पर कोई भी यह बैकअप नहीं खोल पाएगा।';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

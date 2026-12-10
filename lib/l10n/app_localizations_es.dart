@@ -566,7 +566,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Combina notas de una copia de Fox, cifrada o no';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -580,6 +581,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Cifrar exportación';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Se necesita una contraseña para abrir la copia';
+
+  @override
+  String get openEncryptedBackup => 'Abrir copia cifrada';
+
+  @override
+  String get passphrase => 'Contraseña';
+
+  @override
+  String get confirmPassphrase => 'Confirmar contraseña';
+
+  @override
+  String get passphraseRequired => 'Introduce una contraseña';
+
+  @override
+  String get passphraseTooShort => 'Usa al menos 8 caracteres';
+
+  @override
+  String get passphraseMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get passphraseNoRecovery =>
+      'No hay recuperación. Si pierdes esta contraseña, ni tú ni nadie podrá abrir esta copia.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';
@@ -1226,7 +1256,8 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Combina notas de una copia de Fox, cifrada o no';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -1240,6 +1271,35 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Cifrar exportación';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Se necesita una contraseña para abrir la copia';
+
+  @override
+  String get openEncryptedBackup => 'Abrir copia cifrada';
+
+  @override
+  String get passphrase => 'Contraseña';
+
+  @override
+  String get confirmPassphrase => 'Confirmar contraseña';
+
+  @override
+  String get passphraseRequired => 'Ingresa una contraseña';
+
+  @override
+  String get passphraseTooShort => 'Usa al menos 8 caracteres';
+
+  @override
+  String get passphraseMismatch => 'Las contraseñas no coinciden';
+
+  @override
+  String get passphraseNoRecovery =>
+      'No hay recuperación. Si pierdes esta contraseña, ni tú ni nadie podrá abrir esta copia.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

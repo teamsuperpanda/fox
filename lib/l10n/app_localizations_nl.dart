@@ -567,7 +567,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Notities samenvoegen uit een Fox-back-up, versleuteld of niet';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -581,6 +582,35 @@ class AppLocalizationsNl extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Export versleutelen';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Een wachtwoordzin is nodig om de back-up te openen';
+
+  @override
+  String get openEncryptedBackup => 'Versleutelde back-up openen';
+
+  @override
+  String get passphrase => 'Wachtwoordzin';
+
+  @override
+  String get confirmPassphrase => 'Wachtwoordzin bevestigen';
+
+  @override
+  String get passphraseRequired => 'Voer een wachtwoordzin in';
+
+  @override
+  String get passphraseTooShort => 'Gebruik minstens 8 tekens';
+
+  @override
+  String get passphraseMismatch => 'De wachtwoordzinnen komen niet overeen';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Er is geen herstel. Raak je deze wachtwoordzin kwijt, dan kan niemand deze back-up meer openen.';
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';
