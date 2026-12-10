@@ -14,10 +14,26 @@ import 'package:fox/models/settings_adapter.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/box_names.dart';
+import 'package:fox/services/box_source.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:provider/provider.dart';
+
+/// A [BoxSource] with every box closed, so a test can exercise fallback
+/// behaviour without opening Hive.
+class ClosedBoxSource implements BoxSource {
+  const ClosedBoxSource();
+
+  @override
+  Box<Note>? get notes => null;
+
+  @override
+  Box<Folder>? get folders => null;
+
+  @override
+  Box<Settings>? get settings => null;
+}
 
 /// Persists normally until [failFolderWrites] is set, so a test can make only
 /// the next folder-filter write fail.

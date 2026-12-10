@@ -285,4 +285,12 @@ void main() {
       expect(cleared.themeMode, 'system');
     });
   });
+
+  test('falls back to memory with a closed box source', () async {
+    final service = SettingsService(boxes: const ClosedBoxSource());
+
+    await service.setThemeMode(ThemeMode.dark);
+
+    expect(service.getThemeMode(), ThemeMode.dark);
+  });
 }
