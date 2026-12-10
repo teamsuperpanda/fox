@@ -22,6 +22,7 @@ The table lists the direct dependencies `pubspec.yaml` declares.
 | --- | --- |
 | Flutter SDK and `flutter_localizations` (The Flutter Authors) | BSD-3-Clause |
 | `archive` (Brendan Duncan) | MIT |
+| `app_links` (llfbandit) | Apache-2.0 |
 | `characters` (Dart project authors) | BSD-3-Clause |
 | `file_picker` (Miguel Ruivo) | MIT |
 | `collection` (Dart project authors) | BSD-3-Clause |

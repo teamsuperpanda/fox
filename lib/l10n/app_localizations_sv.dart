@@ -33,6 +33,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noNotesMatchSearch => 'Inga anteckningar matchar din sökning.';
 
   @override
+  String get noteNotFound => 'Anteckningen hittades inte';
+
+  @override
   String get folders => 'Mappar';
 
   @override

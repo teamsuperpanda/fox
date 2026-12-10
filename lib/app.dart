@@ -5,6 +5,7 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/deep_link_source.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:provider/provider.dart';
@@ -58,7 +59,10 @@ class MyApp extends StatelessWidget {
       themeMode: themeProvider.themeMode,
       theme: AppTheme.light(themeProvider.accentColor),
       darkTheme: AppTheme.dark(themeProvider.accentColor),
-      home: HomePage(controller: notesController),
+      home: HomePage(
+        controller: notesController,
+        incomingLinks: foxIncomingLinks(),
+      ),
     );
   }
 }

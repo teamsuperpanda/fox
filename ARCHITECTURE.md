@@ -50,6 +50,8 @@ fox/
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   ├── note_links.dart         # Link launch policy: confirm non-web schemes, report failures
+│   │   ├── deep_links.dart         # fox:// route parser and the action a link resolves to
+│   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   └── app_theme.dart
@@ -124,7 +126,8 @@ with no sync, no accounts and no cloud dependency.
 
 **Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
 `package_info_plus` (runtime version), `url_launcher` (opens the repository and
-store links in the system browser), image_picker, path_provider, uuid
+store links in the system browser), `app_links` (receives `fox://` links),
+image_picker, path_provider, uuid
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
@@ -309,6 +312,15 @@ a note: `services/note_links.dart` asks the platform to open `http`/`https` (and
 after confirmation, any other scheme such as `tel:` or `mailto:`) in the app the
 user has registered for it. The app itself makes no request and receives nothing
 back beyond "opened" or "not opened".
+
+**Incoming `fox://` links (`app_links`).** The app also receives links,
+registered by the Android manifest intent filter and the iOS `CFBundleURLTypes`
+entry: `fox://new`, `fox://note/<id>` and `fox://search`. The plugin replays the
+launch link on one stream (`services/deep_link_source.dart`), and `HomePage`
+runs the single handler. `services/deep_links.dart` parses and resolves a link
+without depending on Flutter widgets, so it is unit tested directly. A link
+names local data only; nothing is fetched, and an unknown or missing target
+opens nothing or reports that the note is not found.
 
 `image_picker` opens the platform photo picker and camera; the app copies the
 chosen file locally and reads nothing back from the picker's temporary path.

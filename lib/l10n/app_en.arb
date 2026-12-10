@@ -8,6 +8,7 @@
   "folderFilter": "Folder filter",
   "noNotesYet": "No notes yet...",
   "noNotesMatchSearch": "No notes match your search.",
+  "noteNotFound": "Note not found",
   "folders": "Folders",
   "viewOptions": "View options",
   "toggleTheme": "Toggle theme",
