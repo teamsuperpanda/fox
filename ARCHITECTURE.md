@@ -33,7 +33,8 @@ fox/
 │   ├── services/            # Business logic layer
 │   │   ├── notes_controller.dart   # Note list state, composes query, mutations and preferences
 │   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
-│   │   ├── notes_mutations.dart    # Note and folder writes, undo stacks, attachment ref counts
+│   │   ├── notes_mutations.dart    # Note writes, undo stacks, attachment ref counts
+│   │   ├── folder_mutations.dart   # Folder writes, nesting and the folder delete undo
 │   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
@@ -170,8 +171,8 @@ an error instead of failing silently.
 - `LocaleProvider`: language override, persisted in the `settings_db` Hive box
   through `SettingsService`
 - `NotesController`: the note list's state. Composes the pure `NotesQuery`, the
-  `NotesMutations` write layer and the `ViewPreferences` owner, and is the only
-  one that notifies listeners
+  `NotesMutations` write layer, the `FolderMutations` folder writes and the
+  `ViewPreferences` owner, and is the only one that notifies listeners
 
 **Technologies:** provider ^6.1.5
 

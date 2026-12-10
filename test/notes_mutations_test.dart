@@ -166,7 +166,7 @@ void main() {
     });
 
     test('moveToFolder files a note and undoMove puts it back', () async {
-      await mutations.addFolder('Work');
+      await mutations.folderWrites.addFolder('Work');
       final work = mutations.folders.single;
       final note = await addNote();
 
@@ -180,7 +180,7 @@ void main() {
     });
 
     test('a stale undoMove leaves a newer move alone', () async {
-      await mutations.addFolder('Work');
+      await mutations.folderWrites.addFolder('Work');
       final work = mutations.folders.single;
       final note = await addNote();
 
@@ -225,45 +225,46 @@ void main() {
     });
 
     test('folders nest one level and reject an unknown parent', () async {
-      await mutations.addFolder('Work');
+      await mutations.folderWrites.addFolder('Work');
       final work = mutations.folders.single;
-      await mutations.addFolder('Recipes', parentId: work.id);
+      await mutations.folderWrites.addFolder('Recipes', parentId: work.id);
       final recipes = mutations.folders.last;
 
       expect(recipes.parentId, work.id);
       expect(
-        () => mutations.addFolder('Deep', parentId: recipes.id),
+        () => mutations.folderWrites.addFolder('Deep', parentId: recipes.id),
         throwsArgumentError,
       );
       expect(
-        () => mutations.addFolder('Lost', parentId: 'missing'),
+        () => mutations.folderWrites.addFolder('Lost', parentId: 'missing'),
         throwsArgumentError,
       );
     });
 
     test('renameFolder changes the stored name', () async {
-      await mutations.addFolder('Old');
-      await mutations.renameFolder(mutations.folders.single.id, ' New ');
+      await mutations.folderWrites.addFolder('Old');
+      await mutations.folderWrites
+          .renameFolder(mutations.folders.single.id, ' New ');
 
       expect(mutations.folders.single.name, 'New');
     });
 
     test('deleteFolder unfiles members, reparents children and undoes',
         () async {
-      await mutations.addFolder('Work');
+      await mutations.folderWrites.addFolder('Work');
       final work = mutations.folders.single;
-      await mutations.addFolder('Recipes', parentId: work.id);
+      await mutations.folderWrites.addFolder('Recipes', parentId: work.id);
       final recipes = mutations.folders.last;
       final note = await addNote(folderId: work.id);
 
-      await mutations.deleteFolder(work.id);
+      await mutations.folderWrites.deleteFolder(work.id);
 
       expect(mutations.folders.single.id, recipes.id);
       expect(mutations.folders.single.parentId, isNull);
       expect(mutations.find(note.id)!.folderId, isNull);
       expect(mutations.lastDeletedFolder?.id, work.id);
 
-      await mutations.undoDeleteFolder();
+      await mutations.folderWrites.undoDeleteFolder();
 
       expect(mutations.folders.first.id, work.id);
       expect(
@@ -275,12 +276,12 @@ void main() {
 
     test('deleteFolder moves the filter to unfiled and clears its sort',
         () async {
-      await mutations.addFolder('Work');
+      await mutations.folderWrites.addFolder('Work');
       final work = mutations.folders.single;
       preferences.selectedFolderId = work.id;
       await preferences.setFolderSort(work.id, 'titleAsc');
 
-      await mutations.deleteFolder(work.id);
+      await mutations.folderWrites.deleteFolder(work.id);
 
       expect(preferences.selectedFolderId, AppConstants.unfiledFolderId);
       expect(preferences.folderSort(work.id), isNull);

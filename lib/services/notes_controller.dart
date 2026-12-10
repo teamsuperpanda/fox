@@ -319,7 +319,7 @@ class NotesController extends ChangeNotifier {
     bool clearIcon = false,
     bool clearColor = false,
   }) =>
-      _mutations.setFolderAppearance(
+      _mutations.folderWrites.setFolderAppearance(
         id,
         icon: icon,
         color: color,

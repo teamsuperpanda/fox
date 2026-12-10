@@ -24,8 +24,8 @@ void main() {
     });
 
     Future<void> addFolders() async {
-      await controller.mutations.addFolder('Work');
-      await controller.mutations.addFolder('Recipes');
+      await controller.mutations.folderWrites.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Recipes');
     }
 
     test('restores the selected folder on the next launch', () async {
@@ -58,7 +58,7 @@ void main() {
       await addFolders();
       final work = controller.folders.firstWhere((f) => f.name == 'Work');
       await settings.setSelectedFolderId(work.id);
-      await controller.mutations.deleteFolder(work.id);
+      await controller.mutations.folderWrites.deleteFolder(work.id);
 
       final restarted = NotesController(repo, settingsRepository: settings);
       await restarted.load();
@@ -155,7 +155,7 @@ void main() {
       await controller.setSelectedFolder(work.id);
       await controller.setSortBy(SortBy.titleDesc);
 
-      await controller.mutations.deleteFolder(work.id);
+      await controller.mutations.folderWrites.deleteFolder(work.id);
 
       expect(settings.getFolderSort(work.id), isNull);
       expect(settings.getSelectedFolderId(), AppConstants.unfiledFolderId);
@@ -166,7 +166,7 @@ void main() {
       final work = controller.folders.firstWhere((f) => f.name == 'Work');
       await controller.setSelectedFolder(work.id);
 
-      await controller.mutations.deleteFolder(work.id);
+      await controller.mutations.folderWrites.deleteFolder(work.id);
 
       expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
       expect(settings.getSelectedFolderId(), AppConstants.unfiledFolderId);
@@ -182,11 +182,11 @@ void main() {
       await controller.setSelectedFolder(work.id);
       await controller.setSortBy(SortBy.titleDesc);
 
-      await controller.mutations.deleteFolder(work.id);
+      await controller.mutations.folderWrites.deleteFolder(work.id);
       expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
       expect(settings.getFolderSort(work.id), isNull);
 
-      await controller.mutations.undoDeleteFolder();
+      await controller.mutations.folderWrites.undoDeleteFolder();
 
       expect(controller.selectedFolderId, work.id);
       expect(settings.getSelectedFolderId(), work.id);

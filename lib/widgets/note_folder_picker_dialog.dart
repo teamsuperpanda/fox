@@ -49,41 +49,44 @@ class NoteFolderPickerDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text(l10n.moveToFolder),
+      title: Text(AppLocalizations.of(context).moveToFolder),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            _FolderTile(
-              leading: Icon(
-                Icons.notes,
-                color: selectedFolderId == null
-                    ? Theme.of(context).colorScheme.primary
-                    : null,
-              ),
-              label: l10n.noFolder,
-              selected: selectedFolderId == null,
-              onTap: () {
-                onSelected(null);
-                Navigator.of(context).pop();
-              },
-            ),
-            for (final folder in folders)
-              _FolderTile(
-                leading: FolderIcon(folder),
-                label: _labelFor(folder),
-                selected: selectedFolderId == folder.id,
-                onTap: () {
-                  onSelected(folder.id);
-                  Navigator.of(context).pop();
-                },
-              ),
-          ],
+          children: _tiles(context),
         ),
       ),
     );
+  }
+
+  List<Widget> _tiles(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final accent = Theme.of(context).colorScheme.primary;
+    return [
+      _FolderTile(
+        leading: Icon(
+          Icons.notes,
+          color: selectedFolderId == null ? accent : null,
+        ),
+        label: l10n.noFolder,
+        selected: selectedFolderId == null,
+        onTap: () {
+          onSelected(null);
+          Navigator.of(context).pop();
+        },
+      ),
+      for (final folder in folders)
+        _FolderTile(
+          leading: FolderIcon(folder),
+          label: _labelFor(folder),
+          selected: selectedFolderId == folder.id,
+          onTap: () {
+            onSelected(folder.id);
+            Navigator.of(context).pop();
+          },
+        ),
+    ];
   }
 }
 

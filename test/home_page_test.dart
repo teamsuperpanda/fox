@@ -162,7 +162,7 @@ void main() {
     testWidgets('note created under a folder filter is filed in that folder',
         (tester) async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       final folderId = controller.folders.first.id;
       await controller.setSelectedFolder(folderId);
       await controller.setFabAnimation(false);
@@ -193,7 +193,7 @@ void main() {
     testWidgets('note created under the Unfiled filter has no folder',
         (tester) async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       await controller.setSelectedFolder(AppConstants.unfiledFolderId);
       await controller.setFabAnimation(false);
 
@@ -248,7 +248,7 @@ void main() {
 
     testWidgets('clearing the folder filter updates the title', (tester) async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       await controller.setSelectedFolder(controller.folders.first.id);
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
@@ -326,7 +326,7 @@ void main() {
         settingsRepository: settings,
       );
       await failController.load();
-      await failController.mutations.addFolder('Work');
+      await failController.mutations.folderWrites.addFolder('Work');
       await failController.setSelectedFolder(failController.folders.single.id);
       settings.failFolderWrites = true;
 
@@ -353,7 +353,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await controller.load();
-      await controller.mutations.addFolder(
+      await controller.mutations.folderWrites.addFolder(
         'A very long folder name that could overflow',
       );
       await controller.setSelectedFolder(controller.folders.single.id);
@@ -377,7 +377,7 @@ void main() {
       addTearDown(tester.view.reset);
 
       await controller.load();
-      await controller.mutations.addFolder(
+      await controller.mutations.folderWrites.addFolder(
         'A very long folder name that could overflow',
       );
       await controller.setSelectedFolder(controller.folders.single.id);

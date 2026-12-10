@@ -33,6 +33,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
     super.dispose();
   }
 
+  /// Rebuilds the open dialog after a write. Every caller awaits a write first,
+  /// so the dialog may already be gone by the time it returns.
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
   Future<void> _addFolder() async {
     final name = _folderNameCtrl.text.trim();
     if (name.isEmpty) return;
@@ -49,10 +55,10 @@ class _FoldersDialogState extends State<FoldersDialog> {
       );
       return;
     }
-    await controller.mutations.addFolder(name);
+    await controller.mutations.folderWrites.addFolder(name);
     if (!mounted) return;
     _folderNameCtrl.clear();
-    setState(() {});
+    _refresh();
   }
 
   Future<void> _renameFolder(String id, String currentName) async {
@@ -77,9 +83,8 @@ class _FoldersDialogState extends State<FoldersDialog> {
         );
         return;
       }
-      await controller.mutations.renameFolder(id, newName);
-      if (!mounted) return;
-      setState(() {});
+      await controller.mutations.folderWrites.renameFolder(id, newName);
+      _refresh();
     }
   }
 
@@ -96,8 +101,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
       clearIcon: result.icon == null,
       clearColor: result.color == null,
     );
-    if (!mounted) return;
-    setState(() {});
+    _refresh();
   }
 
   Future<void> _addSubfolder(Folder parent) async {
@@ -124,9 +128,9 @@ class _FoldersDialogState extends State<FoldersDialog> {
       );
       return;
     }
-    await controller.mutations.addFolder(name, parentId: parent.id);
-    if (!mounted) return;
-    setState(() {});
+    await controller.mutations.folderWrites
+        .addFolder(name, parentId: parent.id);
+    _refresh();
   }
 
   /// Selects [id] as the folder filter. The controller rolls a failed settings
@@ -138,8 +142,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
     } catch (e) {
       debugPrint('FoldersDialog: failed to persist the folder filter: $e');
     }
-    if (!mounted) return;
-    setState(() {});
+    _refresh();
   }
 
   Future<void> _deleteFolder(String id) async {
@@ -167,7 +170,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
     if (!mounted) return;
     if (confirmed ?? false) {
       try {
-        await controller.mutations.deleteFolder(id);
+        await controller.mutations.folderWrites.deleteFolder(id);
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -180,7 +183,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
       }
       if (!mounted) return;
       showUndoDeleteFolderSnackBar(context, controller);
-      setState(() {});
+      _refresh();
     }
   }
 
@@ -404,7 +407,6 @@ class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
     return AlertDialog(
       title: Text(l10n.folderAppearance),
       content: SingleChildScrollView(
@@ -414,78 +416,11 @@ class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
           children: [
             Text(l10n.folderIcon),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                IconButton(
-                  tooltip: l10n.noIcon,
-                  onPressed: () => setState(() => _icon = null),
-                  icon: const Icon(Icons.block),
-                  style: IconButton.styleFrom(
-                    backgroundColor: _icon == null
-                        ? colorScheme.primary.withValues(alpha: 0.15)
-                        : null,
-                  ),
-                ),
-                for (final entry in folderIconOptions.entries)
-                  IconButton(
-                    tooltip: entry.key,
-                    onPressed: () => setState(() => _icon = entry.key),
-                    icon: Icon(entry.value),
-                    style: IconButton.styleFrom(
-                      backgroundColor: _icon == entry.key
-                          ? colorScheme.primary.withValues(alpha: 0.15)
-                          : null,
-                    ),
-                  ),
-              ],
-            ),
+            _iconChoices(context),
             const SizedBox(height: 16),
             Text(l10n.folderColour),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                Semantics(
-                  label: l10n.noColour,
-                  child: Tooltip(
-                    message: l10n.noColour,
-                    child: GestureDetector(
-                      onTap: () => setState(() => _color = null),
-                      child: _ColorDot(
-                        color: colorScheme.surfaceContainerHighest,
-                        selected: _color == null,
-                        child: Icon(
-                          Icons.block,
-                          size: 20,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                for (final hex in folderColorOptions)
-                  Semantics(
-                    label: hex,
-                    child: Tooltip(
-                      message: hex,
-                      child: GestureDetector(
-                        onTap: () => setState(() => _color = hex),
-                        child: _ColorDot(
-                          color: parseHexColor(hex) ?? colorScheme.primary,
-                          selected: _color == hex,
-                          child: _color == hex
-                              ? const Icon(Icons.check,
-                                  size: 20, color: Colors.white)
-                              : null,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            _colorChoices(context),
           ],
         ),
       ),
@@ -500,6 +435,85 @@ class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
           child: Text(l10n.save),
         ),
       ],
+    );
+  }
+
+  Widget _iconChoices(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    Color? highlight(bool isSelected) =>
+        isSelected ? colorScheme.primary.withValues(alpha: 0.15) : null;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        IconButton(
+          tooltip: AppLocalizations.of(context).noIcon,
+          onPressed: () => setState(() => _icon = null),
+          icon: const Icon(Icons.block),
+          style:
+              IconButton.styleFrom(backgroundColor: highlight(_icon == null)),
+        ),
+        for (final entry in folderIconOptions.entries)
+          IconButton(
+            tooltip: entry.key,
+            onPressed: () => setState(() => _icon = entry.key),
+            icon: Icon(entry.value),
+            style: IconButton.styleFrom(
+                backgroundColor: highlight(_icon == entry.key)),
+          ),
+      ],
+    );
+  }
+
+  Widget _colorChoices(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        Semantics(
+          label: l10n.noColour,
+          child: Tooltip(
+            message: l10n.noColour,
+            child: GestureDetector(
+              onTap: () => setState(() => _color = null),
+              child: _ColorDot(
+                color: colorScheme.surfaceContainerHighest,
+                selected: _color == null,
+                child: Icon(
+                  Icons.block,
+                  size: 20,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        ),
+        for (final hex in folderColorOptions)
+          _colorChoice(context, hex, colorScheme),
+      ],
+    );
+  }
+
+  Widget _colorChoice(
+      BuildContext context, String hex, ColorScheme colorScheme) {
+    final selected = _color == hex;
+    return Semantics(
+      label: hex,
+      child: Tooltip(
+        message: hex,
+        child: GestureDetector(
+          onTap: () => setState(() => _color = hex),
+          child: _ColorDot(
+            color: parseHexColor(hex) ?? colorScheme.primary,
+            selected: selected,
+            child: selected
+                ? const Icon(Icons.check, size: 20, color: Colors.white)
+                : null,
+          ),
+        ),
+      ),
     );
   }
 }

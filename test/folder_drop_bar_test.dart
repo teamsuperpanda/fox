@@ -18,8 +18,8 @@ void main() {
       repo = MemoryRepo();
       controller = NotesController(repo);
       await controller.load();
-      await controller.mutations.addFolder('Work');
-      await controller.mutations
+      await controller.mutations.folderWrites.addFolder('Work');
+      await controller.mutations.folderWrites
           .addFolder('Recipes', parentId: controller.folders.single.id);
     });
 

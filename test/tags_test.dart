@@ -76,7 +76,7 @@ void main() {
     });
 
     test('tag and folder filters combine', () async {
-      await controller.mutations.addFolder('Projects');
+      await controller.mutations.folderWrites.addFolder('Projects');
       final folderId = controller.folders.single.id;
       await controller.mutations.addOrUpdate(
         title: 'Filed work',

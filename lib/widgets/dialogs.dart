@@ -57,7 +57,7 @@ void showUndoDeleteFolderSnackBar(
     message: l10n.folderDeleted,
     actionLabel: l10n.undo,
     onUndo: () async {
-      await controller.mutations.undoDeleteFolder();
+      await controller.mutations.folderWrites.undoDeleteFolder();
       return true;
     },
   );
