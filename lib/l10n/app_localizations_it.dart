@@ -33,6 +33,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noNotesMatchSearch => 'Nessuna nota corrisponde alla ricerca.';
 
   @override
+  String get noteNotFound => 'Nota non trovata';
+
+  @override
   String get folders => 'Cartelle';
 
   @override

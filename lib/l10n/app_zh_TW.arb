@@ -5,6 +5,7 @@
   "search": "搜尋...",
   "noNotesYet": "還沒有筆記...",
   "noNotesMatchSearch": "沒有符合搜尋的筆記。",
+  "noteNotFound": "找不到筆記",
   "folders": "資料夾",
   "viewOptions": "顯示選項",
   "toggleTheme": "切換主題",

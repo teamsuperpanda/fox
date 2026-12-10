@@ -5,6 +5,7 @@
   "search": "অনুসন্ধান...",
   "noNotesYet": "এখনো কোনো নোট নেই...",
   "noNotesMatchSearch": "আপনার অনুসন্ধানের সাথে কোনো নোট মেলেনি।",
+  "noteNotFound": "নোট পাওয়া যায়নি",
   "folders": "ফোল্ডার",
   "viewOptions": "দর্শন বিকল্প",
   "toggleTheme": "থিম পরিবর্তন",

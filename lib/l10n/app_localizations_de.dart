@@ -34,6 +34,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Notizen stimmen mit deiner Suche überein.';
 
   @override
+  String get noteNotFound => 'Notiz nicht gefunden';
+
+  @override
   String get folders => 'Ordner';
 
   @override

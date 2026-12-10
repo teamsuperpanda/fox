@@ -5,6 +5,7 @@
   "search": "Suchen...",
   "noNotesYet": "Noch keine Notizen...",
   "noNotesMatchSearch": "Keine Notizen stimmen mit deiner Suche überein.",
+  "noteNotFound": "Notiz nicht gefunden",
   "folders": "Ordner",
   "viewOptions": "Ansichtsoptionen",
   "toggleTheme": "Design wechseln",

@@ -34,6 +34,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune note ne correspond à votre recherche.';
 
   @override
+  String get noteNotFound => 'Note introuvable';
+
+  @override
   String get folders => 'Dossiers';
 
   @override

@@ -199,6 +199,12 @@ abstract class AppLocalizations {
   /// **'No notes match your search.'**
   String get noNotesMatchSearch;
 
+  /// No description provided for @noteNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Note not found'**
+  String get noteNotFound;
+
   /// No description provided for @folders.
   ///
   /// In en, this message translates to:
