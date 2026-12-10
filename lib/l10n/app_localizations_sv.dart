@@ -279,6 +279,18 @@ class AppLocalizationsSv extends AppLocalizations {
   String get animateAddButton => 'Animera lägg till-knapp';
 
   @override
+  String get moreActions => 'Fler åtgärder';
+
+  @override
+  String get listDensity => 'Listtäthet';
+
+  @override
+  String get densityComfortable => 'Bekväm';
+
+  @override
+  String get densityCompact => 'Kompakt';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

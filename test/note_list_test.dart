@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/note_list.dart';
 
@@ -332,6 +333,27 @@ void main() {
 
       expect(find.byIcon(Icons.push_pin), findsOneWidget);
       expect(find.byIcon(Icons.push_pin_outlined), findsNothing);
+    });
+
+    testWidgets('compact density makes the row shorter', (tester) async {
+      final note = makeNote(title: 'Row');
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(body: NoteList(controller: controller, notes: [note])),
+        ),
+      );
+      final comfortable = tester.getSize(find.byType(Dismissible).first);
+
+      await controller.setListDensity(Settings.compact);
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(body: NoteList(controller: controller, notes: [note])),
+        ),
+      );
+      final compact = tester.getSize(find.byType(Dismissible).first);
+
+      expect(compact.height, lessThan(comfortable.height));
     });
   });
 }

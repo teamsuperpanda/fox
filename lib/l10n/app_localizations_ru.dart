@@ -278,6 +278,18 @@ class AppLocalizationsRu extends AppLocalizations {
   String get animateAddButton => 'Анимация кнопки добавления';
 
   @override
+  String get moreActions => 'Другие действия';
+
+  @override
+  String get listDensity => 'Плотность списка';
+
+  @override
+  String get densityComfortable => 'Свободная';
+
+  @override
+  String get densityCompact => 'Компактная';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

@@ -277,6 +277,18 @@ class AppLocalizationsKo extends AppLocalizations {
   String get animateAddButton => '추가 버튼 애니메이션';
 
   @override
+  String get moreActions => '추가 작업';
+
+  @override
+  String get listDensity => '목록 밀도';
+
+  @override
+  String get densityComfortable => '여유롭게';
+
+  @override
+  String get densityCompact => '촘촘하게';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

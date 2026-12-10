@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_query.dart';
 import 'package:fox/services/settings_service.dart';
@@ -28,9 +29,17 @@ void main() {
       expect(preferences.showContent, isTrue);
       expect(preferences.alternatingColors, isFalse);
       expect(preferences.fabAnimation, isTrue);
+      expect(preferences.listDensity, Settings.comfortable);
       expect(preferences.searchScope, SearchScope.all);
       expect(preferences.selectedFolderId, isNull);
       expect(preferences.selectedTag, isNull);
+    });
+
+    test('persists the list density and reads it back', () async {
+      await preferences.setListDensity(Settings.compact);
+
+      expect(preferences.listDensity, Settings.compact);
+      expect(settings.settings.density, Settings.compact);
     });
 
     test('persists the global sort and reads it back', () async {

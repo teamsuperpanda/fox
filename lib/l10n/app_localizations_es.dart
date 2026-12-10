@@ -279,6 +279,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get animateAddButton => 'Animar botón de añadir';
 
   @override
+  String get moreActions => 'Más acciones';
+
+  @override
+  String get listDensity => 'Densidad de la lista';
+
+  @override
+  String get densityComfortable => 'Cómoda';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -1030,6 +1042,18 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get animateAddButton => 'Animar botón de agregar';
+
+  @override
+  String get moreActions => 'Más acciones';
+
+  @override
+  String get listDensity => 'Densidad de la lista';
+
+  @override
+  String get densityComfortable => 'Cómoda';
+
+  @override
+  String get densityCompact => 'Compacta';
 
   @override
   String checklistProgress(int done, int total) {

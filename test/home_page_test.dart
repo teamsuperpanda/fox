@@ -139,6 +139,56 @@ void main() {
       expect(find.text('Tax return'), findsOneWidget);
     });
 
+    testWidgets('collapses the app bar actions into one menu at 320 dp',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
+      expect(find.byIcon(Icons.tune), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Folders'), findsOneWidget);
+      expect(find.text('View options'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsOneWidget);
+    });
+
+    testWidgets('collapses the app bar actions at 320 dp and 200% text scale',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+
+      await tester.pumpWidget(
+        buildTestApp(
+          _buildHome(controller: controller),
+          textScaler: const TextScaler.linear(2),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
+    });
+
     testWidgets('repair action lists unparseable notes', (tester) async {
       await controller.load();
       await mockRepo.upsert(
@@ -409,6 +459,8 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(find.text('About'), 300);
+      await tester.ensureVisible(find.text('About'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
 

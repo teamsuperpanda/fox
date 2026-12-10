@@ -280,6 +280,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get animateAddButton => 'Toevoegknop animeren';
 
   @override
+  String get moreActions => 'Meer acties';
+
+  @override
+  String get listDensity => 'Lijstdichtheid';
+
+  @override
+  String get densityComfortable => 'Comfortabel';
+
+  @override
+  String get densityCompact => 'Compact';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

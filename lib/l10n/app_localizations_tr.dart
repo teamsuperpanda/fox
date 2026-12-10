@@ -278,6 +278,18 @@ class AppLocalizationsTr extends AppLocalizations {
   String get animateAddButton => 'Ekleme düğmesini canlandır';
 
   @override
+  String get moreActions => 'Diğer işlemler';
+
+  @override
+  String get listDensity => 'Liste yoğunluğu';
+
+  @override
+  String get densityComfortable => 'Rahat';
+
+  @override
+  String get densityCompact => 'Sıkı';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

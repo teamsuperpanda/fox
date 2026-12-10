@@ -152,14 +152,15 @@ void main() {
       final order = <int>[];
       await runSchemaMigrations(
         from: 1,
-        to: 3,
+        to: 4,
         boxes: boxes,
         migrations: {
           1: (_) async => order.add(1),
           2: (_) async => order.add(2),
+          3: (_) async => order.add(3),
         },
       );
-      expect(order, [1, 2]);
+      expect(order, [1, 2, 3]);
     });
 
     test('a fresh install records the version without replaying legacy steps',

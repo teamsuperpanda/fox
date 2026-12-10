@@ -133,6 +133,10 @@
   "showNotePreviews": "Show Note Previews",
   "alternatingRowColors": "Alternating Row Colors",
   "animateAddButton": "Animate Add Button",
+  "moreActions": "More actions",
+  "listDensity": "List density",
+  "densityComfortable": "Comfortable",
+  "densityCompact": "Compact",
   "checklistProgress": "{done} of {total} done",
   "@checklistProgress": {
     "placeholders": {
