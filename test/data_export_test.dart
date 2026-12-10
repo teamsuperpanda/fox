@@ -110,4 +110,14 @@ void main() {
       expect(decoded['folders'], isEmpty);
     });
   });
+
+  test('reads through the injected source, never the Hive registry', () {
+    final decoded = jsonDecode(
+      DataExport.buildBackup(boxes: const ClosedBoxSource()),
+    ) as Map<String, dynamic>;
+
+    expect(decoded['notes'], isEmpty);
+    expect(decoded['folders'], isEmpty);
+    expect(decoded['settings'], isNull);
+  });
 }
