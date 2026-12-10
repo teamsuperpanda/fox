@@ -86,6 +86,22 @@ class ImageStore {
     }
   }
 
+  /// Bytes and file count of the attachment store, for the settings readout.
+  Future<({int bytes, int count})> usage() async {
+    final root = _rootPath;
+    if (root == null) return (bytes: 0, count: 0);
+    final dir = Directory(p.join(root, attachmentsDirectory));
+    if (!dir.existsSync()) return (bytes: 0, count: 0);
+    var bytes = 0;
+    var count = 0;
+    await for (final entity in dir.list(followLinks: false)) {
+      if (entity is! File) continue;
+      bytes += await entity.length();
+      count++;
+    }
+    return (bytes: bytes, count: count);
+  }
+
   Future<void> sweep(Set<String> referenced) async {
     final root = _rootPath;
     if (root == null) return;
