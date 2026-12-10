@@ -188,7 +188,8 @@ class NotesController extends ChangeNotifier {
     await _mutations.load();
     _unreadableNotes = _mutations.unreadableRecords;
     // A corrupt or skipped record reports no images, so a sweep would delete.
-    final hasUnparseable = _unfilteredNotes.any(
+    // Trashed notes are indexed too, so their content counts here as well.
+    final hasUnparseable = [..._unfilteredNotes, ...trash].any(
       (note) => note.contentStatus == NoteContentStatus.unparseable,
     );
     if (!hasUnparseable && _unreadableNotes == 0) {

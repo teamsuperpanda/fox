@@ -218,6 +218,12 @@ class NotesMutations {
         folderId: folderGone ? null : folder,
       );
       await _repo.upsert(restored);
+      // A delete-forever confirmed during the write wins; the row it removed
+      // must not come back.
+      if (!_trashedNotes.any((n) => n.id == id)) {
+        await _repo.delete(id);
+        return;
+      }
       _undoStack.remove(id);
       _trashedNotes = _trashedNotes.where((n) => n.id != id).toList();
       _putNote(_notes, _noteIndex, restored);

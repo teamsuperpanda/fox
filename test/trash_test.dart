@@ -164,6 +164,26 @@ void main() {
       expect(controller.trash, isEmpty);
     });
 
+    test('a permanent delete is not undone by an in-flight restore', () async {
+      final repo = _GatedUpsertRepo();
+      final controller = await _loaded(NotesController(repo));
+      await controller.mutations
+          .addOrUpdate(title: 'Doomed', content: noteContent());
+      final id = controller.notes.single.id;
+      await controller.mutations.remove(id);
+
+      repo.block = true;
+      final restoring = controller.mutations.restore(id);
+      await repo.started.future;
+      await controller.mutations.deleteNow(id);
+      repo.resume.complete();
+      await restoring;
+
+      expect(controller.find(id), isNull);
+      expect(controller.trash, isEmpty);
+      expect(await repo.getAll(), isEmpty);
+    });
+
     test('emptyTrash removes each note as its delete succeeds', () async {
       final repo = _FailDeleteRepo();
       final controller = await _loaded(NotesController(repo));
