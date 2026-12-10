@@ -81,25 +81,6 @@ class _DataTransferSectionState extends State<DataTransferSection> {
 
   Settings get _settingsSnapshot => widget.controller.settings;
 
-  Future<Directory> _defaultOutputDirectory() async {
-    final documents = await getApplicationDocumentsDirectory();
-    return Directory('${documents.path}/exports');
-  }
-
-  Future<Directory> _backupDirectory() async {
-    final documents = await getApplicationDocumentsDirectory();
-    return Directory('${documents.path}/backups');
-  }
-
-  Future<File?> _defaultPickImportFile() async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['json', 'zip', 'foxenc'],
-    );
-    final path = files.isEmpty ? null : files.single.path;
-    return path == null ? null : File(path);
-  }
-
   /// Reports the outcome inline so the result stays with the action.
   Future<void> _export() async {
     final passphrase = _encryptExport
@@ -433,6 +414,25 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     if (progress == null || progress.total == 0) return null;
     return progress.fraction;
   }
+}
+
+Future<Directory> _defaultOutputDirectory() async {
+  final documents = await getApplicationDocumentsDirectory();
+  return Directory('${documents.path}/exports');
+}
+
+Future<Directory> _backupDirectory() async {
+  final documents = await getApplicationDocumentsDirectory();
+  return Directory('${documents.path}/backups');
+}
+
+Future<File?> _defaultPickImportFile() async {
+  final files = await FilePicker.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['json', 'zip', 'foxenc'],
+  );
+  final path = files.isEmpty ? null : files.single.path;
+  return path == null ? null : File(path);
 }
 
 class _SectionCard extends StatelessWidget {
