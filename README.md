@@ -4,7 +4,7 @@
 </picture>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Dart-3.6+-blue?logo=dart" alt="Dart">
   <img src="https://img.shields.io/badge/Flutter-3.27+-blue?logo=flutter" alt="Flutter">
   <img src="https://img.shields.io/github/last-commit/teamsuperpanda/fox" alt="Last commit">
@@ -17,7 +17,7 @@
 
 **Local-first notes. No account. No cloud. No internet permission.** Fox is a notes app for Android and iOS.
 
-Fox keeps your notes on your device and nothing else. There is no signup, no sync and no telemetry. The source is on [GitHub](https://github.com/teamsuperpanda/fox) under the [PolyForm Noncommercial 1.0.0 license](LICENSE).
+Fox keeps your notes on your device and nothing else. There is no signup, no sync and no telemetry. The source is on [GitHub](https://github.com/teamsuperpanda/fox) under the [MIT license](LICENSE).
 
 Built by [Team Super Panda](https://www.teamsuperpanda.com).
 
@@ -97,9 +97,11 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md), then look for
 
 ## License
 
-The code is [PolyForm Noncommercial 1.0.0](LICENSE), copyright 2026 Team Super
-Panda. It is free for personal and other noncommercial use, not for commercial
-use or resale.
+The code is [MIT licensed](LICENSE), copyright 2026 Team Super Panda. Use it,
+modify it and redistribute it, including commercially, as long as the copyright
+notice is kept.
 
 The Fox name, logo and brand assets are proprietary and are not covered by the
 code license: they may only be used as part of the Fox application.
+
+Fox was relicensed from PolyForm Noncommercial 1.0.0 to MIT in 2026.

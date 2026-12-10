@@ -375,8 +375,8 @@ The measurements are a container baseline, not a mid-range device baseline, so t
 
 **Repository URL:** https://github.com/teamsuperpanda/fox
 
-**License:** PolyForm Noncommercial 1.0.0 for the code; the Fox name and brand
-assets are proprietary and not covered by that licence.
+**License:** MIT for the code; the Fox name and brand assets are proprietary
+and not covered by that license.
 
 **Date of Last Update:** 2026-12-06
 
