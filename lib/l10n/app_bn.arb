@@ -235,6 +235,9 @@
   "passphraseTooShort": "অন্তত ৮টি অক্ষর ব্যবহার করুন",
   "passphraseMismatch": "পাসফ্রেজ দুটি মেলেনি",
   "passphraseNoRecovery": "কোনো রিকভারি নেই। এই পাসফ্রেজ হারালে কেউই ব্যাকআপটি খুলতে পারবে না।",
+  "storageUsed": "Storage used",
+  "storageUsageUnavailable": "Not available",
+  "attachmentCount": "{count, plural, =0{No attachments} =1{1 attachment} other{{count} attachments}}",
   "@exportComplete": {
     "placeholders": {
       "count": {

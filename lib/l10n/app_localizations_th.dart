@@ -610,6 +610,24 @@ class AppLocalizationsTh extends AppLocalizations {
       'กู้คืนไม่ได้ หากทำรหัสผ่านนี้หาย จะไม่มีใครเปิดแบ็กอัปนี้ได้';
 
   @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get storageUsageUnavailable => 'Not available';
+
+  @override
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+      zero: 'No attachments',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noNotesMatchFilters => 'No notes match the filters.';
 
   @override

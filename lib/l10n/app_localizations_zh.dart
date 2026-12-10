@@ -606,6 +606,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passphraseNoRecovery => '没有找回方式。一旦丢失此密码短语，任何人都无法打开此备份。';
 
   @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get storageUsageUnavailable => 'Not available';
+
+  @override
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+      zero: 'No attachments',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noNotesMatchFilters => 'No notes match the filters.';
 
   @override
@@ -1287,6 +1305,24 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get passphraseNoRecovery => '無法復原。一旦遺失此通關密語，任何人都無法開啟此備份。';
+
+  @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get storageUsageUnavailable => 'Not available';
+
+  @override
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+      zero: 'No attachments',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';

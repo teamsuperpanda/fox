@@ -607,6 +607,24 @@ class AppLocalizationsKo extends AppLocalizations {
       '복구할 수 없습니다. 이 암호 문구를 잃으면 아무도 이 백업을 열 수 없습니다.';
 
   @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get storageUsageUnavailable => 'Not available';
+
+  @override
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+      zero: 'No attachments',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noNotesMatchFilters => 'No notes match the filters.';
 
   @override

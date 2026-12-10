@@ -1225,6 +1225,24 @@ abstract class AppLocalizations {
   /// **'There is no recovery. If you lose this passphrase, this backup cannot be opened, by you or by anyone.'**
   String get passphraseNoRecovery;
 
+  /// No description provided for @storageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage used'**
+  String get storageUsed;
+
+  /// No description provided for @storageUsageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get storageUsageUnavailable;
+
+  /// No description provided for @attachmentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No attachments} =1{1 attachment} other{{count} attachments}}'**
+  String attachmentCount(int count);
+
   /// No description provided for @noNotesMatchFilters.
   ///
   /// In en, this message translates to:

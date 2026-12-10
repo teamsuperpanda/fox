@@ -25,6 +25,8 @@ class ImageStore {
 
   Future<void> commitPending(Set<String> referenced) => Future<void>.value();
 
+  Future<({int bytes, int count})> usage() async => (bytes: 0, count: 0);
+
   Future<void> sweep(Set<String> referenced) => Future<void>.value();
 
   Future<void> deleteUnreferenced(

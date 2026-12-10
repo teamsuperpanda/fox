@@ -612,6 +612,24 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay recuperación. Si pierdes esta contraseña, ni tú ni nadie podrá abrir esta copia.';
 
   @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get storageUsageUnavailable => 'Not available';
+
+  @override
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+      zero: 'No attachments',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noNotesMatchFilters => 'No notes match the filters.';
 
   @override
@@ -1300,6 +1318,24 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get passphraseNoRecovery =>
       'No hay recuperación. Si pierdes esta contraseña, ni tú ni nadie podrá abrir esta copia.';
+
+  @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get storageUsageUnavailable => 'Not available';
+
+  @override
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+      zero: 'No attachments',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get noNotesMatchFilters => 'No notes match the filters.';
