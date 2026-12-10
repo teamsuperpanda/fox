@@ -15,6 +15,7 @@ fox/
 │   ├── about_page.dart     # About screen: version, licence, links, licence registry
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
 │   ├── trash_page.dart      # Trash: restore, permanent delete, empty, 30-day note
+│   ├── welcome_gate.dart    # Shows the home page and the first-run welcome once
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
 │   ├── editor/             # Editor state and Quill-facing helpers
@@ -59,7 +60,7 @@ fox/
 │       ├── note_list.dart          # Dismissible note list with search highlighting
 │       ├── dialogs.dart            # Delete confirmation, undo snackbar
 │       ├── empty_state.dart        # Empty state widget
-│       ├── onboarding_welcome.dart # First-run welcome and its gate
+│       ├── onboarding_welcome.dart # First-run welcome dialog
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback
@@ -272,10 +273,12 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 3. v2 added folder `icon` and `color`; v3 added note
+Current version is 4. v2 added folder `icon` and `color`; v3 added note
 `deletedAt` for the trash. Both steps are no-ops because the adapters read the
 older shapes, and the version is recorded so a later build knows the data
-predates the field.
+predates the field. v4 added the settings onboarding flags, and its step marks
+`onboardingComplete` on a library that already holds notes, so an existing user
+does not get the first-run welcome after the update.
 
 Rules for a stored model:
 

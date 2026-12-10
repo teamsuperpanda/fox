@@ -2,50 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:fox/editor/quill_codec.dart';
-import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
-
-/// Shows the home page and opens the first-run welcome once, when the stored
-/// settings say the user has not finished it yet.
-class WelcomeGate extends StatefulWidget {
-  const WelcomeGate({
-    required this.controller,
-    this.incomingLinks = const Stream.empty(),
-    super.key,
-  });
-
-  final NotesController controller;
-
-  /// Forwarded to [HomePage] so first-run users still get deep links.
-  final Stream<String> incomingLinks;
-
-  @override
-  State<WelcomeGate> createState() => _WelcomeGateState();
-}
-
-class _WelcomeGateState extends State<WelcomeGate> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || widget.controller.onboardingComplete) return;
-      unawaited(
-        showDialog<void>(
-          context: context,
-          barrierDismissible: false,
-          builder: (_) => OnboardingWelcome(controller: widget.controller),
-        ),
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => HomePage(
-        controller: widget.controller,
-        incomingLinks: widget.incomingLinks,
-      );
-}
 
 /// Three swipeable cards introducing the app, with Skip and an optional
 /// sample note. Dismissing it records the flag so it never shows again.
@@ -63,6 +22,8 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
 
   final _pageController = PageController();
   int _page = 0;
+  bool _closing = false;
+  bool _savingSample = false;
 
   @override
   void dispose() {
@@ -85,32 +46,78 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
           ),
       };
 
+  /// Persists the flag, then closes. A failed write still closes, because a
+  /// dialog the user cannot dismiss is worse than a repeated welcome.
   Future<void> _finish() async {
-    await widget.controller.completeOnboarding();
-    if (mounted) Navigator.of(context).pop();
+    if (_closing) return;
+    _closing = true;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final saved = await _saveOnboardingFlag();
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    if (!saved) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+    }
+  }
+
+  /// Never rethrows: a failed settings write is logged and reported, and the
+  /// caller still closes the dialog.
+  Future<bool> _saveOnboardingFlag() async {
+    try {
+      await widget.controller.completeOnboarding();
+      return true;
+    } catch (e) {
+      debugPrint('OnboardingWelcome: failed to save the onboarding flag: $e');
+      return false;
+    }
   }
 
   Future<void> _addSampleNote() async {
+    if (_savingSample) return;
+    _savingSample = true;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    final note = await widget.controller.mutations.addOrUpdate(
-      title: l10n.sampleNoteTitle,
-      content: const NoteContentCodec().fromPlainText(l10n.sampleNoteBody),
-    );
-    await widget.controller.completeOnboarding();
+    final noteId = await _writeSampleNote(l10n);
     if (!mounted) return;
     Navigator.of(context).pop();
     messenger?.showSnackBar(
+      noteId == null
+          ? SnackBar(content: Text(l10n.saveFailed))
+          : _sampleNoteSnackBar(l10n, noteId),
+    );
+    // The dialog is gone either way, so a failed write cannot trap the user.
+    if (!await _saveOnboardingFlag()) {
+      messenger?.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+    }
+  }
+
+  Future<String?> _writeSampleNote(AppLocalizations l10n) async {
+    // Start the sample in the filtered folder so the list the user is looking
+    // at actually shows it.
+    final selected = widget.controller.selectedFolderId;
+    try {
+      final note = await widget.controller.mutations.addOrUpdate(
+        title: l10n.sampleNoteTitle,
+        content: const NoteContentCodec().fromPlainText(l10n.sampleNoteBody),
+        folderId: selected == AppConstants.unfiledFolderId ? null : selected,
+      );
+      return note.id;
+    } catch (e) {
+      debugPrint('OnboardingWelcome: failed to add the sample note: $e');
+      return null;
+    }
+  }
+
+  SnackBar _sampleNoteSnackBar(AppLocalizations l10n, String noteId) =>
       SnackBar(
         content: Text(l10n.sampleNoteAdded),
         action: SnackBarAction(
           label: l10n.removeSampleNote,
           onPressed: () =>
-              unawaited(widget.controller.mutations.remove(note.id)),
+              unawaited(widget.controller.mutations.remove(noteId)),
         ),
-      ),
-    );
-  }
+      );
 
   void _next() {
     if (_page == _cardCount - 1) {
@@ -123,11 +130,12 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return _WelcomeFrame(
-      children: [
+  void _onBack(bool didPop) {
+    if (didPop) return;
+    unawaited(_finish());
+  }
+
+  List<Widget> _content(AppLocalizations l10n) => [
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: TextButton(
@@ -149,7 +157,17 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
           onNext: _next,
           onSample: _addSampleNote,
         ),
-      ],
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopScope(
+      // Without this the system back gesture dismisses the welcome without
+      // recording the flag, so it returns on the next launch.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) => _onBack(didPop),
+      child: _WelcomeFrame(children: _content(l10n)),
     );
   }
 }
@@ -163,7 +181,7 @@ class _WelcomeFrame extends StatelessWidget {
   Widget build(BuildContext context) => Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -221,6 +239,10 @@ class _WelcomePages extends StatelessWidget {
     required this.cardBuilder,
   });
 
+  /// Card height at the default text scale; the box grows with the scale and
+  /// the frame above it scrolls when the viewport is shorter than the dialog.
+  static const double _cardHeight = 240;
+
   final PageController controller;
   final int count;
   final ValueChanged<int> onChanged;
@@ -228,7 +250,7 @@ class _WelcomePages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 240,
+        height: MediaQuery.textScalerOf(context).scale(_cardHeight),
         child: PageView.builder(
           controller: controller,
           itemCount: count,

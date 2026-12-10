@@ -68,6 +68,44 @@ void main() {
       expect(find.byType(NoteDetailPage), findsOneWidget);
     });
 
+    testWidgets('the Unfiled view does not say the folder is empty',
+        (tester) async {
+      await controller.load();
+      await controller.mutations.folderWrites.addFolder('Work');
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('This folder has no notes yet.'), findsNothing);
+      expect(find.text('No notes yet...'), findsOneWidget);
+    });
+
+    testWidgets('the swipe hint appears when onboarding completes',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+      expect(
+        find.text('Swipe a note right to pin it, left to delete it.'),
+        findsNothing,
+      );
+
+      await controller.completeOnboarding();
+      await tester.pump();
+
+      expect(
+        find.text('Swipe a note right to pin it, left to delete it.'),
+        findsOneWidget,
+      );
+      expect(controller.swipeHintShown, isTrue);
+    });
+
     testWidgets('Search icon toggles search bar when notes exist',
         (tester) async {
       await controller.load();

@@ -1,6 +1,7 @@
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:hive_ce/hive.dart';
 
 /// On-disk schema version. Bump for every model or adapter change.
@@ -34,18 +35,29 @@ class SchemaBoxes {
 /// One ordered migration step. Step `n` upgrades schema `n` to `n + 1`.
 typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 
-/// Ordered migrations keyed by the version they upgrade from; v2/v3 are no-ops.
+/// Ordered migrations keyed by the version they upgrade from.
 const Map<int, SchemaStep> schemaMigrations = {
   1: _addFolderAppearance,
   2: _addNoteDeletedAt,
   3: _addOnboardingFlags,
 };
 
+/// v2 and v3 are no-ops: their adapters read a missing field as null.
 Future<void> _addFolderAppearance(SchemaBoxes boxes) => Future<void>.value();
 
 Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
 
-Future<void> _addOnboardingFlags(SchemaBoxes boxes) => Future<void>.value();
+/// A library that already holds notes belongs to a user who was writing before
+/// the welcome existed, so it must not see the first-run welcome. Fresh and
+/// migrated-later installs keep the default and get the welcome.
+Future<void> _addOnboardingFlags(SchemaBoxes boxes) async {
+  final box = boxes.settings;
+  if (box == null || boxes.notes.isEmpty) return;
+  final key = box.keys.isEmpty ? SettingsService.key : box.keys.first;
+  final current = box.get(key) ?? Settings(themeMode: 'system');
+  if (current.onboardingComplete) return;
+  await box.put(key, current.copyWith(onboardingComplete: true));
+}
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

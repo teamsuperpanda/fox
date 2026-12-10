@@ -115,6 +115,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void _onChanged() {
     if (!mounted) return;
     _syncFabAnimation();
+    // The onboarding flag flips while the welcome is open, and the first frame
+    // ran before it did, so the hint has to be tried again here.
+    _maybeShowSwipeHint();
   }
 
   /// The active folder filter as a display name, or null when unfiltered.
@@ -205,7 +208,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         ),
       ),
     );
-    unawaited(controller.markSwipeHintShown());
+    unawaited(_markSwipeHintShown());
+  }
+
+  /// Records the hint as shown. A failed write is caught here rather than
+  /// escaping as an uncaught async error, the same way [_clearFolderFilter]
+  /// handles a failed settings write.
+  Future<void> _markSwipeHintShown() async {
+    try {
+      await controller.markSwipeHintShown();
+    } catch (e) {
+      debugPrint('HomePage: failed to persist the swipe hint: $e');
+    }
   }
 
   void _clearSearch() {
@@ -327,8 +341,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return EmptyState(
       isSearching: searching,
       hasActiveFilters: filtered,
-      isEmptyFolder:
-          !searching && !filtered && controller.selectedFolderId != null,
+      isEmptyFolder: !searching &&
+          !filtered &&
+          controller.selectedFolderId != null &&
+          controller.selectedFolderId != AppConstants.unfiledFolderId,
       actionLabel: searching
           ? l10n.clearSearch
           : filtered

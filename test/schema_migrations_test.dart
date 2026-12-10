@@ -7,6 +7,7 @@ import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/schema_migrations.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/storage_service.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -178,6 +179,65 @@ void main() {
         Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
         currentSchemaVersion + 1,
       );
+    });
+
+    test('an upgrade from v3 marks a library with notes as onboarded',
+        () async {
+      StorageService.registerAdapters();
+      final schema = await Hive.openBox<int>(BoxNames.schema);
+      final notes = await Hive.openBox<Note>(BoxNames.notes);
+      await notes.put(
+        'note-1',
+        Note(
+          id: 'note-1',
+          title: 'Existing note',
+          content: '',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await schema.put(schemaVersionKey, currentSchemaVersion - 1);
+
+      await StorageService.openBoxes();
+
+      final saved =
+          Hive.box<Settings>(BoxNames.settings).get(SettingsService.key);
+      expect(saved, isNotNull);
+      expect(saved!.onboardingComplete, isTrue);
+      expect(saved.themeMode, 'system');
+    });
+
+    test('an upgrade with no notes keeps the first-run welcome', () async {
+      StorageService.registerAdapters();
+      final schema = await Hive.openBox<int>(BoxNames.schema);
+      await schema.put(schemaVersionKey, currentSchemaVersion - 1);
+
+      await StorageService.openBoxes();
+
+      final saved =
+          Hive.box<Settings>(BoxNames.settings).get(SettingsService.key);
+      expect(saved?.onboardingComplete ?? false, isFalse);
+    });
+
+    test('a pre-versioning library with notes is marked onboarded', () async {
+      StorageService.registerAdapters();
+      final notes = await Hive.openBox<Note>(BoxNames.notes);
+      await notes.put(
+        'note-1',
+        Note(
+          id: 'note-1',
+          title: 'Existing note',
+          content: '',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+
+      await StorageService.openBoxes();
+
+      final saved =
+          Hive.box<Settings>(BoxNames.settings).get(SettingsService.key);
+      expect(saved?.onboardingComplete, isTrue);
     });
   });
 
