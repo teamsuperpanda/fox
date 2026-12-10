@@ -10,6 +10,7 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/storage_usage.dart';
 import 'package:fox/widgets/data_transfer_section.dart';
 
 import 'test_helpers.dart';
@@ -207,6 +208,93 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('disk full'), findsOneWidget);
+  });
+
+  testWidgets('shows storage usage across the boxes and attachments', (
+    tester,
+  ) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    await controller.mutations
+        .addOrUpdate(title: 'One', content: noteContent());
+    await controller.mutations
+        .addOrUpdate(title: 'Two', content: noteContent());
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              storageUsage: () async => const StorageUsage(
+                bytes: 3670016,
+                attachments: 2,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Storage used'), findsOneWidget);
+    expect(find.text('3.5 MB · 2 notes · 2 attachments'), findsOneWidget);
+  });
+
+  testWidgets('storage usage follows the notes as data changes', (
+    tester,
+  ) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              storageUsage: () async => const StorageUsage(
+                bytes: 0,
+                attachments: 0,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 B · 0 notes · No attachments'), findsOneWidget);
+
+    await controller.mutations
+        .addOrUpdate(title: 'One', content: noteContent());
+    await tester.pumpAndSettle();
+
+    expect(find.text('0 B · 1 note · No attachments'), findsOneWidget);
+  });
+
+  testWidgets('reports storage usage as unavailable when the read fails', (
+    tester,
+  ) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              storageUsage: () async => throw StateError('unreadable box'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Storage used'), findsOneWidget);
+    expect(find.text('Not available'), findsOneWidget);
   });
 
   testWidgets('imports a backup and reports the merge counts', (tester) async {

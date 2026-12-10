@@ -580,6 +580,24 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
+  String get storageUsed => 'Storage used';
+
+  @override
+  String get storageUsageUnavailable => 'Not available';
+
+  @override
+  String attachmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attachments',
+      one: '1 attachment',
+      zero: 'No attachments',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noNotesMatchFilters => 'No notes match the filters.';
 
   @override
