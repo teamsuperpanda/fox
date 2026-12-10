@@ -33,7 +33,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noNotesMatchSearch => 'আপনার অনুসন্ধানের সাথে কোনো নোট মেলেনি।';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'সম্পাদনা করতে একটি নোট নির্বাচন করুন';
+
+  @override
+  String get noteNotFound => 'নোট পাওয়া যায়নি';
 
   @override
   String get folders => 'ফোল্ডার';

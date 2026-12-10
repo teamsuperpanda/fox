@@ -205,6 +205,12 @@ abstract class AppLocalizations {
   /// **'Select a note to edit'**
   String get selectNoteToEdit;
 
+  /// No description provided for @noteNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Note not found'**
+  String get noteNotFound;
+
   /// No description provided for @folders.
   ///
   /// In en, this message translates to:

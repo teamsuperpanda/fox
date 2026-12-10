@@ -213,7 +213,10 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (!mounted) return;
     switch (result.outcome) {
       case NoteDeleteOutcome.deleted:
-        navigator.pop(const NoteDetailResult(changed: true, deleted: true));
+        _popOnce(
+          navigator,
+          const NoteDetailResult(changed: true, deleted: true),
+        );
       case NoteDeleteOutcome.cancelled:
         return;
       case NoteDeleteOutcome.failed:
@@ -361,17 +364,22 @@ class NoteDetailPane extends StatelessWidget {
   });
 
   final NotesController controller;
+
+  /// The note the user picked, kept only for its id.
   final Note? note;
   final ValueChanged<NoteDetailResult> onClosed;
 
   @override
   Widget build(BuildContext context) {
-    final note = this.note;
-    if (note != null) {
+    // Re-read by id rather than trusting this snapshot: the pane is rebuilt
+    // from scratch when the window crosses the breakpoint, and the snapshot
+    // taken at tap time would lose every autosaved edit.
+    final live = controller.findNote(note?.id);
+    if (live != null) {
       return NoteDetailPage(
-        key: ValueKey(note.id),
+        key: ValueKey(live.id),
         controller: controller,
-        existing: note,
+        existing: live,
         onClosed: onClosed,
       );
     }

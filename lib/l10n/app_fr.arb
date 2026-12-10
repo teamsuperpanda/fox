@@ -5,7 +5,9 @@
   "search": "Rechercher...",
   "noNotesYet": "Aucune note pour l'instant...",
   "noNotesMatchSearch": "Aucune note ne correspond à votre recherche.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Sélectionnez une note à modifier",
+  "noteNotFound": "Note introuvable",
+
   "folders": "Dossiers",
   "viewOptions": "Options d'affichage",
   "toggleTheme": "Changer le thème",

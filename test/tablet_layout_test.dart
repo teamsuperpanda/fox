@@ -39,6 +39,14 @@ Finder _listTitle(String title) => find.descendant(
       matching: find.text(title),
     );
 
+/// The title field of the editor open in the detail pane.
+final Finder _paneTitleField = find
+    .descendant(
+      of: find.byType(NoteDetailPage),
+      matching: find.byType(TextField),
+    )
+    .first;
+
 void main() {
   group('home layout breakpoint', () {
     testWidgets('phone in landscape stays single pane without overflow',
@@ -124,6 +132,113 @@ void main() {
         ),
         findsWidgets,
       );
+    });
+
+    testWidgets('an autosaved edit survives the resize, not the tap snapshot',
+        (tester) async {
+      _setScreen(tester, _tabletLandscape);
+      final controller = await _controllerWithNote();
+
+      await tester.pumpWidget(buildTestApp(_home(controller)));
+      await tester.pumpAndSettle();
+      await tester.tap(_listTitle('Tablet note').first);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_paneTitleField, 'Edited on the tablet');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+
+      tester.view.physicalSize = _narrowPhone;
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = _tabletLandscape;
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byType(NoteDetailPage),
+          matching: find.text('Edited on the tablet'),
+        ),
+        findsWidgets,
+      );
+      expect(controller.notes.single.title, 'Edited on the tablet');
+
+      // A keystroke after the resize must extend the saved text, not replace it.
+      await tester.enterText(_paneTitleField, 'Edited on the tablet again');
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pumpAndSettle();
+      expect(controller.notes.single.title, 'Edited on the tablet again');
+    });
+
+    testWidgets('switching notes saves the one the pane is leaving',
+        (tester) async {
+      _setScreen(tester, _tabletLandscape);
+      final controller = NotesController(MockRepository());
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'First note',
+        content: noteContent('First note'),
+      );
+      await controller.mutations.addOrUpdate(
+        title: 'Second note',
+        content: noteContent('Second note'),
+      );
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_home(controller)));
+      await tester.pumpAndSettle();
+      await tester.tap(_listTitle('First note').first);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_paneTitleField, 'First note edited');
+      // Well inside the 600 ms autosave debounce.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(_listTitle('Second note').first);
+      await tester.pumpAndSettle();
+
+      expect(
+          controller.notes.map((n) => n.title), contains('First note edited'));
+      expect(
+        find.descendant(
+          of: find.byType(NoteDetailPage),
+          matching: find.text('Second note'),
+        ),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('trashing the open note clears the pane and is not rewritten',
+        (tester) async {
+      _setScreen(tester, _tabletLandscape);
+      final controller = NotesController(MockRepository());
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Doomed note',
+        content: noteContent('Doomed note'),
+      );
+      await controller.mutations.addOrUpdate(
+        title: 'Keeper note',
+        content: noteContent('Keeper note'),
+      );
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_home(controller)));
+      await tester.pumpAndSettle();
+      await tester.tap(_listTitle('Doomed note').first);
+      await tester.pumpAndSettle();
+
+      await tester.enterText(_paneTitleField, 'Doomed note edited');
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await controller.mutations.remove(
+        controller.notes.firstWhere((n) => n.title == 'Doomed note').id,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Select a note to edit'), findsOneWidget);
+      expect(controller.trash, hasLength(1));
+      expect(controller.notes, hasLength(1));
+      expect(controller.notes.single.title, 'Keeper note');
+      expect(controller.trash.single.title, 'Doomed note');
     });
   });
 

@@ -5,7 +5,9 @@
   "search": "Suchen...",
   "noNotesYet": "Noch keine Notizen...",
   "noNotesMatchSearch": "Keine Notizen stimmen mit deiner Suche überein.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Notiz zum Bearbeiten auswählen",
+  "noteNotFound": "Notiz nicht gefunden",
+
   "folders": "Ordner",
   "viewOptions": "Ansichtsoptionen",
   "toggleTheme": "Design wechseln",

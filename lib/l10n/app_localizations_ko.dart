@@ -33,7 +33,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noNotesMatchSearch => '검색과 일치하는 노트가 없습니다.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => '편집할 노트 선택';
+
+  @override
+  String get noteNotFound => '노트를 찾을 수 없습니다';
 
   @override
   String get folders => '폴더';

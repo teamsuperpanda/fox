@@ -33,7 +33,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noNotesMatchSearch => 'Ninguna nota coincide con tu búsqueda.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Selecciona una nota para editar';
+
+  @override
+  String get noteNotFound => 'Nota no encontrada';
 
   @override
   String get folders => 'Carpetas';
@@ -786,7 +789,10 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
       'No hay notas que coincidan con tu búsqueda.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Selecciona una nota para editar';
+
+  @override
+  String get noteNotFound => 'Nota no encontrada';
 
   @override
   String get folders => 'Carpetas';

@@ -5,7 +5,9 @@
   "search": "Пошук...",
   "noNotesYet": "Ще немає нотаток...",
   "noNotesMatchSearch": "Жодна нотатка не відповідає вашому пошуку.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Виберіть нотатку для редагування",
+  "noteNotFound": "Нотатку не знайдено",
+
   "folders": "Папки",
   "viewOptions": "Параметри перегляду",
   "toggleTheme": "Змінити тему",

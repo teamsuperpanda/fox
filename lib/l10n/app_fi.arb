@@ -5,7 +5,9 @@
   "search": "Hae...",
   "noNotesYet": "Ei muistiinpanoja vielä...",
   "noNotesMatchSearch": "Hakuasi vastaavia muistiinpanoja ei löytynyt.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Valitse muistiinpano muokattavaksi",
+  "noteNotFound": "Muistiinpanoa ei löytynyt",
+
   "folders": "Kansiot",
   "viewOptions": "Näkymäasetukset",
   "toggleTheme": "Vaihda teemaa",

@@ -5,7 +5,9 @@
   "search": "Caută...",
   "noNotesYet": "Nicio notă încă...",
   "noNotesMatchSearch": "Nicio notă nu corespunde căutării.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Selectați o notă pentru editare",
+  "noteNotFound": "Nota nu a fost găsită",
+
   "folders": "Dosare",
   "viewOptions": "Opțiuni de vizualizare",
   "toggleTheme": "Schimbă tema",

@@ -33,7 +33,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noNotesMatchSearch => 'Nenhuma nota corresponde à sua pesquisa.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Selecione uma nota para editar';
+
+  @override
+  String get noteNotFound => 'Nota não encontrada';
 
   @override
   String get folders => 'Pastas';
@@ -785,7 +788,10 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get noNotesMatchSearch => 'Nenhuma nota corresponde à sua pesquisa.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Selecione uma nota para editar';
+
+  @override
+  String get noteNotFound => 'Nota não encontrada';
 
   @override
   String get folders => 'Pastas';
@@ -1536,7 +1542,10 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get noNotesMatchSearch => 'Nenhuma nota corresponde à sua pesquisa.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Selecione uma nota para editar';
+
+  @override
+  String get noteNotFound => 'Nota não encontrada';
 
   @override
   String get folders => 'Pastas';

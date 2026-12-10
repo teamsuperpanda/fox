@@ -33,7 +33,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get noNotesMatchSearch => 'Nessuna nota corrisponde alla ricerca.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Seleziona una nota da modificare';
+
+  @override
+  String get noteNotFound => 'Nota non trovata';
 
   @override
   String get folders => 'Cartelle';

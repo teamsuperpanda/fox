@@ -5,7 +5,9 @@
   "search": "Zoeken...",
   "noNotesYet": "Nog geen notities...",
   "noNotesMatchSearch": "Geen notities komen overeen met uw zoekopdracht.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Selecteer een notitie om te bewerken",
+  "noteNotFound": "Notitie niet gevonden",
+
   "folders": "Mappen",
   "viewOptions": "Weergaveopties",
   "toggleTheme": "Thema wisselen",

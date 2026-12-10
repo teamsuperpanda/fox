@@ -36,6 +36,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectNoteToEdit => 'Select a note to edit';
 
   @override
+  String get noteNotFound => 'Note not found';
+
+  @override
   String get folders => 'Folders';
 
   @override

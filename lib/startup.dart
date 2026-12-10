@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -66,14 +67,43 @@ class FoxRoot extends StatefulWidget {
   State<FoxRoot> createState() => _FoxRootState();
 }
 
-class _FoxRootState extends State<FoxRoot> {
+class _FoxRootState extends State<FoxRoot> with WidgetsBindingObserver {
   StartupBundle? _bundle;
   Object? _error;
+  List<DeviceOrientation>? _orientations;
 
   @override
   void initState() {
     super.initState();
+    _orientations = _currentOrientations();
+    WidgetsBinding.instance.addObserver(this);
     unawaited(_start());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  static List<DeviceOrientation>? _currentOrientations() {
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    if (view == null) return null;
+    return supportedOrientationsFor(
+      view.physicalSize / view.devicePixelRatio,
+    );
+  }
+
+  /// The launch size says nothing about a window that resizes later, so an
+  /// iPad opened in Slide Over would keep the phone mask all session.
+  @override
+  void didChangeMetrics() {
+    final orientations = _currentOrientations();
+    if (orientations == null || listEquals(orientations, _orientations)) {
+      return;
+    }
+    _orientations = orientations;
+    unawaited(SystemChrome.setPreferredOrientations(orientations));
   }
 
   Future<void> _start() async {

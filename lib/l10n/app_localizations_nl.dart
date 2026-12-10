@@ -34,7 +34,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen notities komen overeen met uw zoekopdracht.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Selecteer een notitie om te bewerken';
+
+  @override
+  String get noteNotFound => 'Notitie niet gevonden';
 
   @override
   String get folders => 'Mappen';

@@ -5,7 +5,9 @@
   "search": "Søg...",
   "noNotesYet": "Ingen noter endnu...",
   "noNotesMatchSearch": "Ingen noter matcher din søgning.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Vælg en note, der skal redigeres",
+  "noteNotFound": "Note ikke fundet",
+
   "folders": "Mapper",
   "viewOptions": "Visningsmuligheder",
   "toggleTheme": "Skift tema",

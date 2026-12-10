@@ -33,7 +33,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noNotesMatchSearch => 'Жодна нотатка не відповідає вашому пошуку.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Виберіть нотатку для редагування';
+
+  @override
+  String get noteNotFound => 'Нотатку не знайдено';
 
   @override
   String get folders => 'Папки';

@@ -33,7 +33,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noNotesMatchSearch => 'Inga anteckningar matchar din sökning.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Välj en anteckning att redigera';
+
+  @override
+  String get noteNotFound => 'Anteckningen hittades inte';
 
   @override
   String get folders => 'Mappar';

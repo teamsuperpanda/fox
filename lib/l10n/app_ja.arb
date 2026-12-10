@@ -5,7 +5,9 @@
   "search": "検索...",
   "noNotesYet": "ノートはまだありません...",
   "noNotesMatchSearch": "検索に一致するノートがありません。",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "編集するノートを選択",
+  "noteNotFound": "ノートが見つかりません",
+
   "folders": "フォルダ",
   "viewOptions": "表示オプション",
   "toggleTheme": "テーマを切り替え",

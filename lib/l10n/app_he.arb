@@ -5,7 +5,9 @@
   "search": "חיפוש...",
   "noNotesYet": "אין פתקים עדיין...",
   "noNotesMatchSearch": "אין פתקים התואמים לחיפוש שלך.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "בחר פתק לעריכה",
+  "noteNotFound": "הפתק לא נמצא",
+
   "folders": "תיקיות",
   "viewOptions": "אפשרויות תצוגה",
   "toggleTheme": "החלף ערכת נושא",

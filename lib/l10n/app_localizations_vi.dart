@@ -34,7 +34,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không có ghi chú nào phù hợp với tìm kiếm của bạn.';
 
   @override
-  String get selectNoteToEdit => 'Select a note to edit';
+  String get selectNoteToEdit => 'Chọn ghi chú để chỉnh sửa';
+
+  @override
+  String get noteNotFound => 'Không tìm thấy ghi chú';
 
   @override
   String get folders => 'Thư mục';

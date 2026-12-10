@@ -5,7 +5,9 @@
   "search": "खोजें...",
   "noNotesYet": "अभी तक कोई नोट नहीं...",
   "noNotesMatchSearch": "आपकी खोज से मेल खाने वाला कोई नोट नहीं।",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "संपादित करने के लिए एक नोट चुनें",
+  "noteNotFound": "नोट नहीं मिला",
+
   "folders": "फ़ोल्डर",
   "viewOptions": "दृश्य विकल्प",
   "toggleTheme": "थीम बदलें",

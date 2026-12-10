@@ -6,6 +6,7 @@ import 'package:fox/models/note.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/settings_page.dart';
@@ -22,8 +23,16 @@ import 'package:fox/widgets/tags_dialog.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({required this.controller, super.key});
+  const HomePage({
+    required this.controller,
+    this.incomingLinks = const Stream.empty(),
+    super.key,
+  });
   final NotesController controller;
+
+  /// `fox://` links from the OS. Empty by default, so a page that has no link
+  /// source never touches the platform channel.
+  final Stream<String> incomingLinks;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -48,11 +57,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Note? _paneNote;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
+  StreamSubscription<String>? _links;
 
   @override
   void initState() {
     super.initState();
     controller.addListener(_onChanged);
+    _links = widget.incomingLinks.listen(_onIncomingLink);
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -94,6 +105,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    unawaited(_links?.cancel());
     controller.removeListener(_onChanged);
     _animationController.dispose();
     _fabController.dispose();
@@ -104,6 +116,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void _onChanged() {
     if (!mounted) return;
     _syncFabAnimation();
+    // The pane only ever shows a live note: once the note is trashed or
+    // deleted from the list the editor must not keep writing to it.
+    final pane = _paneNote;
+    if (pane != null && controller.findNote(pane.id) == null) {
+      setState(() => _paneNote = null);
+    }
   }
 
   /// The active folder filter as a display name, or null when unfiltered.
@@ -183,6 +201,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _isSearching = false;
   }
 
+  /// Notes with an editor already on the stack, so a second push for the same
+  /// id cannot overwrite the open editor's text on autosave.
+  final _openNoteIds = <String>{};
+
   Future<void> _openNote(Note note) async {
     // A tablet sized window in both directions gets the two pane layout; a
     // landscape phone keeps the pushed editor.
@@ -191,23 +213,53 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       setState(() => _paneNote = note);
       return;
     }
-    final result = await Navigator.of(context).push<NoteDetailResult>(
-      MaterialPageRoute(
-        builder: (_) => NoteDetailPage(
-          existing: note,
-          controller: controller,
+    if (!_openNoteIds.add(note.id)) return;
+    try {
+      final result = await Navigator.of(context).push<NoteDetailResult>(
+        MaterialPageRoute(
+          builder: (_) => NoteDetailPage(
+            existing: note,
+            controller: controller,
+          ),
         ),
-      ),
-    );
-    if (!mounted) return;
-    if (result != null && result.deleted) {
-      showUndoDeleteSnackBar(context, controller);
+      );
+      if (!mounted) return;
+      if (result != null && result.deleted) {
+        showUndoDeleteSnackBar(context, controller);
+      }
+    } finally {
+      _openNoteIds.remove(note.id);
     }
   }
 
   void _closePane(NoteDetailResult result) {
     setState(() => _paneNote = null);
     if (result.deleted) showUndoDeleteSnackBar(context, controller);
+  }
+
+  /// Opens the route a `fox://` link asks for. Deferred to the next frame
+  /// because a cold-start link arrives before this page has a Navigator.
+  void _onIncomingLink(String link) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final route = parseFoxLink(link);
+      if (route == null) return;
+      switch (resolveFoxAction(route, controller)) {
+        case OpenNewNoteAction():
+          unawaited(_addNote());
+        case OpenSearchAction():
+          setState(() => _isSearching = true);
+        case OpenNoteAction(:final note):
+          unawaited(_openNote(note));
+        case NoteNotFoundAction():
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context).noteNotFound)),
+          );
+      }
+    });
+    // Flutter does not schedule a frame for a post-frame callback, so an idle
+    // page would keep the link waiting until some other interaction drew one.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _moveNote(Note note, String? folderId) async {

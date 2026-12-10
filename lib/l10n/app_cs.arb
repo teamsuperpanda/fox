@@ -5,7 +5,9 @@
   "search": "Hledat...",
   "noNotesYet": "Zatím žádné poznámky...",
   "noNotesMatchSearch": "Žádné poznámky neodpovídají vašemu hledání.",
-  "selectNoteToEdit": "Select a note to edit",
+  "selectNoteToEdit": "Vyberte poznámku k úpravě",
+  "noteNotFound": "Poznámka nenalezena",
+
   "folders": "Složky",
   "viewOptions": "Možnosti zobrazení",
   "toggleTheme": "Přepnout motiv",
