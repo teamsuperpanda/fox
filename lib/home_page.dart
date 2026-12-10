@@ -6,6 +6,7 @@ import 'package:fox/models/note.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/settings_page.dart';
@@ -22,8 +23,16 @@ import 'package:fox/widgets/tags_dialog.dart';
 import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({required this.controller, super.key});
+  const HomePage({
+    required this.controller,
+    this.incomingLinks = const Stream.empty(),
+    super.key,
+  });
   final NotesController controller;
+
+  /// `fox://` links from the OS. Empty by default, so a page that has no link
+  /// source never touches the platform channel.
+  final Stream<String> incomingLinks;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -45,11 +54,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _fabWiggleStarted = false;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
+  StreamSubscription<String>? _links;
 
   @override
   void initState() {
     super.initState();
     controller.addListener(_onChanged);
+    _links = widget.incomingLinks.listen(_onIncomingLink);
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -91,6 +102,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    unawaited(_links?.cancel());
     controller.removeListener(_onChanged);
     _animationController.dispose();
     _fabController.dispose();
@@ -193,6 +205,28 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     if (result != null && result.deleted) {
       showUndoDeleteSnackBar(context, controller);
     }
+  }
+
+  /// Opens the route a `fox://` link asks for. Deferred to the next frame
+  /// because a cold-start link arrives before this page has a Navigator.
+  void _onIncomingLink(String link) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final route = parseFoxLink(link);
+      if (route == null) return;
+      switch (resolveFoxAction(route, controller)) {
+        case OpenNewNoteAction():
+          unawaited(_addNote());
+        case OpenSearchAction():
+          setState(() => _isSearching = true);
+        case OpenNoteAction(:final note):
+          unawaited(_openNote(note));
+        case NoteNotFoundAction():
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(AppLocalizations.of(context).noteNotFound)),
+          );
+      }
+    });
   }
 
   Future<void> _moveNote(Note note, String? folderId) async {

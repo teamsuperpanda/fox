@@ -78,6 +78,24 @@ flutter test --coverage
 
 ---
 
+## Deep links
+
+Fox registers the `fox://` URL scheme on Android and iOS, so Shortcuts, Tasker,
+widgets and any other app that can open a URL can drive it.
+
+| Link | Opens |
+|---|---|
+| `fox://new` | A new note in the editor |
+| `fox://note/<id>` | The note with that id, or a "Note not found" message when it is gone |
+| `fox://search` | The note list with the search field open |
+
+The id is the note's internal UUID: the one in `fox-backup.json` inside an
+export. Anything else in a link is ignored, so a typo opens nothing rather than
+the wrong note. Verified `https://` links are not configured, because the
+project has no domain to verify against.
+
+---
+
 ## Security
 
 Fox stores your notes on your device and sends nothing anywhere. Found a

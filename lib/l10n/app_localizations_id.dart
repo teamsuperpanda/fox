@@ -34,6 +34,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada catatan yang cocok dengan pencarian Anda.';
 
   @override
+  String get noteNotFound => 'Catatan tidak ditemukan';
+
+  @override
   String get folders => 'Folder';
 
   @override

@@ -34,6 +34,9 @@ class AppLocalizationsEl extends AppLocalizations {
       'Καμία σημείωση δεν ταιριάζει με την αναζήτησή σας.';
 
   @override
+  String get noteNotFound => 'Η σημείωση δεν βρέθηκε';
+
+  @override
   String get folders => 'Φάκελοι';
 
   @override

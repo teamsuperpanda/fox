@@ -33,6 +33,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noNotesMatchSearch => 'आपकी खोज से मेल खाने वाला कोई नोट नहीं।';
 
   @override
+  String get noteNotFound => 'नोट नहीं मिला';
+
+  @override
   String get folders => 'फ़ोल्डर';
 
   @override
