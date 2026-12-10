@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fox/models/settings.dart';
-import 'package:fox/services/box_names.dart';
-import 'package:hive_ce/hive.dart';
+import 'package:fox/services/box_source.dart';
 
 /// Single owner of persisted preferences.
 ///
@@ -10,7 +9,11 @@ import 'package:hive_ce/hive.dart';
 /// typed helpers are thin wrappers over those two so callers never hold a
 /// second copy of a preference.
 class SettingsService {
+  SettingsService({BoxSource boxes = const HiveBoxSource()}) : _boxes = boxes;
+
   static const _key = 'app_settings';
+
+  final BoxSource _boxes;
 
   Settings _memory = Settings(themeMode: 'system');
 
@@ -18,19 +21,9 @@ class SettingsService {
   /// synchronous read straight after a write sees the new value.
   Settings? _pending;
 
-  Box<Settings>? get _box {
-    try {
-      if (!Hive.isBoxOpen(BoxNames.settings)) return null;
-      return Hive.box<Settings>(BoxNames.settings);
-    } catch (_) {
-      // Storage not ready: reads and writes fall back to the in-memory copy.
-      return null;
-    }
-  }
-
   Settings get settings {
     try {
-      return _pending ?? _box?.get(_key) ?? _memory;
+      return _pending ?? _boxes.settings?.get(_key) ?? _memory;
     } catch (e) {
       // A corrupt settings record must not block startup: fall back to the
       // in-memory defaults.
@@ -41,7 +34,7 @@ class SettingsService {
 
   Future<void> save(Settings settings) async {
     _pending = settings;
-    final box = _box;
+    final box = _boxes.settings;
     try {
       if (box != null) {
         await box.put(_key, settings);

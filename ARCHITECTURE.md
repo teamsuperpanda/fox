@@ -39,6 +39,7 @@ fox/
 │   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
+│   │   ├── box_source.dart         # Injected access to the opened boxes for feature code
 │   │   ├── settings_service.dart   # Persisted settings CRUD via Hive
 │   │   ├── image_store.dart        # Conditional export: IO or web image store
 │   │   ├── image_store_io.dart     # Attachments directory: save, sweep, resolve

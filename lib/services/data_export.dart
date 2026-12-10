@@ -1,11 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:fox/models/folder.dart';
-import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
-import 'package:fox/services/box_names.dart';
-import 'package:hive_ce/hive.dart';
+import 'package:fox/services/box_source.dart';
 
 /// Best-effort JSON backup of whatever records are readable, used by the startup
 /// failure screen: unreadable boxes or records are skipped rather than failing
@@ -13,20 +10,20 @@ import 'package:hive_ce/hive.dart';
 class DataExport {
   DataExport._();
 
-  static String buildBackup() {
+  static String buildBackup({BoxSource boxes = const HiveBoxSource()}) {
     final backup = <String, dynamic>{
       'app': 'fox',
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
-      'notes': _notes(),
-      'folders': _folders(),
-      'settings': _settings(),
+      'notes': _notes(boxes),
+      'folders': _folders(boxes),
+      'settings': _settings(boxes),
     };
     return const JsonEncoder.withIndent('  ').convert(backup);
   }
 
-  static List<Map<String, Object?>> _notes() {
-    if (!Hive.isBoxOpen(BoxNames.notes)) return const [];
-    final box = Hive.box<Note>(BoxNames.notes);
+  static List<Map<String, Object?>> _notes(BoxSource boxes) {
+    final box = boxes.notes;
+    if (box == null) return const [];
     final notes = <Map<String, Object?>>[];
     for (final key in box.keys) {
       try {
@@ -39,9 +36,9 @@ class DataExport {
     return notes;
   }
 
-  static List<Map<String, Object?>> _folders() {
-    if (!Hive.isBoxOpen(BoxNames.folders)) return const [];
-    final box = Hive.box<Folder>(BoxNames.folders);
+  static List<Map<String, Object?>> _folders(BoxSource boxes) {
+    final box = boxes.folders;
+    if (box == null) return const [];
     final folders = <Map<String, Object?>>[];
     for (final key in box.keys) {
       try {
@@ -60,9 +57,9 @@ class DataExport {
     return folders;
   }
 
-  static Map<String, Object?>? _settings() {
-    if (!Hive.isBoxOpen(BoxNames.settings)) return null;
-    final box = Hive.box<Settings>(BoxNames.settings);
+  static Map<String, Object?>? _settings(BoxSource boxes) {
+    final box = boxes.settings;
+    if (box == null) return null;
     if (box.isEmpty) return null;
     final Settings settings;
     try {
