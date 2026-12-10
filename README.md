@@ -24,8 +24,6 @@ Fox is a notes app with rich text, folders, search, dark mode and 31 languages. 
 
 Built by [Team Super Panda](https://www.teamsuperpanda.com).
 
-> **v3.0 is in development on `main`.** New work and fixes target `main`; the next release is 3.0.0.
-
 ---
 
 ## What it does
