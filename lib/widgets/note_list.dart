@@ -376,10 +376,11 @@ class _NoteListTile extends StatelessWidget {
       await controller.mutations.archiveWrites.archive(note.id);
     } catch (e) {
       if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
       const FeedbackService().error(
         context,
-        AppLocalizations.of(context).errorArchivingNote(e.toString()),
-        retryLabel: AppLocalizations.of(context).retry,
+        l10n.errorArchivingNote(e.toString()),
+        retryLabel: l10n.retry,
         onRetry: () => _archive(context),
       );
     }

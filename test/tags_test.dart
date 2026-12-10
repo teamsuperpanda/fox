@@ -51,6 +51,21 @@ void main() {
       expect(controller.tagCounts, isEmpty);
     });
 
+    test('tagCounts leaves out a tag only an archived note carries', () async {
+      await controller.mutations.addOrUpdate(
+        title: 'Shelved',
+        content: noteContent(),
+        tags: ['filed'],
+      );
+      final id = controller.notes.single.id;
+      await controller.mutations.archiveWrites.archive(id);
+
+      expect(controller.tagCounts, isEmpty);
+
+      await controller.setIncludeArchived(true);
+      expect(controller.tagCounts, isEmpty);
+    });
+
     test('setSelectedTag filters the list and notifies', () async {
       await controller.mutations.addOrUpdate(
         title: 'Work note',

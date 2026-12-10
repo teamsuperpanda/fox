@@ -197,7 +197,8 @@ class NotesMutations {
     if (note == null) return;
     final updated = note.copyWith(pinned: pinned, updatedAt: DateTime.now());
     await _repo.upsert(updated);
-    _putNote(_notes, _noteIndex, updated);
+    archiveWrites.putBack(
+        updated, (note) => _putNote(_notes, _noteIndex, note));
     onChanged?.call();
   }
 
@@ -305,7 +306,8 @@ class NotesMutations {
       fromUpdatedAt: note.updatedAt,
     );
     _lastMove = move;
-    _putNote(_notes, _noteIndex, updated);
+    archiveWrites.putBack(
+        updated, (note) => _putNote(_notes, _noteIndex, note));
     onChanged?.call();
     return move;
   }
@@ -328,7 +330,8 @@ class NotesMutations {
         updatedAt: target.fromUpdatedAt,
       );
       await _repo.upsert(restored);
-      _putNote(_notes, _noteIndex, restored);
+      archiveWrites.putBack(
+          restored, (note) => _putNote(_notes, _noteIndex, note));
     }
     if (identical(_lastMove, target)) _lastMove = null;
     onChanged?.call();

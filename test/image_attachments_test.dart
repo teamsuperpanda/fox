@@ -351,6 +351,20 @@ void main() {
       expect(kept.existsSync(), isTrue);
     });
 
+    test('the startup sweep is skipped while an archived note is unparseable',
+        () async {
+      final kept = await attachment('kept.jpg');
+      await repo.upsert(makeNote(
+        id: 'broken',
+        content: '{"ops":[{"insert":"truncated',
+        archivedAt: DateTime.now(),
+      ));
+
+      await controller.load();
+
+      expect(kept.existsSync(), isTrue);
+    });
+
     test('the startup sweep is skipped while a record is unreadable', () async {
       final kept = await attachment('kept.jpg');
       repo.unreadable = 1;

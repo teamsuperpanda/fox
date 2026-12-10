@@ -201,18 +201,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     final id = widget.existing?.id;
     if (id == null) return;
     final navigator = Navigator.of(context);
-    final l10n = AppLocalizations.of(context);
     final archived = widget.existing?.archivedAt != null;
 
     // Flush the open edits first: a pending autosave must not land after the
     // archive write and rewrite archivedAt as unset.
-    final save = await _session.save();
-    if (!mounted) return;
-    if (save.error != null) {
-      _showMessage(l10n.errorSavingNote(save.error.toString()), error: true);
-      return;
-    }
-    if (save.outcome != NoteSaveOutcome.saved) return;
+    if (!await _flushForArchive()) return;
 
     final writes = widget.controller.mutations.archiveWrites;
     try {
@@ -220,6 +213,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       _popOnce(navigator, const NoteDetailResult(changed: true));
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       _showMessage(
         archived
             ? l10n.errorUnarchivingNote(e.toString())
@@ -227,6 +221,27 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         error: true,
       );
     }
+  }
+
+  /// Saves the open edits and reports why they did not save, so an archive
+  /// button press never looks dead. Returns whether the archive may go ahead.
+  Future<bool> _flushForArchive() async {
+    final save = await _session.save();
+    if (!mounted) return false;
+    final l10n = AppLocalizations.of(context);
+    final message = switch (save.outcome) {
+      NoteSaveOutcome.saved => null,
+      NoteSaveOutcome.discarded => l10n.emptyNoteDiscarded,
+      NoteSaveOutcome.empty => l10n.noteCannotBeEmpty,
+      NoteSaveOutcome.tooLong => l10n.tooLong(AppConstants.maxTitleLength),
+      NoteSaveOutcome.failed => l10n.errorSavingNote(save.error.toString()),
+    };
+    if (message == null) return true;
+    _showMessage(
+      message,
+      error: save.outcome != NoteSaveOutcome.discarded,
+    );
+    return false;
   }
 
   Future<void> _confirmDelete() async {

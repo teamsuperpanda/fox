@@ -106,12 +106,22 @@ class NotesController extends ChangeNotifier {
   bool get hasNotes =>
       _unfilteredNotes.isNotEmpty || _mutations.archived.isNotEmpty;
 
-  List<Note> get archivedNotes => _mutations.archived;
+  /// Archived notes, newest archive first, so the archive page does not
+  /// reorder itself after a restart.
+  List<Note> get archivedNotes {
+    final notes = [..._mutations.archived];
+    notes.sort((a, b) => (b.archivedAt?.millisecondsSinceEpoch ?? 0)
+        .compareTo(a.archivedAt?.millisecondsSinceEpoch ?? 0));
+    return notes;
+  }
 
-  List<Note> get allNotes => List.unmodifiable(_unfilteredNotes);
+  /// Every live note, archived included, so an export and its counts do not
+  /// silently drop the archive.
+  List<Note> get allNotes =>
+      List.unmodifiable([..._unfilteredNotes, ..._mutations.archived]);
 
   /// Notes whose stored content cannot be parsed and must not be overwritten.
-  List<Note> get brokenNotes => _unfilteredNotes
+  List<Note> get brokenNotes => allNotes
       .where((note) => note.contentStatus == NoteContentStatus.unparseable)
       .toList();
 
@@ -163,12 +173,14 @@ class NotesController extends ChangeNotifier {
 
   String? get selectedTag => _preferences.selectedTag;
 
-  /// Every tag in use, mapped to the number of notes carrying it. Ordered by
+  /// Every tag in use on an active note, mapped to the number of notes
+  /// carrying it. Archived notes are left out so the count and the rename and
+  /// delete sweeps below agree on what they cover. Ordered by
   /// note count (descending) and then alphabetically, so the chip row and the
   /// tag manager stay stable between rebuilds.
   Map<String, int> get tagCounts {
     final counts = <String, int>{};
-    for (final note in _sourceNotes) {
+    for (final note in _unfilteredNotes) {
       for (final tag in note.tags) {
         counts[tag] = (counts[tag] ?? 0) + 1;
       }
@@ -200,8 +212,9 @@ class NotesController extends ChangeNotifier {
     await _mutations.load();
     _unreadableNotes = _mutations.unreadableRecords;
     // A corrupt or skipped record reports no images, so a sweep would delete.
-    // Trashed notes are indexed too, so their content counts here as well.
-    final hasUnparseable = [..._unfilteredNotes, ...trash].any(
+    // Trashed and archived notes are indexed too, so their content counts here.
+    final hasUnparseable =
+        [..._unfilteredNotes, ..._mutations.archived, ...trash].any(
       (note) => note.contentStatus == NoteContentStatus.unparseable,
     );
     if (!hasUnparseable && _unreadableNotes == 0) {

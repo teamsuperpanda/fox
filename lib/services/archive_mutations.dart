@@ -77,5 +77,16 @@ class ArchiveMutations {
     }
   }
 
+  /// Writes [note] to the list that owns it: this archive while it is
+  /// archived, otherwise [putActive]. An archived note written straight into
+  /// the main list would be a duplicate that outlives the preference.
+  void putBack(Note note, void Function(Note note) putActive) {
+    if (note.archivedAt != null) {
+      put(note);
+    } else {
+      putActive(note);
+    }
+  }
+
   void remove(String id) => _notes = _notes.where((n) => n.id != id).toList();
 }

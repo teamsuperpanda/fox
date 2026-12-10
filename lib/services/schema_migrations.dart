@@ -58,7 +58,6 @@ Future<void> _addNoteArchivedAt(SchemaBoxes boxes) async {
       await boxes.notes.put(key, note);
     } catch (_) {
       // Skip a record that cannot be decoded; startup would fail on it.
-      continue;
     }
   }
 }

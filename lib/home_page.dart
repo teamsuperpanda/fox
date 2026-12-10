@@ -40,11 +40,11 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
-  static const _searchBreakWidth = 320.0;
+  static const _searchBreakWidth = 368.0;
 
   /// Wider than [_searchBreakWidth]: a filtered title is a folder name, and
-  /// below this width the leading control and five actions leave it no room.
-  static const _filterBreakWidth = 360.0;
+  /// below this width the leading control and six actions leave it no room.
+  static const _filterBreakWidth = 408.0;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -329,7 +329,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   final width = MediaQuery.sizeOf(context).width;
                   final filter = _folderFilterTitle(l10n);
                   // The folder name needs more room than the constant title
-                  // because the leading icon and five actions sit either side.
+                  // because the leading icon and six actions sit either side.
                   final limit =
                       filter == null ? _searchBreakWidth : _filterBreakWidth;
                   if (width <= limit) return const SizedBox.shrink();

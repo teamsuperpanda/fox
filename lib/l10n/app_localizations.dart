@@ -1486,7 +1486,7 @@ abstract class AppLocalizations {
   /// No description provided for @includeArchivedNotes.
   ///
   /// In en, this message translates to:
-  /// **'Show archived notes in the list'**
+  /// **'Show archived notes in the list and search'**
   String get includeArchivedNotes;
 
   /// No description provided for @errorArchivingNote.

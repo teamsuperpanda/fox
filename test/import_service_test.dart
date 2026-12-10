@@ -9,6 +9,7 @@ import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/import_service.dart';
+import 'package:fox/services/notes_controller.dart';
 
 import 'test_helpers.dart';
 
@@ -109,6 +110,37 @@ void main() {
     );
     expect(folders.single.name, 'Home');
     expect(notes.single.folderId, folders.single.id);
+  });
+
+  test('an archived note survives export and import', () async {
+    final source = NotesController(MemoryRepo());
+    await source.load();
+    await source.mutations.addOrUpdate(title: 'Live', content: noteContent());
+    await source.mutations
+        .addOrUpdate(title: 'Shelved', content: noteContent());
+    final archivedId =
+        source.notes.firstWhere((note) => note.title == 'Shelved').id;
+    await source.mutations.archiveWrites.archive(archivedId);
+
+    final export = await FoxExporter(
+      clock: () => DateTime.utc(2026, 11, 7),
+      appVersion: () async => '3.0.0+21',
+    ).export(
+      notes: source.allNotes,
+      folders: source.folders,
+      settings: source.settings,
+      outputDirectory: tempDir,
+    );
+
+    final repo = MemoryRepo();
+    await repo.init();
+    await FoxImporter(repository: repo, backupDirectory: tempDir)
+        .importBytes(export.bytes);
+
+    final restored =
+        (await repo.getAll()).firstWhere((note) => note.id == archivedId);
+    expect(export.noteCount, 2);
+    expect(restored.archivedAt, isNotNull);
   });
 
   test('importing the same archive twice does not duplicate notes', () async {
