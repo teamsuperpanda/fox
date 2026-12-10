@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "कचरे में मौजूद सभी नोट्स हमेशा के लिए हटा दिए जाएंगे। इसे पूर्ववत नहीं किया जा सकता।",
   "errorRestoringNote": "नोट पुनर्स्थापित करने में त्रुटि: {error}",
   "errorDeletingForever": "नोट हटाने में त्रुटि: {error}",
-  "errorEmptyingTrash": "कचरा खाली करने में त्रुटि: {error}"
+  "errorEmptyingTrash": "कचरा खाली करने में त्रुटि: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

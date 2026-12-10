@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Semua nota dalam tong sampah akan dipadamkan secara kekal. Tindakan ini tidak boleh dibatalkan.",
   "errorRestoringNote": "Ralat memulihkan nota: {error}",
   "errorDeletingForever": "Ralat memadam nota: {error}",
-  "errorEmptyingTrash": "Ralat mengosongkan tong sampah: {error}"
+  "errorEmptyingTrash": "Ralat mengosongkan tong sampah: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

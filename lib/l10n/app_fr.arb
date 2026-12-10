@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Toutes les notes de la corbeille seront définitivement supprimées. Cette action est irréversible.",
   "errorRestoringNote": "Erreur lors de la restauration de la note : {error}",
   "errorDeletingForever": "Erreur lors de la suppression de la note : {error}",
-  "errorEmptyingTrash": "Erreur lors du vidage de la corbeille : {error}"
+  "errorEmptyingTrash": "Erreur lors du vidage de la corbeille : {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

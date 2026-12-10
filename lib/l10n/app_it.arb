@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Tutte le note nel cestino verranno eliminate definitivamente. Non può essere annullato.",
   "errorRestoringNote": "Errore durante il ripristino della nota: {error}",
   "errorDeletingForever": "Errore durante l'eliminazione della nota: {error}",
-  "errorEmptyingTrash": "Errore durante lo svuotamento del cestino: {error}"
+  "errorEmptyingTrash": "Errore durante lo svuotamento del cestino: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

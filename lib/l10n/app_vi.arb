@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Tất cả ghi chú trong thùng rác sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
   "errorRestoringNote": "Lỗi khi khôi phục ghi chú: {error}",
   "errorDeletingForever": "Lỗi khi xóa ghi chú: {error}",
-  "errorEmptyingTrash": "Lỗi khi dọn sạch thùng rác: {error}"
+  "errorEmptyingTrash": "Lỗi khi dọn sạch thùng rác: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

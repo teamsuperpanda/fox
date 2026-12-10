@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:fox/archive_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/note_detail_page.dart';
@@ -250,6 +251,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
+  Future<void> _showArchive() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ArchivePage(controller: controller),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -351,6 +360,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             icon: const Icon(Icons.delete_outline),
             onPressed: _showTrash,
             tooltip: l10n.trash,
+          ),
+          IconButton(
+            icon: const Icon(Icons.archive_outlined),
+            onPressed: _showArchive,
+            tooltip: l10n.archivedNotes,
           ),
           IconButton(
             icon: const Icon(Icons.tune),

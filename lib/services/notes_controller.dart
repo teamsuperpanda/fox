@@ -86,15 +86,27 @@ class NotesController extends ChangeNotifier {
 
   bool get fabAnimation => _preferences.fabAnimation;
 
+  bool get includeArchived => _preferences.includeArchived;
+
   /// The whole persisted [Settings] value, for callers that need a snapshot.
   Settings get settings => _preferences.settings;
 
   List<Note> get _unfilteredNotes => _mutations.notes;
 
+  /// Active notes, plus archived ones when the preference includes them.
+  List<Note> get _sourceNotes => includeArchived
+      ? [..._mutations.notes, ..._mutations.archived]
+      : _mutations.notes;
+
   List<Note> _visibleNotes = const [];
   List<Note> get notes => _visibleNotes;
 
-  bool get hasNotes => _unfilteredNotes.isNotEmpty;
+  /// Archived notes are live data even when the main list is empty, so the
+  /// search and archive actions stay reachable.
+  bool get hasNotes =>
+      _unfilteredNotes.isNotEmpty || _mutations.archived.isNotEmpty;
+
+  List<Note> get archivedNotes => _mutations.archived;
 
   List<Note> get allNotes => List.unmodifiable(_unfilteredNotes);
 
@@ -156,7 +168,7 @@ class NotesController extends ChangeNotifier {
   /// tag manager stay stable between rebuilds.
   Map<String, int> get tagCounts {
     final counts = <String, int>{};
-    for (final note in _unfilteredNotes) {
+    for (final note in _sourceNotes) {
       for (final tag in note.tags) {
         counts[tag] = (counts[tag] ?? 0) + 1;
       }
@@ -210,9 +222,10 @@ class NotesController extends ChangeNotifier {
     }
     final scopeToFolder =
         _searchTerm.isEmpty || searchScope == SearchScope.folder;
+    final source = _sourceNotes;
     final candidates = _filters.isActive
-        ? _unfilteredNotes.where(_matchesFilters).toList(growable: false)
-        : _unfilteredNotes;
+        ? source.where(_matchesFilters).toList(growable: false)
+        : source;
     _visibleNotes = _query.apply(
       candidates,
       folderId: scopeToFolder ? _preferences.selectedFolderId : null,
@@ -259,6 +272,19 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setFabAnimation(bool value) =>
       _persistPreference(_preferences.setFabAnimation(value));
+
+  Future<void> setIncludeArchived(bool value) async {
+    final write = _preferences.setIncludeArchived(value);
+    _updateView();
+    notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      _updateView();
+      notifyListeners();
+      rethrow;
+    }
+  }
 
   /// Notifies with the pending value, then rolls back and rethrows when the
   /// write fails so the UI never keeps a preference that was not saved.

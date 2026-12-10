@@ -56,6 +56,15 @@ class ViewSettingsSection extends StatelessWidget {
               () => controller.setFabAnimation(val),
             ),
           ),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.includeArchivedNotes,
+            value: controller.includeArchived,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setIncludeArchived(val),
+            ),
+          ),
         ],
       ),
     );

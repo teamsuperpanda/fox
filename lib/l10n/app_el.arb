@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Όλες οι σημειώσεις στον κάδο θα διαγραφούν οριστικά. Δεν μπορεί να αναιρεθεί.",
   "errorRestoringNote": "Σφάλμα κατά την επαναφορά της σημείωσης: {error}",
   "errorDeletingForever": "Σφάλμα κατά τη διαγραφή της σημείωσης: {error}",
-  "errorEmptyingTrash": "Σφάλμα κατά το άδειασμα του κάδου: {error}"
+  "errorEmptyingTrash": "Σφάλμα κατά το άδειασμα του κάδου: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

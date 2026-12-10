@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "כל הפתקים באשפה יימחקו לצמיתות. לא ניתן לבטל פעולה זו.",
   "errorRestoringNote": "שגיאה בשחזור הפתק: {error}",
   "errorDeletingForever": "שגיאה במחיקת הפתק: {error}",
-  "errorEmptyingTrash": "שגיאה בריקון האשפה: {error}"
+  "errorEmptyingTrash": "שגיאה בריקון האשפה: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

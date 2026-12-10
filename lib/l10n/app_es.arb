@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Todas las notas de la papelera se eliminarán definitivamente. No se puede deshacer.",
   "errorRestoringNote": "Error al restaurar la nota: {error}",
   "errorDeletingForever": "Error al eliminar la nota: {error}",
-  "errorEmptyingTrash": "Error al vaciar la papelera: {error}"
+  "errorEmptyingTrash": "Error al vaciar la papelera: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

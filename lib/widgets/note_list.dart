@@ -228,6 +228,17 @@ class _NoteListTile extends StatelessWidget {
                         color: colorScheme.primary,
                       ),
                     ],
+                    PopupMenuButton<String>(
+                      tooltip: l10n.archive,
+                      icon: const Icon(Icons.more_vert, size: 20),
+                      onSelected: (_) => _archive(context),
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'archive',
+                          child: Text(l10n.archive),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
                 if (controller.showContent && trimmedText.isNotEmpty) ...[
@@ -356,6 +367,20 @@ class _NoteListTile extends StatelessWidget {
         AppLocalizations.of(context).errorDeletingNote(e.toString()),
         retryLabel: AppLocalizations.of(context).retry,
         onRetry: () => _delete(context),
+      );
+    }
+  }
+
+  Future<void> _archive(BuildContext context) async {
+    try {
+      await controller.mutations.archiveWrites.archive(note.id);
+    } catch (e) {
+      if (!context.mounted) return;
+      const FeedbackService().error(
+        context,
+        AppLocalizations.of(context).errorArchivingNote(e.toString()),
+        retryLabel: AppLocalizations.of(context).retry,
+        onRetry: () => _archive(context),
       );
     }
   }

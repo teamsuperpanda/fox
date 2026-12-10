@@ -751,6 +751,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get includeArchivedNotes => 'Show archived notes in the list';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1498,6 +1523,31 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
+  }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get includeArchivedNotes => 'Show archived notes in the list';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
   }
 }
 
@@ -2247,5 +2297,30 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
+  }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get includeArchivedNotes => 'Show archived notes in the list';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
   }
 }

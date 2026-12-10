@@ -9,7 +9,7 @@ class SettingsAdapter extends TypeAdapter<Settings> {
   final int typeId = 2;
 
   /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 11;
+  static const int fieldCount = 12;
 
   /// Reads the per-folder sort map without trusting its runtime type.
   Map<String, String> _readFolderSorts(Object? value) {
@@ -40,6 +40,7 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       searchScope: readString(fields[8]) ?? 'all',
       selectedFolderId: readString(fields[9]),
       folderSorts: _readFolderSorts(fields[10]),
+      includeArchived: readBool(fields[11]) ?? false,
     );
   }
 
@@ -68,6 +69,8 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.write(obj.selectedFolderId);
     writer.writeByte(10);
     writer.write(obj.folderSorts);
+    writer.writeByte(11);
+    writer.write(obj.includeArchived);
   }
 
   @override

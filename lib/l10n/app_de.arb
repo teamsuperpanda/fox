@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Alle Notizen im Papierkorb werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
   "errorRestoringNote": "Fehler beim Wiederherstellen der Notiz: {error}",
   "errorDeletingForever": "Fehler beim Löschen der Notiz: {error}",
-  "errorEmptyingTrash": "Fehler beim Leeren des Papierkorbs: {error}"
+  "errorEmptyingTrash": "Fehler beim Leeren des Papierkorbs: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

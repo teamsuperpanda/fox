@@ -1452,6 +1452,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error emptying trash: {error}'**
   String errorEmptyingTrash(String error);
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get unarchive;
+
+  /// No description provided for @archivedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived notes'**
+  String get archivedNotes;
+
+  /// No description provided for @archiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived notes'**
+  String get archiveEmpty;
+
+  /// No description provided for @includeArchivedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived notes in the list'**
+  String get includeArchivedNotes;
+
+  /// No description provided for @errorArchivingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not archive note: {error}'**
+  String errorArchivingNote(String error);
+
+  /// No description provided for @errorUnarchivingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore archived note: {error}'**
+  String errorUnarchivingNote(String error);
 }
 
 class _AppLocalizationsDelegate

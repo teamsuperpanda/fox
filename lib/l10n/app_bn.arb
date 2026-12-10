@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "ট্র্যাশের সব নোট স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।",
   "errorRestoringNote": "নোট পুনরুদ্ধারে ত্রুটি: {error}",
   "errorDeletingForever": "নোট মুছতে ত্রুটি: {error}",
-  "errorEmptyingTrash": "ট্র্যাশ খালি করতে ত্রুটি: {error}"
+  "errorEmptyingTrash": "ট্র্যাশ খালি করতে ত্রুটি: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

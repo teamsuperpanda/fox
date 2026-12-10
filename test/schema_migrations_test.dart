@@ -162,6 +162,52 @@ void main() {
       expect(order, [1, 2]);
     });
 
+    test('the archive migration is idempotent and keeps an archived flag',
+        () async {
+      final boxes = await _boxes();
+      await boxes.notes.put(
+        'live',
+        Note(
+          id: 'live',
+          title: 'Live',
+          content: '{}',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await boxes.notes.put(
+        'kept',
+        Note(
+          id: 'kept',
+          title: 'Kept',
+          content: '{}',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+          archivedAt: DateTime.utc(2026, 2),
+        ),
+      );
+      final step = schemaMigrations[3]!;
+
+      await runSchemaMigrations(
+        from: 3,
+        to: 4,
+        boxes: boxes,
+        migrations: {3: step},
+      );
+      await runSchemaMigrations(
+        from: 3,
+        to: 4,
+        boxes: boxes,
+        migrations: {3: step},
+      );
+
+      expect(boxes.notes.get('live')!.archivedAt, isNull);
+      expect(
+        boxes.notes.get('kept')!.archivedAt?.millisecondsSinceEpoch,
+        DateTime.utc(2026, 2).millisecondsSinceEpoch,
+      );
+    });
+
     test('a fresh install records the version without replaying legacy steps',
         () async {
       var replayed = 0;

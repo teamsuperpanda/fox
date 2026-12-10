@@ -420,6 +420,27 @@
         "type": "String"
       }
     }
+  },
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "@errorArchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorUnarchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 
 }

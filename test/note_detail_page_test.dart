@@ -859,6 +859,50 @@ void main() {
       expect(find.byType(NoteDetailPage), findsOneWidget);
     });
 
+    testWidgets('archive flushes pending edits and keeps the note archived',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Original', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Edited');
+      // Inside the autosave debounce, so only the archive flush can save it.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes, isEmpty);
+      expect(controller.archivedNotes.single.title, 'Edited');
+      final stored = (await mockRepo.getAll()).single;
+      expect(stored.title, 'Edited');
+      expect(stored.archivedAt, isNotNull);
+    });
+
+    testWidgets('an archived note offers unarchive', (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      final note = controller.notes.single;
+      await controller.mutations.archiveWrites.archive(note.id);
+      final archived = controller.archivedNotes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(
+            NoteDetailPage(existing: archived, controller: controller)),
+      );
+
+      await tester.tap(find.byIcon(Icons.unarchive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes.single.id, note.id);
+      expect(controller.archivedNotes, isEmpty);
+    });
+
     testWidgets('delete pops only after awaited delete success',
         (tester) async {
       final delayedRepo = DelayedRepository();

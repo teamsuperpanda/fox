@@ -749,4 +749,29 @@ class AppLocalizationsHi extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'कचरा खाली करने में त्रुटि: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get includeArchivedNotes => 'Show archived notes in the list';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
 }

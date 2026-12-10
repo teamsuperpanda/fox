@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Все заметки в корзине будут удалены навсегда. Это нельзя отменить.",
   "errorRestoringNote": "Ошибка восстановления заметки: {error}",
   "errorDeletingForever": "Ошибка удаления заметки: {error}",
-  "errorEmptyingTrash": "Ошибка очистки корзины: {error}"
+  "errorEmptyingTrash": "Ошибка очистки корзины: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

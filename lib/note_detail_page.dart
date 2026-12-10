@@ -197,6 +197,38 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     }
   }
 
+  Future<void> _toggleArchive() async {
+    final id = widget.existing?.id;
+    if (id == null) return;
+    final navigator = Navigator.of(context);
+    final l10n = AppLocalizations.of(context);
+    final archived = widget.existing?.archivedAt != null;
+
+    // Flush the open edits first: a pending autosave must not land after the
+    // archive write and rewrite archivedAt as unset.
+    final save = await _session.save();
+    if (!mounted) return;
+    if (save.error != null) {
+      _showMessage(l10n.errorSavingNote(save.error.toString()), error: true);
+      return;
+    }
+    if (save.outcome != NoteSaveOutcome.saved) return;
+
+    final writes = widget.controller.mutations.archiveWrites;
+    try {
+      await (archived ? writes.unarchive(id) : writes.archive(id));
+      _popOnce(navigator, const NoteDetailResult(changed: true));
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage(
+        archived
+            ? l10n.errorUnarchivingNote(e.toString())
+            : l10n.errorArchivingNote(e.toString()),
+        error: true,
+      );
+    }
+  }
+
   Future<void> _confirmDelete() async {
     final confirmed = await showDeleteConfirmDialog(context);
     if (confirmed != true || !mounted) return;
@@ -311,7 +343,10 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               FloatingActionButtonLocation.centerFloat,
           floatingActionButton: NoteActionBar(
             showDelete: widget.existing != null,
+            showArchive: widget.existing != null,
+            archived: widget.existing?.archivedAt != null,
             saving: _session.isSaving,
+            onArchive: _toggleArchive,
             onDelete: _confirmDelete,
             onSave: _saveAndPop,
           ),

@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Alle noter i papirkurven slettes permanent. Det kan ikke fortrydes.",
   "errorRestoringNote": "Fejl ved gendannelse af note: {error}",
   "errorDeletingForever": "Fejl ved sletning af note: {error}",
-  "errorEmptyingTrash": "Fejl ved tømning af papirkurv: {error}"
+  "errorEmptyingTrash": "Fejl ved tømning af papirkurv: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

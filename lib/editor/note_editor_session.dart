@@ -178,6 +178,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   /// write so its warning is on screen while the write is in flight.
   Future<NoteSaveResult> save({VoidCallback? onTitleOnly}) async {
     _autosaveTimer?.cancel();
+    await _waitForInFlightWrite();
     final title = titleController.text.trim();
     final content = _codec.fromDocument(contentController.document);
 

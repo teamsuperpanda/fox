@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Alle notities in de prullenbak worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
   "errorRestoringNote": "Fout bij het herstellen van de notitie: {error}",
   "errorDeletingForever": "Fout bij het verwijderen van de notitie: {error}",
-  "errorEmptyingTrash": "Fout bij het legen van de prullenbak: {error}"
+  "errorEmptyingTrash": "Fout bij het legen van de prullenbak: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

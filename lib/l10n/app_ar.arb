@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "ستُحذف جميع الملاحظات في سلة المهملات نهائيًا. لا يمكن التراجع عن ذلك.",
   "errorRestoringNote": "خطأ في استعادة الملاحظة: {error}",
   "errorDeletingForever": "خطأ في حذف الملاحظة: {error}",
-  "errorEmptyingTrash": "خطأ في إفراغ سلة المهملات: {error}"
+  "errorEmptyingTrash": "خطأ في إفراغ سلة المهملات: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

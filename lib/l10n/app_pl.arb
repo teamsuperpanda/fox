@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Wszystkie notatki w koszu zostaną trwale usunięte. Nie można tego cofnąć.",
   "errorRestoringNote": "Błąd podczas przywracania notatki: {error}",
   "errorDeletingForever": "Błąd podczas usuwania notatki: {error}",
-  "errorEmptyingTrash": "Błąd podczas opróżniania kosza: {error}"
+  "errorEmptyingTrash": "Błąd podczas opróżniania kosza: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

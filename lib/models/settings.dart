@@ -13,6 +13,7 @@ class Settings {
     this.searchScope = 'all',
     this.selectedFolderId,
     this.folderSorts = const <String, String>{},
+    this.includeArchived = false,
   });
   final String themeMode; // 'system'|'light'|'dark'
 
@@ -31,6 +32,9 @@ class Settings {
 
   /// Per-folder sort overrides, keyed by folder id.
   final Map<String, String> folderSorts;
+
+  /// Whether archived notes are shown in the main list and search.
+  final bool includeArchived;
 
   ThemeMode get theme {
     return switch (themeMode) {
@@ -57,6 +61,7 @@ class Settings {
     String? selectedFolderId,
     bool clearSelectedFolder = false,
     Map<String, String>? folderSorts,
+    bool? includeArchived,
   }) {
     return Settings(
       themeMode: themeMode ?? this.themeMode,
@@ -72,6 +77,7 @@ class Settings {
           ? null
           : (selectedFolderId ?? this.selectedFolderId),
       folderSorts: folderSorts ?? this.folderSorts,
+      includeArchived: includeArchived ?? this.includeArchived,
     );
   }
 }

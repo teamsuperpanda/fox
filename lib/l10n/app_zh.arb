@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "回收站中的所有笔记将被永久删除，无法撤销。",
   "errorRestoringNote": "恢复笔记时出错：{error}",
   "errorDeletingForever": "删除笔记时出错：{error}",
-  "errorEmptyingTrash": "清空回收站时出错：{error}"
+  "errorEmptyingTrash": "清空回收站时出错：{error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

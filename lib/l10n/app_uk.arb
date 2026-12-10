@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Усі нотатки в кошику буде остаточно видалено. Це неможливо скасувати.",
   "errorRestoringNote": "Помилка відновлення нотатки: {error}",
   "errorDeletingForever": "Помилка видалення нотатки: {error}",
-  "errorEmptyingTrash": "Помилка очищення кошика: {error}"
+  "errorEmptyingTrash": "Помилка очищення кошика: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }

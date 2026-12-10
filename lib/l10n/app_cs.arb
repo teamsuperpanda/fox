@@ -313,6 +313,13 @@
   "emptyTrashConfirm": "Všechny poznámky v koši budou trvale odstraněny. Nelze to vrátit zpět.",
   "errorRestoringNote": "Chyba při obnovování poznámky: {error}",
   "errorDeletingForever": "Chyba při odstraňování poznámky: {error}",
-  "errorEmptyingTrash": "Chyba při vyprazdňování koše: {error}"
+  "errorEmptyingTrash": "Chyba při vyprazdňování koše: {error}",
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "archiveEmpty": "No archived notes",
+  "includeArchivedNotes": "Show archived notes in the list",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}"
 
 }
