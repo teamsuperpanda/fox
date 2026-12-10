@@ -13,6 +13,8 @@ class Settings {
     this.searchScope = 'all',
     this.selectedFolderId,
     this.folderSorts = const <String, String>{},
+    this.onboardingComplete = false,
+    this.swipeHintShown = false,
   });
   final String themeMode; // 'system'|'light'|'dark'
 
@@ -31,6 +33,12 @@ class Settings {
 
   /// Per-folder sort overrides, keyed by folder id.
   final Map<String, String> folderSorts;
+
+  /// Whether the first-run welcome has been dismissed or finished.
+  final bool onboardingComplete;
+
+  /// Whether the swipe-to-pin/delete hint has been shown once.
+  final bool swipeHintShown;
 
   ThemeMode get theme {
     return switch (themeMode) {
@@ -57,6 +65,8 @@ class Settings {
     String? selectedFolderId,
     bool clearSelectedFolder = false,
     Map<String, String>? folderSorts,
+    bool? onboardingComplete,
+    bool? swipeHintShown,
   }) {
     return Settings(
       themeMode: themeMode ?? this.themeMode,
@@ -72,6 +82,8 @@ class Settings {
           ? null
           : (selectedFolderId ?? this.selectedFolderId),
       folderSorts: folderSorts ?? this.folderSorts,
+      onboardingComplete: onboardingComplete ?? this.onboardingComplete,
+      swipeHintShown: swipeHintShown ?? this.swipeHintShown,
     );
   }
 }

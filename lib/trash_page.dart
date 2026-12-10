@@ -158,16 +158,38 @@ class _TrashBody extends StatelessWidget {
     );
   }
 
-  Widget _empty(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(
-            AppLocalizations.of(context).trashEmpty,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
+  Widget _empty(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.delete_outline,
+              size: 64,
+              color: Theme.of(context)
+                  .colorScheme
+                  .onSurfaceVariant
+                  .withValues(alpha: 0.4),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.trashEmpty,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            const SizedBox(height: 16),
+            FilledButton.tonal(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text(l10n.back),
+            ),
+          ],
         ),
-      );
+      ),
+    );
+  }
 
   Widget _retention(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

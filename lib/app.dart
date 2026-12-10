@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:fox/editor/quill_codec.dart';
-import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/app_theme.dart';
+import 'package:fox/widgets/onboarding_welcome.dart';
 import 'package:provider/provider.dart';
 
 /// The running app once startup has succeeded.
@@ -58,7 +58,7 @@ class MyApp extends StatelessWidget {
       themeMode: themeProvider.themeMode,
       theme: AppTheme.light(themeProvider.accentColor),
       darkTheme: AppTheme.dark(themeProvider.accentColor),
-      home: HomePage(controller: notesController),
+      home: WelcomeGate(controller: notesController),
     );
   }
 }

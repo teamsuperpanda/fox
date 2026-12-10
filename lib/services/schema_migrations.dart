@@ -7,8 +7,8 @@ import 'package:hive_ce/hive.dart';
 /// Field indices and typeIds are permanent; append fields and add a migration.
 ///
 /// v2 added folder `icon`/`color`; v3 added note `deletedAt`, read as null by
-/// the tolerant adapters.
-const int currentSchemaVersion = 3;
+/// the tolerant adapters; v4 added the settings onboarding flags.
+const int currentSchemaVersion = 4;
 
 /// Pre-versioning releases wrote the 2.1.1 schema, which is version 1.
 const int legacySchemaVersion = 1;
@@ -38,11 +38,14 @@ typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 const Map<int, SchemaStep> schemaMigrations = {
   1: _addFolderAppearance,
   2: _addNoteDeletedAt,
+  3: _addOnboardingFlags,
 };
 
 Future<void> _addFolderAppearance(SchemaBoxes boxes) => Future<void>.value();
 
 Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
+
+Future<void> _addOnboardingFlags(SchemaBoxes boxes) => Future<void>.value();
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

@@ -1452,6 +1452,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error emptying trash: {error}'**
   String errorEmptyingTrash(String error);
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Fox'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'A free, private notes app. No account and no cloud.'**
+  String get onboardingBody1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes stay on this device'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is stored locally. Export a backup whenever you want.'**
+  String get onboardingBody2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Find things fast'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Organise with folders and tags. Swipe a note right to pin it.'**
+  String get onboardingBody3;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a sample note'**
+  String get onboardingSample;
+
+  /// No description provided for @sampleNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Fox'**
+  String get sampleNoteTitle;
+
+  /// No description provided for @sampleNoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.'**
+  String get sampleNoteBody;
+
+  /// No description provided for @sampleNoteAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample note added'**
+  String get sampleNoteAdded;
+
+  /// No description provided for @removeSampleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample note'**
+  String get removeSampleNote;
+
+  /// No description provided for @swipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a note right to pin it, left to delete it.'**
+  String get swipeHint;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no notes yet.'**
+  String get folderEmpty;
+
+  /// No description provided for @showAllNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all notes'**
+  String get showAllNotes;
 }
 
 class _AppLocalizationsDelegate

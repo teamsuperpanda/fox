@@ -43,6 +43,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _isSearching = false;
   bool _reduceMotion = false;
   bool _fabWiggleStarted = false;
+  bool _swipeHintShown = false;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
 
@@ -78,6 +79,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (!mounted) return;
       _fabWiggleStarted = true;
       _syncFabAnimation();
+      _maybeShowSwipeHint();
     });
   }
 
@@ -170,7 +172,28 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       // A leftover query would hide the note that was just created.
       _clearSearch();
       setState(() {});
+      _maybeShowSwipeHint();
     }
+  }
+
+  /// Shows the swipe hint once, after the welcome, when there is a note to
+  /// swipe. Each dismissal is persisted so it never nags again.
+  void _maybeShowSwipeHint() {
+    if (_swipeHintShown || !controller.hasNotes) return;
+    if (!controller.onboardingComplete || controller.swipeHintShown) return;
+    _swipeHintShown = true;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.swipeHint),
+        action: SnackBarAction(
+          label: l10n.gotIt,
+          onPressed: messenger.hideCurrentSnackBar,
+        ),
+      ),
+    );
+    unawaited(controller.markSwipeHintShown());
   }
 
   void _clearSearch() {
@@ -247,6 +270,29 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       MaterialPageRoute(
         builder: (_) => TrashPage(controller: controller),
       ),
+    );
+  }
+
+  /// The empty list state, always carrying the one action that clears the
+  /// reason the list is empty.
+  Widget _emptyState(AppLocalizations l10n) {
+    final searching = _isSearching || controller.searchTerm.isNotEmpty;
+    final filtered = controller.filters.isActive;
+    return EmptyState(
+      isSearching: searching,
+      hasActiveFilters: filtered,
+      isEmptyFolder:
+          !searching && !filtered && controller.selectedFolderId != null,
+      actionLabel: searching
+          ? l10n.clearSearch
+          : filtered
+              ? l10n.showAllNotes
+              : l10n.addNote,
+      onAction: searching
+          ? () => setState(_clearSearch)
+          : filtered
+              ? controller.clearFilters
+              : _addNote,
     );
   }
 
@@ -493,11 +539,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 SearchFiltersBar(controller: controller),
               Expanded(
                 child: notes.isEmpty
-                    ? EmptyState(
-                        isSearching:
-                            _isSearching || controller.searchTerm.isNotEmpty,
-                        hasActiveFilters: controller.filters.isActive,
-                      )
+                    ? _emptyState(l10n)
                     : NoteList(
                         controller: controller,
                         notes: notes,

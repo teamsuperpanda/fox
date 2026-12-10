@@ -57,6 +57,7 @@ fox/
 │       ├── note_list.dart          # Dismissible note list with search highlighting
 │       ├── dialogs.dart            # Delete confirmation, undo snackbar
 │       ├── empty_state.dart        # Empty state widget
+│       ├── onboarding_welcome.dart # First-run welcome and its gate
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback

@@ -313,6 +313,23 @@
   "emptyTrashConfirm": "Όλες οι σημειώσεις στον κάδο θα διαγραφούν οριστικά. Δεν μπορεί να αναιρεθεί.",
   "errorRestoringNote": "Σφάλμα κατά την επαναφορά της σημείωσης: {error}",
   "errorDeletingForever": "Σφάλμα κατά τη διαγραφή της σημείωσης: {error}",
-  "errorEmptyingTrash": "Σφάλμα κατά το άδειασμα του κάδου: {error}"
-
+  "errorEmptyingTrash": "Σφάλμα κατά το άδειασμα του κάδου: {error}",
+  "onboardingTitle1": "Welcome to Fox",
+  "onboardingBody1": "A free, private notes app. No account and no cloud.",
+  "onboardingTitle2": "Your notes stay on this device",
+  "onboardingBody2": "Everything is stored locally. Export a backup whenever you want.",
+  "onboardingTitle3": "Find things fast",
+  "onboardingBody3": "Organise with folders and tags. Swipe a note right to pin it.",
+  "onboardingNext": "Next",
+  "onboardingSkip": "Skip",
+  "onboardingStart": "Start writing",
+  "onboardingSample": "Add a sample note",
+  "sampleNoteTitle": "Welcome to Fox",
+  "sampleNoteBody": "This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.",
+  "sampleNoteAdded": "Sample note added",
+  "removeSampleNote": "Remove sample note",
+  "swipeHint": "Swipe a note right to pin it, left to delete it.",
+  "gotIt": "Got it",
+  "folderEmpty": "This folder has no notes yet.",
+  "showAllNotes": "Show all notes"
 }

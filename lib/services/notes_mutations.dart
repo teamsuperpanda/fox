@@ -129,7 +129,7 @@ class NotesMutations {
     }
   }
 
-  Future<void> addOrUpdate({
+  Future<Note> addOrUpdate({
     required String title,
     required NoteContent content,
     String? id,
@@ -161,6 +161,7 @@ class NotesMutations {
     // Anything still unreferenced after this save is an orphan.
     await imageStore.commitPending(referencedImages);
     onChanged?.call();
+    return note;
   }
 
   Future<void> setPinned(String id, bool pinned) async {

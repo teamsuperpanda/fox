@@ -313,6 +313,23 @@
   "emptyTrashConfirm": "Semua nota dalam tong sampah akan dipadamkan secara kekal. Tindakan ini tidak boleh dibatalkan.",
   "errorRestoringNote": "Ralat memulihkan nota: {error}",
   "errorDeletingForever": "Ralat memadam nota: {error}",
-  "errorEmptyingTrash": "Ralat mengosongkan tong sampah: {error}"
-
+  "errorEmptyingTrash": "Ralat mengosongkan tong sampah: {error}",
+  "onboardingTitle1": "Welcome to Fox",
+  "onboardingBody1": "A free, private notes app. No account and no cloud.",
+  "onboardingTitle2": "Your notes stay on this device",
+  "onboardingBody2": "Everything is stored locally. Export a backup whenever you want.",
+  "onboardingTitle3": "Find things fast",
+  "onboardingBody3": "Organise with folders and tags. Swipe a note right to pin it.",
+  "onboardingNext": "Next",
+  "onboardingSkip": "Skip",
+  "onboardingStart": "Start writing",
+  "onboardingSample": "Add a sample note",
+  "sampleNoteTitle": "Welcome to Fox",
+  "sampleNoteBody": "This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.",
+  "sampleNoteAdded": "Sample note added",
+  "removeSampleNote": "Remove sample note",
+  "swipeHint": "Swipe a note right to pin it, left to delete it.",
+  "gotIt": "Got it",
+  "folderEmpty": "This folder has no notes yet.",
+  "showAllNotes": "Show all notes"
 }
