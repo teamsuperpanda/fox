@@ -5,7 +5,9 @@
   "search": "Поиск...",
   "noNotesYet": "Заметок пока нет...",
   "noNotesMatchSearch": "Нет заметок, соответствующих поиску.",
+  "selectNoteToEdit": "Выберите заметку для редактирования",
   "noteNotFound": "Заметка не найдена",
+
   "folders": "Папки",
   "viewOptions": "Параметры отображения",
   "toggleTheme": "Переключить тему",

@@ -34,6 +34,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Notizen stimmen mit deiner Suche überein.';
 
   @override
+  String get selectNoteToEdit => 'Notiz zum Bearbeiten auswählen';
+
+  @override
   String get noteNotFound => 'Notiz nicht gefunden';
 
   @override

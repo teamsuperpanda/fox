@@ -37,6 +37,7 @@ class NoteDetailPage extends StatefulWidget {
     this.showToolbar = true,
     this.imagePicker,
     this.linkLauncher,
+    this.onClosed,
   });
   final Note? existing;
 
@@ -51,6 +52,10 @@ class NoteDetailPage extends StatefulWidget {
 
   /// Overrides how links are opened. Tests inject one to observe the launch.
   final LinkLauncher? linkLauncher;
+
+  /// Replaces the route pop when the editor is embedded, e.g. as the tablet
+  /// detail pane.
+  final void Function(NoteDetailResult result)? onClosed;
 
   @override
   State<NoteDetailPage> createState() => _NoteDetailPageState();
@@ -208,7 +213,10 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (!mounted) return;
     switch (result.outcome) {
       case NoteDeleteOutcome.deleted:
-        navigator.pop(const NoteDetailResult(changed: true, deleted: true));
+        _popOnce(
+          navigator,
+          const NoteDetailResult(changed: true, deleted: true),
+        );
       case NoteDeleteOutcome.cancelled:
         return;
       case NoteDeleteOutcome.failed:
@@ -229,6 +237,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   void _popOnce(NavigatorState navigator, NoteDetailResult result) {
     if (_hasPopped) return;
     _hasPopped = true;
+    final onClosed = widget.onClosed;
+    if (onClosed != null) {
+      onClosed(result);
+      return;
+    }
     if (navigator.mounted) navigator.pop(result);
   }
 
@@ -269,7 +282,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (widget.existing?.contentStatus == NoteContentStatus.unparseable) {
       return NoteBrokenView(
         rawContent: widget.existing?.content ?? '',
-        onBack: () => Navigator.of(context).pop(const NoteDetailResult()),
+        onBack: () => _popOnce(Navigator.of(context), const NoteDetailResult()),
       );
     }
 
@@ -335,6 +348,50 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               contentStyles: noteEditorStyles(context),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The tablet detail pane: the editor for [note], or a hint when none is open.
+class NoteDetailPane extends StatelessWidget {
+  const NoteDetailPane({
+    required this.controller,
+    required this.note,
+    required this.onClosed,
+    super.key,
+  });
+
+  final NotesController controller;
+
+  /// The note the user picked, kept only for its id.
+  final Note? note;
+  final ValueChanged<NoteDetailResult> onClosed;
+
+  @override
+  Widget build(BuildContext context) {
+    // Re-read by id rather than trusting this snapshot: the pane is rebuilt
+    // from scratch when the window crosses the breakpoint, and the snapshot
+    // taken at tap time would lose every autosaved edit.
+    final live = controller.findNote(note?.id);
+    if (live != null) {
+      return NoteDetailPage(
+        key: ValueKey(live.id),
+        controller: controller,
+        existing: live,
+        onClosed: onClosed,
+      );
+    }
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          AppLocalizations.of(context).selectNoteToEdit,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
         ),
       ),
     );

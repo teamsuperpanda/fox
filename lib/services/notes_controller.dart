@@ -326,6 +326,12 @@ class NotesController extends ChangeNotifier {
     return _mutations.folders.firstWhereOrNull((f) => f.id == folderId);
   }
 
+  /// The live note with [id], or null once it is deleted or in the trash.
+  Note? findNote(String? id) {
+    if (id == null) return null;
+    return _mutations.find(id);
+  }
+
   /// Sets or clears a folder's icon and colour. Omitted arguments keep the
   /// current value; pass [clearIcon] or [clearColor] to remove one.
   Future<void> setFolderAppearance(

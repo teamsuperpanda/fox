@@ -5,7 +5,9 @@
   "search": "Sök...",
   "noNotesYet": "Inga anteckningar ännu...",
   "noNotesMatchSearch": "Inga anteckningar matchar din sökning.",
+  "selectNoteToEdit": "Välj en anteckning att redigera",
   "noteNotFound": "Anteckningen hittades inte",
+
   "folders": "Mappar",
   "viewOptions": "Visningsalternativ",
   "toggleTheme": "Växla tema",

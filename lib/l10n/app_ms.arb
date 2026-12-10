@@ -5,7 +5,9 @@
   "search": "Cari...",
   "noNotesYet": "Tiada nota lagi...",
   "noNotesMatchSearch": "Tiada nota sepadan dengan carian anda.",
+  "selectNoteToEdit": "Pilih nota untuk diedit",
   "noteNotFound": "Nota tidak ditemui",
+
   "folders": "Folder",
   "viewOptions": "Pilihan Paparan",
   "toggleTheme": "Tukar Tema",
