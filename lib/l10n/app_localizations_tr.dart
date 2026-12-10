@@ -678,4 +678,46 @@ class AppLocalizationsTr extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Çöp kutusu';
+
+  @override
+  String get trashEmpty => 'Çöp kutusu boş';
+
+  @override
+  String get trashRetentionInfo =>
+      'Çöp kutusundaki notlar 30 gün sonra kalıcı olarak silinir.';
+
+  @override
+  String get restore => 'Geri yükle';
+
+  @override
+  String get deleteForever => 'Kalıcı olarak sil';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Bu not kalıcı olarak silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String get emptyTrash => 'Çöp kutusunu boşalt';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Çöp kutusundaki tüm notlar kalıcı olarak silinecek. Bu işlem geri alınamaz.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Not geri yüklenirken hata: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Not silinirken hata: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Çöp kutusu boşaltılırken hata: $error';
+  }
 }

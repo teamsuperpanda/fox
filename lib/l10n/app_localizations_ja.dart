@@ -676,4 +676,43 @@ class AppLocalizationsJa extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'ゴミ箱';
+
+  @override
+  String get trashEmpty => 'ゴミ箱は空です';
+
+  @override
+  String get trashRetentionInfo => 'ゴミ箱内のノートは 30 日後に完全に削除されます。';
+
+  @override
+  String get restore => '復元';
+
+  @override
+  String get deleteForever => '完全に削除';
+
+  @override
+  String get deleteForeverConfirm => 'このノートは完全に削除されます。元に戻すことはできません。';
+
+  @override
+  String get emptyTrash => 'ゴミ箱を空にする';
+
+  @override
+  String get emptyTrashConfirm => 'ゴミ箱内のすべてのノートが完全に削除されます。元に戻すことはできません。';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'ノートの復元中にエラーが発生しました: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'ノートの削除中にエラーが発生しました: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'ゴミ箱を空にする際にエラーが発生しました: $error';
+  }
 }

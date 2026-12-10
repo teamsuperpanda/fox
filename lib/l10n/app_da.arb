@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Papirkurv",
+  "trashEmpty": "Papirkurven er tom",
+  "trashRetentionInfo": "Noter i papirkurven slettes permanent efter 30 dage.",
+  "restore": "Gendan",
+  "deleteForever": "Slet permanent",
+  "deleteForeverConfirm": "Denne note slettes permanent. Det kan ikke fortrydes.",
+  "emptyTrash": "Tøm papirkurv",
+  "emptyTrashConfirm": "Alle noter i papirkurven slettes permanent. Det kan ikke fortrydes.",
+  "errorRestoringNote": "Fejl ved gendannelse af note: {error}",
+  "errorDeletingForever": "Fejl ved sletning af note: {error}",
+  "errorEmptyingTrash": "Fejl ved tømning af papirkurv: {error}"
+
+}

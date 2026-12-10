@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Thùng rác",
+  "trashEmpty": "Thùng rác trống",
+  "trashRetentionInfo": "Ghi chú trong thùng rác sẽ bị xóa vĩnh viễn sau 30 ngày.",
+  "restore": "Khôi phục",
+  "deleteForever": "Xóa vĩnh viễn",
+  "deleteForeverConfirm": "Ghi chú này sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
+  "emptyTrash": "Dọn sạch thùng rác",
+  "emptyTrashConfirm": "Tất cả ghi chú trong thùng rác sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
+  "errorRestoringNote": "Lỗi khi khôi phục ghi chú: {error}",
+  "errorDeletingForever": "Lỗi khi xóa ghi chú: {error}",
+  "errorEmptyingTrash": "Lỗi khi dọn sạch thùng rác: {error}"
+
+}

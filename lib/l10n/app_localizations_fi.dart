@@ -679,4 +679,46 @@ class AppLocalizationsFi extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Roskakori';
+
+  @override
+  String get trashEmpty => 'Roskakori on tyhjä';
+
+  @override
+  String get trashRetentionInfo =>
+      'Roskakorissa olevat muistiinpanot poistetaan pysyvästi 30 päivän kuluttua.';
+
+  @override
+  String get restore => 'Palauta';
+
+  @override
+  String get deleteForever => 'Poista pysyvästi';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Tämä muistiinpano poistetaan pysyvästi. Toimintoa ei voi kumota.';
+
+  @override
+  String get emptyTrash => 'Tyhjennä roskakori';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Kaikki roskakorissa olevat muistiinpanot poistetaan pysyvästi. Toimintoa ei voi kumota.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Virhe muistiinpanon palauttamisessa: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Virhe muistiinpanon poistamisessa: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Virhe roskakorin tyhjentämisessä: $error';
+  }
 }

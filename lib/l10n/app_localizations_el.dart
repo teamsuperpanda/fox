@@ -680,4 +680,46 @@ class AppLocalizationsEl extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Κάδος';
+
+  @override
+  String get trashEmpty => 'Ο κάδος είναι άδειος';
+
+  @override
+  String get trashRetentionInfo =>
+      'Οι σημειώσεις στον κάδο διαγράφονται οριστικά μετά από 30 ημέρες.';
+
+  @override
+  String get restore => 'Επαναφορά';
+
+  @override
+  String get deleteForever => 'Οριστική διαγραφή';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Αυτή η σημείωση θα διαγραφεί οριστικά. Δεν μπορεί να αναιρεθεί.';
+
+  @override
+  String get emptyTrash => 'Άδειασμα κάδου';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Όλες οι σημειώσεις στον κάδο θα διαγραφούν οριστικά. Δεν μπορεί να αναιρεθεί.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Σφάλμα κατά την επαναφορά της σημείωσης: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Σφάλμα κατά τη διαγραφή της σημείωσης: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Σφάλμα κατά το άδειασμα του κάδου: $error';
+  }
 }

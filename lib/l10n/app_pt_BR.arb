@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Lixeira",
+  "trashEmpty": "A lixeira está vazia",
+  "trashRetentionInfo": "As notas na lixeira são excluídas permanentemente após 30 dias.",
+  "restore": "Restaurar",
+  "deleteForever": "Excluir permanentemente",
+  "deleteForeverConfirm": "Esta nota será excluída permanentemente. Não é possível desfazer.",
+  "emptyTrash": "Esvaziar lixeira",
+  "emptyTrashConfirm": "Todas as notas na lixeira serão excluídas permanentemente. Não é possível desfazer.",
+  "errorRestoringNote": "Erro ao restaurar a nota: {error}",
+  "errorDeletingForever": "Erro ao excluir a nota: {error}",
+  "errorEmptyingTrash": "Erro ao esvaziar a lixeira: {error}"
+
+}

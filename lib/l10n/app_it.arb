@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Cestino",
+  "trashEmpty": "Il cestino è vuoto",
+  "trashRetentionInfo": "Le note nel cestino vengono eliminate definitivamente dopo 30 giorni.",
+  "restore": "Ripristina",
+  "deleteForever": "Elimina definitivamente",
+  "deleteForeverConfirm": "Questa nota verrà eliminata definitivamente. Non può essere annullato.",
+  "emptyTrash": "Svuota cestino",
+  "emptyTrashConfirm": "Tutte le note nel cestino verranno eliminate definitivamente. Non può essere annullato.",
+  "errorRestoringNote": "Errore durante il ripristino della nota: {error}",
+  "errorDeletingForever": "Errore durante l'eliminazione della nota: {error}",
+  "errorEmptyingTrash": "Errore durante lo svuotamento del cestino: {error}"
+
+}

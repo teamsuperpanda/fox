@@ -9,6 +9,7 @@ import 'package:fox/services/constants.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/settings_page.dart';
+import 'package:fox/trash_page.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
@@ -241,6 +242,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
+  Future<void> _showTrash() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => TrashPage(controller: controller),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -337,6 +346,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               onPressed: _showFoldersDialog,
               tooltip: l10n.folders,
             ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            onPressed: _showTrash,
+            tooltip: l10n.trash,
           ),
           IconButton(
             icon: const Icon(Icons.tune),

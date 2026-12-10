@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Prullenbak",
+  "trashEmpty": "De prullenbak is leeg",
+  "trashRetentionInfo": "Notities in de prullenbak worden na 30 dagen definitief verwijderd.",
+  "restore": "Herstellen",
+  "deleteForever": "Definitief verwijderen",
+  "deleteForeverConfirm": "Deze notitie wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "emptyTrash": "Prullenbak legen",
+  "emptyTrashConfirm": "Alle notities in de prullenbak worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "errorRestoringNote": "Fout bij het herstellen van de notitie: {error}",
+  "errorDeletingForever": "Fout bij het verwijderen van de notitie: {error}",
+  "errorEmptyingTrash": "Fout bij het legen van de prullenbak: {error}"
+
+}

@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "回收站",
+  "trashEmpty": "回收站是空的",
+  "trashRetentionInfo": "回收站中的笔记将在 30 天后永久删除。",
+  "restore": "恢复",
+  "deleteForever": "永久删除",
+  "deleteForeverConfirm": "此笔记将被永久删除，无法撤销。",
+  "emptyTrash": "清空回收站",
+  "emptyTrashConfirm": "回收站中的所有笔记将被永久删除，无法撤销。",
+  "errorRestoringNote": "恢复笔记时出错：{error}",
+  "errorDeletingForever": "删除笔记时出错：{error}",
+  "errorEmptyingTrash": "清空回收站时出错：{error}"
+
+}

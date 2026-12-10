@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "אשפה",
+  "trashEmpty": "האשפה ריקה",
+  "trashRetentionInfo": "פתקים באשפה נמחקים לצמיתות לאחר 30 יום.",
+  "restore": "שחזר",
+  "deleteForever": "מחק לצמיתות",
+  "deleteForeverConfirm": "פתק זה יימחק לצמיתות. לא ניתן לבטל פעולה זו.",
+  "emptyTrash": "רוקן אשפה",
+  "emptyTrashConfirm": "כל הפתקים באשפה יימחקו לצמיתות. לא ניתן לבטל פעולה זו.",
+  "errorRestoringNote": "שגיאה בשחזור הפתק: {error}",
+  "errorDeletingForever": "שגיאה במחיקת הפתק: {error}",
+  "errorEmptyingTrash": "שגיאה בריקון האשפה: {error}"
+
+}

@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Koš",
+  "trashEmpty": "Koš je prázdný",
+  "trashRetentionInfo": "Poznámky v koši se po 30 dnech trvale odstraní.",
+  "restore": "Obnovit",
+  "deleteForever": "Trvale odstranit",
+  "deleteForeverConfirm": "Tato poznámka bude trvale odstraněna. Nelze to vrátit zpět.",
+  "emptyTrash": "Vyprázdnit koš",
+  "emptyTrashConfirm": "Všechny poznámky v koši budou trvale odstraněny. Nelze to vrátit zpět.",
+  "errorRestoringNote": "Chyba při obnovování poznámky: {error}",
+  "errorDeletingForever": "Chyba při odstraňování poznámky: {error}",
+  "errorEmptyingTrash": "Chyba při vyprazdňování koše: {error}"
+
+}

@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Sampah",
+  "trashEmpty": "Sampah kosong",
+  "trashRetentionInfo": "Catatan di sampah dihapus permanen setelah 30 hari.",
+  "restore": "Pulihkan",
+  "deleteForever": "Hapus permanen",
+  "deleteForeverConfirm": "Catatan ini akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
+  "emptyTrash": "Kosongkan sampah",
+  "emptyTrashConfirm": "Semua catatan di sampah akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
+  "errorRestoringNote": "Gagal memulihkan catatan: {error}",
+  "errorDeletingForever": "Gagal menghapus catatan: {error}",
+  "errorEmptyingTrash": "Gagal mengosongkan sampah: {error}"
+
+}

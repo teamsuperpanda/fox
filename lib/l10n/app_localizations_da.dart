@@ -678,4 +678,46 @@ class AppLocalizationsDa extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Papirkurv';
+
+  @override
+  String get trashEmpty => 'Papirkurven er tom';
+
+  @override
+  String get trashRetentionInfo =>
+      'Noter i papirkurven slettes permanent efter 30 dage.';
+
+  @override
+  String get restore => 'Gendan';
+
+  @override
+  String get deleteForever => 'Slet permanent';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Denne note slettes permanent. Det kan ikke fortrydes.';
+
+  @override
+  String get emptyTrash => 'Tøm papirkurv';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Alle noter i papirkurven slettes permanent. Det kan ikke fortrydes.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Fejl ved gendannelse af note: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Fejl ved sletning af note: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Fejl ved tømning af papirkurv: $error';
+  }
 }

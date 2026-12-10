@@ -678,4 +678,46 @@ class AppLocalizationsBn extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'ট্র্যাশ';
+
+  @override
+  String get trashEmpty => 'ট্র্যাশ খালি';
+
+  @override
+  String get trashRetentionInfo =>
+      'ট্র্যাশে থাকা নোট ৩০ দিন পরে স্থায়ীভাবে মুছে যায়।';
+
+  @override
+  String get restore => 'পুনরুদ্ধার করুন';
+
+  @override
+  String get deleteForever => 'স্থায়ীভাবে মুছুন';
+
+  @override
+  String get deleteForeverConfirm =>
+      'এই নোটটি স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।';
+
+  @override
+  String get emptyTrash => 'ট্র্যাশ খালি করুন';
+
+  @override
+  String get emptyTrashConfirm =>
+      'ট্র্যাশের সব নোট স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'নোট পুনরুদ্ধারে ত্রুটি: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'নোট মুছতে ত্রুটি: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'ট্র্যাশ খালি করতে ত্রুটি: $error';
+  }
 }

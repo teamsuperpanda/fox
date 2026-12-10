@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Papperskorg",
+  "trashEmpty": "Papperskorgen är tom",
+  "trashRetentionInfo": "Anteckningar i papperskorgen raderas permanent efter 30 dagar.",
+  "restore": "Återställ",
+  "deleteForever": "Radera permanent",
+  "deleteForeverConfirm": "Den här anteckningen raderas permanent. Det går inte att ångra.",
+  "emptyTrash": "Töm papperskorgen",
+  "emptyTrashConfirm": "Alla anteckningar i papperskorgen raderas permanent. Det går inte att ångra.",
+  "errorRestoringNote": "Fel vid återställning av anteckning: {error}",
+  "errorDeletingForever": "Fel vid radering av anteckning: {error}",
+  "errorEmptyingTrash": "Fel vid tömning av papperskorgen: {error}"
+
+}

@@ -677,4 +677,46 @@ class AppLocalizationsRu extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Корзина';
+
+  @override
+  String get trashEmpty => 'Корзина пуста';
+
+  @override
+  String get trashRetentionInfo =>
+      'Заметки в корзине удаляются навсегда через 30 дней.';
+
+  @override
+  String get restore => 'Восстановить';
+
+  @override
+  String get deleteForever => 'Удалить навсегда';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Эта заметка будет удалена навсегда. Это нельзя отменить.';
+
+  @override
+  String get emptyTrash => 'Очистить корзину';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Все заметки в корзине будут удалены навсегда. Это нельзя отменить.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Ошибка восстановления заметки: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Ошибка удаления заметки: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Ошибка очистки корзины: $error';
+  }
 }

@@ -226,7 +226,7 @@ void main() {
       expect(firstImage.existsSync(), isTrue);
     });
 
-    test('eviction from the undo stack keeps and then frees a shared image',
+    test('a trashed note keeps its image until it is deleted permanently',
         () async {
       final shared = await attachment('shared.jpg');
       const relative = 'attachments/shared.jpg';
@@ -236,27 +236,20 @@ void main() {
           content: _contentWithImages([relative]),
         );
       }
-      for (var i = 0; i < 20; i++) {
-        await controller.mutations.addOrUpdate(
-          title: 'Filler $i',
-          content: contentOf(Document()),
-        );
-      }
-
       final ids = [
-        for (final title in ['A', 'B']) ...[
+        for (final title in ['A', 'B'])
           controller.notes.firstWhere((n) => n.title == title).id,
-        ],
-        for (var i = 0; i < 20; i++)
-          controller.notes.firstWhere((n) => n.title == 'Filler $i').id,
       ];
 
-      for (final id in ids.take(21)) {
-        await controller.mutations.remove(id);
-      }
-      expect(shared.existsSync(), isTrue);
+      await controller.mutations.remove(ids[0]);
+      await controller.mutations.remove(ids[1]);
+      expect(shared.existsSync(), isTrue,
+          reason: 'the trash still owns the image');
 
-      await controller.mutations.remove(ids.last);
+      await controller.mutations.deleteNow(ids[0]);
+      expect(shared.existsSync(), isTrue, reason: 'B is still trashed');
+
+      await controller.mutations.deleteNow(ids[1]);
       expect(shared.existsSync(), isFalse);
     });
 
@@ -338,6 +331,20 @@ void main() {
       await repo.upsert(
         makeNote(content: '{"ops":[{"insert":"truncated'),
       );
+
+      await controller.load();
+
+      expect(kept.existsSync(), isTrue);
+    });
+
+    test('the startup sweep is skipped while a trashed note is unparseable',
+        () async {
+      final kept = await attachment('kept.jpg');
+      await repo.upsert(makeNote(
+        id: 'broken',
+        content: '{"ops":[{"insert":"truncated',
+        deletedAt: DateTime.now(),
+      ));
 
       await controller.load();
 

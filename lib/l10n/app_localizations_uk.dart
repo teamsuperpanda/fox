@@ -677,4 +677,46 @@ class AppLocalizationsUk extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Кошик';
+
+  @override
+  String get trashEmpty => 'Кошик порожній';
+
+  @override
+  String get trashRetentionInfo =>
+      'Нотатки в кошику остаточно видаляються через 30 днів.';
+
+  @override
+  String get restore => 'Відновити';
+
+  @override
+  String get deleteForever => 'Видалити назавжди';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Цю нотатку буде остаточно видалено. Це неможливо скасувати.';
+
+  @override
+  String get emptyTrash => 'Очистити кошик';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Усі нотатки в кошику буде остаточно видалено. Це неможливо скасувати.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Помилка відновлення нотатки: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Помилка видалення нотатки: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Помилка очищення кошика: $error';
+  }
 }

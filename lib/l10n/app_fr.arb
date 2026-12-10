@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Corbeille",
+  "trashEmpty": "La corbeille est vide",
+  "trashRetentionInfo": "Les notes dans la corbeille sont définitivement supprimées après 30 jours.",
+  "restore": "Restaurer",
+  "deleteForever": "Supprimer définitivement",
+  "deleteForeverConfirm": "Cette note sera définitivement supprimée. Cette action est irréversible.",
+  "emptyTrash": "Vider la corbeille",
+  "emptyTrashConfirm": "Toutes les notes de la corbeille seront définitivement supprimées. Cette action est irréversible.",
+  "errorRestoringNote": "Erreur lors de la restauration de la note : {error}",
+  "errorDeletingForever": "Erreur lors de la suppression de la note : {error}",
+  "errorEmptyingTrash": "Erreur lors du vidage de la corbeille : {error}"
+
+}

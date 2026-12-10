@@ -677,4 +677,45 @@ class AppLocalizationsHe extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'אשפה';
+
+  @override
+  String get trashEmpty => 'האשפה ריקה';
+
+  @override
+  String get trashRetentionInfo => 'פתקים באשפה נמחקים לצמיתות לאחר 30 יום.';
+
+  @override
+  String get restore => 'שחזר';
+
+  @override
+  String get deleteForever => 'מחק לצמיתות';
+
+  @override
+  String get deleteForeverConfirm =>
+      'פתק זה יימחק לצמיתות. לא ניתן לבטל פעולה זו.';
+
+  @override
+  String get emptyTrash => 'רוקן אשפה';
+
+  @override
+  String get emptyTrashConfirm =>
+      'כל הפתקים באשפה יימחקו לצמיתות. לא ניתן לבטל פעולה זו.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'שגיאה בשחזור הפתק: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'שגיאה במחיקת הפתק: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'שגיאה בריקון האשפה: $error';
+  }
 }

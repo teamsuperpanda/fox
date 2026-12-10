@@ -678,4 +678,46 @@ class AppLocalizationsSv extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Papperskorg';
+
+  @override
+  String get trashEmpty => 'Papperskorgen är tom';
+
+  @override
+  String get trashRetentionInfo =>
+      'Anteckningar i papperskorgen raderas permanent efter 30 dagar.';
+
+  @override
+  String get restore => 'Återställ';
+
+  @override
+  String get deleteForever => 'Radera permanent';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Den här anteckningen raderas permanent. Det går inte att ångra.';
+
+  @override
+  String get emptyTrash => 'Töm papperskorgen';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Alla anteckningar i papperskorgen raderas permanent. Det går inte att ångra.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Fel vid återställning av anteckning: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Fel vid radering av anteckning: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Fel vid tömning av papperskorgen: $error';
+  }
 }

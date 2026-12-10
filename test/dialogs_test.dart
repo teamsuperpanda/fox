@@ -70,6 +70,11 @@ void main() {
     testWidgets('displays snackbar with Undo action', (tester) async {
       final controller = NotesController(MemoryRepo());
       await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Restore Me',
+        content: contentOf(Document()),
+      );
+      await controller.mutations.remove(controller.notes.first.id);
 
       await tester.pumpWidget(
         buildTestApp(
@@ -94,6 +99,31 @@ void main() {
 
       expect(find.text(l10n.noteDeleted), findsOneWidget);
       expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWidgets('shows nothing when no delete can be undone', (tester) async {
+      final controller = NotesController(MemoryRepo());
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => Scaffold(
+              body: ElevatedButton(
+                onPressed: () => showUndoDeleteSnackBar(context, controller),
+                child: const Text('Show Snackbar'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Show Snackbar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text('Note deleted'), findsNothing);
     });
 
     testWidgets('undo restores the note and hides the snackbar',

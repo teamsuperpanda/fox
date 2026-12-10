@@ -19,12 +19,12 @@ class _FailingSettingsService extends SettingsService {
 }
 
 class _FailingDeleteRepo extends MemoryRepo {
-  bool failDeletes = false;
+  bool failWrites = false;
 
   @override
-  Future<void> delete(String id) {
-    if (failDeletes) throw StateError('delete failed');
-    return super.delete(id);
+  Future<void> upsert(Note note) {
+    if (failWrites) return Future.error(StateError('write failed'));
+    return super.upsert(note);
   }
 }
 
@@ -48,13 +48,14 @@ class _FailingFolderDeleteRepo extends MemoryRepo {
 }
 
 class _BlockingUpsertRepo extends MemoryRepo {
-  bool blockUpserts = false;
+  bool blockNextUpsert = false;
   final upsertStarted = Completer<void>();
   final resumeUpsert = Completer<void>();
 
   @override
   Future<void> upsert(Note note) async {
-    if (blockUpserts) {
+    if (blockNextUpsert) {
+      blockNextUpsert = false;
       upsertStarted.complete();
       await resumeUpsert.future;
     }
@@ -165,7 +166,7 @@ void main() {
       );
 
       await failingController.mutations.remove(first.id);
-      failingRepo.failDeletes = true;
+      failingRepo.failWrites = true;
 
       await expectLater(
         failingController.mutations.remove(second.id),
@@ -608,7 +609,7 @@ void main() {
         (note) => note.title == 'Second',
       );
       await blockingController.mutations.remove(first.id);
-      blockingRepo.blockUpserts = true;
+      blockingRepo.blockNextUpsert = true;
 
       final undoFuture = blockingController.mutations.undoRemove();
       await blockingRepo.upsertStarted.future;
@@ -616,7 +617,7 @@ void main() {
       blockingRepo.resumeUpsert.complete();
       await undoFuture;
 
-      expect(blockingController.find(first.id), same(first));
+      expect(blockingController.find(first.id)?.id, first.id);
       expect(blockingController.find(second.id), isNull);
       expect(blockingController.lastRemovedNote?.id, second.id);
     });

@@ -676,4 +676,43 @@ class AppLocalizationsKo extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => '휴지통';
+
+  @override
+  String get trashEmpty => '휴지통이 비어 있습니다';
+
+  @override
+  String get trashRetentionInfo => '휴지통의 노트는 30일 후에 영구적으로 삭제됩니다.';
+
+  @override
+  String get restore => '복원';
+
+  @override
+  String get deleteForever => '영구 삭제';
+
+  @override
+  String get deleteForeverConfirm => '이 노트는 영구적으로 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get emptyTrash => '휴지통 비우기';
+
+  @override
+  String get emptyTrashConfirm => '휴지통의 모든 노트가 영구적으로 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return '노트 복원 중 오류: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return '노트 삭제 중 오류: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return '휴지통을 비우는 중 오류: $error';
+  }
 }

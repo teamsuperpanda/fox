@@ -678,4 +678,45 @@ class AppLocalizationsTh extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'ถังขยะ';
+
+  @override
+  String get trashEmpty => 'ถังขยะว่างเปล่า';
+
+  @override
+  String get trashRetentionInfo => 'โน้ตในถังขยะจะถูกลบอย่างถาวรหลังจาก 30 วัน';
+
+  @override
+  String get restore => 'กู้คืน';
+
+  @override
+  String get deleteForever => 'ลบอย่างถาวร';
+
+  @override
+  String get deleteForeverConfirm =>
+      'โน้ตนี้จะถูกลบอย่างถาวร ไม่สามารถเลิกทำได้';
+
+  @override
+  String get emptyTrash => 'เทถังขยะ';
+
+  @override
+  String get emptyTrashConfirm =>
+      'โน้ตทั้งหมดในถังขยะจะถูกลบอย่างถาวร ไม่สามารถเลิกทำได้';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'เกิดข้อผิดพลาดในการกู้คืนโน้ต: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'เกิดข้อผิดพลาดในการลบโน้ต: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'เกิดข้อผิดพลาดในการเทถังขยะ: $error';
+  }
 }

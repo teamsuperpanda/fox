@@ -1332,6 +1332,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not share note: {error}'**
   String errorSharingNote(String error);
+
+  /// No description provided for @trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get trash;
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash is empty'**
+  String get trashEmpty;
+
+  /// No description provided for @trashRetentionInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes in the trash are deleted forever after 30 days.'**
+  String get trashRetentionInfo;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get deleteForever;
+
+  /// No description provided for @deleteForeverConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This note will be deleted permanently. This cannot be undone.'**
+  String get deleteForeverConfirm;
+
+  /// No description provided for @emptyTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty trash'**
+  String get emptyTrash;
+
+  /// No description provided for @emptyTrashConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes in the trash will be deleted permanently. This cannot be undone.'**
+  String get emptyTrashConfirm;
+
+  /// No description provided for @errorRestoringNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Error restoring note: {error}'**
+  String errorRestoringNote(String error);
+
+  /// No description provided for @errorDeletingForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Error deleting note: {error}'**
+  String errorDeletingForever(String error);
+
+  /// No description provided for @errorEmptyingTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Error emptying trash: {error}'**
+  String errorEmptyingTrash(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -293,4 +293,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Κάδος",
+  "trashEmpty": "Ο κάδος είναι άδειος",
+  "trashRetentionInfo": "Οι σημειώσεις στον κάδο διαγράφονται οριστικά μετά από 30 ημέρες.",
+  "restore": "Επαναφορά",
+  "deleteForever": "Οριστική διαγραφή",
+  "deleteForeverConfirm": "Αυτή η σημείωση θα διαγραφεί οριστικά. Δεν μπορεί να αναιρεθεί.",
+  "emptyTrash": "Άδειασμα κάδου",
+  "emptyTrashConfirm": "Όλες οι σημειώσεις στον κάδο θα διαγραφούν οριστικά. Δεν μπορεί να αναιρεθεί.",
+  "errorRestoringNote": "Σφάλμα κατά την επαναφορά της σημείωσης: {error}",
+  "errorDeletingForever": "Σφάλμα κατά τη διαγραφή της σημείωσης: {error}",
+  "errorEmptyingTrash": "Σφάλμα κατά το άδειασμα του κάδου: {error}"
+
+}

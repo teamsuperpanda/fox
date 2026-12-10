@@ -680,4 +680,46 @@ class AppLocalizationsNl extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Prullenbak';
+
+  @override
+  String get trashEmpty => 'De prullenbak is leeg';
+
+  @override
+  String get trashRetentionInfo =>
+      'Notities in de prullenbak worden na 30 dagen definitief verwijderd.';
+
+  @override
+  String get restore => 'Herstellen';
+
+  @override
+  String get deleteForever => 'Definitief verwijderen';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Deze notitie wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get emptyTrash => 'Prullenbak legen';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Alle notities in de prullenbak worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Fout bij het herstellen van de notitie: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Fout bij het verwijderen van de notitie: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Fout bij het legen van de prullenbak: $error';
+  }
 }

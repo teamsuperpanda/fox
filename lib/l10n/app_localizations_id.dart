@@ -679,4 +679,46 @@ class AppLocalizationsId extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Sampah';
+
+  @override
+  String get trashEmpty => 'Sampah kosong';
+
+  @override
+  String get trashRetentionInfo =>
+      'Catatan di sampah dihapus permanen setelah 30 hari.';
+
+  @override
+  String get restore => 'Pulihkan';
+
+  @override
+  String get deleteForever => 'Hapus permanen';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Catatan ini akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String get emptyTrash => 'Kosongkan sampah';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Semua catatan di sampah akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Gagal memulihkan catatan: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Gagal menghapus catatan: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Gagal mengosongkan sampah: $error';
+  }
 }
