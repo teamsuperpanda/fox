@@ -185,6 +185,43 @@ class AppLocalizationsIt extends AppLocalizations {
   String get savingTitleOnly => 'Salvataggio nota con solo titolo';
 
   @override
+  String get linkAddLabel => 'Add link';
+
+  @override
+  String get linkEditLabel => 'Edit link';
+
+  @override
+  String get invalidUrl => 'Enter a valid URL';
+
+  @override
+  String get openLinkTitle => 'Open link';
+
+  @override
+  String get openLinkAction => 'Open';
+
+  @override
+  String openLinkConfirm(String url) {
+    return 'Open this link?\n\n$url';
+  }
+
+  @override
+  String errorOpeningLink(String error) {
+    return 'Could not open link: $error';
+  }
+
+  @override
+  String get linkTooltip => 'Add or edit link';
+
+  @override
+  String get linkApply => 'Apply';
+
+  @override
+  String get removeLink => 'Remove link';
+
+  @override
+  String get linkUnavailable => 'This device cannot open that link.';
+
+  @override
   String get saved => 'Saved';
 
   @override
@@ -193,6 +230,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String errorSavingNote(String error) {
     return 'Errore nel salvataggio: $error';
+  }
+
+  @override
+  String errorSavingSettings(String error) {
+    return 'Impossibile salvare le impostazioni: $error';
   }
 
   @override

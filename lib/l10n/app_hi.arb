@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "नोट खाली नहीं हो सकता",
   "savingTitleOnly": "केवल शीर्षक वाला नोट सहेजा जा रहा है",
   "errorSavingNote": "सहेजने में त्रुटि: {error}",
+  "errorSavingSettings": "सेटिंग्स सहेजी नहीं जा सकीं: {error}",
   "errorDeletingNote": "हटाने में त्रुटि: {error}",
   "sortBy": "इसके अनुसार क्रमबद्ध करें",
   "sortForFolder": "Sort by ({folder})",
@@ -187,6 +188,17 @@
   "accentColourSlate": "Slate",
   "accentColourRose": "Rose",
   "accentColourIndigo": "Indigo",
+  "linkAddLabel": "Add link",
+  "linkEditLabel": "Edit link",
+  "invalidUrl": "Enter a valid URL",
+  "openLinkTitle": "Open link",
+  "openLinkAction": "Open",
+  "openLinkConfirm": "Open this link?\n\n{url}",
+  "errorOpeningLink": "Could not open link: {error}",
+  "linkTooltip": "Add or edit link",
+  "linkApply": "Apply",
+  "removeLink": "Remove link",
+  "linkUnavailable": "This device cannot open that link.",
   "insertImage": "Insert image",
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
@@ -268,5 +280,4 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"
-}
+  "errorSharingNote": "Could not share note: {error}"}

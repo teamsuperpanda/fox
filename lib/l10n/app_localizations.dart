@@ -493,6 +493,72 @@ abstract class AppLocalizations {
   /// **'Saving note with title only'**
   String get savingTitleOnly;
 
+  /// No description provided for @linkAddLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Add link'**
+  String get linkAddLabel;
+
+  /// No description provided for @linkEditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit link'**
+  String get linkEditLabel;
+
+  /// No description provided for @invalidUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid URL'**
+  String get invalidUrl;
+
+  /// No description provided for @openLinkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open link'**
+  String get openLinkTitle;
+
+  /// No description provided for @openLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openLinkAction;
+
+  /// No description provided for @openLinkConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Open this link?\n\n{url}'**
+  String openLinkConfirm(String url);
+
+  /// No description provided for @errorOpeningLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open link: {error}'**
+  String errorOpeningLink(String error);
+
+  /// No description provided for @linkTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Add or edit link'**
+  String get linkTooltip;
+
+  /// No description provided for @linkApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get linkApply;
+
+  /// No description provided for @removeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove link'**
+  String get removeLink;
+
+  /// No description provided for @linkUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot open that link.'**
+  String get linkUnavailable;
+
   /// No description provided for @saved.
   ///
   /// In en, this message translates to:
@@ -510,6 +576,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error saving note: {error}'**
   String errorSavingNote(String error);
+
+  /// No description provided for @errorSavingSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings: {error}'**
+  String errorSavingSettings(String error);
 
   /// No description provided for @errorDeletingNote.
   ///

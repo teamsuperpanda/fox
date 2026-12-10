@@ -103,6 +103,34 @@ void main() {
       expect(codec.toDocument('42').isEmpty(), isTrue);
     });
 
+    test('link attributes survive a round trip', () {
+      final document = Document.fromJson([
+        {
+          'insert': 'Call us',
+          'attributes': {'link': 'tel:12345'},
+        },
+        {
+          'insert': ' or read',
+          'attributes': {'link': 'https://example.com/notes'},
+        },
+        {'insert': '\n'},
+      ]);
+
+      final content = codec.fromDocument(document);
+      final decoded = codec.toDocument(content.deltaJson);
+
+      expect(
+        decoded.toDelta().toJson().first['attributes'],
+        {'link': 'tel:12345'},
+      );
+      expect(
+        decoded.toPlainText(),
+        document.toPlainText(),
+      );
+      expect(content.plainText.contains('Call us'), isTrue);
+      expect(codec.isValidOps(jsonDecode(content.deltaJson) as List), isTrue);
+    });
+
     test('an image-only body still counts as content', () {
       final content = codec.fromDocument(
         Document.fromJson([

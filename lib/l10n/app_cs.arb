@@ -51,6 +51,7 @@
   "noteCannotBeEmpty": "Poznámka nesmí být prázdná",
   "savingTitleOnly": "Ukládání poznámky pouze s názvem",
   "errorSavingNote": "Chyba při ukládání: {error}",
+  "errorSavingSettings": "Nastavení se nepodařilo uložit: {error}",
   "errorDeletingNote": "Chyba při mazání: {error}",
   "sortBy": "Řadit podle",
   "sortForFolder": "Sort by ({folder})",
@@ -187,6 +188,17 @@
   "accentColourSlate": "Slate",
   "accentColourRose": "Rose",
   "accentColourIndigo": "Indigo",
+  "linkAddLabel": "Add link",
+  "linkEditLabel": "Edit link",
+  "invalidUrl": "Enter a valid URL",
+  "openLinkTitle": "Open link",
+  "openLinkAction": "Open",
+  "openLinkConfirm": "Open this link?\n\n{url}",
+  "errorOpeningLink": "Could not open link: {error}",
+  "linkTooltip": "Add or edit link",
+  "linkApply": "Apply",
+  "removeLink": "Remove link",
+  "linkUnavailable": "This device cannot open that link.",
   "insertImage": "Insert image",
   "takePhoto": "Take photo",
   "chooseFromGallery": "Choose from gallery",
@@ -268,5 +280,4 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"
-}
+  "errorSharingNote": "Could not share note: {error}"}

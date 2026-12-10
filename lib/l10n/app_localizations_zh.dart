@@ -184,6 +184,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get savingTitleOnly => '仅保存标题';
 
   @override
+  String get linkAddLabel => 'Add link';
+
+  @override
+  String get linkEditLabel => 'Edit link';
+
+  @override
+  String get invalidUrl => 'Enter a valid URL';
+
+  @override
+  String get openLinkTitle => 'Open link';
+
+  @override
+  String get openLinkAction => 'Open';
+
+  @override
+  String openLinkConfirm(String url) {
+    return 'Open this link?\n\n$url';
+  }
+
+  @override
+  String errorOpeningLink(String error) {
+    return 'Could not open link: $error';
+  }
+
+  @override
+  String get linkTooltip => 'Add or edit link';
+
+  @override
+  String get linkApply => 'Apply';
+
+  @override
+  String get removeLink => 'Remove link';
+
+  @override
+  String get linkUnavailable => 'This device cannot open that link.';
+
+  @override
   String get saved => 'Saved';
 
   @override
@@ -192,6 +229,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String errorSavingNote(String error) {
     return '保存出错：$error';
+  }
+
+  @override
+  String errorSavingSettings(String error) {
+    return '无法保存设置：$error';
   }
 
   @override
@@ -768,6 +810,43 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get savingTitleOnly => '僅儲存標題';
 
   @override
+  String get linkAddLabel => 'Add link';
+
+  @override
+  String get linkEditLabel => 'Edit link';
+
+  @override
+  String get invalidUrl => 'Enter a valid URL';
+
+  @override
+  String get openLinkTitle => 'Open link';
+
+  @override
+  String get openLinkAction => 'Open';
+
+  @override
+  String openLinkConfirm(String url) {
+    return 'Open this link?\n\n$url';
+  }
+
+  @override
+  String errorOpeningLink(String error) {
+    return 'Could not open link: $error';
+  }
+
+  @override
+  String get linkTooltip => 'Add or edit link';
+
+  @override
+  String get linkApply => 'Apply';
+
+  @override
+  String get removeLink => 'Remove link';
+
+  @override
+  String get linkUnavailable => 'This device cannot open that link.';
+
+  @override
   String get saved => 'Saved';
 
   @override
@@ -776,6 +855,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String errorSavingNote(String error) {
     return '儲存出錯：$error';
+  }
+
+  @override
+  String errorSavingSettings(String error) {
+    return '無法儲存設定：$error';
   }
 
   @override
