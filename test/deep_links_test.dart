@@ -97,7 +97,7 @@ void main() {
 
     setUp(() {
       controller = NotesController(MockRepository());
-      links = StreamController<String>();
+      links = StreamController<String>(sync: true);
     });
 
     tearDown(() => links.close());
@@ -162,6 +162,37 @@ void main() {
 
       expect(find.byType(TextField), findsOneWidget);
       expect(find.byIcon(Icons.clear), findsOneWidget);
+    });
+
+    testWidgets('a link schedules its own frame while the page is idle',
+        (tester) async {
+      // With the add-button animation off nothing else keeps drawing frames,
+      // so a link that only waits for one would never run.
+      await controller.setFabAnimation(false);
+      await controller.load();
+      await pumpHome(tester);
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      links.add('fox://search');
+
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byIcon(Icons.clear), findsOneWidget);
+    });
+
+    testWidgets('a link for an open note does not stack a second editor',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Linked', content: noteContent());
+      final note = controller.notes.single;
+      await pumpHome(tester);
+
+      await sendLink(tester, 'fox://note/${note.id}');
+      await sendLink(tester, 'fox://note/${note.id}');
+
+      expect(find.byType(NoteDetailPage), findsOneWidget);
     });
   });
 }

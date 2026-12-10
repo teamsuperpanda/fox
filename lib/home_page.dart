@@ -192,18 +192,27 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _isSearching = false;
   }
 
+  /// Notes with an editor already on the stack, so a second push for the same
+  /// id cannot overwrite the open editor's text on autosave.
+  final _openNoteIds = <String>{};
+
   Future<void> _openNote(Note note) async {
-    final result = await Navigator.of(context).push<NoteDetailResult>(
-      MaterialPageRoute(
-        builder: (_) => NoteDetailPage(
-          existing: note,
-          controller: controller,
+    if (!_openNoteIds.add(note.id)) return;
+    try {
+      final result = await Navigator.of(context).push<NoteDetailResult>(
+        MaterialPageRoute(
+          builder: (_) => NoteDetailPage(
+            existing: note,
+            controller: controller,
+          ),
         ),
-      ),
-    );
-    if (!mounted) return;
-    if (result != null && result.deleted) {
-      showUndoDeleteSnackBar(context, controller);
+      );
+      if (!mounted) return;
+      if (result != null && result.deleted) {
+        showUndoDeleteSnackBar(context, controller);
+      }
+    } finally {
+      _openNoteIds.remove(note.id);
     }
   }
 
@@ -227,6 +236,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           );
       }
     });
+    // Flutter does not schedule a frame for a post-frame callback, so an idle
+    // page would keep the link waiting until some other interaction drew one.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _moveNote(Note note, String? folderId) async {
