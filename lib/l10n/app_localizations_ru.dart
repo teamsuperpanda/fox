@@ -33,6 +33,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noNotesMatchSearch => 'Нет заметок, соответствующих поиску.';
 
   @override
+  String get selectNoteToEdit => 'Выберите заметку для редактирования';
+
+  @override
   String get noteNotFound => 'Заметка не найдена';
 
   @override

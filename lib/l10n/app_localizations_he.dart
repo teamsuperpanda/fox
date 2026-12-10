@@ -33,6 +33,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noNotesMatchSearch => 'אין פתקים התואמים לחיפוש שלך.';
 
   @override
+  String get selectNoteToEdit => 'בחר פתק לעריכה';
+
+  @override
   String get noteNotFound => 'הפתק לא נמצא';
 
   @override

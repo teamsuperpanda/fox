@@ -5,7 +5,9 @@
   "search": "搜索...",
   "noNotesYet": "还没有笔记...",
   "noNotesMatchSearch": "没有匹配搜索的笔记。",
+  "selectNoteToEdit": "选择要编辑的笔记",
   "noteNotFound": "未找到笔记",
+
   "folders": "文件夹",
   "viewOptions": "显示选项",
   "toggleTheme": "切换主题",

@@ -859,6 +859,37 @@ void main() {
       expect(find.byType(NoteDetailPage), findsOneWidget);
     });
 
+    testWidgets('delete in the pane reports through onClosed, not a pop',
+        (tester) async {
+      final controller = NotesController(MockRepository());
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Pane delete',
+        content: noteContent(),
+      );
+      final existing = controller.notes.first;
+      final results = <NoteDetailResult>[];
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(
+            existing: existing,
+            controller: controller,
+            onClosed: results.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.delete));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(results, hasLength(1));
+      expect(results.single.deleted, isTrue);
+      expect(controller.trash, hasLength(1));
+    });
+
     testWidgets('delete pops only after awaited delete success',
         (tester) async {
       final delayedRepo = DelayedRepository();
