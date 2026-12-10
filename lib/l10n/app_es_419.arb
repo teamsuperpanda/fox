@@ -290,4 +290,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Papelera",
+  "trashEmpty": "La papelera está vacía",
+  "trashRetentionInfo": "Las notas de la papelera se eliminan definitivamente después de 30 días.",
+  "restore": "Restaurar",
+  "deleteForever": "Eliminar definitivamente",
+  "deleteForeverConfirm": "Esta nota se eliminará definitivamente. No se puede deshacer.",
+  "emptyTrash": "Vaciar papelera",
+  "emptyTrashConfirm": "Todas las notas de la papelera se eliminarán definitivamente. No se puede deshacer.",
+  "errorRestoringNote": "Error al restaurar la nota: {error}",
+  "errorDeletingForever": "Error al eliminar la nota: {error}",
+  "errorEmptyingTrash": "Error al vaciar la papelera: {error}"
+
+}

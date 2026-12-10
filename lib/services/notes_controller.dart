@@ -105,9 +105,20 @@ class NotesController extends ChangeNotifier {
 
   Note? get lastRemovedNote => _mutations.lastRemovedNote;
 
+  /// Notes in the trash, newest deletion first.
+  List<Note> get trash => _mutations.trash;
+
+  /// Permanently deletes every trashed note. Each note leaves the list as soon
+  /// as its write succeeds, so a failure midway keeps the rest visible.
+  Future<void> emptyTrash() async {
+    for (final note in [...trash]) {
+      await _mutations.deleteNow(note.id);
+    }
+  }
+
   bool get canUndoMove => _mutations.canUndoMove;
 
-  Folder? get lastDeletedFolder => _mutations.lastDeletedFolder;
+  Folder? get lastDeletedFolder => _mutations.folderWrites.lastDeletedFolder;
 
   String _searchTerm = '';
   String get searchTerm => _searchTerm;

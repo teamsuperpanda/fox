@@ -6,9 +6,10 @@ import 'package:hive_ce/hive.dart';
 /// On-disk schema version. Bump for every model or adapter change.
 /// Field indices and typeIds are permanent; append fields and add a migration.
 ///
-/// v2 added `icon` and `color` to the folder record. The adapter already reads
-/// both shapes, so the step only records the version.
-const int currentSchemaVersion = 2;
+/// v2 added `icon` and `color` to the folder record. v3 added `deletedAt` to
+/// the note record for the trash. The adapter already reads the older shapes,
+/// so both steps only record the version.
+const int currentSchemaVersion = 3;
 
 /// Pre-versioning releases wrote the 2.1.1 schema, which is version 1.
 const int legacySchemaVersion = 1;
@@ -36,14 +37,17 @@ typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 
 /// Ordered migrations keyed by the version they upgrade from.
 ///
-/// v2 added folder `icon` and `color`. Older records simply lack the two
-/// fields and the adapter reads them as null, so the step is a no-op and exists
-/// only to keep the version chain complete.
+/// v2 added folder `icon` and `color`. v3 added note `deletedAt`. Older records
+/// simply lack the fields and the adapters read them as null or false, so both
+/// steps are no-ops and exist only to keep the version chain complete.
 const Map<int, SchemaStep> schemaMigrations = {
   1: _addFolderAppearance,
+  2: _addNoteDeletedAt,
 };
 
 Future<void> _addFolderAppearance(SchemaBoxes boxes) => Future<void>.value();
+
+Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

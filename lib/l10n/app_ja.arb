@@ -290,4 +290,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "ゴミ箱",
+  "trashEmpty": "ゴミ箱は空です",
+  "trashRetentionInfo": "ゴミ箱内のノートは 30 日後に完全に削除されます。",
+  "restore": "復元",
+  "deleteForever": "完全に削除",
+  "deleteForeverConfirm": "このノートは完全に削除されます。元に戻すことはできません。",
+  "emptyTrash": "ゴミ箱を空にする",
+  "emptyTrashConfirm": "ゴミ箱内のすべてのノートが完全に削除されます。元に戻すことはできません。",
+  "errorRestoringNote": "ノートの復元中にエラーが発生しました: {error}",
+  "errorDeletingForever": "ノートの削除中にエラーが発生しました: {error}",
+  "errorEmptyingTrash": "ゴミ箱を空にする際にエラーが発生しました: {error}"
+
+}

@@ -663,4 +663,46 @@ class AppLocalizationsFr extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Corbeille';
+
+  @override
+  String get trashEmpty => 'La corbeille est vide';
+
+  @override
+  String get trashRetentionInfo =>
+      'Les notes dans la corbeille sont définitivement supprimées après 30 jours.';
+
+  @override
+  String get restore => 'Restaurer';
+
+  @override
+  String get deleteForever => 'Supprimer définitivement';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Cette note sera définitivement supprimée. Cette action est irréversible.';
+
+  @override
+  String get emptyTrash => 'Vider la corbeille';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Toutes les notes de la corbeille seront définitivement supprimées. Cette action est irréversible.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Erreur lors de la restauration de la note : $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Erreur lors de la suppression de la note : $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Erreur lors du vidage de la corbeille : $error';
+  }
 }

@@ -659,4 +659,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'سلة المهملات';
+
+  @override
+  String get trashEmpty => 'سلة المهملات فارغة';
+
+  @override
+  String get trashRetentionInfo =>
+      'تُحذف الملاحظات في سلة المهملات نهائيًا بعد 30 يومًا.';
+
+  @override
+  String get restore => 'استعادة';
+
+  @override
+  String get deleteForever => 'حذف نهائي';
+
+  @override
+  String get deleteForeverConfirm =>
+      'ستُحذف هذه الملاحظة نهائيًا. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get emptyTrash => 'إفراغ سلة المهملات';
+
+  @override
+  String get emptyTrashConfirm =>
+      'ستُحذف جميع الملاحظات في سلة المهملات نهائيًا. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'خطأ في استعادة الملاحظة: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'خطأ في حذف الملاحظة: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'خطأ في إفراغ سلة المهملات: $error';
+  }
 }

@@ -660,4 +660,46 @@ class AppLocalizationsMs extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Tong sampah';
+
+  @override
+  String get trashEmpty => 'Tong sampah kosong';
+
+  @override
+  String get trashRetentionInfo =>
+      'Nota dalam tong sampah dipadamkan secara kekal selepas 30 hari.';
+
+  @override
+  String get restore => 'Pulihkan';
+
+  @override
+  String get deleteForever => 'Padam secara kekal';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Nota ini akan dipadamkan secara kekal. Tindakan ini tidak boleh dibatalkan.';
+
+  @override
+  String get emptyTrash => 'Kosongkan tong sampah';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Semua nota dalam tong sampah akan dipadamkan secara kekal. Tindakan ini tidak boleh dibatalkan.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Ralat memulihkan nota: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Ralat memadam nota: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Ralat mengosongkan tong sampah: $error';
+  }
 }

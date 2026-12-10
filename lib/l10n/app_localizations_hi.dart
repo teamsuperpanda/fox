@@ -660,4 +660,46 @@ class AppLocalizationsHi extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'कचरा';
+
+  @override
+  String get trashEmpty => 'कचरा खाली है';
+
+  @override
+  String get trashRetentionInfo =>
+      'कचरे में मौजूद नोट्स 30 दिनों बाद हमेशा के लिए हटा दिए जाते हैं।';
+
+  @override
+  String get restore => 'पुनर्स्थापित करें';
+
+  @override
+  String get deleteForever => 'हमेशा के लिए हटाएं';
+
+  @override
+  String get deleteForeverConfirm =>
+      'यह नोट हमेशा के लिए हटा दिया जाएगा। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get emptyTrash => 'कचरा खाली करें';
+
+  @override
+  String get emptyTrashConfirm =>
+      'कचरे में मौजूद सभी नोट्स हमेशा के लिए हटा दिए जाएंगे। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'नोट पुनर्स्थापित करने में त्रुटि: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'नोट हटाने में त्रुटि: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'कचरा खाली करने में त्रुटि: $error';
+  }
 }

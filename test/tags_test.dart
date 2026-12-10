@@ -264,7 +264,7 @@ void main() {
       await controller.mutations.undoRenameTag();
 
       expect(controller.notes, isEmpty);
-      expect(await repo.getAll(), isEmpty);
+      expect(controller.trash.map((n) => n.id), [id]);
     });
   });
 

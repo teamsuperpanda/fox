@@ -658,6 +658,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => '回收站';
+
+  @override
+  String get trashEmpty => '回收站是空的';
+
+  @override
+  String get trashRetentionInfo => '回收站中的笔记将在 30 天后永久删除。';
+
+  @override
+  String get restore => '恢复';
+
+  @override
+  String get deleteForever => '永久删除';
+
+  @override
+  String get deleteForeverConfirm => '此笔记将被永久删除，无法撤销。';
+
+  @override
+  String get emptyTrash => '清空回收站';
+
+  @override
+  String get emptyTrashConfirm => '回收站中的所有笔记将被永久删除，无法撤销。';
+
+  @override
+  String errorRestoringNote(String error) {
+    return '恢复笔记时出错：$error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return '删除笔记时出错：$error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return '清空回收站时出错：$error';
+  }
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1313,5 +1352,44 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   @override
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
+  }
+
+  @override
+  String get trash => '回收筒';
+
+  @override
+  String get trashEmpty => '回收筒是空的';
+
+  @override
+  String get trashRetentionInfo => '回收筒中的筆記將在 30 天後永久刪除。';
+
+  @override
+  String get restore => '還原';
+
+  @override
+  String get deleteForever => '永久刪除';
+
+  @override
+  String get deleteForeverConfirm => '此筆記將被永久刪除，無法復原。';
+
+  @override
+  String get emptyTrash => '清空回收筒';
+
+  @override
+  String get emptyTrashConfirm => '回收筒中的所有筆記將被永久刪除，無法復原。';
+
+  @override
+  String errorRestoringNote(String error) {
+    return '還原筆記時發生錯誤：$error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return '刪除筆記時發生錯誤：$error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return '清空回收筒時發生錯誤：$error';
   }
 }

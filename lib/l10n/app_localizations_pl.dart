@@ -659,4 +659,46 @@ class AppLocalizationsPl extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Kosz';
+
+  @override
+  String get trashEmpty => 'Kosz jest pusty';
+
+  @override
+  String get trashRetentionInfo =>
+      'Notatki w koszu są trwale usuwane po 30 dniach.';
+
+  @override
+  String get restore => 'Przywróć';
+
+  @override
+  String get deleteForever => 'Usuń trwale';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Ta notatka zostanie trwale usunięta. Nie można tego cofnąć.';
+
+  @override
+  String get emptyTrash => 'Opróżnij kosz';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Wszystkie notatki w koszu zostaną trwale usunięte. Nie można tego cofnąć.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Błąd podczas przywracania notatki: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Błąd podczas usuwania notatki: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Błąd podczas opróżniania kosza: $error';
+  }
 }

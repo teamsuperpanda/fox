@@ -188,7 +188,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       await _waitForInFlightWrite();
       if (_disposed) return const NoteSaveResult(NoteSaveOutcome.discarded);
       try {
-        await _controller.mutations.remove(_noteId);
+        await _controller.mutations.deleteNow(_noteId);
       } catch (e) {
         return NoteSaveResult(NoteSaveOutcome.failed, error: e);
       }

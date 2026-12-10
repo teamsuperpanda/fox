@@ -165,20 +165,6 @@ class FoxExportArchive {
     };
   }
 
-  static Object? _noteField(Note note, String field) {
-    return switch (field) {
-      'id' => note.id,
-      'title' => note.title,
-      'content' => note.content,
-      'pinned' => note.pinned,
-      'updatedAt' => note.updatedAt.toUtc().toIso8601String(),
-      'tags' => note.tags,
-      'folderId' => note.folderId,
-      'color' => note.color,
-      _ => throw StateError('Note field "$field" has no export mapping'),
-    };
-  }
-
   static Map<String, Object?> folderToJson(Folder folder) {
     return {
       for (final field in Folder.fieldNames) field: _folderField(folder, field),
@@ -236,8 +222,12 @@ class FoxExportArchive {
           : const [],
       folderId: folderId is String ? folderId : null,
       color: color is String ? color : null,
+      deletedAt: _optionalDate(fields['deletedAt'], '$path.deletedAt'),
     );
   }
+
+  static DateTime? _optionalDate(Object? value, String path) =>
+      value is String ? _parseDate(value, path) : null;
 
   static Folder _folderFromJson(Object? value, String path) {
     if (value is! Map<String, dynamic>) {
@@ -300,4 +290,20 @@ class FoxExportArchive {
     }
     return parsed;
   }
+}
+
+/// One value per [Note.fieldNames] entry, throwing on a field with no mapping.
+Object? _noteField(Note note, String field) {
+  return switch (field) {
+    'id' => note.id,
+    'title' => note.title,
+    'content' => note.content,
+    'pinned' => note.pinned,
+    'updatedAt' => note.updatedAt.toUtc().toIso8601String(),
+    'tags' => note.tags,
+    'folderId' => note.folderId,
+    'color' => note.color,
+    'deletedAt' => note.deletedAt?.toUtc().toIso8601String(),
+    _ => throw StateError('Note field "$field" has no export mapping'),
+  };
 }

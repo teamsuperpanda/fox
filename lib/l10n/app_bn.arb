@@ -290,4 +290,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "ট্র্যাশ",
+  "trashEmpty": "ট্র্যাশ খালি",
+  "trashRetentionInfo": "ট্র্যাশে থাকা নোট ৩০ দিন পরে স্থায়ীভাবে মুছে যায়।",
+  "restore": "পুনরুদ্ধার করুন",
+  "deleteForever": "স্থায়ীভাবে মুছুন",
+  "deleteForeverConfirm": "এই নোটটি স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।",
+  "emptyTrash": "ট্র্যাশ খালি করুন",
+  "emptyTrashConfirm": "ট্র্যাশের সব নোট স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।",
+  "errorRestoringNote": "নোট পুনরুদ্ধারে ত্রুটি: {error}",
+  "errorDeletingForever": "নোট মুছতে ত্রুটি: {error}",
+  "errorEmptyingTrash": "ট্র্যাশ খালি করতে ত্রুটি: {error}"
+
+}

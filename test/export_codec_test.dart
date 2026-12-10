@@ -145,6 +145,7 @@ void main() {
         tags: ['home'],
         folderId: 'folder-1',
         color: '#FF5252',
+        deletedAt: DateTime.utc(2026, 1, 2, 3, 4, 5),
       );
       final archive = FoxExportArchive(
         exportedAt: DateTime.utc(2026),
@@ -164,6 +165,7 @@ void main() {
         'tags': note.tags,
         'folderId': note.folderId,
         'color': note.color,
+        'deletedAt': note.deletedAt,
       };
       final actual = <String, Object?>{
         'id': decoded.id,
@@ -174,6 +176,7 @@ void main() {
         'tags': decoded.tags,
         'folderId': decoded.folderId,
         'color': decoded.color,
+        'deletedAt': decoded.deletedAt,
       };
 
       expect(expected.keys.toSet(), Note.fieldNames.toSet());

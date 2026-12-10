@@ -15,7 +15,7 @@ class _FailingUpsertRepository extends MockRepository {
 
 class _FailingDeleteRepository extends MockRepository {
   @override
-  Future<void> delete(String id) => Future.error(StateError('delete failed'));
+  Future<void> upsert(Note note) => Future.error(StateError('upsert failed'));
 }
 
 void main() {

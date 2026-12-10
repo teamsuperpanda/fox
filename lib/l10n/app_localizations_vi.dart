@@ -660,4 +660,46 @@ class AppLocalizationsVi extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Thùng rác';
+
+  @override
+  String get trashEmpty => 'Thùng rác trống';
+
+  @override
+  String get trashRetentionInfo =>
+      'Ghi chú trong thùng rác sẽ bị xóa vĩnh viễn sau 30 ngày.';
+
+  @override
+  String get restore => 'Khôi phục';
+
+  @override
+  String get deleteForever => 'Xóa vĩnh viễn';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Ghi chú này sẽ bị xóa vĩnh viễn. Không thể hoàn tác.';
+
+  @override
+  String get emptyTrash => 'Dọn sạch thùng rác';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Tất cả ghi chú trong thùng rác sẽ bị xóa vĩnh viễn. Không thể hoàn tác.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Lỗi khi khôi phục ghi chú: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Lỗi khi xóa ghi chú: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Lỗi khi dọn sạch thùng rác: $error';
+  }
 }

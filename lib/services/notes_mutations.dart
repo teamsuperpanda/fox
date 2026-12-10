@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
@@ -69,10 +70,28 @@ class NotesMutations {
 
   Set<String> get referencedImages => _imageRefCounts.keys.toSet();
 
-  final List<Note> _removedNotes = [];
+  /// Trashed notes, newest deletion first. They still own their images until
+  /// they are permanently deleted or purged.
+  List<Note> _trashedNotes = [];
 
-  Note? get lastRemovedNote =>
-      _removedNotes.isEmpty ? null : _removedNotes.last;
+  List<Note> get trash => _trashedNotes;
+
+  /// Ids of notes deleted this session, oldest first. Bounded, so an old delete
+  /// simply stops being undoable; the note stays in the trash.
+  final List<String> _undoStack = [];
+
+  /// Notes whose restore write is in flight, so a double tap cannot append one
+  /// note twice.
+  final Set<String> _restoring = {};
+
+  /// The newest delete that can still be undone, or null when none can.
+  Note? get lastRemovedNote {
+    for (final id in _undoStack.reversed) {
+      final note = _trashedNotes.firstWhereOrNull((n) => n.id == id);
+      if (note != null) return note;
+    }
+    return null;
+  }
 
   NoteMove? _lastMove;
 
@@ -80,15 +99,19 @@ class NotesMutations {
 
   _TagRename? _lastTagRename;
 
-  Folder? get lastDeletedFolder => folderWrites.lastDeletedFolder;
-
   /// Reloads every note and folder and rebuilds the attachment index.
   Future<void> load() async {
     await _repo.init();
-    _replaceNotes(await _repo.getAll());
+    final all = List<Note>.of(await _repo.getAll());
+    await _purgeExpired(_repo, all);
+    _replaceNotes(all.where((n) => n.deletedAt == null).toList());
+    _trashedNotes = all.where((n) => n.deletedAt != null).toList()
+      ..sort((a, b) => (b.deletedAt?.millisecondsSinceEpoch ?? 0)
+          .compareTo(a.deletedAt?.millisecondsSinceEpoch ?? 0));
     await folderWrites.load();
     _imageRefCounts.clear();
     _notes.forEach(_index);
+    _trashedNotes.forEach(_index);
   }
 
   Note? find(String id) {
@@ -159,40 +182,81 @@ class NotesMutations {
   Future<void> remove(String id) async {
     final note = find(id);
     if (note == null) return;
-    await _repo.delete(id);
-    _removedNotes.add(note);
-    if (_removedNotes.length > _maxUndoDepth) {
-      // The evicted note can no longer be undone, so only its images are
-      // unreachable; the others keep theirs until their own slot drops off.
-      final evicted = _removedNotes.removeAt(0);
-      _index(evicted, delta: -1);
-      await imageStore.deleteUnreferenced(
-        evicted.embeddedImagePaths,
-        stillReferenced: referencedImages,
-      );
-    }
+    final trashed = note.copyWith(deletedAt: DateTime.now());
+    await _repo.upsert(trashed);
     _lastTagRename = null;
     // Stored records without a unique id can share one, so drop every match
     // rather than leaving a duplicate behind in the index.
     _notes.removeWhere((n) => n.id == id);
     _reindexNotes(_noteIndex, _notes);
+    _trashedNotes = [trashed, ..._trashedNotes];
+    _undoStack
+      ..remove(id)
+      ..add(id);
+    if (_undoStack.length > _maxUndoDepth) {
+      _undoStack.removeRange(0, _undoStack.length - _maxUndoDepth);
+    }
     onChanged?.call();
   }
 
-  /// Restores the most recently deleted note. A newer delete that happens
-  /// during the write stays on the stack and is restored next.
+  /// Restores the most recent delete that is still in the trash. An id whose
+  /// note was permanently deleted is skipped.
   Future<void> undoRemove() async {
-    if (_removedNotes.isEmpty) return;
-    final stashed = _removedNotes.last;
-    // The folder may have been deleted while the note sat in the undo slot.
-    final note = stashed.folderId != null &&
-            !folderWrites.folders.any((f) => f.id == stashed.folderId)
-        ? stashed.copyWith(folderId: null)
-        : stashed;
-    await _repo.upsert(note);
-    _removedNotes.remove(stashed);
-    _putNote(_notes, _noteIndex, note);
+    while (_undoStack.isNotEmpty) {
+      final id = _undoStack.last;
+      if (!_trashedNotes.any((n) => n.id == id)) {
+        _undoStack.removeLast();
+        continue;
+      }
+      await restore(id);
+      return;
+    }
+  }
+
+  /// Restores one note from the trash to its folder and sort position.
+  Future<void> restore(String id) async {
+    final note = _trashedNotes.firstWhereOrNull((n) => n.id == id);
+    if (note == null) return;
+    if (!_restoring.add(id)) return;
+    try {
+      // The folder may have been deleted while the note sat in the trash.
+      final folder = note.folderId;
+      final folderGone = folder != null && !folders.any((f) => f.id == folder);
+      final restored = note.copyWith(
+        deletedAt: null,
+        folderId: folderGone ? null : folder,
+      );
+      await _repo.upsert(restored);
+      _undoStack.remove(id);
+      _trashedNotes = _trashedNotes.where((n) => n.id != id).toList();
+      _putNote(_notes, _noteIndex, restored);
+      onChanged?.call();
+    } finally {
+      _restoring.remove(id);
+    }
+  }
+
+  /// Permanently deletes a note, whether it is trashed or a draft the editor
+  /// never committed. Frees its now-unreachable images.
+  Future<void> deleteNow(String id) async {
+    final note = _trashedNotes.firstWhereOrNull((n) => n.id == id) ?? find(id);
+    if (note == null) return;
+    await _hardDelete(note);
+    _lastTagRename = null;
     onChanged?.call();
+  }
+
+  Future<void> _hardDelete(Note note) async {
+    await _repo.delete(note.id);
+    _undoStack.remove(note.id);
+    _trashedNotes = _trashedNotes.where((n) => n.id != note.id).toList();
+    _notes.removeWhere((n) => n.id == note.id);
+    _reindexNotes(_noteIndex, _notes);
+    _index(note, delta: -1);
+    await imageStore.deleteUnreferenced(
+      note.embeddedImagePaths,
+      stillReferenced: referencedImages,
+    );
   }
 
   /// Files a note into [folderId], or unfiles it when [folderId] is null.
@@ -302,6 +366,20 @@ class NotesMutations {
     if (preferences.selectedTag == target) preferences.selectTag(null);
     onChanged?.call();
   }
+}
+
+/// Permanently removes trashed notes older than [Note.trashRetention]. Runs
+/// before the image index is built, so their images are swept as orphans.
+Future<void> _purgeExpired(NoteAndFolderRepository repo, List<Note> all) async {
+  final cutoff = DateTime.now().subtract(Note.trashRetention);
+  final expired =
+      all.where((n) => n.deletedAt?.isBefore(cutoff) ?? false).toList();
+  if (expired.isEmpty) return;
+  final ids = expired.map((n) => n.id).toSet();
+  for (final id in ids) {
+    await repo.delete(id);
+  }
+  all.removeWhere((n) => ids.contains(n.id));
 }
 
 /// Snapshot of a note move, kept so the move can be undone from the snackbar.

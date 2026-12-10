@@ -21,6 +21,7 @@ Object? _fieldValue(Note note, String field) {
     'tags' => note.tags,
     'folderId' => note.folderId,
     'color' => note.color,
+    'deletedAt' => note.deletedAt,
     _ => throw ArgumentError('Unknown Note field "$field"'),
   };
 }
@@ -30,11 +31,11 @@ void _expectSameFields(Note expected, Note actual, {String? reason}) {
   for (final field in Note.fieldNames) {
     final expectedValue = _fieldValue(expected, field);
     final actualValue = _fieldValue(actual, field);
-    if (field == 'updatedAt') {
+    if (field == 'updatedAt' || field == 'deletedAt') {
       // Stored as epoch millis, so the UTC flag is not part of the value.
       expect(
-        (actualValue! as DateTime).millisecondsSinceEpoch,
-        (expectedValue! as DateTime).millisecondsSinceEpoch,
+        (actualValue as DateTime?)?.millisecondsSinceEpoch,
+        (expectedValue as DateTime?)?.millisecondsSinceEpoch,
         reason: reason ?? 'copyWith dropped "$field"',
       );
       continue;
@@ -57,6 +58,7 @@ Note _fullNote() {
     tags: const ['alpha', 'beta'],
     folderId: 'folder-1',
     color: '#AB47BC',
+    deletedAt: DateTime.utc(2024, 6, 7, 8, 9, 10),
   );
 }
 
