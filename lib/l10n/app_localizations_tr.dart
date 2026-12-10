@@ -565,7 +565,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Fox yedeğinden notları birleştir, şifreli olsun olmasın';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,34 @@ class AppLocalizationsTr extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Dışa aktarımı şifrele';
+
+  @override
+  String get encryptExportSubtitle => 'Yedeği açmak için bir parola gerekir';
+
+  @override
+  String get openEncryptedBackup => 'Şifreli yedeği aç';
+
+  @override
+  String get passphrase => 'Parola';
+
+  @override
+  String get confirmPassphrase => 'Parolayı onayla';
+
+  @override
+  String get passphraseRequired => 'Bir parola girin';
+
+  @override
+  String get passphraseTooShort => 'En az 8 karakter kullanın';
+
+  @override
+  String get passphraseMismatch => 'Parolalar eşleşmiyor';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Kurtarma yok. Bu parolayı kaybederseniz yedeği kimse açamaz.';
 
   @override
   String get storageUsed => 'Storage used';

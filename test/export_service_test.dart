@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
+import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/markdown_codec.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -218,6 +219,74 @@ void main() {
     );
 
     expect(stale.existsSync(), isTrue);
+  });
+
+  group('Encrypted export', () {
+    late FoxExporter fastExporter;
+
+    setUp(() {
+      fastExporter = FoxExporter(
+        clock: () => DateTime(2026, 11, 7, 9, 30),
+        appVersion: () async => '3.0.0+21',
+        iterations: 1000,
+      );
+    });
+
+    test('writes a foxenc container a passphrase can reopen', () async {
+      final result = await fastExporter.export(
+        notes: [makeNote(id: 'note-1', title: 'Secret')],
+        folders: const [],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+        passphrase: 'correct horse battery',
+      );
+
+      expect(result.encrypted, isTrue);
+      expect(result.archive.path, endsWith('fox-export-20261107-0930.foxenc'));
+      expect(ExportEncryption.isEncrypted(result.bytes), isTrue);
+
+      final zip = await ExportEncryption.unseal(
+        result.bytes,
+        'correct horse battery',
+      );
+      final archive = ZipDecoder().decodeBytes(zip);
+      expect(archive.findFile(FoxExportArchive.jsonFileName), isNotNull);
+      expect(archive.findFile('markdown/Unfiled/Secret.md'), isNotNull);
+    });
+
+    test('the wrong passphrase cannot reopen the container', () async {
+      final result = await fastExporter.export(
+        notes: [makeNote(id: 'note-1')],
+        folders: const [],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+        passphrase: 'correct horse battery',
+      );
+
+      await expectLater(
+        ExportEncryption.unseal(result.bytes, 'wrong horse battery'),
+        throwsA(isA<ExportDecryptionException>()),
+      );
+    });
+
+    test('replaces an earlier encrypted export', () async {
+      final stale = File('${tempDir.path}/fox-export-20260101-0000.foxenc')
+        ..writeAsStringSync('old');
+
+      await fastExporter.export(
+        notes: [makeNote(id: 'note-1')],
+        folders: const [],
+        settings: Settings(themeMode: 'system'),
+        outputDirectory: tempDir,
+        passphrase: 'correct horse battery',
+      );
+
+      expect(stale.existsSync(), isFalse);
+      expect(
+        tempDir.listSync().where((e) => e.path.endsWith('.foxenc')),
+        hasLength(1),
+      );
+    });
   });
 
   group('Markdown tree', () {

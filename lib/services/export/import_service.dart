@@ -1,11 +1,34 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
+import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/repository_hive.dart';
+
+/// PBKDF2 is CPU-bound, so it runs off the UI isolate.
+Future<Uint8List> _unseal(Map<String, Object?> job) {
+  return ExportEncryption.unseal(
+    job['container']! as List<int>,
+    job['passphrase']! as String,
+  );
+}
+
+Future<String> _jsonFromZip(List<int> zip) async {
+  final entry = ZipDecoder().decodeBytes(zip).findFile(
+        FoxExportArchive.jsonFileName,
+      );
+  if (entry == null) {
+    throw const ExportFormatException(
+      'This zip has no fox-backup.json inside it.',
+    );
+  }
+  return utf8.decode(entry.content);
+}
 
 /// Counts and the backup path produced by one import.
 @immutable
@@ -47,6 +70,37 @@ class FoxImporter {
   final Directory _backupDirectory;
   final Settings Function() _settings;
   final DateTime Function() _clock;
+
+  /// Reads a plain zip, a `.foxenc` container or bare JSON. Everything is
+  /// decoded before any write, so a wrong passphrase changes nothing.
+  Future<ImportResult> importBytes(List<int> bytes,
+      {String? passphrase}) async {
+    var payload = bytes;
+    if (ExportEncryption.isEncrypted(bytes)) {
+      final pass = passphrase;
+      if (pass == null || pass.isEmpty) {
+        throw const ExportDecryptionException(
+          'This backup is encrypted. Enter its passphrase to open it.',
+        );
+      }
+      payload = await compute(
+        _unseal,
+        <String, Object?>{'container': bytes, 'passphrase': pass},
+      );
+    }
+    final source = _looksLikeZip(payload)
+        ? await compute(_jsonFromZip, payload)
+        : utf8.decode(payload);
+    return await importJson(source);
+  }
+
+  static bool _looksLikeZip(List<int> bytes) {
+    return bytes.length >= 4 &&
+        bytes[0] == 0x50 &&
+        bytes[1] == 0x4B &&
+        bytes[2] == 0x03 &&
+        bytes[3] == 0x04;
+  }
 
   /// Decodes [source] first, so a bad or newer envelope writes nothing.
   Future<ImportResult> importJson(String source) {

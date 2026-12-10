@@ -563,7 +563,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle => '合并 Fox 备份中的笔记，加密或未加密均可';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -577,6 +577,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => '加密导出';
+
+  @override
+  String get encryptExportSubtitle => '打开备份需要密码短语';
+
+  @override
+  String get openEncryptedBackup => '打开加密备份';
+
+  @override
+  String get passphrase => '密码短语';
+
+  @override
+  String get confirmPassphrase => '确认密码短语';
+
+  @override
+  String get passphraseRequired => '输入密码短语';
+
+  @override
+  String get passphraseTooShort => '至少使用 8 个字符';
+
+  @override
+  String get passphraseMismatch => '密码短语不一致';
+
+  @override
+  String get passphraseNoRecovery => '没有找回方式。一旦丢失此密码短语，任何人都无法打开此备份。';
 
   @override
   String get storageUsed => 'Storage used';
@@ -1276,7 +1303,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle => '合併 Fox 備份中的筆記，加密或未加密皆可';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -1290,6 +1317,33 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => '加密匯出';
+
+  @override
+  String get encryptExportSubtitle => '開啟備份需要通關密語';
+
+  @override
+  String get openEncryptedBackup => '開啟加密備份';
+
+  @override
+  String get passphrase => '通關密語';
+
+  @override
+  String get confirmPassphrase => '確認通關密語';
+
+  @override
+  String get passphraseRequired => '輸入通關密語';
+
+  @override
+  String get passphraseTooShort => '至少使用 8 個字元';
+
+  @override
+  String get passphraseMismatch => '通關密語不一致';
+
+  @override
+  String get passphraseNoRecovery => '無法復原。一旦遺失此通關密語，任何人都無法開啟此備份。';
 
   @override
   String get storageUsed => 'Storage used';

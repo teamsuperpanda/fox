@@ -5,10 +5,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/settings.dart';
+import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/import_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/storage_usage.dart';
+import 'package:fox/widgets/export_passphrase_dialog.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -43,6 +45,7 @@ class DataTransferSection extends StatefulWidget {
 class _DataTransferSectionState extends State<DataTransferSection> {
   bool _exporting = false;
   bool _importing = false;
+  bool _encryptExport = false;
   ExportProgress? _progress;
   String? _status;
   bool _statusIsError = false;
@@ -78,28 +81,34 @@ class _DataTransferSectionState extends State<DataTransferSection> {
 
   Settings get _settingsSnapshot => widget.controller.settings;
 
-  Future<Directory> _defaultOutputDirectory() async {
-    final documents = await getApplicationDocumentsDirectory();
-    return Directory('${documents.path}/exports');
-  }
-
-  Future<Directory> _backupDirectory() async {
-    final documents = await getApplicationDocumentsDirectory();
-    return Directory('${documents.path}/backups');
-  }
-
-  Future<File?> _defaultPickImportFile() async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
-    );
-    final path = files.isEmpty ? null : files.single.path;
-    return path == null ? null : File(path);
-  }
-
   /// Reports the outcome inline so the result stays with the action.
   Future<void> _export() async {
+    final passphrase = _encryptExport
+        ? await showExportPassphraseDialog(context, confirm: true)
+        : null;
+    if (!mounted || (_encryptExport && passphrase == null)) return;
+
     final l10n = AppLocalizations.of(context);
+    _beginExport();
+
+    final ExportResult result;
+    try {
+      result = await _runExport(passphrase);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _exporting = false);
+      await _showFailure(l10n.exportFailed('$error'));
+      return;
+    }
+    if (mounted) _reportExport(result, l10n);
+    await _shareOrReport(
+      result.archive,
+      l10n.exportNotes,
+      encrypted: result.encrypted,
+    );
+  }
+
+  void _beginExport() {
     setState(() {
       _exporting = true;
       _status = null;
@@ -109,31 +118,24 @@ class _DataTransferSectionState extends State<DataTransferSection> {
         stage: 'markdown',
       );
     });
-
-    final ExportResult result;
-    try {
-      result = await _runExport();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _exporting = false);
-      await _showFailure(l10n.exportFailed('$error'));
-      return;
-    }
-    final subject = l10n.exportNotes;
-    if (mounted) {
-      setState(() {
-        _exporting = false;
-        _status = l10n.exportComplete(result.noteCount);
-        _statusIsError = false;
-      });
-    }
-    await _shareOrReport(result.archive, subject);
   }
 
-  /// A failed share is not a failed export: the zip is already on disk.
-  Future<void> _shareOrReport(File file, String subject) async {
+  void _reportExport(ExportResult result, AppLocalizations l10n) {
+    setState(() {
+      _exporting = false;
+      _status = l10n.exportComplete(result.noteCount);
+      _statusIsError = false;
+    });
+  }
+
+  /// A failed share is not a failed export: the file is already on disk.
+  Future<void> _shareOrReport(
+    File file,
+    String subject, {
+    required bool encrypted,
+  }) async {
     try {
-      await _share(file, subject);
+      await _share(file, subject, encrypted: encrypted);
     } catch (error) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
@@ -144,33 +146,57 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     }
   }
 
-  /// Merges a chosen backup and reports the counts inline.
   Future<void> _import() async {
+    final l10n = AppLocalizations.of(context);
     final file = await _pickImport();
     if (!mounted || file == null) return;
 
-    final l10n = AppLocalizations.of(context);
+    final bytes = await _readBackup(file, l10n);
+    if (!mounted || bytes == null) return;
+    final passphrase = await _passphraseFor(bytes);
+    if (!mounted || passphrase == null) return;
+
     setState(() {
       _importing = true;
       _status = null;
     });
     try {
-      final result = await _applyImport(file);
+      final result = await _applyImport(bytes, passphrase);
       if (!mounted) return;
-      setState(() {
-        _importing = false;
-        _status = l10n.importComplete(
-          result.addedNotes,
-          result.updatedNotes,
-          result.skippedNotes,
-        );
-        _statusIsError = false;
-      });
+      _reportImport(result, l10n);
     } catch (error) {
       if (!mounted) return;
       setState(() => _importing = false);
       await _showFailure(l10n.importFailed('$error'));
     }
+  }
+
+  Future<List<int>?> _readBackup(File file, AppLocalizations l10n) async {
+    try {
+      return await file.readAsBytes();
+    } catch (error) {
+      if (mounted) await _showFailure(l10n.importFailed('$error'));
+      return null;
+    }
+  }
+
+  /// Empty for a plain backup, the passphrase for a sealed one, null on cancel.
+  Future<String?> _passphraseFor(List<int> bytes) async {
+    if (!ExportEncryption.isEncrypted(bytes)) return '';
+    if (!mounted) return null;
+    return await showExportPassphraseDialog(context, confirm: false);
+  }
+
+  void _reportImport(ImportResult result, AppLocalizations l10n) {
+    setState(() {
+      _importing = false;
+      _status = l10n.importComplete(
+        result.addedNotes,
+        result.updatedNotes,
+        result.skippedNotes,
+      );
+      _statusIsError = false;
+    });
   }
 
   Future<File?> _pickImport() async {
@@ -184,19 +210,22 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     }
   }
 
-  Future<ImportResult> _applyImport(File file) async {
+  Future<ImportResult> _applyImport(List<int> bytes, String passphrase) async {
     final importer = FoxImporter(
       repository: widget.controller.repository,
       backupDirectory:
           await (widget.backupDirectoryProvider ?? _backupDirectory)(),
       settings: () => widget.controller.settings,
     );
-    final result = await importer.importJson(await file.readAsString());
+    final result = await importer.importBytes(
+      bytes,
+      passphrase: passphrase.isEmpty ? null : passphrase,
+    );
     await widget.controller.load();
     return result;
   }
 
-  Future<ExportResult> _runExport() async {
+  Future<ExportResult> _runExport(String? passphrase) async {
     final exporter = widget.exporter ?? FoxExporter();
     final directoryProvider =
         widget.outputDirectoryProvider ?? _defaultOutputDirectory;
@@ -206,6 +235,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       folders: widget.controller.folders,
       settings: _settingsSnapshot,
       outputDirectory: directory,
+      passphrase: passphrase,
       onProgress: (progress) {
         if (mounted) setState(() => _progress = progress);
       },
@@ -227,7 +257,8 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     );
   }
 
-  Future<void> _share(File file, String subject) async {
+  Future<void> _share(File file, String subject,
+      {required bool encrypted}) async {
     final share = widget.shareFile;
     if (share != null) {
       await share(file);
@@ -235,7 +266,13 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     }
     await SharePlus.instance.share(
       ShareParams(
-        files: [XFile(file.path, mimeType: 'application/zip')],
+        files: [
+          XFile(
+            file.path,
+            mimeType:
+                encrypted ? 'application/octet-stream' : 'application/zip',
+          ),
+        ],
         subject: subject,
       ),
     );
@@ -255,6 +292,8 @@ class _DataTransferSectionState extends State<DataTransferSection> {
             _buildStorageTile(l10n, colorScheme),
             _buildDivider(colorScheme),
             _buildExportTile(l10n, colorScheme),
+            _buildDivider(colorScheme),
+            _buildEncryptTile(l10n, colorScheme),
             _buildDivider(colorScheme),
             _buildImportTile(l10n, colorScheme),
             if (_exporting || _importing)
@@ -339,6 +378,18 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     );
   }
 
+  Widget _buildEncryptTile(AppLocalizations l10n, ColorScheme colorScheme) {
+    return SwitchListTile(
+      secondary: Icon(Icons.lock_outline, color: colorScheme.primary),
+      title: Text(l10n.encryptExport),
+      subtitle: Text(l10n.encryptExportSubtitle),
+      value: _encryptExport,
+      onChanged: _exporting || _importing
+          ? null
+          : (value) => setState(() => _encryptExport = value),
+    );
+  }
+
   ListTile _buildExportTile(AppLocalizations l10n, ColorScheme colorScheme) {
     return ListTile(
       leading: Icon(Icons.archive_outlined, color: colorScheme.primary),
@@ -363,6 +414,25 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     if (progress == null || progress.total == 0) return null;
     return progress.fraction;
   }
+}
+
+Future<Directory> _defaultOutputDirectory() async {
+  final documents = await getApplicationDocumentsDirectory();
+  return Directory('${documents.path}/exports');
+}
+
+Future<Directory> _backupDirectory() async {
+  final documents = await getApplicationDocumentsDirectory();
+  return Directory('${documents.path}/backups');
+}
+
+Future<File?> _defaultPickImportFile() async {
+  final files = await FilePicker.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['json', 'zip', 'foxenc'],
+  );
+  final path = files.isEmpty ? null : files.single.path;
+  return path == null ? null : File(path);
 }
 
 class _SectionCard extends StatelessWidget {

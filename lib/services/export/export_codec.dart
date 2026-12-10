@@ -135,22 +135,32 @@ class FoxExportArchive {
     ];
   }
 
-  /// A manifest that disagrees with the payload means a truncated export.
+  /// A manifest that disagrees with the payload means a truncated export, and
+  /// a missing one means it was stripped, so both are refused.
   static void _verifyManifest(
     Object? rawManifest,
     int noteCount,
     int folderCount,
   ) {
-    if (rawManifest is! Map) return;
+    if (rawManifest is! Map) {
+      throw const ExportFormatException(
+        'Backup has no manifest, so it cannot be checked for completeness.',
+      );
+    }
     final expectedNotes = rawManifest['notes'];
     final expectedFolders = rawManifest['folders'];
-    if (expectedNotes is int && expectedNotes != noteCount) {
+    if (expectedNotes is! int || expectedFolders is! int) {
+      throw const ExportFormatException(
+        'Backup manifest is missing its note or folder count.',
+      );
+    }
+    if (expectedNotes != noteCount) {
       throw ExportFormatException(
         'Backup is incomplete: manifest lists $expectedNotes notes but '
         '$noteCount were found.',
       );
     }
-    if (expectedFolders is int && expectedFolders != folderCount) {
+    if (expectedFolders != folderCount) {
       throw ExportFormatException(
         'Backup is incomplete: manifest lists $expectedFolders folders but '
         '$folderCount were found.',

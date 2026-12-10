@@ -565,7 +565,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Flet noter fra en Fox-backup, krypteret eller ej';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,35 @@ class AppLocalizationsDa extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Kryptér eksport';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Der kræves en adgangssætning for at åbne backupen';
+
+  @override
+  String get openEncryptedBackup => 'Åbn krypteret backup';
+
+  @override
+  String get passphrase => 'Adgangssætning';
+
+  @override
+  String get confirmPassphrase => 'Bekræft adgangssætning';
+
+  @override
+  String get passphraseRequired => 'Indtast en adgangssætning';
+
+  @override
+  String get passphraseTooShort => 'Brug mindst 8 tegn';
+
+  @override
+  String get passphraseMismatch => 'Adgangssætningerne er ikke ens';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Der er ingen gendannelse. Mister du denne adgangssætning, kan ingen åbne backupen.';
 
   @override
   String get storageUsed => 'Storage used';

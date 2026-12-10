@@ -566,7 +566,8 @@ class AppLocalizationsFi extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Yhdistä muistiinpanot Fox-varmuuskopiosta, salatusta tai ei';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -580,6 +581,35 @@ class AppLocalizationsFi extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Salaa vienti';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Varmuuskopion avaamiseen tarvitaan salalause';
+
+  @override
+  String get openEncryptedBackup => 'Avaa salattu varmuuskopio';
+
+  @override
+  String get passphrase => 'Salalause';
+
+  @override
+  String get confirmPassphrase => 'Vahvista salalause';
+
+  @override
+  String get passphraseRequired => 'Anna salalause';
+
+  @override
+  String get passphraseTooShort => 'Käytä vähintään 8 merkkiä';
+
+  @override
+  String get passphraseMismatch => 'Salalauseet eivät täsmää';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Palautusta ei ole. Jos kadotat tämän salalauseen, kukaan ei voi avata varmuuskopiota.';
 
   @override
   String get storageUsed => 'Storage used';

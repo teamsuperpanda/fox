@@ -566,7 +566,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Sloučit poznámky ze zálohy Fox, šifrované i nešifrované';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -580,6 +581,35 @@ class AppLocalizationsCs extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Šifrovat export';
+
+  @override
+  String get encryptExportSubtitle =>
+      'K otevření zálohy je potřeba přístupová fráze';
+
+  @override
+  String get openEncryptedBackup => 'Otevřít šifrovanou zálohu';
+
+  @override
+  String get passphrase => 'Přístupová fráze';
+
+  @override
+  String get confirmPassphrase => 'Potvrdit přístupovou frázi';
+
+  @override
+  String get passphraseRequired => 'Zadej přístupovou frázi';
+
+  @override
+  String get passphraseTooShort => 'Použij alespoň 8 znaků';
+
+  @override
+  String get passphraseMismatch => 'Přístupové fráze se neshodují';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Obnova neexistuje. Když tuto frázi ztratíš, zálohu už nikdo neotevře.';
 
   @override
   String get storageUsed => 'Storage used';

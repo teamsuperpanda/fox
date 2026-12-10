@@ -566,7 +566,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Misturar notas de uma cópia do Fox, encriptada ou não';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -580,6 +581,35 @@ class AppLocalizationsPt extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Encriptar exportação';
+
+  @override
+  String get encryptExportSubtitle =>
+      'É necessária uma palavra-passe para abrir a cópia';
+
+  @override
+  String get openEncryptedBackup => 'Abrir cópia encriptada';
+
+  @override
+  String get passphrase => 'Palavra-passe';
+
+  @override
+  String get confirmPassphrase => 'Confirmar palavra-passe';
+
+  @override
+  String get passphraseRequired => 'Introduza uma palavra-passe';
+
+  @override
+  String get passphraseTooShort => 'Use pelo menos 8 caracteres';
+
+  @override
+  String get passphraseMismatch => 'As palavras-passe não coincidem';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Não há recuperação. Se perder esta palavra-passe, ninguém poderá abrir esta cópia.';
 
   @override
   String get storageUsed => 'Storage used';
@@ -1284,7 +1314,8 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Mesclar notas de um backup do Fox, criptografado ou não';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -1298,6 +1329,35 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Criptografar exportação';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Uma senha será pedida para abrir o backup';
+
+  @override
+  String get openEncryptedBackup => 'Abrir backup criptografado';
+
+  @override
+  String get passphrase => 'Senha';
+
+  @override
+  String get confirmPassphrase => 'Confirmar senha';
+
+  @override
+  String get passphraseRequired => 'Digite uma senha';
+
+  @override
+  String get passphraseTooShort => 'Use pelo menos 8 caracteres';
+
+  @override
+  String get passphraseMismatch => 'As senhas não coincidem';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Não há recuperação. Se você perder esta senha, ninguém poderá abrir este backup.';
 
   @override
   String get storageUsed => 'Storage used';
@@ -2003,7 +2063,8 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Misturar notas de uma cópia do Fox, encriptada ou não';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -2017,6 +2078,35 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Encriptar exportação';
+
+  @override
+  String get encryptExportSubtitle =>
+      'É necessária uma palavra-passe para abrir a cópia';
+
+  @override
+  String get openEncryptedBackup => 'Abrir cópia encriptada';
+
+  @override
+  String get passphrase => 'Palavra-passe';
+
+  @override
+  String get confirmPassphrase => 'Confirmar palavra-passe';
+
+  @override
+  String get passphraseRequired => 'Introduza uma palavra-passe';
+
+  @override
+  String get passphraseTooShort => 'Use pelo menos 8 caracteres';
+
+  @override
+  String get passphraseMismatch => 'As palavras-passe não coincidem';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Não há recuperação. Se perder esta palavra-passe, ninguém poderá abrir esta cópia.';
 
   @override
   String get storageUsed => 'Storage used';

@@ -563,7 +563,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle => 'Fox 백업의 노트 병합(암호화 여부 무관)';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -577,6 +577,34 @@ class AppLocalizationsKo extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => '내보내기 암호화';
+
+  @override
+  String get encryptExportSubtitle => '백업을 열려면 암호 문구가 필요합니다';
+
+  @override
+  String get openEncryptedBackup => '암호화된 백업 열기';
+
+  @override
+  String get passphrase => '암호 문구';
+
+  @override
+  String get confirmPassphrase => '암호 문구 확인';
+
+  @override
+  String get passphraseRequired => '암호 문구를 입력하세요';
+
+  @override
+  String get passphraseTooShort => '8자 이상 사용하세요';
+
+  @override
+  String get passphraseMismatch => '암호 문구가 일치하지 않습니다';
+
+  @override
+  String get passphraseNoRecovery =>
+      '복구할 수 없습니다. 이 암호 문구를 잃으면 아무도 이 백업을 열 수 없습니다.';
 
   @override
   String get storageUsed => 'Storage used';

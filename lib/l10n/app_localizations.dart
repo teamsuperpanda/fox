@@ -1150,7 +1150,7 @@ abstract class AppLocalizations {
   /// No description provided for @importBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Merge notes from a fox-backup.json file'**
+  /// **'Merge notes from a Fox backup, plain or encrypted'**
   String get importBackupSubtitle;
 
   /// No description provided for @importInProgress.
@@ -1170,6 +1170,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import failed: {error}'**
   String importFailed(String error);
+
+  /// No description provided for @encryptExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt export'**
+  String get encryptExport;
+
+  /// No description provided for @encryptExportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require a passphrase to open the backup'**
+  String get encryptExportSubtitle;
+
+  /// No description provided for @openEncryptedBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open encrypted backup'**
+  String get openEncryptedBackup;
+
+  /// No description provided for @passphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Passphrase'**
+  String get passphrase;
+
+  /// No description provided for @confirmPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm passphrase'**
+  String get confirmPassphrase;
+
+  /// No description provided for @passphraseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a passphrase'**
+  String get passphraseRequired;
+
+  /// No description provided for @passphraseTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters'**
+  String get passphraseTooShort;
+
+  /// No description provided for @passphraseMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passphrases do not match'**
+  String get passphraseMismatch;
+
+  /// No description provided for @passphraseNoRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no recovery. If you lose this passphrase, this backup cannot be opened, by you or by anyone.'**
+  String get passphraseNoRecovery;
 
   /// No description provided for @storageUsed.
   ///

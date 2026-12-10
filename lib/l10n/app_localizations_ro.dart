@@ -565,7 +565,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Combină notițe dintr-o copie Fox, criptată sau nu';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,35 @@ class AppLocalizationsRo extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Criptează exportul';
+
+  @override
+  String get encryptExportSubtitle =>
+      'Este necesară o frază de acces pentru a deschide copia';
+
+  @override
+  String get openEncryptedBackup => 'Deschide copia criptată';
+
+  @override
+  String get passphrase => 'Frază de acces';
+
+  @override
+  String get confirmPassphrase => 'Confirmă fraza de acces';
+
+  @override
+  String get passphraseRequired => 'Introdu o frază de acces';
+
+  @override
+  String get passphraseTooShort => 'Folosește cel puțin 8 caractere';
+
+  @override
+  String get passphraseMismatch => 'Frazele de acces nu coincid';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Nu există recuperare. Dacă pierzi această frază, nimeni nu mai poate deschide copia.';
 
   @override
   String get storageUsed => 'Storage used';

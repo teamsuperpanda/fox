@@ -565,7 +565,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get importBackup => 'Import a Fox backup';
 
   @override
-  String get importBackupSubtitle => 'Merge notes from a fox-backup.json file';
+  String get importBackupSubtitle =>
+      'Slå ihop anteckningar från en Fox-säkerhetskopia, krypterad eller inte';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -579,6 +580,35 @@ class AppLocalizationsSv extends AppLocalizations {
   String importFailed(String error) {
     return 'Import failed: $error';
   }
+
+  @override
+  String get encryptExport => 'Kryptera export';
+
+  @override
+  String get encryptExportSubtitle =>
+      'En lösenfras krävs för att öppna säkerhetskopian';
+
+  @override
+  String get openEncryptedBackup => 'Öppna krypterad säkerhetskopia';
+
+  @override
+  String get passphrase => 'Lösenfras';
+
+  @override
+  String get confirmPassphrase => 'Bekräfta lösenfras';
+
+  @override
+  String get passphraseRequired => 'Ange en lösenfras';
+
+  @override
+  String get passphraseTooShort => 'Använd minst 8 tecken';
+
+  @override
+  String get passphraseMismatch => 'Lösenfraserna stämmer inte';
+
+  @override
+  String get passphraseNoRecovery =>
+      'Det finns ingen återställning. Tappar du den här lösenfrasen kan ingen öppna säkerhetskopian.';
 
   @override
   String get storageUsed => 'Storage used';

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,6 +9,7 @@ import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
+import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/storage_usage.dart';
@@ -20,14 +22,20 @@ class _StubExporter extends FoxExporter {
 
   final Future<ExportResult> Function() onExport;
 
+  String? passphrase;
+  int calls = 0;
+
   @override
   Future<ExportResult> export({
     required List<Note> notes,
     required List<Folder> folders,
     required Settings settings,
     required Directory outputDirectory,
+    String? passphrase,
     ValueChanged<ExportProgress>? onProgress,
   }) {
+    this.passphrase = passphrase;
+    calls++;
     return onExport();
   }
 }
@@ -62,6 +70,7 @@ void main() {
         noteCount: 1,
         folderCount: 0,
         bytes: Uint8List(0),
+        encrypted: false,
       ),
     );
 
@@ -128,6 +137,7 @@ void main() {
         noteCount: 1,
         folderCount: 0,
         bytes: Uint8List(0),
+        encrypted: false,
       ),
     );
     await tester.pumpAndSettle();
@@ -153,6 +163,7 @@ void main() {
         noteCount: 1,
         folderCount: 0,
         bytes: Uint8List(0),
+        encrypted: false,
       ),
     );
 
@@ -361,6 +372,134 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Import failed'), findsOneWidget);
+    expect(controller.allNotes, isEmpty);
+  });
+
+  testWidgets('the encrypt switch asks for a passphrase before exporting', (
+    tester,
+  ) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    final file = File('${tempDir.path}/fox-export.foxenc')
+      ..writeAsBytesSync(<int>[]);
+    final exporter = _StubExporter(
+      () async => ExportResult(
+        archive: file,
+        noteCount: 1,
+        folderCount: 0,
+        bytes: Uint8List(0),
+        encrypted: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              exporter: exporter,
+              outputDirectoryProvider: () async => tempDir,
+              shareFile: (_) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Encrypt export'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Export all notes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm passphrase'), findsOneWidget);
+    expect(find.textContaining('no recovery'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'long enough');
+    await tester.enterText(find.byType(TextFormField).at(1), 'long enough');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(exporter.passphrase, 'long enough');
+    expect(find.text('Exported 1 note'), findsOneWidget);
+  });
+
+  testWidgets('cancelling the passphrase exports nothing', (tester) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    final exporter = _StubExporter(
+      () async => throw StateError('export must not run'),
+    );
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              exporter: exporter,
+              outputDirectoryProvider: () async => tempDir,
+              shareFile: (_) async {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Encrypt export'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Export all notes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(exporter.calls, 0);
+  });
+
+  testWidgets('an encrypted import asks for its passphrase', (tester) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+    final container = await tester.runAsync(
+      () => ExportEncryption.seal(
+        utf8.encode(
+          FoxExportArchive(
+            exportedAt: DateTime.utc(2026),
+            appVersion: '3.0.0+21',
+            notes: [makeNote(id: 'note-1')],
+            folders: const [],
+            settings: Settings(themeMode: 'system'),
+          ).encode(),
+        ),
+        'correct horse battery',
+        iterations: 1000,
+      ),
+    );
+    final file = File('${tempDir.path}/fox-export.foxenc')
+      ..writeAsBytesSync(container!);
+
+    await tester.pumpWidget(
+      buildTestApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: DataTransferSection(
+              controller: controller,
+              pickImportFile: () async => file,
+              backupDirectoryProvider: () async => tempDir,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Import a Fox backup'));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open encrypted backup'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
     expect(controller.allNotes, isEmpty);
   });
 }

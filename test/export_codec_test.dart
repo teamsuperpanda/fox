@@ -249,6 +249,22 @@ void main() {
       );
     });
 
+    test('rejects a backup whose manifest was stripped', () {
+      final json = jsonDecode(buildArchive().encode()) as Map<String, dynamic>;
+      json.remove('manifest');
+
+      expect(
+        () => FoxExportArchive.decode(jsonEncode(json)),
+        throwsA(
+          isA<ExportFormatException>().having(
+            (e) => e.message,
+            'message',
+            contains('no manifest'),
+          ),
+        ),
+      );
+    });
+
     test('rejects a truncated archive whose manifest disagrees', () {
       final json = jsonDecode(buildArchive().encode()) as Map<String, dynamic>;
       (json['notes'] as List<dynamic>).clear();

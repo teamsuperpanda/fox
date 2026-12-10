@@ -6,6 +6,8 @@ import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
+import 'package:fox/services/export/export_encryption.dart';
+import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/import_service.dart';
 
 import 'test_helpers.dart';
@@ -228,5 +230,82 @@ void main() {
     expect(result.addedFolders, 0);
     expect(await repo.getAllFolders(), hasLength(1));
     expect((await repo.getAll()).single.folderId, 'existing-folder');
+  });
+
+  test('an encrypted export reopens in the app and keeps folder parents',
+      () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final source = buildArchive(folders: [
+      Folder(id: 'parent', name: 'Work', createdAt: DateTime.utc(2026)),
+      Folder(
+        id: 'child',
+        name: 'Clients',
+        createdAt: DateTime.utc(2026),
+        parentId: 'parent',
+      ),
+    ]);
+    final exported = await FoxExporter(
+      clock: () => DateTime.utc(2026, 12, 9),
+      appVersion: () async => '3.0.0+21',
+      iterations: 1000,
+    ).export(
+      notes: source.notes,
+      folders: source.folders,
+      settings: source.settings,
+      outputDirectory: tempDir,
+      passphrase: 'correct horse battery',
+    );
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: Directory('${tempDir.path}/backups'),
+    ).importBytes(exported.bytes, passphrase: 'correct horse battery');
+
+    expect(result.addedNotes, 1);
+    final folders = await repo.getAllFolders();
+    final parent = folders.firstWhere((folder) => folder.name == 'Work');
+    final child = folders.firstWhere((folder) => folder.name == 'Clients');
+    expect(child.parentId, parent.id);
+  });
+
+  test('a wrong passphrase writes nothing', () async {
+    final repo = _RecordingRepo(tempDir);
+    await repo.init();
+    await repo.upsert(makeNote(id: 'keep'));
+    repo.backupPresentOnFirstWrite = null;
+    final container = await ExportEncryption.seal(
+      utf8.encode(buildArchive().encode()),
+      'correct horse battery',
+      iterations: 1000,
+    );
+
+    await expectLater(
+      FoxImporter(repository: repo, backupDirectory: tempDir)
+          .importBytes(container, passphrase: 'wrong horse battery'),
+      throwsA(isA<ExportDecryptionException>()),
+    );
+
+    expect((await repo.getAll()).single.id, 'keep');
+    expect(await repo.getAllFolders(), isEmpty);
+    expect(repo.backupPresentOnFirstWrite, isNull);
+    expect(tempDir.listSync().where((e) => e.path.endsWith('.json')), isEmpty);
+  });
+
+  test('an encrypted backup without a passphrase is refused', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final container = await ExportEncryption.seal(
+      utf8.encode(buildArchive().encode()),
+      'correct horse battery',
+      iterations: 1000,
+    );
+
+    await expectLater(
+      FoxImporter(repository: repo, backupDirectory: tempDir)
+          .importBytes(container),
+      throwsA(isA<ExportDecryptionException>()),
+    );
+    expect(await repo.getAll(), isEmpty);
   });
 }
