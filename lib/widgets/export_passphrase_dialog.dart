@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 
-/// Asks for an export passphrase, twice when a new one is being set.
-///
-/// Returns null when the user backs out, so no file is written.
+/// Null when the user backs out, so no file is written.
 Future<String?> showExportPassphraseDialog(
   BuildContext context, {
   required bool confirm,
@@ -17,7 +15,6 @@ Future<String?> showExportPassphraseDialog(
 class ExportPassphraseDialog extends StatefulWidget {
   const ExportPassphraseDialog({required this.confirm, super.key});
 
-  /// True when a passphrase is being chosen, so it is typed twice.
   final bool confirm;
 
   static const int minimumLength = 8;

@@ -10,7 +10,7 @@ import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/repository_hive.dart';
 
-/// Unseals a `.foxenc` container on a worker isolate, where PBKDF2 belongs.
+/// PBKDF2 is CPU-bound, so it runs off the UI isolate.
 Future<Uint8List> _unseal(Map<String, Object?> job) {
   return ExportEncryption.unseal(
     job['container']! as List<int>,
@@ -18,7 +18,6 @@ Future<Uint8List> _unseal(Map<String, Object?> job) {
   );
 }
 
-/// Pulls the JSON envelope out of an export zip on a worker isolate.
 Future<String> _jsonFromZip(List<int> zip) async {
   final entry = ZipDecoder().decodeBytes(zip).findFile(
         FoxExportArchive.jsonFileName,
@@ -72,10 +71,8 @@ class FoxImporter {
   final Settings Function() _settings;
   final DateTime Function() _clock;
 
-  /// Reads a plain export zip, a `.foxenc` container or a bare JSON envelope.
-  ///
-  /// Everything is decoded before any write, so a wrong passphrase or a
-  /// damaged file leaves the library and the backups directory untouched.
+  /// Reads a plain zip, a `.foxenc` container or bare JSON. Everything is
+  /// decoded before any write, so a wrong passphrase changes nothing.
   Future<ImportResult> importBytes(List<int> bytes,
       {String? passphrase}) async {
     var payload = bytes;

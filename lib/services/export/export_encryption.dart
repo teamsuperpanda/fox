@@ -4,7 +4,6 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 
-/// Thrown when a container cannot be opened, so the UI can ask again.
 class ExportDecryptionException implements Exception {
   const ExportDecryptionException(this.message);
 
@@ -14,12 +13,9 @@ class ExportDecryptionException implements Exception {
   String toString() => message;
 }
 
-/// Password container for an encrypted export.
-///
-/// A single JSON object holds the header (format, version, KDF, salt and the
-/// iteration count actually used), the AES-256-GCM nonce, its tag and the
-/// ciphertext. The iteration count lives in the file so raising
-/// [defaultIterations] later still opens older containers.
+/// Password container for an encrypted export: one JSON object holding the
+/// header, salt, nonce, tag and ciphertext. The header carries the iteration
+/// count actually used, so raising [defaultIterations] still opens old files.
 class ExportEncryption {
   ExportEncryption._();
 
@@ -36,14 +32,12 @@ class ExportEncryption {
     'This encrypted backup has an unreadable header.',
   );
 
-  /// Cheap sniff on the leading bytes, so a caller can decide before parsing.
   static bool isEncrypted(List<int> bytes) {
     if (bytes.length < _magic.length) return false;
     return utf8.decode(bytes.sublist(0, _magic.length), allowMalformed: true) ==
         _magic;
   }
 
-  /// Encrypts [payload] into a container with a fresh salt and nonce.
   static Future<Uint8List> seal(
     List<int> payload,
     String passphrase, {
@@ -73,7 +67,6 @@ class ExportEncryption {
     );
   }
 
-  /// Opens a container, deriving the key from the header's iteration count.
   static Future<Uint8List> unseal(
     List<int> container,
     String passphrase,

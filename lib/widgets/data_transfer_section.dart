@@ -132,7 +132,6 @@ class _DataTransferSectionState extends State<DataTransferSection> {
     }
   }
 
-  /// Merges a chosen backup, asking for the passphrase of an encrypted one.
   Future<void> _import() async {
     final l10n = AppLocalizations.of(context);
     final file = await _pickImport();

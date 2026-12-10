@@ -33,7 +33,6 @@ void main() {
   });
 
   test('derives the key from the header iteration count', () async {
-    // 1200 is not the default, so an instance default would fail to open it.
     final container = await ExportEncryption.seal(
       payload,
       passphrase,

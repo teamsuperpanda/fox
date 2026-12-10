@@ -17,8 +17,7 @@ Future<String> _installedAppVersion() async {
   return '${info.version}+${info.buildNumber}';
 }
 
-/// Zips the entries and, when [job] carries a passphrase, seals the zip in a
-/// [ExportEncryption] container. Runs on a worker isolate: both are CPU-bound.
+/// Zips and, with a passphrase, seals. On a worker isolate: both are CPU-bound.
 Future<Uint8List> _encodeExport(Map<String, Object?> job) async {
   final archive = Archive();
   for (final entry in job['files']! as List<Map<String, Object?>>) {
@@ -75,10 +74,8 @@ class ExportResult {
   final int noteCount;
   final int folderCount;
 
-  /// Raw bytes of the written file: the zip, or the sealed container.
   final Uint8List bytes;
 
-  /// True when the file is an [ExportEncryption] container, not a zip.
   final bool encrypted;
 }
 
@@ -97,8 +94,7 @@ class FoxExporter {
   /// PBKDF2 work factor stamped into an encrypted export's header.
   final int iterations;
 
-  /// Writes the zip, or a sealed copy of it when [passphrase] is set, into
-  /// [outputDirectory], replacing any earlier export.
+  /// Writes the zip, or a sealed copy when [passphrase] is set.
   Future<ExportResult> export({
     required List<Note> notes,
     required List<Folder> folders,
@@ -217,7 +213,6 @@ class FoxExporter {
     await temp.rename(file.path);
   }
 
-  /// Removes earlier exports, plain or encrypted, so they do not pile up.
   static void _deleteOldExports(Directory directory, {required String keep}) {
     for (final entity in directory.listSync()) {
       if (entity is! File) continue;
