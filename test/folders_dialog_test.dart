@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/models/folder_appearance.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/folders_dialog.dart';
@@ -9,10 +11,12 @@ import 'test_helpers.dart';
 void main() {
   group('FoldersDialog', () {
     late NotesController controller;
+    late AppLocalizations l10n;
 
     setUp(() async {
       controller = NotesController(MemoryRepo());
       await controller.load();
+      l10n = await AppLocalizations.delegate.load(const Locale('en'));
     });
 
     testWidgets('shows All Notes and Unfiled options', (tester) async {
@@ -510,7 +514,7 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.work_outline));
       await tester.pump();
-      await tester.tap(find.byTooltip('#AB47BC'));
+      await tester.tap(find.byTooltip('Purple'));
       await tester.pump();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
@@ -519,6 +523,48 @@ void main() {
       expect(updated.icon, 'work');
       expect(updated.color, '#AB47BC');
       expect(find.byIcon(Icons.work_outline), findsOneWidget);
+    });
+
+    testWidgets('names the icon and colour options instead of raw data',
+        (tester) async {
+      await controller.mutations.folderWrites.addFolder('Work');
+      final folder = controller.folders.single;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showDialog(
+                  context: context,
+                  builder: (_) => FoldersDialog(controller: controller),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.more_vert).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Appearance'));
+      await tester.pumpAndSettle();
+
+      expect(folder.id, isNotEmpty);
+      for (final hex in folderColorOptions) {
+        expect(find.byTooltip(folderColorLabel(l10n, hex)), findsOneWidget,
+            reason: hex);
+        expect(find.byTooltip(hex), findsNothing, reason: hex);
+      }
+      for (final name in folderIconOptions.keys) {
+        expect(find.byTooltip(folderIconLabel(l10n, name)), findsOneWidget,
+            reason: name);
+        expect(find.byTooltip(name), findsNothing, reason: name);
+      }
     });
 
     testWidgets('appearance dialog can clear an icon and colour',

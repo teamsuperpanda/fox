@@ -439,6 +439,7 @@ class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
   }
 
   Widget _iconChoices(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
     Color? highlight(bool isSelected) =>
         isSelected ? colorScheme.primary.withValues(alpha: 0.15) : null;
@@ -447,7 +448,7 @@ class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
       runSpacing: 8,
       children: [
         IconButton(
-          tooltip: AppLocalizations.of(context).noIcon,
+          tooltip: l10n.noIcon,
           onPressed: () => setState(() => _icon = null),
           icon: const Icon(Icons.block),
           style:
@@ -455,7 +456,7 @@ class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
         ),
         for (final entry in folderIconOptions.entries)
           IconButton(
-            tooltip: entry.key,
+            tooltip: folderIconLabel(l10n, entry.key),
             onPressed: () => setState(() => _icon = entry.key),
             icon: Icon(entry.value),
             style: IconButton.styleFrom(
@@ -498,11 +499,13 @@ class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
 
   Widget _colorChoice(
       BuildContext context, String hex, ColorScheme colorScheme) {
+    final l10n = AppLocalizations.of(context);
     final selected = _color == hex;
+    final label = folderColorLabel(l10n, hex);
     return Semantics(
-      label: hex,
+      label: label,
       child: Tooltip(
-        message: hex,
+        message: label,
         child: GestureDetector(
           onTap: () => setState(() => _color = hex),
           child: _ColorDot(

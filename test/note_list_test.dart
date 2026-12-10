@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/note_list.dart';
 
@@ -68,6 +70,46 @@ void main() {
 
       expect(find.text('1 of 2 done'), findsOneWidget);
       expect(find.byIcon(Icons.check_box_outlined), findsOneWidget);
+    });
+
+    testWidgets('renders the folder icon at its own tint or the plain glyph',
+        (tester) async {
+      mockRepo.folders
+        ..add(Folder(id: 'plain', name: 'Plain', createdAt: DateTime(2025)))
+        ..add(
+          Folder(
+            id: 'decorated',
+            name: 'Decorated',
+            createdAt: DateTime(2025),
+            icon: 'star',
+            color: '#388E3C',
+          ),
+        );
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(
+              controller: controller,
+              notes: [
+                makeNote(id: 'plain-note', folderId: 'plain'),
+                makeNote(id: 'decorated-note', folderId: 'decorated'),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final colorScheme =
+          Theme.of(tester.element(find.byType(NoteList))).colorScheme;
+      final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
+      final plain =
+          icons.firstWhere((icon) => icon.icon == Icons.folder_outlined);
+      expect(plain.color, colorScheme.outline);
+      final starred =
+          icons.firstWhere((icon) => icon.icon == Icons.star_outline);
+      expect(starred.color, parseHexColor('#388E3C'));
     });
 
     testWidgets('shows pin icon for pinned notes', (tester) async {

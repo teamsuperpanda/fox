@@ -93,5 +93,62 @@ void main() {
 
       await box.close();
     });
+
+    // The adapter writes only the fields that are set, so the header count has
+    // to follow: a count of 6 with 5 pairs makes the next open throw
+    // "Not enough bytes available".
+    final shapes = <String, Folder>{
+      'both appearance fields': Folder(
+        id: 'shape-both',
+        name: 'Both',
+        createdAt: DateTime(2025, 7, 4),
+        icon: 'work',
+        color: '#AB47BC',
+      ),
+      'only an icon': Folder(
+        id: 'shape-icon',
+        name: 'Icon',
+        createdAt: DateTime(2025, 7, 4),
+        icon: 'work',
+      ),
+      'only a colour': Folder(
+        id: 'shape-colour',
+        name: 'Colour',
+        createdAt: DateTime(2025, 7, 4),
+        color: '#AB47BC',
+      ),
+      'neither': Folder(
+        id: 'shape-plain',
+        name: 'Plain',
+        createdAt: DateTime(2025, 7, 4),
+      ),
+    };
+
+    for (final entry in shapes.entries) {
+      test('reopens a folder with ${entry.key}', () async {
+        Hive.init(hiveDir.path);
+        if (!Hive.isAdapterRegistered(4)) {
+          Hive.registerAdapter(FolderAdapter());
+        }
+
+        final box =
+            await Hive.openBox<Folder>('folder_adapter_${entry.value.id}');
+        await box.put(entry.value.id, entry.value);
+        // Closing drops the in-memory copy, so the read goes through the
+        // written bytes.
+        await box.close();
+
+        final reopened =
+            await Hive.openBox<Folder>('folder_adapter_${entry.value.id}');
+        final restored = reopened.get(entry.value.id);
+
+        expect(restored, isNotNull);
+        expect(restored!.icon, entry.value.icon);
+        expect(restored.color, entry.value.color);
+        expect(restored.name, entry.value.name);
+
+        await reopened.close();
+      });
+    }
   });
 }

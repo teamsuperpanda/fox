@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/folder_drop_bar.dart';
 
@@ -69,6 +70,36 @@ void main() {
 
       expect(moves,
           [controller.childFolders(controller.folders.first.id).single.id]);
+    });
+
+    testWidgets('draws each folder with its own icon and colour',
+        (tester) async {
+      final work = controller.rootFolders.first;
+      await controller.setFolderAppearance(
+        work.id,
+        icon: 'star',
+        color: '#388E3C',
+      );
+      await tester.pumpWidget(subject());
+
+      final icons = tester.widgetList<Icon>(find.byType(Icon)).toList();
+      // Unfiled keeps the plain note glyph, the decorated folder its star.
+      expect(icons.any((icon) => icon.icon == Icons.notes), isTrue);
+      final star = icons.firstWhere((icon) => icon.icon == Icons.star_outline);
+      expect(star.color, parseHexColor('#388E3C'));
+      // The undecorated child keeps the plain folder glyph.
+      expect(icons.any((icon) => icon.icon == Icons.folder), isTrue);
+    });
+
+    testWidgets('an undecorated folder keeps the chip tint', (tester) async {
+      await tester.pumpWidget(subject());
+
+      final colorScheme =
+          Theme.of(tester.element(find.text('Work'))).colorScheme;
+      final folder = tester
+          .widgetList<Icon>(find.byType(Icon))
+          .firstWhere((icon) => icon.icon == Icons.folder);
+      expect(folder.color, colorScheme.onSurfaceVariant);
     });
   });
 }

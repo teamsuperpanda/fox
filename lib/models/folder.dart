@@ -10,6 +10,19 @@ class Folder {
     this.icon,
     this.color,
   }) : assert(name.trim().isNotEmpty, 'Folder name cannot be empty');
+
+  /// Adding a field to [Folder] means adding its name here and to the field
+  /// switch in `export_codec.dart`; the export then fails loudly instead of
+  /// dropping the field from a backup.
+  static const List<String> fieldNames = [
+    'id',
+    'name',
+    'createdAt',
+    'parentId',
+    'icon',
+    'color',
+  ];
+
   final String id;
   final String name;
   final DateTime createdAt;

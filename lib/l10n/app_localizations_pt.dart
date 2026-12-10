@@ -443,6 +443,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noColour => 'No colour';
 
   @override
+  String get folderColourTeal => 'Teal';
+
+  @override
+  String get folderIconWork => 'Work';
+
+  @override
+  String get folderIconHome => 'Home';
+
+  @override
+  String get folderIconStar => 'Star';
+
+  @override
+  String get folderIconBook => 'Book';
+
+  @override
+  String get folderIconIdea => 'Idea';
+
+  @override
+  String get folderIconShopping => 'Shopping';
+
+  @override
+  String get folderIconSchool => 'School';
+
+  @override
+  String get folderIconHeart => 'Heart';
+
+  @override
+  String get folderIconTravel => 'Travel';
+
+  @override
   String get saveNote => 'Save note';
 
   @override
@@ -1069,6 +1099,36 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get noColour => 'No colour';
+
+  @override
+  String get folderColourTeal => 'Teal';
+
+  @override
+  String get folderIconWork => 'Work';
+
+  @override
+  String get folderIconHome => 'Home';
+
+  @override
+  String get folderIconStar => 'Star';
+
+  @override
+  String get folderIconBook => 'Book';
+
+  @override
+  String get folderIconIdea => 'Idea';
+
+  @override
+  String get folderIconShopping => 'Shopping';
+
+  @override
+  String get folderIconSchool => 'School';
+
+  @override
+  String get folderIconHeart => 'Heart';
+
+  @override
+  String get folderIconTravel => 'Travel';
 
   @override
   String get saveNote => 'Save note';
@@ -1698,6 +1758,36 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get noColour => 'No colour';
+
+  @override
+  String get folderColourTeal => 'Teal';
+
+  @override
+  String get folderIconWork => 'Work';
+
+  @override
+  String get folderIconHome => 'Home';
+
+  @override
+  String get folderIconStar => 'Star';
+
+  @override
+  String get folderIconBook => 'Book';
+
+  @override
+  String get folderIconIdea => 'Idea';
+
+  @override
+  String get folderIconShopping => 'Shopping';
+
+  @override
+  String get folderIconSchool => 'School';
+
+  @override
+  String get folderIconHeart => 'Heart';
+
+  @override
+  String get folderIconTravel => 'Travel';
 
   @override
   String get saveNote => 'Save note';

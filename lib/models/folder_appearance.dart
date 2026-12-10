@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fox/l10n/app_localizations.dart';
 
 /// Built-in icons a folder can be marked with. Stored on the folder as the
 /// map key, so renaming an entry here is a schema change.
@@ -32,3 +33,34 @@ const List<String> folderColorOptions = [
   '#00838F', // Teal
   '#388E3C', // Green
 ];
+
+/// Localized name of a [folderColorOptions] entry, used as its screen reader
+/// label and tooltip. Anything outside the palette reads as "no colour".
+String folderColorLabel(AppLocalizations l10n, String hex) {
+  return switch (hex) {
+    '#AB47BC' => l10n.noteColourPurple,
+    '#8D6E63' => l10n.noteColourBrown,
+    '#607D8B' => l10n.noteColourBlueGrey,
+    '#00838F' => l10n.folderColourTeal,
+    '#388E3C' => l10n.noteColourGreen,
+    _ => l10n.noColour,
+  };
+}
+
+/// Localized name of a [folderIconOptions] key, used as its tooltip and screen
+/// reader label. Anything outside the map reads as "no icon".
+String folderIconLabel(AppLocalizations l10n, String name) {
+  return switch (name) {
+    'folder' => l10n.folder,
+    'work' => l10n.folderIconWork,
+    'home' => l10n.folderIconHome,
+    'star' => l10n.folderIconStar,
+    'book' => l10n.folderIconBook,
+    'idea' => l10n.folderIconIdea,
+    'shopping' => l10n.folderIconShopping,
+    'school' => l10n.folderIconSchool,
+    'heart' => l10n.folderIconHeart,
+    'travel' => l10n.folderIconTravel,
+    _ => l10n.noIcon,
+  };
+}

@@ -310,7 +310,12 @@ class _NoteListTile extends StatelessWidget {
                     if (note.folderId != null) ...[
                       const SizedBox(width: 8),
                       if (noteFolder != null)
-                        FolderIcon(noteFolder, size: 12)
+                        FolderIcon(
+                          noteFolder,
+                          size: 12,
+                          fallbackIcon: Icons.folder_outlined,
+                          fallbackColor: colorScheme.outline,
+                        )
                       else
                         Icon(
                           Icons.folder_outlined,

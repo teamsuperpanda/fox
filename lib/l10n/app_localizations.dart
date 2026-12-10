@@ -925,6 +925,66 @@ abstract class AppLocalizations {
   /// **'No colour'**
   String get noColour;
 
+  /// No description provided for @folderColourTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get folderColourTeal;
+
+  /// No description provided for @folderIconWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get folderIconWork;
+
+  /// No description provided for @folderIconHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get folderIconHome;
+
+  /// No description provided for @folderIconStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star'**
+  String get folderIconStar;
+
+  /// No description provided for @folderIconBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get folderIconBook;
+
+  /// No description provided for @folderIconIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get folderIconIdea;
+
+  /// No description provided for @folderIconShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get folderIconShopping;
+
+  /// No description provided for @folderIconSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get folderIconSchool;
+
+  /// No description provided for @folderIconHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get folderIconHeart;
+
+  /// No description provided for @folderIconTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get folderIconTravel;
+
   /// No description provided for @saveNote.
   ///
   /// In en, this message translates to:

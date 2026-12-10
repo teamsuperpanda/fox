@@ -37,7 +37,10 @@ class FolderAdapter extends TypeAdapter<Folder> {
 
   @override
   void write(BinaryWriter writer, Folder obj) {
-    writer.writeByte(obj.icon == null && obj.color == null ? 4 : fieldCount);
+    // Header count must match the pairs written below, or a reopen throws
+    // "Not enough bytes available".
+    final count = 4 + (obj.icon == null ? 0 : 1) + (obj.color == null ? 0 : 1);
+    writer.writeByte(count);
     writer.writeByte(0);
     writer.write(obj.id);
     writer.writeByte(1);

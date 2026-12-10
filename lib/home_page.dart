@@ -427,7 +427,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         ),
                         const SizedBox(width: 8),
                         if (selectedFolder != null)
-                          FolderIcon(selectedFolder, size: 16)
+                          FolderIcon(
+                            selectedFolder,
+                            size: 16,
+                            fallbackColor:
+                                Theme.of(context).colorScheme.primary,
+                          )
                         else
                           Icon(
                             Icons.folder,
