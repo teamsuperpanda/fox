@@ -139,7 +139,7 @@ void main() {
       expect(find.text('Tax return'), findsOneWidget);
     });
 
-    testWidgets('collapses the app bar actions into one menu at 320 dp',
+    testWidgets('collapses seven app bar actions into one menu at 320 dp',
         (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
@@ -147,8 +147,10 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Test', content: noteContent());
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
 
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
@@ -161,6 +163,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
+      expect(find.text('Repair notes'), findsOneWidget);
       expect(find.text('Folders'), findsOneWidget);
       expect(find.text('View options'), findsOneWidget);
       expect(find.text('Toggle theme'), findsOneWidget);
@@ -174,8 +177,10 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Test', content: noteContent());
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
 
       await tester.pumpWidget(
         buildTestApp(
