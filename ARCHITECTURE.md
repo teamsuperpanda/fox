@@ -383,14 +383,14 @@ The measurements are a container baseline, not a mid-range device baseline, so t
 
 **Project Name:** Fox
 
-**Version:** 2.1.1 (build 20)
+**Version:** 3.0.0 (build 21)
 
 **Repository URL:** https://github.com/teamsuperpanda/fox
 
 **License:** MIT for the code; the Fox name and brand assets are proprietary
 and not covered by that license.
 
-**Date of Last Update:** 2026-12-06
+**Date of Last Update:** 2026-12-11
 
 ## 12. Glossary
 
