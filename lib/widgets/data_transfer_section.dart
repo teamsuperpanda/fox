@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -7,11 +8,12 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/import_service.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/storage_usage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// "Data" section on the settings screen: export the library to a zip and
-/// merge a Fox backup back in.
+/// "Data" section on the settings screen: storage usage, export the library to
+/// a zip and merge a Fox backup back in.
 ///
 /// Dependencies are injectable so the flow can be widget tested.
 class DataTransferSection extends StatefulWidget {
@@ -22,6 +24,7 @@ class DataTransferSection extends StatefulWidget {
     this.shareFile,
     this.pickImportFile,
     this.backupDirectoryProvider,
+    this.storageUsage,
     super.key,
   });
 
@@ -31,6 +34,7 @@ class DataTransferSection extends StatefulWidget {
   final Future<void> Function(File file)? shareFile;
   final Future<File?> Function()? pickImportFile;
   final Future<Directory> Function()? backupDirectoryProvider;
+  final Future<StorageUsage> Function()? storageUsage;
 
   @override
   State<DataTransferSection> createState() => _DataTransferSectionState();
@@ -42,6 +46,35 @@ class _DataTransferSectionState extends State<DataTransferSection> {
   ExportProgress? _progress;
   String? _status;
   bool _statusIsError = false;
+  StorageUsage? _usage;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_refreshUsage);
+    unawaited(_refreshUsage());
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_refreshUsage);
+    super.dispose();
+  }
+
+  /// Recomputed on every data change, so the figure follows adds and deletes.
+  Future<void> _refreshUsage() async {
+    try {
+      final read = widget.storageUsage ??
+          () => readStorageUsage(widget.controller.imageStore);
+      final usage = await read();
+      if (!mounted) return;
+      setState(() => _usage = usage);
+    } catch (error) {
+      debugPrint('Storage usage unavailable: $error');
+      if (!mounted) return;
+      setState(() => _usage = null);
+    }
+  }
 
   Settings get _settingsSnapshot => widget.controller.settings;
 
@@ -219,6 +252,8 @@ class _DataTransferSectionState extends State<DataTransferSection> {
         _SectionHeader(title: l10n.dataSection),
         _SectionCard(
           children: [
+            _buildStorageTile(l10n, colorScheme),
+            _buildDivider(colorScheme),
             _buildExportTile(l10n, colorScheme),
             _buildDivider(colorScheme),
             _buildImportTile(l10n, colorScheme),
@@ -265,6 +300,23 @@ class _DataTransferSectionState extends State<DataTransferSection> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  ListTile _buildStorageTile(AppLocalizations l10n, ColorScheme colorScheme) {
+    final usage = _usage;
+    return ListTile(
+      leading: Icon(Icons.storage_outlined, color: colorScheme.primary),
+      title: Text(l10n.storageUsed),
+      subtitle: Text(
+        usage == null
+            ? l10n.storageUsageUnavailable
+            : [
+                formatStorageBytes(usage.bytes),
+                l10n.tagNoteCount(widget.controller.allNotes.length),
+                l10n.attachmentCount(usage.attachments),
+              ].join(' · '),
       ),
     );
   }
