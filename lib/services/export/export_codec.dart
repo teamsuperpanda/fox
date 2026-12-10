@@ -181,10 +181,19 @@ class FoxExportArchive {
 
   static Map<String, Object?> folderToJson(Folder folder) {
     return {
-      'id': folder.id,
-      'name': folder.name,
-      'createdAt': folder.createdAt.toUtc().toIso8601String(),
-      'parentId': folder.parentId,
+      for (final field in Folder.fieldNames) field: _folderField(folder, field),
+    };
+  }
+
+  static Object? _folderField(Folder folder, String field) {
+    return switch (field) {
+      'id' => folder.id,
+      'name' => folder.name,
+      'createdAt' => folder.createdAt.toUtc().toIso8601String(),
+      'parentId' => folder.parentId,
+      'icon' => folder.icon,
+      'color' => folder.color,
+      _ => throw StateError('Folder field "$field" has no export mapping'),
     };
   }
 
@@ -234,20 +243,27 @@ class FoxExportArchive {
     if (value is! Map<String, dynamic>) {
       throw ExportFormatException('$path is not an object.');
     }
-    final id = value['id'];
-    final name = value['name'];
+    final fields = <String, Object?>{
+      for (final field in Folder.fieldNames) field: value[field],
+    };
+    final id = fields['id'];
+    final name = fields['name'];
     if (id is! String || id.isEmpty) {
       throw ExportFormatException('$path has no id.');
     }
     if (name is! String || name.trim().isEmpty) {
       throw ExportFormatException('$path has no name.');
     }
-    final parentId = value['parentId'];
+    final parentId = fields['parentId'];
+    final icon = fields['icon'];
+    final color = fields['color'];
     return Folder(
       id: id,
       name: name,
-      createdAt: _parseDate(value['createdAt'], '$path.createdAt'),
+      createdAt: _parseDate(fields['createdAt'], '$path.createdAt'),
       parentId: parentId is String ? parentId : null,
+      icon: icon is String ? icon : null,
+      color: color is String ? color : null,
     );
   }
 

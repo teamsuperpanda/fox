@@ -29,7 +29,13 @@ void main() {
             ),
           ],
           folders: [
-            Folder(id: 'folder-1', name: 'Home', createdAt: createdAt),
+            Folder(
+              id: 'folder-1',
+              name: 'Home',
+              createdAt: createdAt,
+              icon: 'home',
+              color: '#AB47BC',
+            ),
           ],
           settings: Settings(
             themeMode: 'dark',
@@ -71,6 +77,24 @@ void main() {
       expect(decoded.folders.single.name, 'Home');
       expect(decoded.folders.single.createdAt, createdAt);
       expect(decoded.folders.single.parentId, isNull);
+      expect(decoded.folders.single.icon, 'home');
+      expect(decoded.folders.single.color, '#AB47BC');
+    });
+
+    test('writes one key per Folder field', () {
+      final folder = Folder(
+        id: 'folder-1',
+        name: 'Home',
+        createdAt: createdAt,
+        parentId: 'parent',
+        icon: 'home',
+        color: '#AB47BC',
+      );
+
+      expect(
+        FoxExportArchive.folderToJson(folder).keys.toSet(),
+        Folder.fieldNames.toSet(),
+      );
     });
 
     test('keeps a nested folder parent', () {

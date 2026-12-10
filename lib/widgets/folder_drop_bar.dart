@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/widgets/folder_icon.dart';
 
 /// A horizontal strip of folder chips that accept dropped notes.
 ///
@@ -34,19 +36,19 @@ class FolderDropBar extends StatelessWidget {
         children: [
           _FolderDropChip(
             label: l10n.unfiled,
-            folderId: null,
+            folder: null,
             onMove: onMove,
           ),
           for (final folder in folders) ...[
             _FolderDropChip(
               label: folder.name,
-              folderId: folder.id,
+              folder: folder,
               onMove: onMove,
             ),
             for (final child in controller.childFolders(folder.id))
               _FolderDropChip(
                 label: controller.folderPath(child.id),
-                folderId: child.id,
+                folder: child,
                 onMove: onMove,
               ),
           ],
@@ -59,13 +61,27 @@ class FolderDropBar extends StatelessWidget {
 class _FolderDropChip extends StatelessWidget {
   const _FolderDropChip({
     required this.label,
-    required this.folderId,
+    required this.folder,
     required this.onMove,
   });
 
   final String label;
-  final String? folderId;
+
+  /// The folder this chip files into, or null for the unfiled chip.
+  final Folder? folder;
   final Future<void> Function(Note note, String? folderId) onMove;
+
+  /// The folder's own icon and colour, so two folders do not look identical.
+  /// An undecorated folder keeps the plain glyph and the chip's own tint.
+  Widget _chipIcon(ColorScheme colorScheme, bool active) {
+    final tint =
+        active ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant;
+    final folder = this.folder;
+    if (folder == null) {
+      return Icon(Icons.notes, size: 16, color: tint);
+    }
+    return FolderIcon(folder, size: 16, fallbackColor: tint);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +91,7 @@ class _FolderDropChip extends StatelessWidget {
       onWillAcceptWithDetails: (_) => true,
       onAcceptWithDetails: (details) {
         unawaited(HapticFeedback.selectionClick());
-        unawaited(onMove(details.data, folderId));
+        unawaited(onMove(details.data, folder?.id));
       },
       builder: (context, candidates, rejected) {
         final active = candidates.isNotEmpty;
@@ -100,13 +116,7 @@ class _FolderDropChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    folderId == null ? Icons.notes : Icons.folder,
-                    size: 16,
-                    color: active
-                        ? colorScheme.onPrimaryContainer
-                        : colorScheme.onSurfaceVariant,
-                  ),
+                  _chipIcon(colorScheme, active),
                   const SizedBox(width: 6),
                   Text(
                     label,

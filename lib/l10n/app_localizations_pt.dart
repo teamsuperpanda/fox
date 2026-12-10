@@ -422,7 +422,55 @@ class AppLocalizationsPt extends AppLocalizations {
   String get folderActions => 'Folder actions';
 
   @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get folderAppearance => 'Folder icon and colour';
+
+  @override
+  String get folderIcon => 'Icon';
+
+  @override
+  String get folderColour => 'Colour';
+
+  @override
+  String get noIcon => 'No icon';
+
+  @override
+  String get save => 'Save';
+
+  @override
   String get noColour => 'No colour';
+
+  @override
+  String get folderColourTeal => 'Teal';
+
+  @override
+  String get folderIconWork => 'Work';
+
+  @override
+  String get folderIconHome => 'Home';
+
+  @override
+  String get folderIconStar => 'Star';
+
+  @override
+  String get folderIconBook => 'Book';
+
+  @override
+  String get folderIconIdea => 'Idea';
+
+  @override
+  String get folderIconShopping => 'Shopping';
+
+  @override
+  String get folderIconSchool => 'School';
+
+  @override
+  String get folderIconHeart => 'Heart';
+
+  @override
+  String get folderIconTravel => 'Travel';
 
   @override
   String get saveNote => 'Save note';
@@ -1032,7 +1080,55 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get folderActions => 'Folder actions';
 
   @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get folderAppearance => 'Folder icon and colour';
+
+  @override
+  String get folderIcon => 'Icon';
+
+  @override
+  String get folderColour => 'Colour';
+
+  @override
+  String get noIcon => 'No icon';
+
+  @override
+  String get save => 'Save';
+
+  @override
   String get noColour => 'No colour';
+
+  @override
+  String get folderColourTeal => 'Teal';
+
+  @override
+  String get folderIconWork => 'Work';
+
+  @override
+  String get folderIconHome => 'Home';
+
+  @override
+  String get folderIconStar => 'Star';
+
+  @override
+  String get folderIconBook => 'Book';
+
+  @override
+  String get folderIconIdea => 'Idea';
+
+  @override
+  String get folderIconShopping => 'Shopping';
+
+  @override
+  String get folderIconSchool => 'School';
+
+  @override
+  String get folderIconHeart => 'Heart';
+
+  @override
+  String get folderIconTravel => 'Travel';
 
   @override
   String get saveNote => 'Save note';
@@ -1643,7 +1739,55 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get folderActions => 'Folder actions';
 
   @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get folderAppearance => 'Folder icon and colour';
+
+  @override
+  String get folderIcon => 'Icon';
+
+  @override
+  String get folderColour => 'Colour';
+
+  @override
+  String get noIcon => 'No icon';
+
+  @override
+  String get save => 'Save';
+
+  @override
   String get noColour => 'No colour';
+
+  @override
+  String get folderColourTeal => 'Teal';
+
+  @override
+  String get folderIconWork => 'Work';
+
+  @override
+  String get folderIconHome => 'Home';
+
+  @override
+  String get folderIconStar => 'Star';
+
+  @override
+  String get folderIconBook => 'Book';
+
+  @override
+  String get folderIconIdea => 'Idea';
+
+  @override
+  String get folderIconShopping => 'Shopping';
+
+  @override
+  String get folderIconSchool => 'School';
+
+  @override
+  String get folderIconHeart => 'Heart';
+
+  @override
+  String get folderIconTravel => 'Travel';
 
   @override
   String get saveNote => 'Save note';

@@ -301,7 +301,7 @@ void main() {
     testWidgets('new note is saved in the folder it was started from',
         (tester) async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       final folderId = controller.folders.first.id;
 
       await tester.pumpWidget(
@@ -659,7 +659,7 @@ void main() {
       final note = makeNote(id: 'movable', title: 'Move me');
       mockRepo.notes.add(note);
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       final folderId = controller.folders.single.id;
 
       await tester.pumpWidget(

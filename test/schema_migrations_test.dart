@@ -92,6 +92,7 @@ void main() {
       await StorageService.openBoxes(
         targetVersion: currentSchemaVersion + 1,
         migrations: {
+          ...schemaMigrations,
           currentSchemaVersion: (boxes) async {
             for (final key in boxes.notes.keys.toList()) {
               final note = boxes.notes.get(key);

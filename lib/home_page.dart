@@ -13,6 +13,7 @@ import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folder_drop_bar.dart';
+import 'package:fox/widgets/folder_icon.dart';
 import 'package:fox/widgets/folders_dialog.dart';
 import 'package:fox/widgets/note_list.dart';
 import 'package:fox/widgets/search_filters_bar.dart';
@@ -376,6 +377,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             return const Center(child: CircularProgressIndicator());
           }
           final notes = controller.notes;
+          final selectedFolder =
+              controller.findFolder(controller.selectedFolderId);
           return Column(
             children: [
               FolderDropBar(
@@ -423,11 +426,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                           onPressed: _clearFolderFilter,
                         ),
                         const SizedBox(width: 8),
-                        Icon(
-                          Icons.folder,
-                          size: 16,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        if (selectedFolder != null)
+                          FolderIcon(
+                            selectedFolder,
+                            size: 16,
+                            fallbackColor:
+                                Theme.of(context).colorScheme.primary,
+                          )
+                        else
+                          Icon(
+                            Icons.folder,
+                            size: 16,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(

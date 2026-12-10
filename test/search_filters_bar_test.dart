@@ -115,7 +115,7 @@ void main() {
     testWidgets('scope chip turns folder scoped search on and off',
         (tester) async {
       expect(controller.folders, isEmpty);
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       expect(controller.folders, hasLength(1));
       await controller.setSelectedFolder(controller.folders.single.id);
       controller.setSearchTerm('note');
@@ -144,7 +144,7 @@ void main() {
 
     testWidgets('scope chip is hidden while the query is empty',
         (tester) async {
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       await controller.setSelectedFolder(controller.folders.single.id);
       await pumpBar(tester);
 

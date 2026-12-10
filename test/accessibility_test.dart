@@ -123,7 +123,7 @@ void main() {
     });
 
     testWidgets('folder tiles are announced once', (tester) async {
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       await tester.pumpWidget(
         buildTestApp(
           Scaffold(
@@ -159,7 +159,7 @@ void main() {
     testWidgets('folder filter clear button is at least 48x48', (tester) async {
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       await controller.setSelectedFolder(controller.folders.first.id);
 
       await tester.pumpWidget(
@@ -280,7 +280,7 @@ void main() {
 
       final controller = NotesController(MockRepository());
       await controller.load();
-      await controller.mutations
+      await controller.mutations.folderWrites
           .addFolder('A very long folder name that could overflow');
       final folderId = controller.folders.first.id;
       await controller.setSelectedFolder(folderId);

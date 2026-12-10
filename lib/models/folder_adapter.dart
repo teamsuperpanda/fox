@@ -9,7 +9,12 @@ class FolderAdapter extends TypeAdapter<Folder> {
   final int typeId = 4;
 
   /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 4;
+  static const int fieldCount = 6;
+
+  /// Field indices of the options that may be unset. They are written only
+  /// when present, so records from older builds stay readable.
+  static const int _iconField = 4;
+  static const int _colorField = 5;
 
   @override
   Folder read(BinaryReader reader) {
@@ -25,12 +30,17 @@ class FolderAdapter extends TypeAdapter<Folder> {
       name: readString(fields[1]) ?? '',
       createdAt: readDate(fields[2]) ?? DateTime.fromMillisecondsSinceEpoch(0),
       parentId: parentId,
+      icon: readString(fields[_iconField]),
+      color: readString(fields[_colorField]),
     );
   }
 
   @override
   void write(BinaryWriter writer, Folder obj) {
-    writer.writeByte(fieldCount); // Number of fields
+    // Header count must match the pairs written below, or a reopen throws
+    // "Not enough bytes available".
+    final count = 4 + (obj.icon == null ? 0 : 1) + (obj.color == null ? 0 : 1);
+    writer.writeByte(count);
     writer.writeByte(0);
     writer.write(obj.id);
     writer.writeByte(1);
@@ -39,6 +49,14 @@ class FolderAdapter extends TypeAdapter<Folder> {
     writer.write(obj.createdAt.millisecondsSinceEpoch);
     writer.writeByte(3);
     writer.write(obj.parentId);
+    if (obj.icon != null) {
+      writer.writeByte(_iconField);
+      writer.write(obj.icon);
+    }
+    if (obj.color != null) {
+      writer.writeByte(_colorField);
+      writer.write(obj.color);
+    }
   }
 
   @override

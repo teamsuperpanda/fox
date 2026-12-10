@@ -567,7 +567,7 @@ void main() {
     test('undoRemove restores a note as unfiled when its folder is gone',
         () async {
       await controller.load();
-      await controller.mutations.addFolder('Temp');
+      await controller.mutations.folderWrites.addFolder('Temp');
       final folderId = controller.folders.single.id;
       await controller.mutations.addOrUpdate(
         title: 'Filed',
@@ -577,7 +577,7 @@ void main() {
       final noteId = controller.notes.single.id;
 
       await controller.mutations.remove(noteId);
-      await controller.mutations.deleteFolder(folderId);
+      await controller.mutations.folderWrites.deleteFolder(folderId);
       expect(controller.folders, isEmpty);
 
       await controller.mutations.undoRemove();
@@ -734,22 +734,22 @@ void main() {
 
     test('addFolder creates a folder', () async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       expect(controller.folders.length, 1);
       expect(controller.folders.first.name, 'Work');
     });
 
     test('renameFolder updates the folder name', () async {
       await controller.load();
-      await controller.mutations.addFolder('Old Name');
+      await controller.mutations.folderWrites.addFolder('Old Name');
       final id = controller.folders.first.id;
-      await controller.mutations.renameFolder(id, 'New Name');
+      await controller.mutations.folderWrites.renameFolder(id, 'New Name');
       expect(controller.folders.first.name, 'New Name');
     });
 
     test('deleteFolder removes folder and clears notes folderId', () async {
       await controller.load();
-      await controller.mutations.addFolder('ToDelete');
+      await controller.mutations.folderWrites.addFolder('ToDelete');
       final folderId = controller.folders.first.id;
 
       await controller.mutations.addOrUpdate(
@@ -759,19 +759,19 @@ void main() {
       );
       expect(controller.notes.first.folderId, folderId);
 
-      await controller.mutations.deleteFolder(folderId);
+      await controller.mutations.folderWrites.deleteFolder(folderId);
       expect(controller.folders, isEmpty);
       expect(controller.notes.first.folderId, isNull);
     });
 
     test('deleteFolder moves the filter to Unfiled when deleting it', () async {
       await controller.load();
-      await controller.mutations.addFolder('Active');
+      await controller.mutations.folderWrites.addFolder('Active');
       final folderId = controller.folders.first.id;
       await controller.setSelectedFolder(folderId);
       expect(controller.selectedFolderId, folderId);
 
-      await controller.mutations.deleteFolder(folderId);
+      await controller.mutations.folderWrites.deleteFolder(folderId);
       expect(controller.selectedFolderId, AppConstants.unfiledFolderId);
     });
 
@@ -782,7 +782,7 @@ void main() {
         settingsRepository: _FailingSettingsService(),
       );
       await failingController.load();
-      await failingController.mutations.addFolder('Doomed');
+      await failingController.mutations.folderWrites.addFolder('Doomed');
       final folderId = failingController.folders.single.id;
       await failingController.mutations.addOrUpdate(
         title: 'Filed',
@@ -790,7 +790,7 @@ void main() {
         folderId: folderId,
       );
 
-      await failingController.mutations.deleteFolder(folderId);
+      await failingController.mutations.folderWrites.deleteFolder(folderId);
 
       expect(failingController.folders, isEmpty);
       expect(failingController.notes.single.folderId, isNull);
@@ -798,7 +798,7 @@ void main() {
 
     test('deleteFolder keeps note timestamps', () async {
       await controller.load();
-      await controller.mutations.addFolder('Keep Date');
+      await controller.mutations.folderWrites.addFolder('Keep Date');
       final folderId = controller.folders.first.id;
       await controller.mutations.addOrUpdate(
         title: 'Filed note',
@@ -807,7 +807,7 @@ void main() {
       );
       final before = controller.notes.single.updatedAt;
 
-      await controller.mutations.deleteFolder(folderId);
+      await controller.mutations.folderWrites.deleteFolder(folderId);
 
       final after = controller.notes.single.updatedAt;
       expect(after, before);
@@ -816,7 +816,7 @@ void main() {
 
     test('undoDeleteFolder restores the folder and its memberships', () async {
       await controller.load();
-      await controller.mutations.addFolder('Undo Me');
+      await controller.mutations.folderWrites.addFolder('Undo Me');
       final folderId = controller.folders.first.id;
       await controller.mutations.addOrUpdate(
         title: 'Filed',
@@ -826,11 +826,11 @@ void main() {
       await controller.mutations
           .addOrUpdate(title: 'Unfiled', content: noteContent());
 
-      await controller.mutations.deleteFolder(folderId);
+      await controller.mutations.folderWrites.deleteFolder(folderId);
       expect(controller.folders, isEmpty);
       expect(controller.lastDeletedFolder?.id, folderId);
 
-      await controller.mutations.undoDeleteFolder();
+      await controller.mutations.folderWrites.undoDeleteFolder();
 
       expect(controller.folders.single.id, folderId);
       expect(controller.find(controller.notes.first.id), isNotNull);
@@ -850,7 +850,7 @@ void main() {
       final failingRepo = _FailingFolderNoteUpdateRepo();
       final failingController = NotesController(failingRepo);
       await failingController.load();
-      await failingController.mutations.addFolder('Still present');
+      await failingController.mutations.folderWrites.addFolder('Still present');
       final folderId = failingController.folders.single.id;
       await failingController.mutations.addOrUpdate(
         title: 'Filed note',
@@ -860,7 +860,7 @@ void main() {
       await failingController.setSelectedFolder(folderId);
 
       await expectLater(
-        failingController.mutations.deleteFolder(folderId),
+        failingController.mutations.folderWrites.deleteFolder(folderId),
         throwsA(isA<StateError>()),
       );
 
@@ -912,7 +912,7 @@ void main() {
     test('addFolder rejects a name over the limit', () async {
       await controller.load();
       await expectLater(
-        controller.mutations
+        controller.mutations.folderWrites
             .addFolder('a' * (AppConstants.maxFolderNameLength + 1)),
         throwsA(isA<ArgumentError>()),
       );
@@ -921,10 +921,10 @@ void main() {
 
     test('renameFolder rejects a name over the limit', () async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       final id = controller.folders.single.id;
       await expectLater(
-        controller.mutations
+        controller.mutations.folderWrites
             .renameFolder(id, 'a' * (AppConstants.maxFolderNameLength + 1)),
         throwsA(isA<ArgumentError>()),
       );
@@ -966,7 +966,7 @@ void main() {
       final failingRepo = _FailingFolderDeleteRepo();
       final failingController = NotesController(failingRepo);
       await failingController.load();
-      await failingController.mutations.addFolder('Doomed');
+      await failingController.mutations.folderWrites.addFolder('Doomed');
       final folderId = failingController.folders.single.id;
       await failingController.mutations.addOrUpdate(
         title: 'Filed note',
@@ -975,7 +975,7 @@ void main() {
       );
 
       await expectLater(
-        failingController.mutations.deleteFolder(folderId),
+        failingController.mutations.folderWrites.deleteFolder(folderId),
         throwsA(isA<StateError>()),
       );
 
@@ -988,7 +988,7 @@ void main() {
     // --- Folder filter ---
     test('setSelectedFolder filters notes by folder', () async {
       await controller.load();
-      await controller.mutations.addFolder('A');
+      await controller.mutations.folderWrites.addFolder('A');
       final folderId = controller.folders.first.id;
 
       await controller.mutations.addOrUpdate(
@@ -1006,7 +1006,7 @@ void main() {
 
     test('unfiled filter shows only notes without a folder', () async {
       await controller.load();
-      await controller.mutations.addFolder('F');
+      await controller.mutations.folderWrites.addFolder('F');
       final folderId = controller.folders.first.id;
 
       await controller.mutations.addOrUpdate(
@@ -1022,7 +1022,7 @@ void main() {
     test('search with a folder selected sees notes from other folders',
         () async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       final folderId = controller.folders.single.id;
       await controller.mutations.addOrUpdate(
         title: 'Folder budget',
@@ -1044,7 +1044,7 @@ void main() {
 
     test('folder scope keeps the search inside the selected folder', () async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       final folderId = controller.folders.single.id;
       await controller.mutations.addOrUpdate(
         title: 'Folder budget',
@@ -1260,7 +1260,7 @@ void main() {
     test('folderNameExists is case-insensitive and ignores whitespace',
         () async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       expect(controller.folderNameExists('Work'), isTrue);
       expect(controller.folderNameExists(' work '), isTrue);
       expect(controller.folderNameExists('Work '), isTrue);
@@ -1269,7 +1269,7 @@ void main() {
 
     test('folderNameExists ignores the folder being renamed', () async {
       await controller.load();
-      await controller.mutations.addFolder('Work');
+      await controller.mutations.folderWrites.addFolder('Work');
       final id = controller.folders.single.id;
       expect(controller.folderNameExists('Work', exceptId: id), isFalse);
     });
@@ -1278,7 +1278,7 @@ void main() {
 
     test('getFolderName returns name for valid id', () async {
       await controller.load();
-      await controller.mutations.addFolder('Named');
+      await controller.mutations.folderWrites.addFolder('Named');
       final id = controller.folders.first.id;
       expect(controller.getFolderName(id), 'Named');
     });

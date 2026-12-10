@@ -305,6 +305,28 @@ class NotesController extends ChangeNotifier {
     return _mutations.folders.firstWhereOrNull((f) => f.id == folderId)?.name;
   }
 
+  Folder? findFolder(String? folderId) {
+    if (folderId == null) return null;
+    return _mutations.folders.firstWhereOrNull((f) => f.id == folderId);
+  }
+
+  /// Sets or clears a folder's icon and colour. Omitted arguments keep the
+  /// current value; pass [clearIcon] or [clearColor] to remove one.
+  Future<void> setFolderAppearance(
+    String id, {
+    String? icon,
+    String? color,
+    bool clearIcon = false,
+    bool clearColor = false,
+  }) =>
+      _mutations.folderWrites.setFolderAppearance(
+        id,
+        icon: icon,
+        color: color,
+        clearIcon: clearIcon,
+        clearColor: clearColor,
+      );
+
   /// True when a folder other than [exceptId] already uses [name], compared
   /// trimmed and case-insensitively.
   bool folderNameExists(String name, {String? exceptId}) {

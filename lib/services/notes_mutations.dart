@@ -1,16 +1,17 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_content.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/folder_mutations.dart';
 import 'package:fox/services/image_store.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/view_preferences.dart';
 import 'package:uuid/uuid.dart';
 
-/// Owner of every write to the stored notes and folders.
+/// Owner of every write to the stored notes, and the entry point to the folder
+/// writes in [FolderMutations].
 ///
 /// Keeps the live lists, the undo stacks and the attachment reference counts,
 /// and calls [onChanged] once a change has landed in memory so the owner can
@@ -48,9 +49,17 @@ class NotesMutations {
   /// place, which keeps lookup, pinning and editing O(1).
   final Map<String, int> _noteIndex = {};
 
+  /// The folder writes, which own the live folder list and their undo slot.
+  late final FolderMutations folderWrites = FolderMutations(
+    repository: _repo,
+    preferences: preferences,
+    notes: () => _notes,
+    replaceNotes: _replaceNotes,
+    onChanged: () => onChanged?.call(),
+  );
+
   /// The live folders. Treat as read-only.
-  List<Folder> get folders => _folders;
-  List<Folder> _folders = const [];
+  List<Folder> get folders => folderWrites.folders;
 
   /// Notes and folders skipped because Hive could not decode them.
   int get unreadableRecords => _repo.unreadableRecords;
@@ -71,19 +80,13 @@ class NotesMutations {
 
   _TagRename? _lastTagRename;
 
-  Folder? _lastDeletedFolder;
-  Folder? get lastDeletedFolder => _lastDeletedFolder;
-  int _lastDeletedFolderIndex = 0;
-  List<String> _lastDeletedFolderNoteIds = const [];
-  List<String> _lastDeletedFolderChildIds = const [];
-  String? _lastDeletedFolderFilter;
-  String? _lastDeletedFolderSort;
+  Folder? get lastDeletedFolder => folderWrites.lastDeletedFolder;
 
   /// Reloads every note and folder and rebuilds the attachment index.
   Future<void> load() async {
     await _repo.init();
     _replaceNotes(await _repo.getAll());
-    _folders = await _repo.getAllFolders();
+    await folderWrites.load();
     _imageRefCounts.clear();
     _notes.forEach(_index);
   }
@@ -183,7 +186,7 @@ class NotesMutations {
     final stashed = _removedNotes.last;
     // The folder may have been deleted while the note sat in the undo slot.
     final note = stashed.folderId != null &&
-            !_folders.any((f) => f.id == stashed.folderId)
+            !folderWrites.folders.any((f) => f.id == stashed.folderId)
         ? stashed.copyWith(folderId: null)
         : stashed;
     await _repo.upsert(note);
@@ -226,7 +229,7 @@ class NotesMutations {
     if (note != null && note.folderId == target.toFolderId) {
       // The source folder may have been deleted while the snackbar was up.
       final fromFolderId = target.fromFolderId != null &&
-              !_folders.any((f) => f.id == target.fromFolderId)
+              !folderWrites.folders.any((f) => f.id == target.fromFolderId)
           ? null
           : target.fromFolderId;
       final restored = note.copyWith(
@@ -297,115 +300,6 @@ class NotesMutations {
     _lastTagRename = null;
     _replaceNotes(_withNotesReplaced(_notes, updated));
     if (preferences.selectedTag == target) preferences.selectTag(null);
-    onChanged?.call();
-  }
-
-  Future<void> addFolder(String name, {String? parentId}) async {
-    _checkLength(name.trim(), AppConstants.maxFolderNameLength, 'Folder name');
-    if (parentId != null) {
-      final parent = _folders.firstWhereOrNull((f) => f.id == parentId);
-      if (parent == null) {
-        throw ArgumentError('Unknown parent folder: $parentId');
-      }
-      if (parent.parentId != null) {
-        throw ArgumentError('Folders can only nest one level deep');
-      }
-    }
-    final folder = Folder(
-      id: _uuid.v4(),
-      name: name.trim(),
-      createdAt: DateTime.now(),
-      parentId: parentId,
-    );
-    await _repo.upsertFolder(folder);
-    _folders = [..._folders, folder];
-    onChanged?.call();
-  }
-
-  Future<void> renameFolder(String id, String newName) async {
-    final folder = _folders.firstWhereOrNull((f) => f.id == id);
-    if (folder == null) return;
-    _checkLength(
-        newName.trim(), AppConstants.maxFolderNameLength, 'Folder name');
-    final updated = folder.copyWith(name: newName.trim());
-    await _repo.upsertFolder(updated);
-    _folders = _folders.map((f) => f.id == id ? updated : f).toList();
-    onChanged?.call();
-  }
-
-  /// Deletes [id], moves its child folders up to its parent, and unfiles the
-  /// notes in the folder and its children, without touching their timestamps.
-  /// The folder, its memberships and its children stay in memory so
-  /// [undoDeleteFolder] can put them back while the snackbar is visible.
-  Future<void> deleteFolder(String id) async {
-    final index = _indexOfFolder(_folders, id);
-    if (index < 0) return;
-    final folder = _folders[index];
-
-    // Children move up to the deleted folder's parent, never to a ghost id.
-    final children = _childFolders(_folders, id);
-    final reparented = _reparentedChildren(children, folder);
-    final affectedIds = _affectedFolderIds(id, children);
-    final members = _notesIn(_notes, affectedIds);
-    final unfiled = _unfiledNotes(members);
-
-    await _writeFolderDelete(
-      _repo,
-      id,
-      children,
-      reparented,
-      members,
-      unfiled,
-    );
-
-    _replaceNotes(_withNotesReplaced(_notes, unfiled));
-    _folders = _foldersWithout(_folders, id, reparented);
-    _lastDeletedFolder = folder;
-    _lastDeletedFolderIndex = index;
-    _lastDeletedFolderNoteIds = [for (final n in members) n.id];
-    _lastDeletedFolderChildIds = [for (final c in children) c.id];
-    final saved =
-        await _clearDeletedFolderSettings(preferences, id, affectedIds);
-    _lastDeletedFolderFilter = saved.filter;
-    _lastDeletedFolderSort = saved.sort;
-    onChanged?.call();
-  }
-
-  /// Restores the folder deleted last, together with its memberships.
-  Future<void> undoDeleteFolder() async {
-    final folder = _lastDeletedFolder;
-    if (folder == null) return;
-    final restored = _membersToRestore(
-      _notes,
-      _lastDeletedFolderNoteIds.toSet(),
-      folder.id,
-    );
-    final restoredChildren = _childrenToRestore(
-      _folders,
-      _lastDeletedFolderChildIds.toSet(),
-      folder.id,
-    );
-
-    await _writeFolderRestore(_repo, folder, restored, restoredChildren);
-
-    _replaceNotes(_withNotesReplaced(_notes, restored));
-    _folders = _foldersWithRestored(
-      _folders,
-      restoredChildren,
-      folder,
-      _lastDeletedFolderIndex,
-    );
-    await _restoreFolderSettings(
-      preferences,
-      folder.id,
-      _lastDeletedFolderFilter,
-      _lastDeletedFolderSort,
-    );
-    _lastDeletedFolder = null;
-    _lastDeletedFolderNoteIds = const [];
-    _lastDeletedFolderChildIds = const [];
-    _lastDeletedFolderFilter = null;
-    _lastDeletedFolderSort = null;
     onChanged?.call();
   }
 }
@@ -516,187 +410,4 @@ List<Note> _withNotesReplaced(List<Note> notes, List<Note> updated) {
     ...notes.where((note) => !updatedIds.contains(note.id)),
     ...updated,
   ];
-}
-
-/// [folders] without [id], with [reparented] children replacing their old
-/// entries.
-List<Folder> _foldersWithout(
-  List<Folder> folders,
-  String id,
-  List<Folder> reparented,
-) {
-  final byId = {for (final folder in reparented) folder.id: folder};
-  return [
-    for (final folder in folders)
-      if (folder.id != id) byId[folder.id] ?? folder,
-  ];
-}
-
-/// [folders] with [children] replaced and [restored] put back at [index].
-List<Folder> _foldersWithRestored(
-  List<Folder> folders,
-  List<Folder> children,
-  Folder restored,
-  int index,
-) {
-  final byId = {for (final folder in children) folder.id: folder};
-  return [
-    for (final folder in folders) byId[folder.id] ?? folder,
-  ]..insert(index.clamp(0, folders.length), restored);
-}
-
-List<Folder> _reparentedChildren(List<Folder> children, Folder parent) => [
-      for (final child in children)
-        child.copyWith(
-            parentId: parent.parentId, clearParent: parent.parentId == null),
-    ];
-
-int _indexOfFolder(List<Folder> folders, String id) =>
-    folders.indexWhere((folder) => folder.id == id);
-
-List<Folder> _childFolders(List<Folder> folders, String id) =>
-    folders.where((folder) => folder.parentId == id).toList();
-
-Set<String> _affectedFolderIds(String id, List<Folder> children) => {
-      id,
-      ...children.map((child) => child.id),
-    };
-
-List<Note> _unfiledNotes(List<Note> members) => [
-      for (final note in members) note.copyWith(folderId: null),
-    ];
-
-List<Note> _notesIn(List<Note> notes, Set<String> folderIds) => notes
-    .where((n) => n.folderId != null && folderIds.contains(n.folderId))
-    .toList(growable: false);
-
-/// Writes the unfiled notes first, so a failure leaves the folders untouched,
-/// then the reparented children, then the delete. A failure rolls back what
-/// was already written and rethrows the original error.
-Future<void> _writeFolderDelete(
-  NoteAndFolderRepository repo,
-  String id,
-  List<Folder> children,
-  List<Folder> reparented,
-  List<Note> members,
-  List<Note> unfiled,
-) async {
-  try {
-    if (unfiled.isNotEmpty) await repo.upsertAll(unfiled);
-    for (final child in reparented) {
-      await repo.upsertFolder(child);
-    }
-    await repo.deleteFolder(id);
-  } catch (e) {
-    await _rollbackFolderDelete(repo, children, members, unfiled);
-    rethrow;
-  }
-}
-
-/// Best effort: the caller reports the original error.
-Future<void> _rollbackFolderDelete(
-  NoteAndFolderRepository repo,
-  List<Folder> children,
-  List<Note> members,
-  List<Note> unfiled,
-) async {
-  try {
-    if (unfiled.isNotEmpty) await repo.upsertAll(members);
-  } catch (_) {
-    // Nothing more we can do.
-  }
-  for (final child in children) {
-    try {
-      await repo.upsertFolder(child);
-    } catch (_) {
-      // Same: best effort rollback.
-    }
-  }
-}
-
-/// Resets the stored filter and this folder's sort override, which both point
-/// at a folder that no longer exists. A stored selection is cleared even when
-/// the in-memory filter points elsewhere. Returns the values an undo restores.
-Future<({String? filter, String? sort})> _clearDeletedFolderSettings(
-  ViewPreferences preferences,
-  String id,
-  Set<String> affectedIds,
-) async {
-  final filter = preferences.selectedFolderId;
-  final sort = preferences.folderSort(id);
-  final storedSelection = preferences.storedFolderSelection;
-  final filterTouched = filter != null && affectedIds.contains(filter);
-  if (filterTouched) {
-    // Land on the notes that just moved out of the folder.
-    preferences.selectedFolderId = AppConstants.unfiledFolderId;
-  }
-  try {
-    await preferences.setFolderSort(id, null);
-    if (filterTouched ||
-        (storedSelection != null && affectedIds.contains(storedSelection))) {
-      await preferences.persistFolderSelection();
-    }
-  } catch (_) {
-    // The filter is a convenience; a failed settings write must not leave the
-    // in-memory view stale.
-  }
-  return (filter: filter, sort: sort);
-}
-
-Future<void> _writeFolderRestore(
-  NoteAndFolderRepository repo,
-  Folder folder,
-  List<Note> restored,
-  List<Folder> restoredChildren,
-) async {
-  await repo.upsertFolder(folder);
-  if (restored.isNotEmpty) await repo.upsertAll(restored);
-  for (final child in restoredChildren) {
-    await repo.upsertFolder(child);
-  }
-}
-
-List<Note> _membersToRestore(
-  List<Note> notes,
-  Set<String> ids,
-  String folderId,
-) =>
-    [
-      for (final note in notes)
-        if (ids.contains(note.id)) note.copyWith(folderId: folderId),
-    ];
-
-List<Folder> _childrenToRestore(
-  List<Folder> folders,
-  Set<String> ids,
-  String folderId,
-) =>
-    [
-      for (final child in folders)
-        if (ids.contains(child.id)) child.copyWith(parentId: folderId),
-    ];
-
-/// Best effort, matching the delete path: a failed settings write must not stop
-/// the folder and its notes from coming back.
-Future<void> _restoreFolderSettings(
-  ViewPreferences preferences,
-  String folderId,
-  String? filter,
-  String? sort,
-) async {
-  if (filter != null) {
-    preferences.selectedFolderId = filter;
-    try {
-      await preferences.persistFolderSelection();
-    } catch (_) {
-      // Best effort.
-    }
-  }
-  if (sort != null) {
-    try {
-      await preferences.setFolderSort(folderId, sort);
-    } catch (_) {
-      // Best effort.
-    }
-  }
 }

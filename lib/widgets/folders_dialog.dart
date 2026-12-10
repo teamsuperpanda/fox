@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/folder.dart';
+import 'package:fox/models/folder_appearance.dart';
+import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
+import 'package:fox/widgets/folder_icon.dart';
 import 'package:fox/widgets/input_counter.dart';
 
-/// A dialog that lets the user manage folders: create, rename, delete, and
-/// select a folder filter.
+/// A dialog that lets the user manage folders: create, rename, delete, edit
+/// the icon and colour, and select a folder filter.
 class FoldersDialog extends StatefulWidget {
   const FoldersDialog({required this.controller, super.key});
   final NotesController controller;
@@ -30,6 +33,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
     super.dispose();
   }
 
+  /// Rebuilds the open dialog after a write. Every caller awaits a write first,
+  /// so the dialog may already be gone by the time it returns.
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
+
   Future<void> _addFolder() async {
     final name = _folderNameCtrl.text.trim();
     if (name.isEmpty) return;
@@ -46,10 +55,10 @@ class _FoldersDialogState extends State<FoldersDialog> {
       );
       return;
     }
-    await controller.mutations.addFolder(name);
+    await controller.mutations.folderWrites.addFolder(name);
     if (!mounted) return;
     _folderNameCtrl.clear();
-    setState(() {});
+    _refresh();
   }
 
   Future<void> _renameFolder(String id, String currentName) async {
@@ -74,10 +83,25 @@ class _FoldersDialogState extends State<FoldersDialog> {
         );
         return;
       }
-      await controller.mutations.renameFolder(id, newName);
-      if (!mounted) return;
-      setState(() {});
+      await controller.mutations.folderWrites.renameFolder(id, newName);
+      _refresh();
     }
+  }
+
+  Future<void> _editAppearance(Folder folder) async {
+    final result = await showDialog<_FolderAppearance>(
+      context: context,
+      builder: (_) => _FolderAppearanceDialog(folder: folder),
+    );
+    if (!mounted || result == null) return;
+    await controller.setFolderAppearance(
+      folder.id,
+      icon: result.icon,
+      color: result.color,
+      clearIcon: result.icon == null,
+      clearColor: result.color == null,
+    );
+    _refresh();
   }
 
   Future<void> _addSubfolder(Folder parent) async {
@@ -104,9 +128,9 @@ class _FoldersDialogState extends State<FoldersDialog> {
       );
       return;
     }
-    await controller.mutations.addFolder(name, parentId: parent.id);
-    if (!mounted) return;
-    setState(() {});
+    await controller.mutations.folderWrites
+        .addFolder(name, parentId: parent.id);
+    _refresh();
   }
 
   /// Selects [id] as the folder filter. The controller rolls a failed settings
@@ -118,8 +142,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
     } catch (e) {
       debugPrint('FoldersDialog: failed to persist the folder filter: $e');
     }
-    if (!mounted) return;
-    setState(() {});
+    _refresh();
   }
 
   Future<void> _deleteFolder(String id) async {
@@ -147,7 +170,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
     if (!mounted) return;
     if (confirmed ?? false) {
       try {
-        await controller.mutations.deleteFolder(id);
+        await controller.mutations.folderWrites.deleteFolder(id);
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -160,7 +183,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
       }
       if (!mounted) return;
       showUndoDeleteFolderSnackBar(context, controller);
-      setState(() {});
+      _refresh();
     }
   }
 
@@ -264,10 +287,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
     return Padding(
       padding: EdgeInsetsDirectional.only(start: depth * 16),
       child: ListTile(
-        leading: Icon(
-          depth == 0 ? Icons.folder : Icons.subdirectory_arrow_right,
-          color: selected ? Theme.of(context).colorScheme.primary : null,
-        ),
+        leading: depth == 0
+            ? FolderIcon(folder)
+            : Icon(
+                Icons.subdirectory_arrow_right,
+                color: selected ? Theme.of(context).colorScheme.primary : null,
+              ),
         title: Text(
           depth == 0 ? folder.name : controller.folderPath(folder.id),
         ),
@@ -280,6 +305,7 @@ class _FoldersDialogState extends State<FoldersDialog> {
         trailing: PopupMenuButton<String>(
           tooltip: l10n.folderActions,
           itemBuilder: (_) => [
+            PopupMenuItem(value: 'appearance', child: Text(l10n.appearance)),
             PopupMenuItem(value: 'rename', child: Text(l10n.rename)),
             if (depth == 0)
               PopupMenuItem(
@@ -289,7 +315,9 @@ class _FoldersDialogState extends State<FoldersDialog> {
             PopupMenuItem(value: 'delete', child: Text(l10n.delete)),
           ],
           onSelected: (action) async {
-            if (action == 'rename') {
+            if (action == 'appearance') {
+              await _editAppearance(folder);
+            } else if (action == 'rename') {
               await _renameFolder(folder.id, folder.name);
             } else if (action == 'subfolder') {
               await _addSubfolder(folder);
@@ -353,6 +381,174 @@ class _RenameFolderDialogState extends State<_RenameFolderDialog> {
           child: Text(widget.confirmLabel ?? l10n.rename),
         ),
       ],
+    );
+  }
+}
+
+class _FolderAppearance {
+  const _FolderAppearance({this.icon, this.color});
+  final String? icon;
+  final String? color;
+}
+
+class _FolderAppearanceDialog extends StatefulWidget {
+  const _FolderAppearanceDialog({required this.folder});
+  final Folder folder;
+
+  @override
+  State<_FolderAppearanceDialog> createState() =>
+      _FolderAppearanceDialogState();
+}
+
+class _FolderAppearanceDialogState extends State<_FolderAppearanceDialog> {
+  late String? _icon = widget.folder.icon;
+  late String? _color = widget.folder.color;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.folderAppearance),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.folderIcon),
+            const SizedBox(height: 8),
+            _iconChoices(context),
+            const SizedBox(height: 16),
+            Text(l10n.folderColour),
+            const SizedBox(height: 8),
+            _colorChoices(context),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context)
+              .pop(_FolderAppearance(icon: _icon, color: _color)),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+
+  Widget _iconChoices(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    Color? highlight(bool isSelected) =>
+        isSelected ? colorScheme.primary.withValues(alpha: 0.15) : null;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        IconButton(
+          tooltip: l10n.noIcon,
+          onPressed: () => setState(() => _icon = null),
+          icon: const Icon(Icons.block),
+          style:
+              IconButton.styleFrom(backgroundColor: highlight(_icon == null)),
+        ),
+        for (final entry in folderIconOptions.entries)
+          IconButton(
+            tooltip: folderIconLabel(l10n, entry.key),
+            onPressed: () => setState(() => _icon = entry.key),
+            icon: Icon(entry.value),
+            style: IconButton.styleFrom(
+                backgroundColor: highlight(_icon == entry.key)),
+          ),
+      ],
+    );
+  }
+
+  Widget _colorChoices(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: [
+        Semantics(
+          label: l10n.noColour,
+          child: Tooltip(
+            message: l10n.noColour,
+            child: GestureDetector(
+              onTap: () => setState(() => _color = null),
+              child: _ColorDot(
+                color: colorScheme.surfaceContainerHighest,
+                selected: _color == null,
+                child: Icon(
+                  Icons.block,
+                  size: 20,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        ),
+        for (final hex in folderColorOptions)
+          _colorChoice(context, hex, colorScheme),
+      ],
+    );
+  }
+
+  Widget _colorChoice(
+      BuildContext context, String hex, ColorScheme colorScheme) {
+    final l10n = AppLocalizations.of(context);
+    final selected = _color == hex;
+    final label = folderColorLabel(l10n, hex);
+    return Semantics(
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: GestureDetector(
+          onTap: () => setState(() => _color = hex),
+          child: _ColorDot(
+            color: parseHexColor(hex) ?? colorScheme.primary,
+            selected: selected,
+            child: selected
+                ? const Icon(Icons.check, size: 20, color: Colors.white)
+                : null,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ColorDot extends StatelessWidget {
+  const _ColorDot({
+    required this.color,
+    required this.selected,
+    this.child,
+  });
+
+  final Color color;
+  final bool selected;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected
+              ? Theme.of(context).colorScheme.primary
+              : Colors.transparent,
+          width: 3,
+        ),
+      ),
+      child: child,
     );
   }
 }
