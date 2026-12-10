@@ -1,0 +1,16 @@
+Fox brand assets
+
+Copyright 2026 Team Super Panda
+
+This licence covers the Fox name, the application icons in
+assets/images/icon/, the launch screen images in assets/images/launchscreen/,
+the repository banner in assets/images/github/, and all other logos and
+branding of the Fox application.
+
+These assets are proprietary. They are not covered by the MIT License that
+covers the Fox source code.
+
+They may be used only as part of the Fox application. Any other use, including
+bundling them into another application, redistributing them as standalone
+artwork, or using them to identify a different product, requires prior written
+permission from Team Super Panda.

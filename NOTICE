@@ -12,7 +12,8 @@ the app, from About > Open source licences (Flutter's licence registry).
 
 The Fox application source is licensed under the MIT License. See `LICENSE` for
 the full text. Fox was relicensed from PolyForm Noncommercial 1.0.0 to MIT in
-December 2026.
+December 2026. Per-file licensing is machine-checked with REUSE;
+`REUSE.toml` is authoritative for which licence applies to which path.
 
 ## Bundled software
 

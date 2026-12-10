@@ -1,0 +1,33 @@
+version = 1
+
+SPDX-PackageName = "Fox"
+SPDX-PackageSupplier = "Team Super Panda"
+SPDX-PackageDownloadLocation = "https://github.com/teamsuperpanda/fox"
+
+# Default: the source code is MIT.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Team Super Panda"
+SPDX-License-Identifier = "MIT"
+
+# Brand assets stay proprietary and are licensed for use only inside Fox.
+[[annotations]]
+path = "assets/images/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Team Super Panda"
+SPDX-License-Identifier = "LicenseRef-Proprietary"
+
+# The bundled Inter font keeps its own copyright and OFL licence.
+[[annotations]]
+path = "assets/fonts/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Rasmus Andersson / The Inter Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+# Root license.
+[[annotations]]
+path = ["LICENSE"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Team Super Panda"
+SPDX-License-Identifier = "MIT"
