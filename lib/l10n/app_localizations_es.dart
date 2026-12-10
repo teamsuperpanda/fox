@@ -709,6 +709,48 @@ class AppLocalizationsEs extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Papelera';
+
+  @override
+  String get trashEmpty => 'La papelera está vacía';
+
+  @override
+  String get trashRetentionInfo =>
+      'Las notas de la papelera se eliminan definitivamente después de 30 días.';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get deleteForever => 'Eliminar definitivamente';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Esta nota se eliminará definitivamente. No se puede deshacer.';
+
+  @override
+  String get emptyTrash => 'Vaciar papelera';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Todas las notas de la papelera se eliminarán definitivamente. No se puede deshacer.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Error al restaurar la nota: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Error al eliminar la nota: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Error al vaciar la papelera: $error';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -1416,5 +1458,47 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
+  }
+
+  @override
+  String get trash => 'Papelera';
+
+  @override
+  String get trashEmpty => 'La papelera está vacía';
+
+  @override
+  String get trashRetentionInfo =>
+      'Las notas de la papelera se eliminan definitivamente después de 30 días.';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get deleteForever => 'Eliminar definitivamente';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Esta nota se eliminará definitivamente. No se puede deshacer.';
+
+  @override
+  String get emptyTrash => 'Vaciar papelera';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Todas las notas de la papelera se eliminarán definitivamente. No se puede deshacer.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Error al restaurar la nota: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Error al eliminar la nota: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Error al vaciar la papelera: $error';
   }
 }

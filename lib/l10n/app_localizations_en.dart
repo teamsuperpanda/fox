@@ -706,4 +706,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Trash';
+
+  @override
+  String get trashEmpty => 'Trash is empty';
+
+  @override
+  String get trashRetentionInfo =>
+      'Notes in the trash are deleted forever after 30 days.';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get deleteForever => 'Delete forever';
+
+  @override
+  String get deleteForeverConfirm =>
+      'This note will be deleted permanently. This cannot be undone.';
+
+  @override
+  String get emptyTrash => 'Empty trash';
+
+  @override
+  String get emptyTrashConfirm =>
+      'All notes in the trash will be deleted permanently. This cannot be undone.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Error restoring note: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Error deleting note: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Error emptying trash: $error';
+  }
 }

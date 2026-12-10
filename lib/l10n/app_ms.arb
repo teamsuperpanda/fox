@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Tong sampah",
+  "trashEmpty": "Tong sampah kosong",
+  "trashRetentionInfo": "Nota dalam tong sampah dipadamkan secara kekal selepas 30 hari.",
+  "restore": "Pulihkan",
+  "deleteForever": "Padam secara kekal",
+  "deleteForeverConfirm": "Nota ini akan dipadamkan secara kekal. Tindakan ini tidak boleh dibatalkan.",
+  "emptyTrash": "Kosongkan tong sampah",
+  "emptyTrashConfirm": "Semua nota dalam tong sampah akan dipadamkan secara kekal. Tindakan ini tidak boleh dibatalkan.",
+  "errorRestoringNote": "Ralat memulihkan nota: {error}",
+  "errorDeletingForever": "Ralat memadam nota: {error}",
+  "errorEmptyingTrash": "Ralat mengosongkan tong sampah: {error}"
+
+}

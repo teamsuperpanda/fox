@@ -388,5 +388,38 @@
         "type": "String"
       }
     }
+  },
+  "trash": "Trash",
+  "trashEmpty": "Trash is empty",
+  "trashRetentionInfo": "Notes in the trash are deleted forever after 30 days.",
+  "restore": "Restore",
+  "deleteForever": "Delete forever",
+  "deleteForeverConfirm": "This note will be deleted permanently. This cannot be undone.",
+  "emptyTrash": "Empty trash",
+  "emptyTrashConfirm": "All notes in the trash will be deleted permanently. This cannot be undone.",
+  "errorRestoringNote": "Error restoring note: {error}",
+  "errorDeletingForever": "Error deleting note: {error}",
+  "errorEmptyingTrash": "Error emptying trash: {error}",
+  "@errorRestoringNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorDeletingForever": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorEmptyingTrash": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
+
 }

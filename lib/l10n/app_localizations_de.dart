@@ -709,4 +709,46 @@ class AppLocalizationsDe extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Papierkorb';
+
+  @override
+  String get trashEmpty => 'Der Papierkorb ist leer';
+
+  @override
+  String get trashRetentionInfo =>
+      'Notizen im Papierkorb werden nach 30 Tagen endgültig gelöscht.';
+
+  @override
+  String get restore => 'Wiederherstellen';
+
+  @override
+  String get deleteForever => 'Endgültig löschen';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Diese Notiz wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get emptyTrash => 'Papierkorb leeren';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Alle Notizen im Papierkorb werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Fehler beim Wiederherstellen der Notiz: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Fehler beim Löschen der Notiz: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Fehler beim Leeren des Papierkorbs: $error';
+  }
 }

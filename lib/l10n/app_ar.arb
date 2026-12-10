@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "سلة المهملات",
+  "trashEmpty": "سلة المهملات فارغة",
+  "trashRetentionInfo": "تُحذف الملاحظات في سلة المهملات نهائيًا بعد 30 يومًا.",
+  "restore": "استعادة",
+  "deleteForever": "حذف نهائي",
+  "deleteForeverConfirm": "ستُحذف هذه الملاحظة نهائيًا. لا يمكن التراجع عن ذلك.",
+  "emptyTrash": "إفراغ سلة المهملات",
+  "emptyTrashConfirm": "ستُحذف جميع الملاحظات في سلة المهملات نهائيًا. لا يمكن التراجع عن ذلك.",
+  "errorRestoringNote": "خطأ في استعادة الملاحظة: {error}",
+  "errorDeletingForever": "خطأ في حذف الملاحظة: {error}",
+  "errorEmptyingTrash": "خطأ في إفراغ سلة المهملات: {error}"
+
+}

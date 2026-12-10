@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Кошик",
+  "trashEmpty": "Кошик порожній",
+  "trashRetentionInfo": "Нотатки в кошику остаточно видаляються через 30 днів.",
+  "restore": "Відновити",
+  "deleteForever": "Видалити назавжди",
+  "deleteForeverConfirm": "Цю нотатку буде остаточно видалено. Це неможливо скасувати.",
+  "emptyTrash": "Очистити кошик",
+  "emptyTrashConfirm": "Усі нотатки в кошику буде остаточно видалено. Це неможливо скасувати.",
+  "errorRestoringNote": "Помилка відновлення нотатки: {error}",
+  "errorDeletingForever": "Помилка видалення нотатки: {error}",
+  "errorEmptyingTrash": "Помилка очищення кошика: {error}"
+
+}

@@ -262,7 +262,7 @@ void main() {
       expect(mutations.folders.single.id, recipes.id);
       expect(mutations.folders.single.parentId, isNull);
       expect(mutations.find(note.id)!.folderId, isNull);
-      expect(mutations.lastDeletedFolder?.id, work.id);
+      expect(mutations.folderWrites.lastDeletedFolder?.id, work.id);
 
       await mutations.folderWrites.undoDeleteFolder();
 

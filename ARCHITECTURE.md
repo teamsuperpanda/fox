@@ -14,6 +14,7 @@ fox/
 │   ├── note_detail_page.dart # Note editor page: composes the widgets below
 │   ├── about_page.dart     # About screen: version, licence, links, licence registry
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
+│   ├── trash_page.dart      # Trash: restore, permanent delete, empty, 30-day note
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
 │   ├── editor/             # Editor state and Quill-facing helpers
@@ -141,13 +142,15 @@ no `*.g.dart` files. Note content is stored as Quill Delta JSON.
 **Storage boxes:**
 
 - `notes_db`: Note objects (UUID key, Quill Delta content, pinned, tags, folderId,
-  colour, timestamps)
+  colour, timestamps, `deletedAt`)
 - `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (theme, locale, view preferences, sort,
   accent colour)
 - `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
+
+**Trash:** deleting a note sets its `deletedAt` instead of removing the record, so the note leaves every list but stays in `notes_db`. `NotesMutations` keeps those notes in a trash list, oldest purge first, and restores one to its folder and sort position by clearing `deletedAt`. A bounded in-memory undo stack (20 ids per session) restores deletes in order. On every `load()`, trashed notes older than `Note.trashRetention` (30 days) are deleted permanently, and the startup image sweep then removes any attachment they alone referenced. Restore, permanent delete and empty trash are the only paths that free a trashed note's images.
 
 ### 3.3. Rich Text Editor
 
@@ -203,10 +206,11 @@ on mobile and desktop and a stub on the web. The editor only renders paths insid
 
 `NotesMutations` keeps an incrementally maintained reference count per
 attachment path. A file is deleted only when it is provably unreachable: its
-note left the undo stack (`_maxUndoDepth`), it was never stored (picked then
-undone before a save, or a failed save), or a startup sweep found it referenced
-by no live note. Images removed from an editor are kept while the editor's undo
-history can restore them.
+note was permanently deleted or purged from the trash, it was never stored
+(picked then undone before a save, or a failed save), or a startup sweep found
+it referenced by no live or trashed note. Images removed from an editor are
+kept while the editor's undo history can restore them. Trashed notes keep their
+images for the 30-day retention window.
 
 **Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
 
@@ -224,8 +228,9 @@ With "Encrypt export" on, the same zip is sealed into `fox-export-YYYYMMDD-HHMM.
 ## 4. Module Boundary Convention
 
 - **`widgets/`**: reusable UI components. No business logic.
-- **Pages** (`home_page.dart`, `note_detail_page.dart`, `settings_page.dart`):
-  full-screen pages that compose widgets and may use providers and services.
+- **Pages** (`home_page.dart`, `note_detail_page.dart`, `settings_page.dart`,
+  `trash_page.dart`): full-screen pages that compose widgets and may use
+  providers and services.
 - **`providers/`**: ChangeNotifier providers for theme and locale state.
 - **`services/`**: business logic and data access. `NotesController` is the
   central notes state holder (also a ChangeNotifier).
@@ -262,6 +267,11 @@ reads data. `schema_db` stores the schema version; boxes written before
 versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
+
+Current version is 3. v2 added folder `icon` and `color`; v3 added note
+`deletedAt` for the trash. Both steps are no-ops because the adapters read the
+older shapes, and the version is recorded so a later build knows the data
+predates the field.
 
 Rules for a stored model:
 

@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Çöp kutusu",
+  "trashEmpty": "Çöp kutusu boş",
+  "trashRetentionInfo": "Çöp kutusundaki notlar 30 gün sonra kalıcı olarak silinir.",
+  "restore": "Geri yükle",
+  "deleteForever": "Kalıcı olarak sil",
+  "deleteForeverConfirm": "Bu not kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+  "emptyTrash": "Çöp kutusunu boşalt",
+  "emptyTrashConfirm": "Çöp kutusundaki tüm notlar kalıcı olarak silinecek. Bu işlem geri alınamaz.",
+  "errorRestoringNote": "Not geri yüklenirken hata: {error}",
+  "errorDeletingForever": "Not silinirken hata: {error}",
+  "errorEmptyingTrash": "Çöp kutusu boşaltılırken hata: {error}"
+
+}

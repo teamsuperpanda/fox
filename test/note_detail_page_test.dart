@@ -26,9 +26,18 @@ class FailingSaveRepository extends MockRepository {
 }
 
 class FailingDeleteRepository extends MockRepository {
+  bool failing = false;
+
+  @override
+  Future<void> upsert(Note note) async {
+    if (failing) throw Exception('delete failed');
+    await super.upsert(note);
+  }
+
   @override
   Future<void> delete(String id) async {
-    throw Exception('delete failed');
+    if (failing) throw Exception('delete failed');
+    await super.delete(id);
   }
 }
 
@@ -46,9 +55,12 @@ class DelayedRepository extends MockRepository {
   final Completer<void> upsertCompleter = Completer<void>();
   final Completer<void> deleteCompleter = Completer<void>();
 
+  bool deferUpsertOnDelete = false;
+
   @override
   Future<void> upsert(Note note) async {
     await upsertCompleter.future;
+    if (deferUpsertOnDelete) await deleteCompleter.future;
     await super.upsert(note);
   }
 
@@ -831,6 +843,8 @@ void main() {
       );
       final existing = failingController.notes.first;
 
+      failingRepo.failing = true;
+
       await tester.pumpWidget(
         buildTestApp(
             NoteDetailPage(existing: existing, controller: failingController)),
@@ -857,6 +871,8 @@ void main() {
         content: noteContent(),
       );
       final existing = delayedController.notes.first;
+
+      delayedRepo.deferUpsertOnDelete = true;
 
       await tester.pumpWidget(
         buildTestApp(
@@ -1641,7 +1657,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pumpAndSettle();
 
-      expect(repo.notes, isEmpty);
+      expect(controller.notes, isEmpty);
+      expect(repo.notes.single.deletedAt, isNotNull);
     });
 
     testWidgets('discard waits for an in-flight write before removing', (

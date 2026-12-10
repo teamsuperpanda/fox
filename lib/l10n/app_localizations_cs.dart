@@ -709,4 +709,46 @@ class AppLocalizationsCs extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Koš';
+
+  @override
+  String get trashEmpty => 'Koš je prázdný';
+
+  @override
+  String get trashRetentionInfo =>
+      'Poznámky v koši se po 30 dnech trvale odstraní.';
+
+  @override
+  String get restore => 'Obnovit';
+
+  @override
+  String get deleteForever => 'Trvale odstranit';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Tato poznámka bude trvale odstraněna. Nelze to vrátit zpět.';
+
+  @override
+  String get emptyTrash => 'Vyprázdnit koš';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Všechny poznámky v koši budou trvale odstraněny. Nelze to vrátit zpět.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Chyba při obnovování poznámky: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Chyba při odstraňování poznámky: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Chyba při vyprazdňování koše: $error';
+  }
 }

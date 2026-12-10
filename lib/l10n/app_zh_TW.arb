@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "回收筒",
+  "trashEmpty": "回收筒是空的",
+  "trashRetentionInfo": "回收筒中的筆記將在 30 天後永久刪除。",
+  "restore": "還原",
+  "deleteForever": "永久刪除",
+  "deleteForeverConfirm": "此筆記將被永久刪除，無法復原。",
+  "emptyTrash": "清空回收筒",
+  "emptyTrashConfirm": "回收筒中的所有筆記將被永久刪除，無法復原。",
+  "errorRestoringNote": "還原筆記時發生錯誤：{error}",
+  "errorDeletingForever": "刪除筆記時發生錯誤：{error}",
+  "errorEmptyingTrash": "清空回收筒時發生錯誤：{error}"
+
+}

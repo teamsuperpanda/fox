@@ -707,4 +707,46 @@ class AppLocalizationsIt extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Cestino';
+
+  @override
+  String get trashEmpty => 'Il cestino è vuoto';
+
+  @override
+  String get trashRetentionInfo =>
+      'Le note nel cestino vengono eliminate definitivamente dopo 30 giorni.';
+
+  @override
+  String get restore => 'Ripristina';
+
+  @override
+  String get deleteForever => 'Elimina definitivamente';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Questa nota verrà eliminata definitivamente. Non può essere annullato.';
+
+  @override
+  String get emptyTrash => 'Svuota cestino';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Tutte le note nel cestino verranno eliminate definitivamente. Non può essere annullato.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Errore durante il ripristino della nota: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Errore durante l\'eliminazione della nota: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Errore durante lo svuotamento del cestino: $error';
+  }
 }

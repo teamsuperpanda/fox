@@ -708,4 +708,46 @@ class AppLocalizationsRo extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Coș';
+
+  @override
+  String get trashEmpty => 'Coșul este gol';
+
+  @override
+  String get trashRetentionInfo =>
+      'Notele din coș sunt șterse definitiv după 30 de zile.';
+
+  @override
+  String get restore => 'Restabilește';
+
+  @override
+  String get deleteForever => 'Șterge definitiv';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Această notă va fi ștearsă definitiv. Nu poate fi anulată.';
+
+  @override
+  String get emptyTrash => 'Golește coșul';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Toate notele din coș vor fi șterse definitiv. Nu poate fi anulată.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Eroare la restabilirea notei: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Eroare la ștergerea notei: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Eroare la golirea coșului: $error';
+  }
 }

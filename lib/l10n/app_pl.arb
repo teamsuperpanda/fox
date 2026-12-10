@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Kosz",
+  "trashEmpty": "Kosz jest pusty",
+  "trashRetentionInfo": "Notatki w koszu są trwale usuwane po 30 dniach.",
+  "restore": "Przywróć",
+  "deleteForever": "Usuń trwale",
+  "deleteForeverConfirm": "Ta notatka zostanie trwale usunięta. Nie można tego cofnąć.",
+  "emptyTrash": "Opróżnij kosz",
+  "emptyTrashConfirm": "Wszystkie notatki w koszu zostaną trwale usunięte. Nie można tego cofnąć.",
+  "errorRestoringNote": "Błąd podczas przywracania notatki: {error}",
+  "errorDeletingForever": "Błąd podczas usuwania notatki: {error}",
+  "errorEmptyingTrash": "Błąd podczas opróżniania kosza: {error}"
+
+}

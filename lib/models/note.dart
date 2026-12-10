@@ -25,6 +25,7 @@ class Note {
     this.tags = const [],
     this.folderId,
     this.color,
+    this.deletedAt,
   });
   final String id;
   final String title;
@@ -34,6 +35,10 @@ class Note {
   final List<String> tags;
   final String? folderId;
   final String? color; // Hex string e.g. '#FF5252'
+
+  final DateTime? deletedAt;
+
+  static const Duration trashRetention = Duration(days: 30);
 
   /// Every stored field, in one place.
   ///
@@ -49,6 +54,7 @@ class Note {
     'tags',
     'folderId',
     'color',
+    'deletedAt',
   ];
 
   /// Sentinel for a nullable field that was not passed to [copyWith].
@@ -207,6 +213,7 @@ class Note {
     List<String>? tags,
     Object? folderId = _unset,
     Object? color = _unset,
+    Object? deletedAt = _unset,
   }) {
     return Note(
       id: id ?? this.id,
@@ -218,6 +225,9 @@ class Note {
       folderId:
           identical(folderId, _unset) ? this.folderId : folderId as String?,
       color: identical(color, _unset) ? this.color : color as String?,
+      deletedAt: identical(deletedAt, _unset)
+          ? this.deletedAt
+          : deletedAt as DateTime?,
     );
   }
 
@@ -235,6 +245,9 @@ class Note {
               const [],
       folderId: map['folderId'] as String?,
       color: map['color'] as String?,
+      deletedAt: map['deletedAt'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(map['deletedAt']! as int)
+          : null,
     );
   }
 
@@ -248,6 +261,7 @@ class Note {
       'tags': tags,
       'folderId': folderId,
       'color': color,
+      'deletedAt': deletedAt?.millisecondsSinceEpoch,
     };
   }
 }

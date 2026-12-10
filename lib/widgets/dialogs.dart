@@ -34,6 +34,7 @@ Future<bool?> showDeleteConfirmDialog(BuildContext context) {
 
 /// Shows a "Note deleted" snackbar with an Undo action.
 void showUndoDeleteSnackBar(BuildContext context, NotesController controller) {
+  if (controller.lastRemovedNote == null) return;
   final l10n = AppLocalizations.of(context);
   const FeedbackService().undo(
     context,

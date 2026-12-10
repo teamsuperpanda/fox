@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Roskakori",
+  "trashEmpty": "Roskakori on tyhjä",
+  "trashRetentionInfo": "Roskakorissa olevat muistiinpanot poistetaan pysyvästi 30 päivän kuluttua.",
+  "restore": "Palauta",
+  "deleteForever": "Poista pysyvästi",
+  "deleteForeverConfirm": "Tämä muistiinpano poistetaan pysyvästi. Toimintoa ei voi kumota.",
+  "emptyTrash": "Tyhjennä roskakori",
+  "emptyTrashConfirm": "Kaikki roskakorissa olevat muistiinpanot poistetaan pysyvästi. Toimintoa ei voi kumota.",
+  "errorRestoringNote": "Virhe muistiinpanon palauttamisessa: {error}",
+  "errorDeletingForever": "Virhe muistiinpanon poistamisessa: {error}",
+  "errorEmptyingTrash": "Virhe roskakorin tyhjentämisessä: {error}"
+
+}

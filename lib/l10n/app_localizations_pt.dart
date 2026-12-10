@@ -709,6 +709,48 @@ class AppLocalizationsPt extends AppLocalizations {
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
   }
+
+  @override
+  String get trash => 'Lixeira';
+
+  @override
+  String get trashEmpty => 'A lixeira está vazia';
+
+  @override
+  String get trashRetentionInfo =>
+      'As notas na lixeira são eliminadas definitivamente após 30 dias.';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get deleteForever => 'Eliminar definitivamente';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Esta nota será eliminada definitivamente. Não pode ser anulada.';
+
+  @override
+  String get emptyTrash => 'Esvaziar lixeira';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Todas as notas na lixeira serão eliminadas definitivamente. Não pode ser anulada.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Erro ao restaurar a nota: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Erro ao eliminar a nota: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Erro ao esvaziar a lixeira: $error';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1414,6 +1456,48 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   @override
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
+  }
+
+  @override
+  String get trash => 'Lixeira';
+
+  @override
+  String get trashEmpty => 'A lixeira está vazia';
+
+  @override
+  String get trashRetentionInfo =>
+      'As notas na lixeira são excluídas permanentemente após 30 dias.';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get deleteForever => 'Excluir permanentemente';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Esta nota será excluída permanentemente. Não é possível desfazer.';
+
+  @override
+  String get emptyTrash => 'Esvaziar lixeira';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Todas as notas na lixeira serão excluídas permanentemente. Não é possível desfazer.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Erro ao restaurar a nota: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Erro ao excluir a nota: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Erro ao esvaziar a lixeira: $error';
   }
 }
 
@@ -2121,5 +2205,47 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   @override
   String errorSharingNote(String error) {
     return 'Could not share note: $error';
+  }
+
+  @override
+  String get trash => 'Lixeira';
+
+  @override
+  String get trashEmpty => 'A lixeira está vazia';
+
+  @override
+  String get trashRetentionInfo =>
+      'As notas na lixeira são eliminadas definitivamente após 30 dias.';
+
+  @override
+  String get restore => 'Restaurar';
+
+  @override
+  String get deleteForever => 'Eliminar definitivamente';
+
+  @override
+  String get deleteForeverConfirm =>
+      'Esta nota será eliminada definitivamente. Não pode ser anulada.';
+
+  @override
+  String get emptyTrash => 'Esvaziar lixeira';
+
+  @override
+  String get emptyTrashConfirm =>
+      'Todas as notas na lixeira serão eliminadas definitivamente. Não pode ser anulada.';
+
+  @override
+  String errorRestoringNote(String error) {
+    return 'Erro ao restaurar a nota: $error';
+  }
+
+  @override
+  String errorDeletingForever(String error) {
+    return 'Erro ao eliminar a nota: $error';
+  }
+
+  @override
+  String errorEmptyingTrash(String error) {
+    return 'Erro ao esvaziar a lixeira: $error';
   }
 }

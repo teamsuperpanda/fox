@@ -302,4 +302,17 @@
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",
-  "errorSharingNote": "Could not share note: {error}"}
+  "errorSharingNote": "Could not share note: {error}",
+  "trash": "Корзина",
+  "trashEmpty": "Корзина пуста",
+  "trashRetentionInfo": "Заметки в корзине удаляются навсегда через 30 дней.",
+  "restore": "Восстановить",
+  "deleteForever": "Удалить навсегда",
+  "deleteForeverConfirm": "Эта заметка будет удалена навсегда. Это нельзя отменить.",
+  "emptyTrash": "Очистить корзину",
+  "emptyTrashConfirm": "Все заметки в корзине будут удалены навсегда. Это нельзя отменить.",
+  "errorRestoringNote": "Ошибка восстановления заметки: {error}",
+  "errorDeletingForever": "Ошибка удаления заметки: {error}",
+  "errorEmptyingTrash": "Ошибка очистки корзины: {error}"
+
+}
