@@ -9,9 +9,16 @@ import 'package:fox/services/notes_controller.dart';
 /// Shows the home page and opens the first-run welcome once, when the stored
 /// settings say the user has not finished it yet.
 class WelcomeGate extends StatefulWidget {
-  const WelcomeGate({required this.controller, super.key});
+  const WelcomeGate({
+    required this.controller,
+    this.incomingLinks = const Stream.empty(),
+    super.key,
+  });
 
   final NotesController controller;
+
+  /// Forwarded to [HomePage] so first-run users still get deep links.
+  final Stream<String> incomingLinks;
 
   @override
   State<WelcomeGate> createState() => _WelcomeGateState();
@@ -34,7 +41,10 @@ class _WelcomeGateState extends State<WelcomeGate> {
   }
 
   @override
-  Widget build(BuildContext context) => HomePage(controller: widget.controller);
+  Widget build(BuildContext context) => HomePage(
+        controller: widget.controller,
+        incomingLinks: widget.incomingLinks,
+      );
 }
 
 /// Three swipeable cards introducing the app, with Skip and an optional

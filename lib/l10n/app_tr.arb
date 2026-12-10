@@ -5,6 +5,7 @@
   "search": "Ara...",
   "noNotesYet": "Henüz not yok...",
   "noNotesMatchSearch": "Aramanızla eşleşen not yok.",
+  "noteNotFound": "Not bulunamadı",
   "folders": "Klasörler",
   "viewOptions": "Görünüm seçenekleri",
   "toggleTheme": "Temayı değiştir",

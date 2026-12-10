@@ -10,8 +10,9 @@ the app, from About > Open source licences (Flutter's licence registry).
 
 ## Fox itself
 
-The Fox application source is licensed under the PolyForm Noncommercial
-License 1.0.0. See `LICENSE` for the full text.
+The Fox application source is licensed under the MIT License. See `LICENSE` for
+the full text. Fox was relicensed from PolyForm Noncommercial 1.0.0 to MIT in
+December 2026.
 
 ## Bundled software
 
@@ -21,6 +22,7 @@ The table lists the direct dependencies `pubspec.yaml` declares.
 | --- | --- |
 | Flutter SDK and `flutter_localizations` (The Flutter Authors) | BSD-3-Clause |
 | `archive` (Brendan Duncan) | MIT |
+| `app_links` (llfbandit) | Apache-2.0 |
 | `characters` (Dart project authors) | BSD-3-Clause |
 | `file_picker` (Miguel Ruivo) | MIT |
 | `collection` (Dart project authors) | BSD-3-Clause |
@@ -47,8 +49,8 @@ linked packages and is authoritative.
 The Fox name, the application icons in `assets/images/icon/`, the launch
 screen images in `assets/images/launchscreen/`, and the logos and branding are
 copyright 2026 teamsuperpanda. They are proprietary and are not covered by the
-PolyForm Noncommercial License that covers the source code. They may be used
-only as part of the Fox application.
+MIT License that covers the source code. They may be used only as part of the
+Fox application.
 
 The Inter font family in `assets/fonts/` is by Rasmus Andersson and is
 licensed under the SIL Open Font License, Version 1.1.

@@ -34,6 +34,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen notities komen overeen met uw zoekopdracht.';
 
   @override
+  String get noteNotFound => 'Notitie niet gevonden';
+
+  @override
   String get folders => 'Mappen';
 
   @override

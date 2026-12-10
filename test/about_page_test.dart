@@ -61,7 +61,7 @@ void main() {
 
     test('repository and licence point at the real project', () {
       expect(AppInfo.repositoryUrl, 'https://github.com/teamsuperpanda/fox');
-      expect(AppInfo.licenseName, 'PolyForm Noncommercial 1.0.0');
+      expect(AppInfo.licenseName, 'MIT');
     });
 
     test('NOTICE lists every bundled direct dependency', () {
