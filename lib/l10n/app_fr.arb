@@ -316,6 +316,6 @@
   "emptyTrashConfirm": "Toutes les notes de la corbeille seront définitivement supprimées. Cette action est irréversible.",
   "errorRestoringNote": "Erreur lors de la restauration de la note : {error}",
   "errorDeletingForever": "Erreur lors de la suppression de la note : {error}",
-  "errorEmptyingTrash": "Erreur lors du vidage de la corbeille : {error}"
-
+  "errorEmptyingTrash": "Erreur lors du vidage de la corbeille : {error}",
+  "hapticsEnabled": "Retour haptique"
 }

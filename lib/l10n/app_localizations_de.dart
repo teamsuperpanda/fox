@@ -757,4 +757,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Fehler beim Leeren des Papierkorbs: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Haptisches Feedback';
 }

@@ -316,6 +316,6 @@
   "emptyTrashConfirm": "ستُحذف جميع الملاحظات في سلة المهملات نهائيًا. لا يمكن التراجع عن ذلك.",
   "errorRestoringNote": "خطأ في استعادة الملاحظة: {error}",
   "errorDeletingForever": "خطأ في حذف الملاحظة: {error}",
-  "errorEmptyingTrash": "خطأ في إفراغ سلة المهملات: {error}"
-
+  "errorEmptyingTrash": "خطأ في إفراغ سلة المهملات: {error}",
+  "hapticsEnabled": "الاستجابة اللمسية"
 }

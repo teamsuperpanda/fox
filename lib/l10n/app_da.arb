@@ -316,6 +316,6 @@
   "emptyTrashConfirm": "Alle noter i papirkurven slettes permanent. Det kan ikke fortrydes.",
   "errorRestoringNote": "Fejl ved gendannelse af note: {error}",
   "errorDeletingForever": "Fejl ved sletning af note: {error}",
-  "errorEmptyingTrash": "Fejl ved tømning af papirkurv: {error}"
-
+  "errorEmptyingTrash": "Fejl ved tømning af papirkurv: {error}",
+  "hapticsEnabled": "Haptisk feedback"
 }

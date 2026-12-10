@@ -47,6 +47,11 @@ class ViewPreferences {
 
   Future<void> setFabAnimation(bool value) => _settings.setFabAnimation(value);
 
+  bool get hapticsEnabled => _settings.settings.hapticsEnabled;
+
+  Future<void> setHapticsEnabled(bool value) =>
+      _settings.save(_settings.settings.copyWith(hapticsEnabled: value));
+
   /// Sort used when the selected folder has no override.
   SortBy get globalSort => _parseSort(_settings.getSortBy()) ?? SortBy.dateDesc;
 

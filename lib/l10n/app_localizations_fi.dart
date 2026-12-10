@@ -757,4 +757,7 @@ class AppLocalizationsFi extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Virhe roskakorin tyhjentämisessä: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Haptinen palaute';
 }

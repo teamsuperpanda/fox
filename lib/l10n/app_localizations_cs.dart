@@ -757,4 +757,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Chyba při vyprazdňování koše: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Haptická odezva';
 }

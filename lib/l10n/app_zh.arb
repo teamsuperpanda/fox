@@ -316,6 +316,6 @@
   "emptyTrashConfirm": "回收站中的所有笔记将被永久删除，无法撤销。",
   "errorRestoringNote": "恢复笔记时出错：{error}",
   "errorDeletingForever": "删除笔记时出错：{error}",
-  "errorEmptyingTrash": "清空回收站时出错：{error}"
-
+  "errorEmptyingTrash": "清空回收站时出错：{error}",
+  "hapticsEnabled": "触感反馈"
 }

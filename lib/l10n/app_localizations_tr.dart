@@ -755,4 +755,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Çöp kutusu boşaltılırken hata: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Dokunsal geri bildirim';
 }

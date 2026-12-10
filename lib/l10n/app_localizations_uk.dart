@@ -755,4 +755,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Помилка очищення кошика: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Тактильний відгук';
 }

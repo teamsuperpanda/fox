@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/services/haptics.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/folder_icon.dart';
 
@@ -28,29 +28,24 @@ class FolderDropBar extends StatelessWidget {
     final folders = controller.rootFolders;
     if (folders.isEmpty) return const SizedBox.shrink();
 
+    _FolderDropChip chip(String label, Folder? folder) => _FolderDropChip(
+          label: label,
+          folder: folder,
+          onMove: onMove,
+          hapticsEnabled: controller.hapticsEnabled,
+        );
+
     return SizedBox(
       height: 48,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         children: [
-          _FolderDropChip(
-            label: l10n.unfiled,
-            folder: null,
-            onMove: onMove,
-          ),
+          chip(l10n.unfiled, null),
           for (final folder in folders) ...[
-            _FolderDropChip(
-              label: folder.name,
-              folder: folder,
-              onMove: onMove,
-            ),
+            chip(folder.name, folder),
             for (final child in controller.childFolders(folder.id))
-              _FolderDropChip(
-                label: controller.folderPath(child.id),
-                folder: child,
-                onMove: onMove,
-              ),
+              chip(controller.folderPath(child.id), child),
           ],
         ],
       ),
@@ -63,6 +58,7 @@ class _FolderDropChip extends StatelessWidget {
     required this.label,
     required this.folder,
     required this.onMove,
+    required this.hapticsEnabled,
   });
 
   final String label;
@@ -70,6 +66,7 @@ class _FolderDropChip extends StatelessWidget {
   /// The folder this chip files into, or null for the unfiled chip.
   final Folder? folder;
   final Future<void> Function(Note note, String? folderId) onMove;
+  final bool hapticsEnabled;
 
   /// The folder's own icon and colour, so two folders do not look identical.
   /// An undecorated folder keeps the plain glyph and the chip's own tint.
@@ -90,7 +87,7 @@ class _FolderDropChip extends StatelessWidget {
     return DragTarget<Note>(
       onWillAcceptWithDetails: (_) => true,
       onAcceptWithDetails: (details) {
-        unawaited(HapticFeedback.selectionClick());
+        lightHaptic(enabled: hapticsEnabled);
         unawaited(onMove(details.data, folder?.id));
       },
       builder: (context, candidates, rejected) {

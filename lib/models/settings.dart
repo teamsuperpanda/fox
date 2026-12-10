@@ -8,6 +8,7 @@ class Settings {
     this.showContent = true,
     this.alternatingColors = false,
     this.fabAnimation = true,
+    this.hapticsEnabled = true,
     this.sortBy = 'dateDesc',
     this.accentColor,
     this.searchScope = 'all',
@@ -21,6 +22,9 @@ class Settings {
   final bool showContent;
   final bool alternatingColors;
   final bool fabAnimation;
+
+  /// Light haptic feedback on pin, delete and colour change.
+  final bool hapticsEnabled;
   final String sortBy; // 'dateDesc'|'dateAsc'|'titleAsc'|'titleDesc'
   // Hex string e.g. '#8B9A6B'
   final String? accentColor;
@@ -50,6 +54,7 @@ class Settings {
     bool? showContent,
     bool? alternatingColors,
     bool? fabAnimation,
+    bool? hapticsEnabled,
     String? sortBy,
     String? accentColor,
     String? searchScope,
@@ -65,6 +70,7 @@ class Settings {
       showContent: showContent ?? this.showContent,
       alternatingColors: alternatingColors ?? this.alternatingColors,
       fabAnimation: fabAnimation ?? this.fabAnimation,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       sortBy: sortBy ?? this.sortBy,
       accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
       searchScope: searchScope ?? this.searchScope,

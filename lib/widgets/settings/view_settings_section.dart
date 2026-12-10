@@ -56,6 +56,15 @@ class ViewSettingsSection extends StatelessWidget {
               () => controller.setFabAnimation(val),
             ),
           ),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.hapticsEnabled,
+            value: controller.hapticsEnabled,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setHapticsEnabled(val),
+            ),
+          ),
         ],
       ),
     );

@@ -757,6 +757,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Retorno tátil';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1511,6 +1514,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Retorno tátil';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2266,4 +2272,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Retorno tátil';
 }

@@ -749,4 +749,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return '휴지통을 비우는 중 오류: $error';
   }
+
+  @override
+  String get hapticsEnabled => '햅틱 피드백';
 }

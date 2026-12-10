@@ -757,4 +757,7 @@ class AppLocalizationsId extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Gagal mengosongkan sampah: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Umpan balik haptik';
 }

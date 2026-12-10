@@ -316,6 +316,6 @@
   "emptyTrashConfirm": "Усі нотатки в кошику буде остаточно видалено. Це неможливо скасувати.",
   "errorRestoringNote": "Помилка відновлення нотатки: {error}",
   "errorDeletingForever": "Помилка видалення нотатки: {error}",
-  "errorEmptyingTrash": "Помилка очищення кошика: {error}"
-
+  "errorEmptyingTrash": "Помилка очищення кошика: {error}",
+  "hapticsEnabled": "Тактильний відгук"
 }

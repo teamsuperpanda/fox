@@ -316,6 +316,6 @@
   "emptyTrashConfirm": "Alle Notizen im Papierkorb werden endgültig gelöscht. Das kann nicht rückgängig gemacht werden.",
   "errorRestoringNote": "Fehler beim Wiederherstellen der Notiz: {error}",
   "errorDeletingForever": "Fehler beim Löschen der Notiz: {error}",
-  "errorEmptyingTrash": "Fehler beim Leeren des Papierkorbs: {error}"
-
+  "errorEmptyingTrash": "Fehler beim Leeren des Papierkorbs: {error}",
+  "hapticsEnabled": "Haptisches Feedback"
 }

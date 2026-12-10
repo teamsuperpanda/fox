@@ -758,4 +758,7 @@ class AppLocalizationsEl extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Σφάλμα κατά το άδειασμα του κάδου: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Απτική ανάδραση';
 }

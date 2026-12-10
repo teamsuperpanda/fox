@@ -201,6 +201,7 @@ class FoxExportArchive {
       'showContent': settings.showContent,
       'alternatingColors': settings.alternatingColors,
       'fabAnimation': settings.fabAnimation,
+      'hapticsEnabled': settings.hapticsEnabled,
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
       'searchScope': settings.searchScope,
@@ -276,6 +277,7 @@ class FoxExportArchive {
       showContent: value['showContent'] != false,
       alternatingColors: value['alternatingColors'] == true,
       fabAnimation: value['fabAnimation'] != false,
+      hapticsEnabled: value['hapticsEnabled'] != false,
       sortBy:
           value['sortBy'] is String ? value['sortBy'] as String : 'dateDesc',
       accentColor: value['accentColor'] is String

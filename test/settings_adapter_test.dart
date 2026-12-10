@@ -38,6 +38,42 @@ class _SettingsV8Adapter extends TypeAdapter<Settings> {
   }
 }
 
+/// The field set before `hapticsEnabled`, so the default can be checked.
+class _SettingsV11Adapter extends TypeAdapter<Settings> {
+  @override
+  final int typeId = 2;
+
+  @override
+  Settings read(BinaryReader reader) => throw UnimplementedError();
+
+  @override
+  void write(BinaryWriter writer, Settings obj) {
+    writer.writeByte(11);
+    writer.writeByte(0);
+    writer.write(obj.themeMode);
+    writer.writeByte(1);
+    writer.write(obj.locale);
+    writer.writeByte(2);
+    writer.write(obj.showTags);
+    writer.writeByte(3);
+    writer.write(obj.alternatingColors);
+    writer.writeByte(4);
+    writer.write(obj.fabAnimation);
+    writer.writeByte(5);
+    writer.write(obj.showContent);
+    writer.writeByte(6);
+    writer.write(obj.sortBy);
+    writer.writeByte(7);
+    writer.write(obj.accentColor);
+    writer.writeByte(8);
+    writer.write(obj.searchScope);
+    writer.writeByte(9);
+    writer.write(obj.selectedFolderId);
+    writer.writeByte(10);
+    writer.write(obj.folderSorts);
+  }
+}
+
 void main() {
   group('SettingsAdapter', () {
     late Directory dir;
@@ -51,7 +87,7 @@ void main() {
       await deleteHiveTestDir(dir);
     });
 
-    test('round-trips all nine fields through a box', () async {
+    test('round-trips all fields through a box', () async {
       Hive.resetAdapters();
       Hive.registerAdapter(SettingsAdapter());
       final box = await Hive.openBox<Settings>(BoxNames.settings);
@@ -62,6 +98,7 @@ void main() {
         showContent: false,
         alternatingColors: true,
         fabAnimation: false,
+        hapticsEnabled: false,
         sortBy: 'titleAsc',
         accentColor: '#8B9A6B',
         searchScope: 'folder',
@@ -78,10 +115,32 @@ void main() {
       expect(restored.showContent, isFalse);
       expect(restored.alternatingColors, isTrue);
       expect(restored.fabAnimation, isFalse);
+      expect(restored.hapticsEnabled, isFalse);
       expect(restored.sortBy, 'titleAsc');
       expect(restored.accentColor, '#8B9A6B');
       expect(restored.searchScope, 'folder');
       await reopened.close();
+    });
+
+    test('a record without haptics reads back with haptics on', () async {
+      Hive.resetAdapters();
+      Hive.registerAdapter(_SettingsV11Adapter());
+      final writer = await Hive.openBox<Settings>(BoxNames.settings);
+      await writer.put(
+        'app_settings',
+        Settings(themeMode: 'light', showTags: false),
+      );
+      await writer.close();
+
+      Hive.resetAdapters();
+      Hive.registerAdapter(SettingsAdapter());
+      final reader = await Hive.openBox<Settings>(BoxNames.settings);
+      final restored = reader.get('app_settings')!;
+
+      expect(restored.themeMode, 'light');
+      expect(restored.showTags, isFalse);
+      expect(restored.hapticsEnabled, isTrue);
+      await reader.close();
     });
 
     test('an eight-field record reads back with search scope all', () async {

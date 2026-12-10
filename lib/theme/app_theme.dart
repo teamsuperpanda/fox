@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:fox/theme/fade_through_page_transitions.dart';
 
 class AppTheme {
   static const _fontFamily = 'Inter';
+
+  /// Every platform gets the same fade-through route transition.
+  static const _pageTransitions = PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.iOS: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.macOS: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.windows: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.linux: FadeThroughPageTransitionsBuilder(),
+      TargetPlatform.fuchsia: FadeThroughPageTransitionsBuilder(),
+    },
+  );
 
   static ThemeData light(Color accent) {
     final bg = Color.lerp(const Color(0xFFF8F5F1), accent, 0.06)!;
@@ -36,6 +49,7 @@ class AppTheme {
       brightness: brightness,
       useMaterial3: true,
       fontFamily: _fontFamily,
+      pageTransitionsTheme: _pageTransitions,
       scaffoldBackgroundColor: bg,
       appBarTheme: AppBarTheme(
         backgroundColor: bg,

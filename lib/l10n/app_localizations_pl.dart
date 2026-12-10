@@ -755,4 +755,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Błąd podczas opróżniania kosza: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Informacja haptyczna';
 }

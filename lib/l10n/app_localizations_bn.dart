@@ -755,4 +755,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'ট্র্যাশ খালি করতে ত্রুটি: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'স্পর্শ প্রতিক্রিয়া';
 }

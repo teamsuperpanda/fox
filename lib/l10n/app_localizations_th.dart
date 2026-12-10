@@ -754,4 +754,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'เกิดข้อผิดพลาดในการเทถังขยะ: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'การตอบสนองแบบสั่น';
 }

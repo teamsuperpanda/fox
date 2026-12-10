@@ -755,4 +755,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Errore durante lo svuotamento del cestino: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Feedback aptico';
 }

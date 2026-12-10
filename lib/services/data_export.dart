@@ -75,6 +75,7 @@ class DataExport {
       'showContent': settings.showContent,
       'alternatingColors': settings.alternatingColors,
       'fabAnimation': settings.fabAnimation,
+      'hapticsEnabled': settings.hapticsEnabled,
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
     };

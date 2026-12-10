@@ -756,4 +756,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Fel vid tömning av papperskorgen: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Haptisk återkoppling';
 }

@@ -86,6 +86,9 @@ class NotesController extends ChangeNotifier {
 
   bool get fabAnimation => _preferences.fabAnimation;
 
+  /// Whether confirmed actions fire a light haptic tap.
+  bool get hapticsEnabled => _preferences.hapticsEnabled;
+
   /// The whole persisted [Settings] value, for callers that need a snapshot.
   Settings get settings => _preferences.settings;
 
@@ -259,6 +262,9 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setFabAnimation(bool value) =>
       _persistPreference(_preferences.setFabAnimation(value));
+
+  Future<void> setHapticsEnabled(bool value) =>
+      _persistPreference(_preferences.setHapticsEnabled(value));
 
   /// Notifies with the pending value, then rolls back and rethrows when the
   /// write fails so the UI never keeps a preference that was not saved.
