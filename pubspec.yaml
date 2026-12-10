@@ -1,9 +1,12 @@
 name: fox
+display_name: "Fox"
 description: "A simple, local-first notes application."
 
 publish_to: 'none'
-license: MIT
 version: 3.0.0+21
+license: MIT
+repository: https://github.com/teamsuperpanda/fox
+issue_tracker: https://github.com/teamsuperpanda/fox/issues
 
 environment:
   sdk: ^3.6.0
