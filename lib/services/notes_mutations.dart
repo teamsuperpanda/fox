@@ -137,8 +137,19 @@ class NotesMutations {
   }
 
   /// Replaces the whole note list and rebuilds the id index once.
+  ///
+  /// An archived note is put back in the archive list instead, so a sweep that
+  /// covers both halves of the store cannot duplicate one into the active list.
   void _replaceNotes(List<Note> notes) {
-    _notes = List<Note>.of(notes);
+    final active = <Note>[];
+    for (final note in notes) {
+      if (note.archivedAt != null) {
+        archiveWrites.put(note);
+      } else {
+        active.add(note);
+      }
+    }
+    _notes = active;
     _reindexNotes(_noteIndex, _notes);
   }
 
@@ -346,9 +357,12 @@ class NotesMutations {
     if (source.isEmpty || target.isEmpty || source == target) return false;
     _checkLength(target, AppConstants.maxTagLength, 'Tag');
 
+    // Both halves of the store: a tag on an archived note must rename too, or
+    // restoring the note brings the old name back.
+    final live = [..._notes, ...archiveWrites.notes];
     final previous = <Note>[];
     final updated = <Note>[];
-    for (final note in _notes) {
+    for (final note in live) {
       final retagged = _retag(note, source, target);
       if (retagged == null) continue;
       previous.add(note);
@@ -361,7 +375,7 @@ class NotesMutations {
       previous: previous,
       previousSelectedTag: preferences.selectedTag,
     );
-    _replaceNotes(_withNotesReplaced(_notes, updated));
+    _replaceNotes(_withNotesReplaced(live, updated));
     if (preferences.selectedTag == source) preferences.selectTag(target);
     onChanged?.call();
     return true;
@@ -372,7 +386,9 @@ class NotesMutations {
     final rename = _lastTagRename;
     if (rename == null) return;
     await _repo.upsertAll(rename.previous);
-    _replaceNotes(_withNotesReplaced(_notes, rename.previous));
+    _replaceNotes(
+      _withNotesReplaced([..._notes, ...archiveWrites.notes], rename.previous),
+    );
     preferences.selectTag(rename.previousSelectedTag);
     if (identical(_lastTagRename, rename)) _lastTagRename = null;
     onChanged?.call();
@@ -383,8 +399,9 @@ class NotesMutations {
     final target = normalizeTag(tag);
     if (target.isEmpty) return;
 
+    final live = [..._notes, ...archiveWrites.notes];
     final updated = <Note>[];
-    for (final note in _notes) {
+    for (final note in live) {
       if (!note.tags.contains(target)) continue;
       updated.add(_withoutTag(note, target));
     }
@@ -392,7 +409,7 @@ class NotesMutations {
 
     await _repo.upsertAll(updated);
     _lastTagRename = null;
-    _replaceNotes(_withNotesReplaced(_notes, updated));
+    _replaceNotes(_withNotesReplaced(live, updated));
     if (preferences.selectedTag == target) preferences.selectTag(null);
     onChanged?.call();
   }

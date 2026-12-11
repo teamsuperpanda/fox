@@ -401,6 +401,7 @@ class _NoteListTile extends StatelessWidget {
   Future<void> _archive(BuildContext context) async {
     try {
       await controller.mutations.archiveWrites.archive(note.id);
+      lightHaptic(enabled: controller.hapticsEnabled);
       if (!context.mounted) return;
       final l10n = AppLocalizations.of(context);
       const FeedbackService().undo(
@@ -431,6 +432,7 @@ class _NoteListTile extends StatelessWidget {
   Future<void> _unarchive(BuildContext context) async {
     try {
       await controller.mutations.archiveWrites.unarchive(note.id);
+      lightHaptic(enabled: controller.hapticsEnabled);
     } catch (e) {
       if (!context.mounted) return;
       final l10n = AppLocalizations.of(context);

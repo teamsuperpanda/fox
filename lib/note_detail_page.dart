@@ -226,6 +226,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
 
       final writes = widget.controller.mutations.archiveWrites;
       await (archived ? writes.unarchive(id) : writes.archive(id));
+      _archiveHaptic();
       if (!mounted) return;
       if (!archived) _showArchiveUndo(id);
       _popOnce(navigator, const NoteDetailResult(changed: true));
@@ -242,6 +243,10 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       _archiving = false;
     }
   }
+
+  /// A light confirmation tap, gated by the user's haptics setting.
+  void _archiveHaptic() =>
+      lightHaptic(enabled: widget.controller.hapticsEnabled);
 
   /// Undo for a note archived from the editor. The snackbar is shown before
   /// the pop so it survives on the root messenger.

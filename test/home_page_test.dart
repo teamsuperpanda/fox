@@ -156,6 +156,58 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('the app bar keeps the search field at 420 dp', (tester) async {
+      tester.view.physicalSize = const Size(420, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(_appBarMenu, findsOneWidget);
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final field = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(TextField),
+      );
+      expect(field, findsOneWidget);
+      expect(tester.getSize(field).width, greaterThan(0));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the action row tracks notes added after the first build',
+        (tester) async {
+      await controller.load();
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      IconButton search() => tester.widget<IconButton>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.widgetWithIcon(IconButton, Icons.search),
+            ),
+          );
+      expect(search().onPressed, isNull);
+
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await tester.pump();
+
+      expect(search().onPressed, isNotNull);
+    });
+
     testWidgets('an all-archived library points at the archive',
         (tester) async {
       await controller.load();

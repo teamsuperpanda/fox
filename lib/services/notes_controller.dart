@@ -179,14 +179,14 @@ class NotesController extends ChangeNotifier {
 
   String? get selectedTag => _preferences.selectedTag;
 
-  /// Every tag in use on an active note, mapped to the number of notes
-  /// carrying it. Archived notes are left out so the count and the rename and
-  /// delete sweeps below agree on what they cover. Ordered by
+  /// Every tag in use on a live note, active or archived, mapped to the number
+  /// of notes carrying it. Archived notes are included so the count and the
+  /// rename and delete sweeps below agree on what they cover. Ordered by
   /// note count (descending) and then alphabetically, so the chip row and the
   /// tag manager stay stable between rebuilds.
   Map<String, int> get tagCounts {
     final counts = <String, int>{};
-    for (final note in _unfilteredNotes) {
+    for (final note in [..._unfilteredNotes, ..._mutations.archived]) {
       for (final tag in note.tags) {
         counts[tag] = (counts[tag] ?? 0) + 1;
       }

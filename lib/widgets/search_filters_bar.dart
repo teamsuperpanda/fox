@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/models/search_filters.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:intl/intl.dart';
 
@@ -49,7 +50,7 @@ class SearchFiltersBar extends StatelessWidget {
               controller.searchTerm.isNotEmpty)
             _scopeChip(l10n),
           _pinnedChip(l10n, filters),
-          _archivedChip(l10n),
+          _archivedChip(context, l10n),
           _tagChip(context, l10n, filters),
           _colorChip(context, l10n, filters),
           _dateChip(context, l10n, filters),
@@ -95,13 +96,31 @@ class SearchFiltersBar extends StatelessWidget {
 
   /// Search is the one place archived notes would otherwise be invisible: the
   /// toggle lives in the view options, a menu away.
-  Widget _archivedChip(AppLocalizations l10n) {
+  Widget _archivedChip(BuildContext context, AppLocalizations l10n) {
     return FilterChip(
       avatar: const Icon(Icons.archive_outlined, size: 16),
       label: Text(l10n.archivedNotes),
       selected: controller.includeArchived,
-      onSelected: controller.setIncludeArchived,
+      onSelected: (selected) => _setIncludeArchived(context, l10n, selected),
     );
+  }
+
+  /// The settings write rethrows on failure, so the chip would otherwise
+  /// spring back with an uncaught async error and no explanation.
+  Future<void> _setIncludeArchived(
+    BuildContext context,
+    AppLocalizations l10n,
+    bool selected,
+  ) async {
+    try {
+      await controller.setIncludeArchived(selected);
+    } catch (e) {
+      if (!context.mounted) return;
+      const FeedbackService().error(
+        context,
+        l10n.errorSavingSettings(e.toString()),
+      );
+    }
   }
 
   Widget _tagChip(

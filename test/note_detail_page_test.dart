@@ -1077,6 +1077,19 @@ void main() {
     });
 
     testWidgets('an archived note offers unarchive', (tester) async {
+      var haptics = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') haptics++;
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
       await controller.load();
       await controller.mutations
           .addOrUpdate(title: 'Shelved', content: noteContent());
@@ -1094,6 +1107,7 @@ void main() {
 
       expect(controller.notes.single.id, note.id);
       expect(controller.archivedNotes, isEmpty);
+      expect(haptics, 1);
     });
 
     testWidgets('delete in the pane reports through onClosed, not a pop',

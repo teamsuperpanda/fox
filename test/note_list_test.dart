@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
@@ -18,6 +19,26 @@ class _FailingDeleteRepository extends MockRepository {
   @override
   Future<void> upsert(Note note) => Future.error(StateError('upsert failed'));
 }
+
+/// Records platform calls so a test can assert the haptic tap fired once.
+List<MethodCall> _recordHaptics(WidgetTester tester) {
+  final calls = <MethodCall>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      calls.add(call);
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return calls;
+}
+
+Iterable<MethodCall> _hapticCalls(List<MethodCall> calls) =>
+    calls.where((call) => call.method == 'HapticFeedback.vibrate');
 
 void main() {
   group('NoteList Widget', () {
@@ -337,6 +358,7 @@ void main() {
 
     testWidgets('active row offers Archive, marks none and shows Undo',
         (tester) async {
+      final calls = _recordHaptics(tester);
       final note = makeNote(title: 'Active');
       mockRepo.notes.add(note);
       await controller.load();
@@ -361,6 +383,7 @@ void main() {
       expect(controller.notes, isEmpty);
       expect(controller.archivedNotes, hasLength(1));
       expect(find.text('Undo'), findsOneWidget);
+      expect(_hapticCalls(calls), hasLength(1));
 
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
@@ -370,6 +393,7 @@ void main() {
     });
 
     testWidgets('archived row is marked and offers Unarchive', (tester) async {
+      final calls = _recordHaptics(tester);
       final note = makeNote(title: 'Shelved');
       mockRepo.notes.add(note);
       await controller.load();
@@ -395,6 +419,7 @@ void main() {
 
       expect(controller.archivedNotes, isEmpty);
       expect(controller.notes.single.id, note.id);
+      expect(_hapticCalls(calls), hasLength(1));
     });
 
     testWidgets('tapping an active row opens it', (tester) async {

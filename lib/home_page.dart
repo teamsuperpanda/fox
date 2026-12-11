@@ -49,8 +49,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   static const _filterBreakWidth = 360.0;
 
   /// At or below this width the app bar actions collapse into one overflow
-  /// menu, because eight icon buttons do not fit a 320 dp phone.
-  static const _actionsBreakWidth = 400.0;
+  /// menu. Eight 48 dp icons plus the 56 dp leading control leave the centred
+  /// title and the search field no room on a 360 dp to 470 dp phone.
+  static const _actionsBreakWidth = 472.0;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -368,27 +369,38 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   /// The app bar actions: a single overflow menu on a phone, the same actions
   /// as icon buttons above [_actionsBreakWidth], so both layouts agree.
+  ///
+  /// Rebuilt on every controller change so a note imported or broken after
+  /// the last build updates the enabled Search entry or adds Repair notes.
   List<Widget> _appBarActions(
     BuildContext context,
     AppLocalizations l10n,
     IconData themeIcon,
   ) {
-    final actions = _overflowActions(l10n, themeIcon);
-    if (MediaQuery.sizeOf(context).width <= _actionsBreakWidth) {
-      return [
-        HomeActionsMenu(
-          actions: () => _overflowActions(l10n, themeIcon),
-          tooltip: l10n.moreActions,
-        ),
-      ];
-    }
     return [
-      for (final action in actions)
-        IconButton(
-          icon: Icon(action.icon),
-          tooltip: action.label,
-          onPressed: action.enabled ? action.onSelected : null,
-        ),
+      AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          final actions = _overflowActions(l10n, themeIcon);
+          if (MediaQuery.sizeOf(context).width <= _actionsBreakWidth) {
+            return HomeActionsMenu(
+              actions: () => _overflowActions(l10n, themeIcon),
+              tooltip: l10n.moreActions,
+            );
+          }
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final action in actions)
+                IconButton(
+                  icon: Icon(action.icon),
+                  tooltip: action.label,
+                  onPressed: action.enabled ? action.onSelected : null,
+                ),
+            ],
+          );
+        },
+      ),
     ];
   }
 
@@ -417,7 +429,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   final width = MediaQuery.sizeOf(context).width;
                   final filter = _folderFilterTitle(l10n);
                   // The folder name needs more room than the constant title
-                  // because the leading icon and six actions sit either side.
+                  // because the leading icon and eight actions sit either side.
                   final limit =
                       filter == null ? _searchBreakWidth : _filterBreakWidth;
                   if (width <= limit) return const SizedBox.shrink();
