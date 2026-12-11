@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "Aucune note ne correspond à votre recherche.",
   "selectNoteToEdit": "Sélectionnez une note à modifier",
   "noteNotFound": "Note introuvable",
-
   "folders": "Dossiers",
   "viewOptions": "Options d'affichage",
   "toggleTheme": "Changer le thème",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "Plus d’actions",
+  "listDensity": "Densité de la liste",
+  "densityComfortable": "Confortable",
+  "densityCompact": "Compacte",
+  "hapticsEnabled": "Retour haptique"
 }

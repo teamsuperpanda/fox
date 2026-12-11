@@ -790,4 +790,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'अधिक क्रियाएँ';
+
+  @override
+  String get listDensity => 'सूची घनत्व';
+
+  @override
+  String get densityComfortable => 'आरामदायक';
+
+  @override
+  String get densityCompact => 'संक्षिप्त';
+
+  @override
+  String get hapticsEnabled => 'स्पर्श प्रतिक्रिया';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fox/theme/design_tokens.dart';
 
 /// Titled card group used by every settings section.
 class SettingsSection extends StatelessWidget {
@@ -14,12 +15,15 @@ class SettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.only(bottom: DesignTokens.spaceXl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 8, bottom: 8),
+            padding: const EdgeInsets.only(
+              left: DesignTokens.spaceSm,
+              bottom: DesignTokens.spaceSm,
+            ),
             child: Text(
               title,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
@@ -33,7 +37,7 @@ class SettingsSection extends StatelessWidget {
             margin: EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(DesignTokens.radiusLg),
               side: BorderSide(
                 color: Theme.of(context)
                     .colorScheme
@@ -85,7 +89,10 @@ class SettingsSwitchTile extends StatelessWidget {
     return InkWell(
       onTap: () => onChanged(!value),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: DesignTokens.spaceLg,
+          vertical: DesignTokens.spaceMd,
+        ),
         child: Row(
           children: [
             Expanded(child: Text(title)),
@@ -116,7 +123,10 @@ class SettingsRadioTile extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(
+          horizontal: DesignTokens.spaceLg,
+          vertical: DesignTokens.spaceMd,
+        ),
         child: Row(
           children: [
             Expanded(

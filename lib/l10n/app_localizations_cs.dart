@@ -792,4 +792,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Další akce';
+
+  @override
+  String get listDensity => 'Hustota seznamu';
+
+  @override
+  String get densityComfortable => 'Pohodlná';
+
+  @override
+  String get densityCompact => 'Kompaktní';
+
+  @override
+  String get hapticsEnabled => 'Haptická odezva';
 }

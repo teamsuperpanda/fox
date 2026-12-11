@@ -251,9 +251,13 @@ void main() {
       expect(Note.fieldNames, contains('deletedAt'));
     });
 
-    test('the schema version was bumped for deletedAt and archivedAt', () {
-      expect(currentSchemaVersion, 4);
-      expect(schemaMigrations.keys, containsAll([2, 3]));
+    test('the schema version was bumped for deletedAt, archive and settings',
+        () {
+      expect(currentSchemaVersion, 6);
+      expect(schemaMigrations.keys, containsAll([2, 3, 4, 5]));
+      for (var version = 1; version < currentSchemaVersion; version++) {
+        expect(schemaMigrations, contains(version));
+      }
     });
   });
 }

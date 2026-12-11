@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "Tidak ada catatan yang cocok dengan pencarian Anda.",
   "selectNoteToEdit": "Pilih catatan untuk diedit",
   "noteNotFound": "Catatan tidak ditemukan",
-
   "folders": "Folder",
   "viewOptions": "Opsi tampilan",
   "toggleTheme": "Ganti tema",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "Tindakan lainnya",
+  "listDensity": "Kepadatan daftar",
+  "densityComfortable": "Nyaman",
+  "densityCompact": "Rapat",
+  "hapticsEnabled": "Umpan balik haptik"
 }

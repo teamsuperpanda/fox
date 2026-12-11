@@ -784,4 +784,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => '추가 작업';
+
+  @override
+  String get listDensity => '목록 밀도';
+
+  @override
+  String get densityComfortable => '여유롭게';
+
+  @override
+  String get densityCompact => '촘촘하게';
+
+  @override
+  String get hapticsEnabled => '햅틱 피드백';
 }

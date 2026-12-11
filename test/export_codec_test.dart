@@ -44,9 +44,11 @@ void main() {
             showContent: false,
             alternatingColors: true,
             fabAnimation: false,
+            hapticsEnabled: false,
             sortBy: 'titleAsc',
             accentColor: '#8B9A6B',
             searchScope: 'folder',
+            density: Settings.compact,
             includeArchived: true,
           ),
         );
@@ -199,9 +201,11 @@ void main() {
       expect(settings.showContent, isFalse);
       expect(settings.alternatingColors, isTrue);
       expect(settings.fabAnimation, isFalse);
+      expect(settings.hapticsEnabled, isFalse);
       expect(settings.sortBy, 'titleAsc');
       expect(settings.accentColor, '#8B9A6B');
       expect(settings.searchScope, 'folder');
+      expect(settings.density, Settings.compact);
       expect(settings.includeArchived, isTrue);
     });
 

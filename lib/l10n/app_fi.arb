@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "Hakuasi vastaavia muistiinpanoja ei löytynyt.",
   "selectNoteToEdit": "Valitse muistiinpano muokattavaksi",
   "noteNotFound": "Muistiinpanoa ei löytynyt",
-
   "folders": "Kansiot",
   "viewOptions": "Näkymäasetukset",
   "toggleTheme": "Vaihda teemaa",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "Lisää toimintoja",
+  "listDensity": "Listan tiheys",
+  "densityComfortable": "Tilava",
+  "densityCompact": "Tiivis",
+  "hapticsEnabled": "Haptinen palaute"
 }

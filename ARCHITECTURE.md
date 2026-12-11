@@ -38,6 +38,7 @@ fox/
 │   │   ├── notes_mutations.dart    # Note writes, undo stacks, attachment ref counts
 │   │   ├── archive_mutations.dart  # Archive and restore writes
 │   │   ├── folder_mutations.dart   # Folder writes, nesting and the folder delete undo
+│   │   ├── haptics.dart            # Light haptic tap behind the haptics setting
 │   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
@@ -56,7 +57,10 @@ fox/
 │   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
-│   │   └── app_theme.dart
+│   │   ├── app_theme.dart    # Builds light and dark ThemeData from the tokens and route transitions
+│   │   ├── design_tokens.dart # Spacing, type, radius and elevation tokens
+│   │   ├── motion.dart      # Motion tokens: three durations, two curves, reduce-motion helper
+│   │   └── fade_through_page_transitions.dart # Page transition builders that honour reduce motion
 │   └── widgets/             # Reusable UI widgets
 │       ├── note_list.dart          # Dismissible note list with search highlighting
 │       ├── dialogs.dart            # Delete confirmation, undo snackbar
@@ -150,7 +154,7 @@ no `*.g.dart` files. Note content is stored as Quill Delta JSON.
   colour, timestamps, `deletedAt`, `archivedAt`)
 - `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (theme, locale, view preferences, sort,
-  accent colour)
+  accent colour, note list density)
 - `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
@@ -195,7 +199,10 @@ an error instead of failing silently.
 
 **Description:** Material 3 light and dark themes with a dynamic accent colour.
 A single `AppTheme` class exposes `light(Color)` and `dark(Color)`. Ten accent
-colours are defined in `models/note_colors.dart`.
+colours are defined in `models/note_colors.dart`. Spacing, type sizes, corner
+radii and elevation come from `lib/theme/design_tokens.dart` (`DesignTokens`),
+which the theme, the empty state, the settings sections and the note list row
+read instead of hardcoded numbers.
 
 **Technologies:** Material 3, `ThemeData`, the bundled Inter font family. There
 is no `google_fonts` dependency and no runtime font download.
@@ -293,10 +300,12 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 4. v2 added folder `icon` and `color`; v3 added note
-`deletedAt` for the trash; v4 added note `archivedAt`. The steps are no-ops or a
-guarded rewrite, because the adapters read the older shapes, and the version is
-recorded so a later build knows the data predates the field.
+Current version is 6. v2 added folder `icon` and `color`; v3 added note
+`deletedAt` for the trash; v4 added the settings note list `density`; v5 added
+the settings `hapticsEnabled` flag; v6 added note `archivedAt` and the settings
+`includeArchived` flag. Every step is a no-op because the adapters read the older
+shapes with a default, and the version is recorded so a later build knows the
+data predates the field.
 
 Rules for a stored model:
 

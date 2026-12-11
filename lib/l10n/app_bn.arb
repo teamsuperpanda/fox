@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "আপনার অনুসন্ধানের সাথে কোনো নোট মেলেনি।",
   "selectNoteToEdit": "সম্পাদনা করতে একটি নোট নির্বাচন করুন",
   "noteNotFound": "নোট পাওয়া যায়নি",
-
   "folders": "ফোল্ডার",
   "viewOptions": "দর্শন বিকল্প",
   "toggleTheme": "থিম পরিবর্তন",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "আরও কাজ",
+  "listDensity": "তালিকার ঘনত্ব",
+  "densityComfortable": "আরামদায়ক",
+  "densityCompact": "কম্প্যাক্ট",
+  "hapticsEnabled": "স্পর্শ প্রতিক্রিয়া"
 }

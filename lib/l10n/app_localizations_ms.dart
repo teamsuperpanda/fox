@@ -791,4 +791,19 @@ class AppLocalizationsMs extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Tindakan lain';
+
+  @override
+  String get listDensity => 'Ketumpatan senarai';
+
+  @override
+  String get densityComfortable => 'Selesa';
+
+  @override
+  String get densityCompact => 'Padat';
+
+  @override
+  String get hapticsEnabled => 'Maklum balas haptik';
 }

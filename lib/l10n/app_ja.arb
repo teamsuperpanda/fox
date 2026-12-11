@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "検索に一致するノートがありません。",
   "selectNoteToEdit": "編集するノートを選択",
   "noteNotFound": "ノートが見つかりません",
-
   "folders": "フォルダ",
   "viewOptions": "表示オプション",
   "toggleTheme": "テーマを切り替え",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "その他の操作",
+  "listDensity": "リストの密度",
+  "densityComfortable": "ゆったり",
+  "densityCompact": "コンパクト",
+  "hapticsEnabled": "触覚フィードバック"
 }

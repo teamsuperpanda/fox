@@ -790,4 +790,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Thao tác khác';
+
+  @override
+  String get listDensity => 'Mật độ danh sách';
+
+  @override
+  String get densityComfortable => 'Thoải mái';
+
+  @override
+  String get densityCompact => 'Gọn';
+
+  @override
+  String get hapticsEnabled => 'Phản hồi rung';
 }

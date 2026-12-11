@@ -792,4 +792,19 @@ class AppLocalizationsFi extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Lisää toimintoja';
+
+  @override
+  String get listDensity => 'Listan tiheys';
+
+  @override
+  String get densityComfortable => 'Tilava';
+
+  @override
+  String get densityCompact => 'Tiivis';
+
+  @override
+  String get hapticsEnabled => 'Haptinen palaute';
 }

@@ -203,9 +203,11 @@ class FoxExportArchive {
       'showContent': settings.showContent,
       'alternatingColors': settings.alternatingColors,
       'fabAnimation': settings.fabAnimation,
+      'hapticsEnabled': settings.hapticsEnabled,
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
       'searchScope': settings.searchScope,
+      'density': settings.density,
       'includeArchived': settings.includeArchived,
     };
   }
@@ -280,6 +282,7 @@ class FoxExportArchive {
       showContent: value['showContent'] != false,
       alternatingColors: value['alternatingColors'] == true,
       fabAnimation: value['fabAnimation'] != false,
+      hapticsEnabled: value['hapticsEnabled'] != false,
       sortBy:
           value['sortBy'] is String ? value['sortBy'] as String : 'dateDesc',
       accentColor: value['accentColor'] is String
@@ -288,6 +291,9 @@ class FoxExportArchive {
       searchScope: value['searchScope'] is String
           ? value['searchScope'] as String
           : 'all',
+      density: value['density'] == Settings.compact
+          ? Settings.compact
+          : Settings.comfortable,
       includeArchived: value['includeArchived'] == true,
     );
   }

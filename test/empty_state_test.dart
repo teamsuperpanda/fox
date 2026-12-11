@@ -48,7 +48,7 @@ void main() {
 
       expect(find.text('No notes match the filters.'), findsOneWidget);
       expect(find.text('No notes yet...'), findsNothing);
-      expect(find.byIcon(Icons.notes), findsNothing);
+      expect(find.byIcon(Icons.notes_outlined), findsNothing);
     });
 
     testWidgets('an all-archived library offers the archive', (tester) async {
@@ -83,7 +83,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.notes), findsOneWidget);
+      expect(find.byIcon(Icons.notes_outlined), findsOneWidget);
       expect(find.text('No notes yet...'), findsOneWidget);
     });
 

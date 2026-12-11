@@ -783,6 +783,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '宽松';
+
+  @override
+  String get densityCompact => '紧凑';
+
+  @override
+  String get hapticsEnabled => '触感反馈';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1564,4 +1579,19 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '寬鬆';
+
+  @override
+  String get densityCompact => '緊湊';
+
+  @override
+  String get hapticsEnabled => '觸覺回饋';
 }

@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "ไม่มีบันทึกที่ตรงกับการค้นหา",
   "selectNoteToEdit": "เลือกโน้ตเพื่อแก้ไข",
   "noteNotFound": "ไม่พบโน้ต",
-
   "folders": "โฟลเดอร์",
   "viewOptions": "ตัวเลือกมุมมอง",
   "toggleTheme": "สลับธีม",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "การกระทำเพิ่มเติม",
+  "listDensity": "ความหนาแน่นของรายการ",
+  "densityComfortable": "สบาย",
+  "densityCompact": "กะทัดรัด",
+  "hapticsEnabled": "การตอบสนองแบบสั่น"
 }

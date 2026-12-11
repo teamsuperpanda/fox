@@ -792,6 +792,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Más acciones';
+
+  @override
+  String get listDensity => 'Densidad de la lista';
+
+  @override
+  String get densityComfortable => 'Cómoda';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
+  String get hapticsEnabled => 'Respuesta háptica';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -1583,4 +1598,19 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Más acciones';
+
+  @override
+  String get listDensity => 'Densidad de la lista';
+
+  @override
+  String get densityComfortable => 'Cómoda';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
+  String get hapticsEnabled => 'Respuesta háptica';
 }

@@ -149,7 +149,8 @@ void main() {
       await tester.pump();
 
       expect(find.byTooltip('Folders'), findsOneWidget);
-      expect(find.byTooltip('Show menu'), findsOneWidget);
+      expect(find.byTooltip('Archived notes'), findsOneWidget);
+      expect(find.byTooltip('View options'), findsOneWidget);
       expect(find.byTooltip('Toggle theme'), findsOneWidget);
       expect(find.byTooltip('Add note'), findsOneWidget);
     });

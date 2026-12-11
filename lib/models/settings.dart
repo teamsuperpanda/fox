@@ -8,13 +8,19 @@ class Settings {
     this.showContent = true,
     this.alternatingColors = false,
     this.fabAnimation = true,
+    this.hapticsEnabled = true,
     this.sortBy = 'dateDesc',
     this.accentColor,
     this.searchScope = 'all',
     this.selectedFolderId,
     this.folderSorts = const <String, String>{},
+    this.density = comfortable,
     this.includeArchived = false,
   });
+
+  /// Note list row density values.
+  static const String comfortable = 'comfortable';
+  static const String compact = 'compact';
   final String themeMode; // 'system'|'light'|'dark'
 
   final String? locale;
@@ -22,6 +28,9 @@ class Settings {
   final bool showContent;
   final bool alternatingColors;
   final bool fabAnimation;
+
+  /// Light haptic feedback on pin, delete and colour change.
+  final bool hapticsEnabled;
   final String sortBy; // 'dateDesc'|'dateAsc'|'titleAsc'|'titleDesc'
   // Hex string e.g. '#8B9A6B'
   final String? accentColor;
@@ -32,6 +41,9 @@ class Settings {
 
   /// Per-folder sort overrides, keyed by folder id.
   final Map<String, String> folderSorts;
+
+  /// Note list row density: [comfortable] or [compact].
+  final String density;
 
   /// Whether archived notes are shown in the main list and search.
   final bool includeArchived;
@@ -54,6 +66,7 @@ class Settings {
     bool? showContent,
     bool? alternatingColors,
     bool? fabAnimation,
+    bool? hapticsEnabled,
     String? sortBy,
     String? accentColor,
     String? searchScope,
@@ -61,6 +74,7 @@ class Settings {
     String? selectedFolderId,
     bool clearSelectedFolder = false,
     Map<String, String>? folderSorts,
+    String? density,
     bool? includeArchived,
   }) {
     return Settings(
@@ -70,6 +84,7 @@ class Settings {
       showContent: showContent ?? this.showContent,
       alternatingColors: alternatingColors ?? this.alternatingColors,
       fabAnimation: fabAnimation ?? this.fabAnimation,
+      hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       sortBy: sortBy ?? this.sortBy,
       accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
       searchScope: searchScope ?? this.searchScope,
@@ -77,6 +92,7 @@ class Settings {
           ? null
           : (selectedFolderId ?? this.selectedFolderId),
       folderSorts: folderSorts ?? this.folderSorts,
+      density: density ?? this.density,
       includeArchived: includeArchived ?? this.includeArchived,
     );
   }

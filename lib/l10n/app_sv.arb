@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "Inga anteckningar matchar din sökning.",
   "selectNoteToEdit": "Välj en anteckning att redigera",
   "noteNotFound": "Anteckningen hittades inte",
-
   "folders": "Mappar",
   "viewOptions": "Visningsalternativ",
   "toggleTheme": "Växla tema",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "Fler åtgärder",
+  "listDensity": "Listtäthet",
+  "densityComfortable": "Bekväm",
+  "densityCompact": "Kompakt",
+  "hapticsEnabled": "Haptisk återkoppling"
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/theme/design_tokens.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -30,7 +31,7 @@ class EmptyState extends StatelessWidget {
           ? (Icons.filter_alt_off_outlined, l10n.noNotesMatchFilters)
           : allArchived
               ? (Icons.archive_outlined, l10n.allNotesArchived)
-              : (Icons.notes, l10n.noNotesYet);
+              : (Icons.notes_outlined, l10n.noNotesYet);
 
   Widget? _archiveAction(AppLocalizations l10n) {
     if (!allArchived || onViewArchive == null) return null;
@@ -50,7 +51,7 @@ class EmptyState extends StatelessWidget {
     final action = _archiveAction(l10n);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(DesignTokens.spaceXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -62,7 +63,7 @@ class EmptyState extends StatelessWidget {
                   .onSurfaceVariant
                   .withValues(alpha: 0.4),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: DesignTokens.spaceLg),
             Text(
               message,
               textAlign: TextAlign.center,

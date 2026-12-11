@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_query.dart';
 import 'package:fox/services/settings_service.dart';
@@ -28,9 +29,17 @@ void main() {
       expect(preferences.showContent, isTrue);
       expect(preferences.alternatingColors, isFalse);
       expect(preferences.fabAnimation, isTrue);
+      expect(preferences.settings.density, Settings.comfortable);
       expect(preferences.searchScope, SearchScope.all);
       expect(preferences.selectedFolderId, isNull);
       expect(preferences.selectedTag, isNull);
+    });
+
+    test('persists the list density and reads it back', () async {
+      await preferences.setListDensity(Settings.compact);
+
+      expect(preferences.settings.density, Settings.compact);
+      expect(settings.settings.density, Settings.compact);
     });
 
     test('persists the global sort and reads it back', () async {
@@ -74,6 +83,15 @@ void main() {
       expect(preferences.showContent, isFalse);
       expect(preferences.alternatingColors, isTrue);
       expect(preferences.fabAnimation, isFalse);
+    });
+
+    test('setHapticsEnabled false is persisted and read back', () async {
+      expect(settings.settings.hapticsEnabled, isTrue);
+
+      await preferences.setHapticsEnabled(false);
+
+      expect(settings.settings.hapticsEnabled, isFalse);
+      expect(ViewPreferences(settings).settings.hapticsEnabled, isFalse);
     });
 
     test('search scope round-trips and falls back to all', () async {

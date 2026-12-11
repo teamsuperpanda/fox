@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "Καμία σημείωση δεν ταιριάζει με την αναζήτησή σας.",
   "selectNoteToEdit": "Επιλέξτε μια σημείωση για επεξεργασία",
   "noteNotFound": "Η σημείωση δεν βρέθηκε",
-
   "folders": "Φάκελοι",
   "viewOptions": "Επιλογές Προβολής",
   "toggleTheme": "Εναλλαγή Θέματος",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "Περισσότερες ενέργειες",
+  "listDensity": "Πυκνότητα λίστας",
+  "densityComfortable": "Άνετη",
+  "densityCompact": "Συμπαγής",
+  "hapticsEnabled": "Απτική ανάδραση"
 }

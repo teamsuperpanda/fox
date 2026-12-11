@@ -152,14 +152,15 @@ void main() {
       final order = <int>[];
       await runSchemaMigrations(
         from: 1,
-        to: 3,
+        to: 4,
         boxes: boxes,
         migrations: {
           1: (_) async => order.add(1),
           2: (_) async => order.add(2),
+          3: (_) async => order.add(3),
         },
       );
-      expect(order, [1, 2]);
+      expect(order, [1, 2, 3]);
     });
 
     test('the archive migration is idempotent and keeps an archived flag',
@@ -186,19 +187,19 @@ void main() {
           archivedAt: DateTime.utc(2026, 2),
         ),
       );
-      final step = schemaMigrations[3]!;
+      final step = schemaMigrations[5]!;
 
       await runSchemaMigrations(
-        from: 3,
-        to: 4,
+        from: 5,
+        to: 6,
         boxes: boxes,
-        migrations: {3: step},
+        migrations: {5: step},
       );
       await runSchemaMigrations(
-        from: 3,
-        to: 4,
+        from: 5,
+        to: 6,
         boxes: boxes,
-        migrations: {3: step},
+        migrations: {5: step},
       );
 
       expect(boxes.notes.get('live')!.archivedAt, isNull);

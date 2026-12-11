@@ -47,7 +47,11 @@ class ViewPreferences {
 
   Future<void> setFabAnimation(bool value) => _settings.setFabAnimation(value);
 
-  bool get includeArchived => _settings.settings.includeArchived;
+  Future<void> setListDensity(String value) =>
+      _settings.save(_settings.settings.copyWith(density: value));
+
+  Future<void> setHapticsEnabled(bool value) =>
+      _settings.save(_settings.settings.copyWith(hapticsEnabled: value));
 
   Future<void> setIncludeArchived(bool value) => _settings.save(
         _settings.settings.copyWith(includeArchived: value),
@@ -114,7 +118,7 @@ class ViewPreferences {
   /// note carries it any more.
   void selectTag(String? tag) =>
       _selectedTag = tag == null ? null : normalizeTag(tag);
-
-  static SortBy? _parseSort(String? name) =>
-      SortBy.values.where((e) => e.name == name).firstOrNull;
 }
+
+SortBy? _parseSort(String? name) =>
+    SortBy.values.where((e) => e.name == name).firstOrNull;

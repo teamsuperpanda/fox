@@ -86,7 +86,13 @@ class NotesController extends ChangeNotifier {
 
   bool get fabAnimation => _preferences.fabAnimation;
 
-  bool get includeArchived => _preferences.includeArchived;
+  /// Note list row density, [Settings.comfortable] by default.
+  String get listDensity => _preferences.settings.density;
+
+  /// Whether confirmed actions fire a light haptic tap.
+  bool get hapticsEnabled => _preferences.settings.hapticsEnabled;
+
+  bool get includeArchived => _preferences.settings.includeArchived;
 
   /// The whole persisted [Settings] value, for callers that need a snapshot.
   Settings get settings => _preferences.settings;
@@ -285,6 +291,12 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setFabAnimation(bool value) =>
       _persistPreference(_preferences.setFabAnimation(value));
+
+  Future<void> setListDensity(String value) =>
+      _persistPreference(_preferences.setListDensity(value));
+
+  Future<void> setHapticsEnabled(bool value) =>
+      _persistPreference(_preferences.setHapticsEnabled(value));
 
   Future<void> setIncludeArchived(bool value) async {
     final write = _preferences.setIncludeArchived(value);

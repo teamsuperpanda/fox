@@ -791,4 +791,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Mai multe acțiuni';
+
+  @override
+  String get listDensity => 'Densitatea listei';
+
+  @override
+  String get densityComfortable => 'Confortabilă';
+
+  @override
+  String get densityCompact => 'Compactă';
+
+  @override
+  String get hapticsEnabled => 'Feedback haptic';
 }

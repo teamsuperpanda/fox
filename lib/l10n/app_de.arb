@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "Keine Notizen stimmen mit deiner Suche überein.",
   "selectNoteToEdit": "Notiz zum Bearbeiten auswählen",
   "noteNotFound": "Notiz nicht gefunden",
-
   "folders": "Ordner",
   "viewOptions": "Ansichtsoptionen",
   "toggleTheme": "Design wechseln",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "Weitere Aktionen",
+  "listDensity": "Listendichte",
+  "densityComfortable": "Komfortabel",
+  "densityCompact": "Kompakt",
+  "hapticsEnabled": "Haptisches Feedback"
 }

@@ -7,7 +7,6 @@
   "noNotesMatchSearch": "没有匹配搜索的笔记。",
   "selectNoteToEdit": "选择要编辑的笔记",
   "noteNotFound": "未找到笔记",
-
   "folders": "文件夹",
   "viewOptions": "显示选项",
   "toggleTheme": "切换主题",
@@ -326,6 +325,10 @@
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
-  "errorUnarchivingNote": "Could not restore archived note: {error}"
-
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "moreActions": "更多操作",
+  "listDensity": "列表密度",
+  "densityComfortable": "宽松",
+  "densityCompact": "紧凑",
+  "hapticsEnabled": "触感反馈"
 }

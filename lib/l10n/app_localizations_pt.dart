@@ -792,6 +792,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
+  String get hapticsEnabled => 'Retorno tátil';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1581,6 +1596,21 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
+  String get hapticsEnabled => 'Retorno tátil';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2371,4 +2401,19 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String errorUnarchivingNote(String error) {
     return 'Could not restore archived note: $error';
   }
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
+  String get hapticsEnabled => 'Retorno tátil';
 }

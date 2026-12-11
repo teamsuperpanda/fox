@@ -18,6 +18,12 @@ Widget _buildHome({required NotesController controller}) {
   return HomePage(controller: controller);
 }
 
+/// The app bar overflow button, distinct from the per-row note menu.
+final Finder _appBarMenu = find.descendant(
+  of: find.byType(AppBar),
+  matching: find.byIcon(Icons.more_vert),
+);
+
 /// Rotation applied to the FAB, in radians, read from its [Transform].
 double _fabAngle(WidgetTester tester) {
   final transform = tester.widget<Transform>(
@@ -96,12 +102,16 @@ void main() {
     });
 
     testWidgets('overflow menu holds the view options', (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
       await controller.setFabAnimation(false);
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
       expect(find.byIcon(Icons.tune), findsNothing);
-      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.tap(_appBarMenu);
       await tester.pumpAndSettle();
 
       expect(find.text('View options'), findsOneWidget);
@@ -120,17 +130,15 @@ void main() {
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
-      expect(
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: find.byIcon(Icons.more_vert),
-        ),
-        findsOneWidget,
-      );
+      expect(_appBarMenu, findsOneWidget);
       expect(tester.takeException(), isNull);
 
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byIcon(Icons.search));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       final field = find.descendant(
         of: find.byType(AppBar),
@@ -205,6 +213,103 @@ void main() {
       expect(find.byType(TextField), findsNothing); // search bar closed
       expect(find.text('Groceries'), findsOneWidget);
       expect(find.text('Tax return'), findsOneWidget);
+    });
+
+    testWidgets('collapses eight app bar actions into one menu at 320 dp',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(_appBarMenu, findsOneWidget);
+      expect(find.byIcon(Icons.tune), findsNothing);
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Repair notes'), findsOneWidget);
+      expect(find.text('Folders'), findsOneWidget);
+      expect(find.text('Archived notes'), findsOneWidget);
+      expect(find.text('View options'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsOneWidget);
+    });
+
+    testWidgets('overflow menu tracks notes added after the first build',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Repair notes'), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+      await tester.pump();
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Repair notes'), findsOneWidget);
+    });
+
+    testWidgets('collapses the app bar actions at 320 dp and 200% text scale',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          _buildHome(controller: controller),
+          textScaler: const TextScaler.linear(2),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(_appBarMenu, findsOneWidget);
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Repair notes'), findsOneWidget);
+      expect(find.text('Folders'), findsOneWidget);
+      expect(find.text('Archived notes'), findsOneWidget);
+      expect(find.text('View options'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsOneWidget);
     });
 
     testWidgets('repair action lists unparseable notes', (tester) async {
@@ -465,7 +570,7 @@ void main() {
         buildNumber: '1',
         buildSignature: '',
       );
-      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.physicalSize = const Size(360, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await controller.setFabAnimation(false);
@@ -473,12 +578,14 @@ void main() {
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.tap(_appBarMenu);
       await tester.pumpAndSettle();
       await tester.tap(find.text('View options'));
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(find.text('About'), 300);
+      await tester.ensureVisible(find.text('About'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
 
