@@ -280,18 +280,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get animateAddButton => '추가 버튼 애니메이션';
 
   @override
-  String get moreActions => '추가 작업';
-
-  @override
-  String get listDensity => '목록 밀도';
-
-  @override
-  String get densityComfortable => '여유롭게';
-
-  @override
-  String get densityCompact => '촘촘하게';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -761,6 +749,53 @@ class AppLocalizationsKo extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return '휴지통을 비우는 중 오류: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => '추가 작업';
+
+  @override
+  String get listDensity => '목록 밀도';
+
+  @override
+  String get densityComfortable => '여유롭게';
+
+  @override
+  String get densityCompact => '촘촘하게';
 
   @override
   String get hapticsEnabled => '햅틱 피드백';

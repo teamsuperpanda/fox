@@ -661,30 +661,6 @@ abstract class AppLocalizations {
   /// **'Animate Add Button'**
   String get animateAddButton;
 
-  /// No description provided for @moreActions.
-  ///
-  /// In en, this message translates to:
-  /// **'More actions'**
-  String get moreActions;
-
-  /// No description provided for @listDensity.
-  ///
-  /// In en, this message translates to:
-  /// **'List density'**
-  String get listDensity;
-
-  /// No description provided for @densityComfortable.
-  ///
-  /// In en, this message translates to:
-  /// **'Comfortable'**
-  String get densityComfortable;
-
-  /// No description provided for @densityCompact.
-  ///
-  /// In en, this message translates to:
-  /// **'Compact'**
-  String get densityCompact;
-
   /// No description provided for @checklistProgress.
   ///
   /// In en, this message translates to:
@@ -1488,6 +1464,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error emptying trash: {error}'**
   String errorEmptyingTrash(String error);
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get unarchive;
+
+  /// No description provided for @archivedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived notes'**
+  String get archivedNotes;
+
+  /// No description provided for @allNotesArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes are archived'**
+  String get allNotesArchived;
+
+  /// No description provided for @viewArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'View archive'**
+  String get viewArchive;
+
+  /// No description provided for @archiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived notes'**
+  String get archiveEmpty;
+
+  /// No description provided for @noteArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Note archived'**
+  String get noteArchived;
+
+  /// No description provided for @includeArchivedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived notes in the list and search'**
+  String get includeArchivedNotes;
+
+  /// No description provided for @errorArchivingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not archive note: {error}'**
+  String errorArchivingNote(String error);
+
+  /// No description provided for @errorUnarchivingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore archived note: {error}'**
+  String errorUnarchivingNote(String error);
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @listDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'List density'**
+  String get listDensity;
+
+  /// No description provided for @densityComfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get densityComfortable;
+
+  /// No description provided for @densityCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get densityCompact;
 
   /// No description provided for @hapticsEnabled.
   ///

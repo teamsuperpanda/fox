@@ -282,18 +282,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get animateAddButton => 'Animera lägg till-knapp';
 
   @override
-  String get moreActions => 'Fler åtgärder';
-
-  @override
-  String get listDensity => 'Listtäthet';
-
-  @override
-  String get densityComfortable => 'Bekväm';
-
-  @override
-  String get densityCompact => 'Kompakt';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -768,6 +756,53 @@ class AppLocalizationsSv extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Fel vid tömning av papperskorgen: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Fler åtgärder';
+
+  @override
+  String get listDensity => 'Listtäthet';
+
+  @override
+  String get densityComfortable => 'Bekväm';
+
+  @override
+  String get densityCompact => 'Kompakt';
 
   @override
   String get hapticsEnabled => 'Haptisk återkoppling';

@@ -281,18 +281,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get animateAddButton => 'הנפש כפתור הוספה';
 
   @override
-  String get moreActions => 'פעולות נוספות';
-
-  @override
-  String get listDensity => 'צפיפות הרשימה';
-
-  @override
-  String get densityComfortable => 'נוחה';
-
-  @override
-  String get densityCompact => 'צפופה';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -764,6 +752,53 @@ class AppLocalizationsHe extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'שגיאה בריקון האשפה: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'פעולות נוספות';
+
+  @override
+  String get listDensity => 'צפיפות הרשימה';
+
+  @override
+  String get densityComfortable => 'נוחה';
+
+  @override
+  String get densityCompact => 'צפופה';
 
   @override
   String get hapticsEnabled => 'משוב מגע';

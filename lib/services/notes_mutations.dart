@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_content.dart';
+import 'package:fox/services/archive_mutations.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/folder_mutations.dart';
 import 'package:fox/services/image_store.dart';
@@ -74,6 +75,22 @@ class NotesMutations {
 
   List<Note> get trash => _trashedNotes;
 
+  /// Notes hidden from the main list that have not been deleted.
+  List<Note> get archived => archiveWrites.notes;
+
+  /// The archive writes, which own the live archived list.
+  late final ArchiveMutations archiveWrites = ArchiveMutations(
+    repository: _repo,
+    liveNotes: () => [..._notes, ...archiveWrites.notes],
+    takeActive: (id) {
+      _notes.removeWhere((n) => n.id == id);
+      _reindexNotes(_noteIndex, _notes);
+    },
+    restoreActive: (note) => _putNote(_notes, _noteIndex, note),
+    folderExists: (id) => folders.any((f) => f.id == id),
+    onChanged: () => onChanged?.call(),
+  );
+
   final List<String> _undoStack = [];
 
   final Set<String> _restoring = {};
@@ -97,7 +114,12 @@ class NotesMutations {
     await _repo.init();
     final all = List<Note>.of(await _repo.getAll());
     await _purgeExpired(_repo, all);
-    _replaceNotes(all.where((n) => n.deletedAt == null).toList());
+    _replaceNotes(
+      all.where((n) => n.deletedAt == null && n.archivedAt == null).toList(),
+    );
+    archiveWrites.load(
+      all.where((n) => n.deletedAt == null && n.archivedAt != null).toList(),
+    );
     _trashedNotes = all.where((n) => n.deletedAt != null).toList()
       ..sort((a, b) => (b.deletedAt?.millisecondsSinceEpoch ?? 0)
           .compareTo(a.deletedAt?.millisecondsSinceEpoch ?? 0));
@@ -105,16 +127,29 @@ class NotesMutations {
     _imageRefCounts.clear();
     _notes.forEach(_index);
     _trashedNotes.forEach(_index);
+    archiveWrites.notes.forEach(_index);
   }
 
   Note? find(String id) {
     final index = _noteIndex[id];
-    return index == null ? null : _notes[index];
+    if (index != null) return _notes[index];
+    return archiveWrites.find(id);
   }
 
   /// Replaces the whole note list and rebuilds the id index once.
+  ///
+  /// An archived note is put back in the archive list instead, so a sweep that
+  /// covers both halves of the store cannot duplicate one into the active list.
   void _replaceNotes(List<Note> notes) {
-    _notes = List<Note>.of(notes);
+    final active = <Note>[];
+    for (final note in notes) {
+      if (note.archivedAt != null) {
+        archiveWrites.put(note);
+      } else {
+        active.add(note);
+      }
+    }
+    _notes = active;
     _reindexNotes(_noteIndex, _notes);
   }
 
@@ -151,11 +186,16 @@ class NotesMutations {
       tags: tags,
       folderId: folderId,
       color: color,
+      archivedAt: existing?.archivedAt,
     );
-    final previous = find(note.id);
+    final previous = existing;
     await _repo.upsert(note);
     _lastTagRename = null;
-    _putNote(_notes, _noteIndex, note);
+    if (note.archivedAt == null) {
+      _putNote(_notes, _noteIndex, note);
+    } else {
+      archiveWrites.put(note);
+    }
     if (previous != null) _index(previous, delta: -1);
     _index(note);
     // Anything still unreferenced after this save is an orphan.
@@ -168,19 +208,21 @@ class NotesMutations {
     if (note == null) return;
     final updated = note.copyWith(pinned: pinned, updatedAt: DateTime.now());
     await _repo.upsert(updated);
-    _putNote(_notes, _noteIndex, updated);
+    archiveWrites.putBack(
+        updated, (note) => _putNote(_notes, _noteIndex, note));
     onChanged?.call();
   }
 
   Future<void> remove(String id) async {
     final note = find(id);
     if (note == null) return;
-    final trashed = note.copyWith(deletedAt: DateTime.now());
+    final trashed = note.copyWith(deletedAt: DateTime.now(), archivedAt: null);
     await _repo.upsert(trashed);
     _lastTagRename = null;
     // Stored records without a unique id can share one, so drop every match
     // rather than leaving a duplicate behind in the index.
     _notes.removeWhere((n) => n.id == id);
+    archiveWrites.remove(id);
     _reindexNotes(_noteIndex, _notes);
     _trashedNotes = [trashed, ..._trashedNotes];
     _undoStack
@@ -247,6 +289,7 @@ class NotesMutations {
     _undoStack.remove(note.id);
     _trashedNotes = _trashedNotes.where((n) => n.id != note.id).toList();
     _notes.removeWhere((n) => n.id == note.id);
+    archiveWrites.remove(note.id);
     _reindexNotes(_noteIndex, _notes);
     _index(note, delta: -1);
     await imageStore.deleteUnreferenced(
@@ -274,7 +317,8 @@ class NotesMutations {
       fromUpdatedAt: note.updatedAt,
     );
     _lastMove = move;
-    _putNote(_notes, _noteIndex, updated);
+    archiveWrites.putBack(
+        updated, (note) => _putNote(_notes, _noteIndex, note));
     onChanged?.call();
     return move;
   }
@@ -297,7 +341,8 @@ class NotesMutations {
         updatedAt: target.fromUpdatedAt,
       );
       await _repo.upsert(restored);
-      _putNote(_notes, _noteIndex, restored);
+      archiveWrites.putBack(
+          restored, (note) => _putNote(_notes, _noteIndex, note));
     }
     if (identical(_lastMove, target)) _lastMove = null;
     onChanged?.call();
@@ -312,9 +357,12 @@ class NotesMutations {
     if (source.isEmpty || target.isEmpty || source == target) return false;
     _checkLength(target, AppConstants.maxTagLength, 'Tag');
 
+    // Both halves of the store: a tag on an archived note must rename too, or
+    // restoring the note brings the old name back.
+    final live = [..._notes, ...archiveWrites.notes];
     final previous = <Note>[];
     final updated = <Note>[];
-    for (final note in _notes) {
+    for (final note in live) {
       final retagged = _retag(note, source, target);
       if (retagged == null) continue;
       previous.add(note);
@@ -327,7 +375,7 @@ class NotesMutations {
       previous: previous,
       previousSelectedTag: preferences.selectedTag,
     );
-    _replaceNotes(_withNotesReplaced(_notes, updated));
+    _replaceNotes(_withNotesReplaced(live, updated));
     if (preferences.selectedTag == source) preferences.selectTag(target);
     onChanged?.call();
     return true;
@@ -338,7 +386,9 @@ class NotesMutations {
     final rename = _lastTagRename;
     if (rename == null) return;
     await _repo.upsertAll(rename.previous);
-    _replaceNotes(_withNotesReplaced(_notes, rename.previous));
+    _replaceNotes(
+      _withNotesReplaced([..._notes, ...archiveWrites.notes], rename.previous),
+    );
     preferences.selectTag(rename.previousSelectedTag);
     if (identical(_lastTagRename, rename)) _lastTagRename = null;
     onChanged?.call();
@@ -349,8 +399,9 @@ class NotesMutations {
     final target = normalizeTag(tag);
     if (target.isEmpty) return;
 
+    final live = [..._notes, ...archiveWrites.notes];
     final updated = <Note>[];
-    for (final note in _notes) {
+    for (final note in live) {
       if (!note.tags.contains(target)) continue;
       updated.add(_withoutTag(note, target));
     }
@@ -358,7 +409,7 @@ class NotesMutations {
 
     await _repo.upsertAll(updated);
     _lastTagRename = null;
-    _replaceNotes(_withNotesReplaced(_notes, updated));
+    _replaceNotes(_withNotesReplaced(live, updated));
     if (preferences.selectedTag == target) preferences.selectTag(null);
     onChanged?.call();
   }

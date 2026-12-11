@@ -1,11 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/search_filters.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:intl/intl.dart';
 
 import 'test_helpers.dart';
+
+/// Persists normally until [failWrites] is set, so only the archived toggle
+/// write fails.
+class _FailingSettingsService extends SettingsService {
+  bool failWrites = false;
+
+  @override
+  Future<void> save(Settings settings) {
+    if (failWrites) return Future.error(StateError('write failed'));
+    return super.save(settings);
+  }
+}
 
 void main() {
   group('SearchFiltersBar', () {
@@ -250,6 +264,51 @@ void main() {
         find.text('${format.format(from)} to ${format.format(to)}'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('the archived chip toggles archived notes into the search',
+        (tester) async {
+      await controller.mutations
+          .addOrUpdate(title: 'Live', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      await controller.mutations.archiveWrites.archive(
+        controller.notes.firstWhere((note) => note.title == 'Shelved').id,
+      );
+
+      await pumpBar(tester);
+      expect(find.text('1 result'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Archived notes'));
+      await tester.pump();
+
+      expect(controller.includeArchived, isTrue);
+      expect(find.text('2 results'), findsOneWidget);
+    });
+
+    testWidgets('a failed archived toggle reports instead of springing back',
+        (tester) async {
+      final settings = _FailingSettingsService();
+      final failing = NotesController(repo, settingsRepository: settings);
+      await failing.load();
+      settings.failWrites = true;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(body: SearchFiltersBar(controller: failing)),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Archived notes'));
+      await tester.pump();
+
+      expect(failing.includeArchived, isFalse);
+      expect(
+        find.text('Could not save settings: Bad state: write failed'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('active filters and Clear filters fit on a 360dp phone',

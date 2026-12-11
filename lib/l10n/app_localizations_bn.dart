@@ -281,18 +281,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get animateAddButton => 'যোগ বোতাম অ্যানিমেট করুন';
 
   @override
-  String get moreActions => 'আরও কাজ';
-
-  @override
-  String get listDensity => 'তালিকার ঘনত্ব';
-
-  @override
-  String get densityComfortable => 'আরামদায়ক';
-
-  @override
-  String get densityCompact => 'কম্প্যাক্ট';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -767,6 +755,53 @@ class AppLocalizationsBn extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'ট্র্যাশ খালি করতে ত্রুটি: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'আরও কাজ';
+
+  @override
+  String get listDensity => 'তালিকার ঘনত্ব';
+
+  @override
+  String get densityComfortable => 'আরামদায়ক';
+
+  @override
+  String get densityCompact => 'কম্প্যাক্ট';
 
   @override
   String get hapticsEnabled => 'স্পর্শ প্রতিক্রিয়া';

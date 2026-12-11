@@ -282,18 +282,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get animateAddButton => 'Hiệu ứng nút thêm';
 
   @override
-  String get moreActions => 'Thao tác khác';
-
-  @override
-  String get listDensity => 'Mật độ danh sách';
-
-  @override
-  String get densityComfortable => 'Thoải mái';
-
-  @override
-  String get densityCompact => 'Gọn';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -767,6 +755,53 @@ class AppLocalizationsVi extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Lỗi khi dọn sạch thùng rác: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Thao tác khác';
+
+  @override
+  String get listDensity => 'Mật độ danh sách';
+
+  @override
+  String get densityComfortable => 'Thoải mái';
+
+  @override
+  String get densityCompact => 'Gọn';
 
   @override
   String get hapticsEnabled => 'Phản hồi rung';

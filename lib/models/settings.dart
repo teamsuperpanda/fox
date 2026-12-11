@@ -15,6 +15,7 @@ class Settings {
     this.selectedFolderId,
     this.folderSorts = const <String, String>{},
     this.density = comfortable,
+    this.includeArchived = false,
   });
 
   /// Note list row density values.
@@ -44,6 +45,9 @@ class Settings {
   /// Note list row density: [comfortable] or [compact].
   final String density;
 
+  /// Whether archived notes are shown in the main list and search.
+  final bool includeArchived;
+
   ThemeMode get theme {
     return switch (themeMode) {
       'light' => ThemeMode.light,
@@ -71,6 +75,7 @@ class Settings {
     bool clearSelectedFolder = false,
     Map<String, String>? folderSorts,
     String? density,
+    bool? includeArchived,
   }) {
     return Settings(
       themeMode: themeMode ?? this.themeMode,
@@ -88,6 +93,7 @@ class Settings {
           : (selectedFolderId ?? this.selectedFolderId),
       folderSorts: folderSorts ?? this.folderSorts,
       density: density ?? this.density,
+      includeArchived: includeArchived ?? this.includeArchived,
     );
   }
 }

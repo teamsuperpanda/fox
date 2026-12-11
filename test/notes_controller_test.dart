@@ -638,6 +638,49 @@ void main() {
       expect(controller.hasNotes, isTrue);
     });
 
+    test('an archived note is hidden from the list and from search', () async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Archived note', content: noteContent());
+      final id = controller.notes.single.id;
+
+      await controller.mutations.archiveWrites.archive(id);
+
+      expect(controller.notes, isEmpty);
+      expect(controller.archivedNotes.single.id, id);
+
+      controller.setSearchTerm('archived');
+      expect(controller.notes, isEmpty);
+      controller.setSearchTerm('');
+    });
+
+    test('includeArchived shows archived notes in the list and search',
+        () async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Archived note', content: noteContent());
+      final id = controller.notes.single.id;
+      await controller.mutations.archiveWrites.archive(id);
+
+      await controller.setIncludeArchived(true);
+
+      expect(controller.notes.single.id, id);
+      controller.setSearchTerm('archived');
+      expect(controller.notes.single.id, id);
+      controller.setSearchTerm('');
+    });
+
+    test('hasNotes is true when only archived notes exist', () async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Archived', content: noteContent());
+      await controller.mutations.archiveWrites
+          .archive(controller.notes.single.id);
+
+      expect(controller.notes, isEmpty);
+      expect(controller.hasNotes, isTrue);
+    });
+
     // --- View option setters ---
 
     test('setShowTags notifies listeners', () async {

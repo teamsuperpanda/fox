@@ -9,9 +9,7 @@
   "noNotesYet": "No notes yet...",
   "noNotesMatchSearch": "No notes match your search.",
   "selectNoteToEdit": "Select a note to edit",
-
   "noteNotFound": "Note not found",
-
   "folders": "Folders",
   "viewOptions": "View options",
   "toggleTheme": "Toggle theme",
@@ -136,10 +134,6 @@
   "showNotePreviews": "Show Note Previews",
   "alternatingRowColors": "Alternating Row Colors",
   "animateAddButton": "Animate Add Button",
-  "moreActions": "More actions",
-  "listDensity": "List density",
-  "densityComfortable": "Comfortable",
-  "densityCompact": "Compact",
   "checklistProgress": "{done} of {total} done",
   "@checklistProgress": {
     "placeholders": {
@@ -429,5 +423,33 @@
       }
     }
   },
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "allNotesArchived": "All notes are archived",
+  "viewArchive": "View archive",
+  "archiveEmpty": "No archived notes",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "@errorArchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorUnarchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "listDensity": "List density",
+  "densityComfortable": "Comfortable",
+  "densityCompact": "Compact",
   "hapticsEnabled": "Haptic feedback"
 }

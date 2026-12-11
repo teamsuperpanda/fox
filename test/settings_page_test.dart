@@ -21,7 +21,9 @@ import 'package:provider/provider.dart';
 
 import 'test_helpers.dart';
 
-Widget _scaffold(Widget child) => buildTestApp(Scaffold(body: child));
+Widget _scaffold(Widget child) => buildTestApp(
+      Scaffold(body: SingleChildScrollView(child: child)),
+    );
 
 /// Settings service whose writes stay pending until [finish] completes, so a
 /// test can dispose the section in the middle of a write.
@@ -229,8 +231,7 @@ void main() {
           NotesController(MemoryRepo(), settingsRepository: settings);
       await controller.load();
       await tester.pumpWidget(
-        buildTestApp(
-            Scaffold(body: ViewSettingsSection(controller: controller))),
+        _scaffold(ViewSettingsSection(controller: controller)),
       );
       await tester.pumpAndSettle();
 
@@ -279,8 +280,7 @@ void main() {
       );
       await controller.load();
       await tester.pumpWidget(
-        buildTestApp(
-            Scaffold(body: ViewSettingsSection(controller: controller))),
+        _scaffold(ViewSettingsSection(controller: controller)),
       );
 
       await tester.tap(find.text('Show Tags'));

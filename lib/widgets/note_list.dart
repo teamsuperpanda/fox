@@ -121,6 +121,7 @@ class _NoteListTile extends StatelessWidget {
     final noteFolder = folders[note.folderId];
     final trimmedText = note.plainText.trim();
     final progress = note.checklistProgress;
+    final isArchived = note.archivedAt != null;
     final verticalPadding = controller.listDensity == Settings.compact
         ? DesignTokens.rowPaddingCompact
         : DesignTokens.rowPaddingComfortable;
@@ -237,6 +238,32 @@ class _NoteListTile extends StatelessWidget {
                         color: colorScheme.primary,
                       ),
                     ],
+                    if (isArchived) ...[
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.archive_outlined,
+                        size: 16,
+                        color: colorScheme.outline,
+                      ),
+                    ],
+                    PopupMenuButton<String>(
+                      icon: const Icon(Icons.more_vert, size: 20),
+                      onSelected: (value) => value == 'unarchive'
+                          ? _unarchive(context)
+                          : _archive(context),
+                      itemBuilder: (context) => [
+                        if (isArchived)
+                          PopupMenuItem(
+                            value: 'unarchive',
+                            child: Text(l10n.unarchive),
+                          )
+                        else
+                          PopupMenuItem(
+                            value: 'archive',
+                            child: Text(l10n.archive),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
                 if (controller.showContent && trimmedText.isNotEmpty) ...[
@@ -367,6 +394,53 @@ class _NoteListTile extends StatelessWidget {
         AppLocalizations.of(context).errorDeletingNote(e.toString()),
         retryLabel: AppLocalizations.of(context).retry,
         onRetry: () => _delete(context),
+      );
+    }
+  }
+
+  Future<void> _archive(BuildContext context) async {
+    try {
+      await controller.mutations.archiveWrites.archive(note.id);
+      lightHaptic(enabled: controller.hapticsEnabled);
+      if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      const FeedbackService().undo(
+        context,
+        message: l10n.noteArchived,
+        actionLabel: l10n.undo,
+        onUndo: () async {
+          try {
+            await controller.mutations.archiveWrites.unarchive(note.id);
+            return true;
+          } catch (_) {
+            return false;
+          }
+        },
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      const FeedbackService().error(
+        context,
+        l10n.errorArchivingNote(e.toString()),
+        retryLabel: l10n.retry,
+        onRetry: () => _archive(context),
+      );
+    }
+  }
+
+  Future<void> _unarchive(BuildContext context) async {
+    try {
+      await controller.mutations.archiveWrites.unarchive(note.id);
+      lightHaptic(enabled: controller.hapticsEnabled);
+    } catch (e) {
+      if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      const FeedbackService().error(
+        context,
+        l10n.errorUnarchivingNote(e.toString()),
+        retryLabel: l10n.retry,
+        onRetry: () => _unarchive(context),
       );
     }
   }

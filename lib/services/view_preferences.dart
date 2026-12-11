@@ -47,14 +47,15 @@ class ViewPreferences {
 
   Future<void> setFabAnimation(bool value) => _settings.setFabAnimation(value);
 
-  /// Note list row density, [Settings.comfortable] by default.
-  String get listDensity => _settings.settings.density;
-
   Future<void> setListDensity(String value) =>
       _settings.save(_settings.settings.copyWith(density: value));
 
   Future<void> setHapticsEnabled(bool value) =>
       _settings.save(_settings.settings.copyWith(hapticsEnabled: value));
+
+  Future<void> setIncludeArchived(bool value) => _settings.save(
+        _settings.settings.copyWith(includeArchived: value),
+      );
 
   /// Sort used when the selected folder has no override.
   SortBy get globalSort => _parseSort(_settings.getSortBy()) ?? SortBy.dateDesc;

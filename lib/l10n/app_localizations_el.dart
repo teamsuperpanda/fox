@@ -283,18 +283,6 @@ class AppLocalizationsEl extends AppLocalizations {
   String get animateAddButton => 'Κινούμενο κουμπί προσθήκης';
 
   @override
-  String get moreActions => 'Περισσότερες ενέργειες';
-
-  @override
-  String get listDensity => 'Πυκνότητα λίστας';
-
-  @override
-  String get densityComfortable => 'Άνετη';
-
-  @override
-  String get densityCompact => 'Συμπαγής';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -770,6 +758,53 @@ class AppLocalizationsEl extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Σφάλμα κατά το άδειασμα του κάδου: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Περισσότερες ενέργειες';
+
+  @override
+  String get listDensity => 'Πυκνότητα λίστας';
+
+  @override
+  String get densityComfortable => 'Άνετη';
+
+  @override
+  String get densityCompact => 'Συμπαγής';
 
   @override
   String get hapticsEnabled => 'Απτική ανάδραση';

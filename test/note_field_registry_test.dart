@@ -22,6 +22,7 @@ Object? _fieldValue(Note note, String field) {
     'folderId' => note.folderId,
     'color' => note.color,
     'deletedAt' => note.deletedAt,
+    'archivedAt' => note.archivedAt,
     _ => throw ArgumentError('Unknown Note field "$field"'),
   };
 }
@@ -31,7 +32,7 @@ void _expectSameFields(Note expected, Note actual, {String? reason}) {
   for (final field in Note.fieldNames) {
     final expectedValue = _fieldValue(expected, field);
     final actualValue = _fieldValue(actual, field);
-    if (field == 'updatedAt' || field == 'deletedAt') {
+    if (field == 'updatedAt' || field == 'deletedAt' || field == 'archivedAt') {
       // Stored as epoch millis, so the UTC flag is not part of the value.
       expect(
         (actualValue as DateTime?)?.millisecondsSinceEpoch,
@@ -59,7 +60,40 @@ Note _fullNote() {
     folderId: 'folder-1',
     color: '#AB47BC',
     deletedAt: DateTime.utc(2024, 6, 7, 8, 9, 10),
+    archivedAt: DateTime.utc(2024, 7, 8, 9, 10, 11),
   );
+}
+
+/// The pre-archive record shape, written with fieldCount 9.
+class _NoteV9Adapter extends TypeAdapter<Note> {
+  @override
+  final int typeId = 3;
+
+  @override
+  Note read(BinaryReader reader) => throw UnimplementedError();
+
+  @override
+  void write(BinaryWriter writer, Note obj) {
+    writer.writeByte(9);
+    writer.writeByte(0);
+    writer.write(obj.id);
+    writer.writeByte(1);
+    writer.write(obj.title);
+    writer.writeByte(2);
+    writer.write(obj.content);
+    writer.writeByte(3);
+    writer.write(obj.pinned);
+    writer.writeByte(4);
+    writer.write(obj.updatedAt.millisecondsSinceEpoch);
+    writer.writeByte(5);
+    writer.write(obj.tags);
+    writer.writeByte(6);
+    writer.write(obj.folderId);
+    writer.writeByte(7);
+    writer.write(obj.color);
+    writer.writeByte(8);
+    writer.write(obj.deletedAt?.millisecondsSinceEpoch);
+  }
 }
 
 void main() {
@@ -153,6 +187,28 @@ void main() {
 
       expect(restored, isNotNull);
       _expectSameFields(note, restored!, reason: 'adapter dropped a field');
+    });
+
+    test('a nine-field record reads back with archivedAt null', () async {
+      Hive.resetAdapters();
+      Hive.registerAdapter(_NoteV9Adapter());
+      final box = await Hive.openBox<Note>(BoxNames.notes);
+      await box.put('legacy', _fullNote());
+      await box.close();
+
+      Hive.resetAdapters();
+      Hive.registerAdapter(NoteAdapter());
+      final reopened = await Hive.openBox<Note>(BoxNames.notes);
+      final restored = reopened.get('legacy')!;
+
+      expect(restored.title, 'A fully populated note');
+      expect(restored.tags, ['alpha', 'beta']);
+      expect(
+        restored.deletedAt?.millisecondsSinceEpoch,
+        DateTime.utc(2024, 6, 7, 8, 9, 10).millisecondsSinceEpoch,
+      );
+      expect(restored.archivedAt, isNull);
+      await reopened.close();
     });
   });
 

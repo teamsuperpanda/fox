@@ -86,6 +86,15 @@ class ViewSettingsSection extends StatelessWidget {
               () => controller.setHapticsEnabled(val),
             ),
           ),
+          settingsDivider(context),
+          SettingsSwitchTile(
+            title: l10n.includeArchivedNotes,
+            value: controller.includeArchived,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setIncludeArchived(val),
+            ),
+          ),
         ],
       ),
     );

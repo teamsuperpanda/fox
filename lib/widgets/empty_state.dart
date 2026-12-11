@@ -7,6 +7,8 @@ class EmptyState extends StatelessWidget {
     super.key,
     this.isSearching = false,
     this.hasActiveFilters = false,
+    this.allArchived = false,
+    this.onViewArchive,
   });
 
   /// When `true`, the widget shows a "no results" message instead of the
@@ -16,16 +18,37 @@ class EmptyState extends StatelessWidget {
   /// Shows the filtered-empty copy when [isSearching] is `false`.
   final bool hasActiveFilters;
 
+  /// Every note is archived and the list hides them, so the empty list would
+  /// otherwise look like data loss.
+  final bool allArchived;
+
+  /// Opens the archive from the [allArchived] state.
+  final VoidCallback? onViewArchive;
+
   (IconData, String) _content(AppLocalizations l10n) => isSearching
       ? (Icons.search_off, l10n.noNotesMatchSearch)
       : hasActiveFilters
           ? (Icons.filter_alt_off_outlined, l10n.noNotesMatchFilters)
-          : (Icons.notes_outlined, l10n.noNotesYet);
+          : allArchived
+              ? (Icons.archive_outlined, l10n.allNotesArchived)
+              : (Icons.notes_outlined, l10n.noNotesYet);
+
+  Widget? _archiveAction(AppLocalizations l10n) {
+    if (!allArchived || onViewArchive == null) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextButton(
+        onPressed: onViewArchive,
+        child: Text(l10n.viewArchive),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final (icon, message) = _content(l10n);
+    final action = _archiveAction(l10n);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(DesignTokens.spaceXxl),
@@ -48,6 +71,7 @@ class EmptyState extends StatelessWidget {
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
             ),
+            if (action != null) action,
           ],
         ),
       ),

@@ -7,9 +7,10 @@ import 'package:hive_ce/hive.dart';
 /// Field indices and typeIds are permanent; append fields and add a migration.
 ///
 /// v2 added folder `icon`/`color`; v3 added note `deletedAt`; v4 added the
-/// settings list `density`; v5 added the settings `hapticsEnabled` flag, each
+/// settings list `density`; v5 added the settings `hapticsEnabled` flag; v6
+/// added note `archivedAt` and the settings `includeArchived` flag. All are
 /// read with a default by the tolerant adapters.
-const int currentSchemaVersion = 5;
+const int currentSchemaVersion = 6;
 
 /// Pre-versioning releases wrote the 2.1.1 schema, which is version 1.
 const int legacySchemaVersion = 1;
@@ -42,6 +43,7 @@ const Map<int, SchemaStep> schemaMigrations = {
   2: _addNoteDeletedAt,
   3: _addSettingsDensity,
   4: _addHapticsSetting,
+  5: _addNoteArchivedAt,
 };
 
 Future<void> _addFolderAppearance(SchemaBoxes boxes) => Future<void>.value();
@@ -51,6 +53,12 @@ Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
 Future<void> _addSettingsDensity(SchemaBoxes boxes) => Future<void>.value();
 
 Future<void> _addHapticsSetting(SchemaBoxes boxes) => Future<void>.value();
+
+/// The tolerant adapters read a pre-field record as unarchived, so the stored
+/// shape needs no rewrite: a pass over every note here was thousands of
+/// sequential writes before the first frame. Kept as a no-op step so the
+/// version chain stays contiguous.
+Future<void> _addNoteArchivedAt(SchemaBoxes boxes) => Future<void>.value();
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

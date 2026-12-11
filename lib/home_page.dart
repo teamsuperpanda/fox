@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:fox/archive_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/note_detail_page.dart';
@@ -10,7 +11,6 @@ import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/settings_page.dart';
-import 'package:fox/theme/design_tokens.dart';
 import 'package:fox/trash_page.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
@@ -41,15 +41,17 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
-  static const _searchBreakWidth = 320.0;
+  static const _searchBreakWidth = 368.0;
 
-  /// Wider than [_searchBreakWidth]: a filtered title is a folder name, and
-  /// below this width the leading control and five actions leave it no room.
+  /// Wider than [_searchBreakWidth]: a filtered title is a folder name. With a
+  /// 56 dp leading control and eight 48 dp actions, a 360 dp phone has no room
+  /// for a centred folder title either.
   static const _filterBreakWidth = 360.0;
 
   /// At or below this width the app bar actions collapse into one overflow
-  /// menu, because seven icon buttons do not fit a 320 dp phone.
-  static const _actionsBreakWidth = 400.0;
+  /// menu. Eight 48 dp icons plus the 56 dp leading control leave the centred
+  /// title and the search field no room on a 360 dp to 470 dp phone.
+  static const _actionsBreakWidth = 472.0;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -323,6 +325,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
+  Future<void> _showArchive() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ArchivePage(controller: controller),
+      ),
+    );
+  }
+
   /// The app bar actions as menu entries, for a screen too narrow for the row.
   /// Built lazily by the menu, so a note imported or broken after the last
   /// build still gets the right entry.
@@ -345,6 +355,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         _action(Icons.label_outline, l10n.manageTags, _showTagsDialog),
         _action(Icons.folder_outlined, l10n.folders, _showFoldersDialog),
         _action(Icons.delete_outline, l10n.trash, _showTrash),
+        _action(Icons.archive_outlined, l10n.archivedNotes, _showArchive),
         _action(Icons.tune, l10n.viewOptions, _showViewOptions),
         _action(themeIcon, l10n.toggleTheme, () => _toggleTheme(l10n)),
       ];
@@ -354,6 +365,43 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     if (!saved && mounted) {
       const FeedbackService().error(context, l10n.saveFailed);
     }
+  }
+
+  /// The app bar actions: a single overflow menu on a phone, the same actions
+  /// as icon buttons above [_actionsBreakWidth], so both layouts agree.
+  ///
+  /// Rebuilt on every controller change so a note imported or broken after
+  /// the last build updates the enabled Search entry or adds Repair notes.
+  List<Widget> _appBarActions(
+    BuildContext context,
+    AppLocalizations l10n,
+    IconData themeIcon,
+  ) {
+    return [
+      AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          final actions = _overflowActions(l10n, themeIcon);
+          if (MediaQuery.sizeOf(context).width <= _actionsBreakWidth) {
+            return HomeActionsMenu(
+              actions: () => _overflowActions(l10n, themeIcon),
+              tooltip: l10n.moreActions,
+            );
+          }
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final action in actions)
+                IconButton(
+                  icon: Icon(action.icon),
+                  tooltip: action.label,
+                  onPressed: action.enabled ? action.onSelected : null,
+                ),
+            ],
+          );
+        },
+      ),
+    ];
   }
 
   @override
@@ -381,7 +429,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   final width = MediaQuery.sizeOf(context).width;
                   final filter = _folderFilterTitle(l10n);
                   // The folder name needs more room than the constant title
-                  // because the leading icon and five actions sit either side.
+                  // because the leading icon and eight actions sit either side.
                   final limit =
                       filter == null ? _searchBreakWidth : _filterBreakWidth;
                   if (width <= limit) return const SizedBox.shrink();
@@ -405,89 +453,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ),
           ),
         ),
-        actions: MediaQuery.sizeOf(context).width <= _actionsBreakWidth
-            ? [
-                HomeActionsMenu(
-                  actions: () => _overflowActions(l10n, themeIcon),
-                  tooltip: l10n.moreActions,
-                ),
-              ]
-            : [
-                if (_isSearching)
-                  IconButton(
-                    icon: const Icon(Icons.clear),
-                    tooltip: l10n.clearSearch,
-                    onPressed: () => setState(_clearSearch),
-                  )
-                else
-                  AnimatedBuilder(
-                    animation: controller,
-                    builder: (context, _) => IconButton(
-                      icon: const Icon(Icons.search),
-                      tooltip: l10n.search,
-                      onPressed: !controller.hasNotes
-                          ? null
-                          : () {
-                              setState(() => _isSearching = true);
-                            },
-                    ),
-                  ),
-                AnimatedBuilder(
-                  animation: controller,
-                  builder: (context, _) {
-                    if (controller.brokenNotes.isEmpty) {
-                      return const SizedBox.shrink();
-                    }
-                    return IconButton(
-                      icon: const Icon(Icons.report_outlined),
-                      tooltip: l10n.repairNotes,
-                      onPressed: _showBrokenNotes,
-                    );
-                  },
-                ),
-                Semantics(
-                  label: l10n.manageTags,
-                  child: IconButton(
-                    icon: const Icon(Icons.label_outline),
-                    onPressed: _showTagsDialog,
-                    tooltip: l10n.manageTags,
-                  ),
-                ),
-                Semantics(
-                  label: l10n.folders,
-                  child: IconButton(
-                    icon: const Icon(Icons.folder_outlined),
-                    onPressed: _showFoldersDialog,
-                    tooltip: l10n.folders,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: _showTrash,
-                  tooltip: l10n.trash,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.tune),
-                  onPressed: _showViewOptions,
-                  tooltip: l10n.viewOptions,
-                ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    end: DesignTokens.spaceLg,
-                  ),
-                  child: IconButton(
-                    icon: Icon(themeIcon),
-                    onPressed: () async {
-                      final saved =
-                          await context.read<ThemeProvider>().toggleTheme();
-                      if (!saved && context.mounted) {
-                        const FeedbackService().error(context, l10n.saveFailed);
-                      }
-                    },
-                    tooltip: l10n.toggleTheme,
-                  ),
-                ),
-              ],
+        actions: _appBarActions(context, l10n, themeIcon),
       ),
       floatingActionButton: AnimatedBuilder(
         animation: _fabAnimation,
@@ -614,6 +580,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         isSearching:
                             _isSearching || controller.searchTerm.isNotEmpty,
                         hasActiveFilters: controller.filters.isActive,
+                        allArchived: !controller.includeArchived &&
+                            controller.allNotes.isNotEmpty &&
+                            controller.allNotes
+                                .every((note) => note.archivedAt != null),
+                        onViewArchive: () => unawaited(_showArchive()),
                       )
                     : NoteList(
                         controller: controller,

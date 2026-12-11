@@ -281,18 +281,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get animateAddButton => 'Animează butonul de adăugare';
 
   @override
-  String get moreActions => 'Mai multe acțiuni';
-
-  @override
-  String get listDensity => 'Densitatea listei';
-
-  @override
-  String get densityComfortable => 'Confortabilă';
-
-  @override
-  String get densityCompact => 'Compactă';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -768,6 +756,53 @@ class AppLocalizationsRo extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Eroare la golirea coșului: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Mai multe acțiuni';
+
+  @override
+  String get listDensity => 'Densitatea listei';
+
+  @override
+  String get densityComfortable => 'Confortabilă';
+
+  @override
+  String get densityCompact => 'Compactă';
 
   @override
   String get hapticsEnabled => 'Feedback haptic';

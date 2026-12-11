@@ -282,18 +282,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get animateAddButton => 'Animar botão de adicionar';
 
   @override
-  String get moreActions => 'Mais ações';
-
-  @override
-  String get listDensity => 'Densidade da lista';
-
-  @override
-  String get densityComfortable => 'Confortável';
-
-  @override
-  String get densityCompact => 'Compacta';
-
-  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -771,6 +759,53 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
   String get hapticsEnabled => 'Retorno tátil';
 }
 
@@ -1050,18 +1085,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get animateAddButton => 'Animar botão de adicionar';
-
-  @override
-  String get moreActions => 'Mais ações';
-
-  @override
-  String get listDensity => 'Densidade da lista';
-
-  @override
-  String get densityComfortable => 'Confortável';
-
-  @override
-  String get densityCompact => 'Compacta';
 
   @override
   String checklistProgress(int done, int total) {
@@ -1540,6 +1563,53 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   }
 
   @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
   String get hapticsEnabled => 'Retorno tátil';
 }
 
@@ -1819,18 +1889,6 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get animateAddButton => 'Animar botão de adicionar';
-
-  @override
-  String get moreActions => 'Mais ações';
-
-  @override
-  String get listDensity => 'Densidade da lista';
-
-  @override
-  String get densityComfortable => 'Confortável';
-
-  @override
-  String get densityCompact => 'Compacta';
 
   @override
   String checklistProgress(int done, int total) {
@@ -2308,6 +2366,53 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
 
   @override
   String get hapticsEnabled => 'Retorno tátil';

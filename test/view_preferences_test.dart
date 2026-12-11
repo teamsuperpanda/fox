@@ -29,7 +29,7 @@ void main() {
       expect(preferences.showContent, isTrue);
       expect(preferences.alternatingColors, isFalse);
       expect(preferences.fabAnimation, isTrue);
-      expect(preferences.listDensity, Settings.comfortable);
+      expect(preferences.settings.density, Settings.comfortable);
       expect(preferences.searchScope, SearchScope.all);
       expect(preferences.selectedFolderId, isNull);
       expect(preferences.selectedTag, isNull);
@@ -38,7 +38,7 @@ void main() {
     test('persists the list density and reads it back', () async {
       await preferences.setListDensity(Settings.compact);
 
-      expect(preferences.listDensity, Settings.compact);
+      expect(preferences.settings.density, Settings.compact);
       expect(settings.settings.density, Settings.compact);
     });
 
