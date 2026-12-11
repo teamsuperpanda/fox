@@ -661,6 +661,30 @@ abstract class AppLocalizations {
   /// **'Animate Add Button'**
   String get animateAddButton;
 
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @listDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'List density'**
+  String get listDensity;
+
+  /// No description provided for @densityComfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get densityComfortable;
+
+  /// No description provided for @densityCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get densityCompact;
+
   /// No description provided for @checklistProgress.
   ///
   /// In en, this message translates to:

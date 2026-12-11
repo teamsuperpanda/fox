@@ -86,6 +86,9 @@ class NotesController extends ChangeNotifier {
 
   bool get fabAnimation => _preferences.fabAnimation;
 
+  /// Note list row density, [Settings.comfortable] by default.
+  String get listDensity => _preferences.listDensity;
+
   /// The whole persisted [Settings] value, for callers that need a snapshot.
   Settings get settings => _preferences.settings;
 
@@ -259,6 +262,9 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setFabAnimation(bool value) =>
       _persistPreference(_preferences.setFabAnimation(value));
+
+  Future<void> setListDensity(String value) =>
+      _persistPreference(_preferences.setListDensity(value));
 
   /// Notifies with the pending value, then rolls back and rethrows when the
   /// write fails so the UI never keeps a preference that was not saved.

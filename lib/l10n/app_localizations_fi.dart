@@ -283,6 +283,18 @@ class AppLocalizationsFi extends AppLocalizations {
   String get animateAddButton => 'Animoi lisäyspainike';
 
   @override
+  String get moreActions => 'Lisää toimintoja';
+
+  @override
+  String get listDensity => 'Listan tiheys';
+
+  @override
+  String get densityComfortable => 'Tilava';
+
+  @override
+  String get densityCompact => 'Tiivis';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

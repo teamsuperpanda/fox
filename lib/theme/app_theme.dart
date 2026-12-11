@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fox/theme/design_tokens.dart';
 
 class AppTheme {
   static const _fontFamily = 'Inter';
@@ -44,7 +45,7 @@ class AppTheme {
         titleTextStyle: TextStyle(
           fontFamily: _fontFamily,
           color: fg,
-          fontSize: 20,
+          fontSize: DesignTokens.titleSize,
           fontWeight: FontWeight.bold,
         ),
       ),

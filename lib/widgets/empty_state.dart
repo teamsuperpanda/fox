@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/theme/design_tokens.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -19,7 +20,7 @@ class EmptyState extends StatelessWidget {
       ? (Icons.search_off, l10n.noNotesMatchSearch)
       : hasActiveFilters
           ? (Icons.filter_alt_off_outlined, l10n.noNotesMatchFilters)
-          : (Icons.notes, l10n.noNotesYet);
+          : (Icons.notes_outlined, l10n.noNotesYet);
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,7 @@ class EmptyState extends StatelessWidget {
     final (icon, message) = _content(l10n);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(DesignTokens.spaceXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -39,7 +40,7 @@ class EmptyState extends StatelessWidget {
                   .onSurfaceVariant
                   .withValues(alpha: 0.4),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: DesignTokens.spaceLg),
             Text(
               message,
               textAlign: TextAlign.center,

@@ -252,7 +252,7 @@ void main() {
     });
 
     test('the schema version was bumped for deletedAt', () {
-      expect(currentSchemaVersion, 3);
+      expect(currentSchemaVersion, 4);
       expect(schemaMigrations, contains(2));
     });
   });

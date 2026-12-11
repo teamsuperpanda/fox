@@ -281,6 +281,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get animateAddButton => 'Animează butonul de adăugare';
 
   @override
+  String get moreActions => 'Mai multe acțiuni';
+
+  @override
+  String get listDensity => 'Densitatea listei';
+
+  @override
+  String get densityComfortable => 'Confortabilă';
+
+  @override
+  String get densityCompact => 'Compactă';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

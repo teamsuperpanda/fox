@@ -281,6 +281,18 @@ class AppLocalizationsBn extends AppLocalizations {
   String get animateAddButton => 'যোগ বোতাম অ্যানিমেট করুন';
 
   @override
+  String get moreActions => 'আরও কাজ';
+
+  @override
+  String get listDensity => 'তালিকার ঘনত্ব';
+
+  @override
+  String get densityComfortable => 'আরামদায়ক';
+
+  @override
+  String get densityCompact => 'কম্প্যাক্ট';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

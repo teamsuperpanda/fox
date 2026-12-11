@@ -204,6 +204,7 @@ class FoxExportArchive {
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
       'searchScope': settings.searchScope,
+      'density': settings.density,
     };
   }
 
@@ -284,6 +285,9 @@ class FoxExportArchive {
       searchScope: value['searchScope'] is String
           ? value['searchScope'] as String
           : 'all',
+      density: value['density'] == Settings.compact
+          ? Settings.compact
+          : Settings.comfortable,
     );
   }
 

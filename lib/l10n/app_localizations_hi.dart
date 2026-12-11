@@ -281,6 +281,18 @@ class AppLocalizationsHi extends AppLocalizations {
   String get animateAddButton => 'जोड़ें बटन एनिमेट करें';
 
   @override
+  String get moreActions => 'अधिक क्रियाएँ';
+
+  @override
+  String get listDensity => 'सूची घनत्व';
+
+  @override
+  String get densityComfortable => 'आरामदायक';
+
+  @override
+  String get densityCompact => 'संक्षिप्त';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
