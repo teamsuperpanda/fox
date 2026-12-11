@@ -186,6 +186,64 @@ void main() {
     expect((await repo.getAll()).single.title, 'New');
   });
 
+  test('an archive-only change keeps a newer stored body', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final stored = makeNote(
+      id: 'note-1',
+      title: 'Stored',
+      content: r'[{"insert":"newer body\n"}]',
+      updatedAt: DateTime.utc(2026, 6),
+    );
+    final imported = makeNote(
+      id: 'note-1',
+      title: 'Old import',
+      content: r'[{"insert":"older body\n"}]',
+      updatedAt: DateTime.utc(2026),
+      archivedAt: DateTime.utc(2026),
+    );
+    await repo.upsert(stored);
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+    ).importJson(buildArchive(notes: [imported], folders: []).encode());
+
+    expect(result.updatedNotes, 1);
+    final saved = (await repo.getAll()).single;
+    expect(saved.title, 'Stored');
+    expect(saved.content, stored.content);
+    expect(saved.updatedAt, stored.updatedAt);
+    expect(saved.archivedAt, isNotNull);
+  });
+
+  test('an import never resurrects a trashed note', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final trashed = makeNote(
+      id: 'note-1',
+      title: 'Trashed',
+      updatedAt: DateTime.utc(2026),
+      deletedAt: DateTime.utc(2026, 2),
+    );
+    final imported = makeNote(
+      id: 'note-1',
+      title: 'Resurrected',
+      updatedAt: DateTime.utc(2026, 6),
+    );
+    await repo.upsert(trashed);
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+    ).importJson(buildArchive(notes: [imported], folders: []).encode());
+
+    expect(result.skippedNotes, 1);
+    final saved = (await repo.getAll()).single;
+    expect(saved.title, 'Trashed');
+    expect(saved.deletedAt, isNotNull);
+  });
+
   test('a corrupt envelope is rejected with no partial writes', () async {
     final repo = _RecordingRepo(tempDir);
     await repo.init();

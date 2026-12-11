@@ -34,8 +34,9 @@ class SchemaBoxes {
 /// One ordered migration step. Step `n` upgrades schema `n` to `n + 1`.
 typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 
-/// Ordered migrations keyed by the version they upgrade from; v2 and v3 are
-/// no-ops.
+/// Ordered migrations keyed by the version they upgrade from. The chain
+/// through v4 is all no-ops: the tolerant adapters read the added fields as
+/// null, so the stored records need no rewrite.
 const Map<int, SchemaStep> schemaMigrations = {
   1: _addFolderAppearance,
   2: _addNoteDeletedAt,

@@ -768,6 +768,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get archivedNotes => 'Archived notes';
 
   @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
   String get archiveEmpty => 'No archived notes';
 
   @override
@@ -1549,6 +1555,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
 
   @override
   String get archiveEmpty => 'No archived notes';
@@ -2333,6 +2345,12 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
 
   @override
   String get archiveEmpty => 'No archived notes';

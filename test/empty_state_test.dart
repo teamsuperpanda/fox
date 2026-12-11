@@ -51,6 +51,28 @@ void main() {
       expect(find.byIcon(Icons.notes), findsNothing);
     });
 
+    testWidgets('an all-archived library offers the archive', (tester) async {
+      var opened = false;
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: EmptyState(
+              allArchived: true,
+              onViewArchive: () => opened = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('All notes are archived'), findsOneWidget);
+      expect(find.text('No notes yet...'), findsNothing);
+      expect(find.byIcon(Icons.archive_outlined), findsOneWidget);
+
+      await tester.tap(find.text('View archive'));
+      expect(opened, isTrue);
+    });
+
     testWidgets('content is wrapped in a Center widget', (tester) async {
       await tester.pumpWidget(
         buildTestApp(

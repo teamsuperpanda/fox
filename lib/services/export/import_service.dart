@@ -52,8 +52,9 @@ class ImportResult {
 
 /// Merges a Fox export into the current library without duplicating notes.
 ///
-/// An existing id wins unless the imported note has a newer `updatedAt` or a
-/// different archive state, since archiving leaves `updatedAt` alone.
+/// An existing id wins unless the imported note has a newer `updatedAt`; when
+/// only the archive state differs, just that flag is applied, since archiving
+/// leaves `updatedAt` alone. A trashed note is never overwritten.
 /// Folders are matched by id first, then by name case-insensitively, and a
 /// pre-import backup is always written before the first write.
 class FoxImporter {
@@ -182,9 +183,17 @@ class FoxImporter {
       if (current == null) {
         toWrite.add(merged);
         added++;
-      } else if (merged.updatedAt.isAfter(current.updatedAt) ||
-          _archiveChanged(merged, current)) {
+      } else if (current.deletedAt != null) {
+        // A trashed note is a later, deliberate removal: an import must never
+        // resurrect it.
+        skipped++;
+      } else if (merged.updatedAt.isAfter(current.updatedAt)) {
         toWrite.add(merged);
+        updated++;
+      } else if (_archiveChanged(merged, current)) {
+        // Archiving does not bump updatedAt, so the stored copy may be the
+        // newer one. Keep its body and change only the archive flag.
+        toWrite.add(current.copyWith(archivedAt: merged.archivedAt));
         updated++;
       } else {
         skipped++;
@@ -195,10 +204,11 @@ class FoxImporter {
 
   /// Whether the imported note and the stored one disagree on being archived.
   /// Archiving does not bump `updatedAt`, so an import over a note archived in
-  /// the other direction would otherwise be skipped and the flag lost.
+  /// the other direction would otherwise be skipped and the flag lost. Only
+  /// presence counts, never the timestamp: two archive times always differ,
+  /// and that must not replace a stored body with a stale imported one.
   static bool _archiveChanged(Note a, Note b) =>
-      a.archivedAt?.millisecondsSinceEpoch !=
-      b.archivedAt?.millisecondsSinceEpoch;
+      (a.archivedAt == null) != (b.archivedAt == null);
 
   Future<File> _writeBackup(List<Note> notes, List<Folder> folders) async {
     final now = _clock();

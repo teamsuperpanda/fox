@@ -213,12 +213,17 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   Future<NoteSaveResult> _write() async {
     _saving = true;
     notifyListeners();
+    // An explicit save is a write like an autosave, so anything that waits on
+    // `_inFlightWrite` (delete, archive flush) sees it and cannot race it.
+    final write = _persistNote();
+    _inFlightWrite = write;
     try {
-      await _persistNote();
+      await write;
       return const NoteSaveResult(NoteSaveOutcome.saved);
     } catch (e) {
       return NoteSaveResult(NoteSaveOutcome.failed, error: e);
     } finally {
+      if (identical(_inFlightWrite, write)) _inFlightWrite = null;
       _saving = false;
       if (!_disposed) notifyListeners();
     }

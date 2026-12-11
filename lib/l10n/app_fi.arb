@@ -320,6 +320,8 @@
   "archive": "Archive",
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
+  "allNotesArchived": "All notes are archived",
+  "viewArchive": "View archive",
   "archiveEmpty": "No archived notes",
   "noteArchived": "Note archived",
   "includeArchivedNotes": "Show archived notes in the list and search",

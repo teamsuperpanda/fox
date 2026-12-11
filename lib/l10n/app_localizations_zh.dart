@@ -759,6 +759,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archivedNotes => 'Archived notes';
 
   @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
   String get archiveEmpty => 'No archived notes';
 
   @override
@@ -1532,6 +1538,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
 
   @override
   String get archiveEmpty => 'No archived notes';

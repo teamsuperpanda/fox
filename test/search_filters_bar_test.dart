@@ -252,6 +252,26 @@ void main() {
       );
     });
 
+    testWidgets('the archived chip toggles archived notes into the search',
+        (tester) async {
+      await controller.mutations
+          .addOrUpdate(title: 'Live', content: noteContent());
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      await controller.mutations.archiveWrites.archive(
+        controller.notes.firstWhere((note) => note.title == 'Shelved').id,
+      );
+
+      await pumpBar(tester);
+      expect(find.text('1 result'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'Archived notes'));
+      await tester.pump();
+
+      expect(controller.includeArchived, isTrue);
+      expect(find.text('2 results'), findsOneWidget);
+    });
+
     testWidgets('active filters and Clear filters fit on a 360dp phone',
         (tester) async {
       tester.view.physicalSize = const Size(360, 640);

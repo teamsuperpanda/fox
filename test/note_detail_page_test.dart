@@ -83,6 +83,23 @@ class GatedRepository extends MockRepository {
   }
 }
 
+/// Parks only archive writes, so a test can tap a second action while the
+/// first one is still in flight.
+class ArchiveGateRepository extends MockRepository {
+  final List<Completer<void>> archiveWrites = [];
+  bool gate = false;
+
+  @override
+  Future<void> upsert(Note note) async {
+    if (gate && note.archivedAt != null) {
+      final completer = Completer<void>();
+      archiveWrites.add(completer);
+      await completer.future;
+    }
+    await super.upsert(note);
+  }
+}
+
 class GatedUpsertRepository extends MockRepository {
   final Completer<void> upsertCompleter = Completer<void>();
 
@@ -952,6 +969,74 @@ void main() {
       final stored = (await mockRepo.getAll()).single;
       expect(stored.title, 'Edited');
       expect(stored.archivedAt, isNotNull);
+    });
+
+    testWidgets('archiving from the editor leaves an Undo on the list',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => NoteDetailPage(
+                        existing: note,
+                        controller: controller,
+                      ),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(controller.archivedNotes, hasLength(1));
+      expect(find.text('Note archived'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWidgets('a second archive tap while the first is in flight is ignored',
+        (tester) async {
+      final gatedRepo = ArchiveGateRepository();
+      final gatedController = NotesController(gatedRepo);
+      await gatedController.load();
+      await gatedController.mutations
+          .addOrUpdate(title: 'Gated', content: noteContent());
+      final note = gatedController.notes.single;
+      gatedRepo.gate = true;
+
+      await tester.pumpWidget(
+        buildTestApp(
+            NoteDetailPage(existing: note, controller: gatedController)),
+      );
+
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pump();
+
+      expect(gatedRepo.archiveWrites, hasLength(1));
+
+      gatedRepo.archiveWrites.single.complete();
+      await tester.pumpAndSettle();
+
+      expect(gatedController.archivedNotes, hasLength(1));
+      expect(gatedRepo.archiveWrites, hasLength(1));
     });
 
     testWidgets('an archived note offers unarchive', (tester) async {

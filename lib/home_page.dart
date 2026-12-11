@@ -331,6 +331,72 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
+  List<Widget> _buildActions(AppLocalizations l10n) {
+    return [
+      _buildSearchButton(l10n),
+      _buildRepairButton(l10n),
+      if (!_isSearching)
+        _PermanentActions(
+          onTags: _showTagsDialog,
+          onFolders: _showFoldersDialog,
+          onTrash: _showTrash,
+        ),
+      _HomeMenuButton(
+        onSelected: (action) {
+          switch (action) {
+            case _HomeMenuAction.archive:
+              unawaited(_showArchive());
+            case _HomeMenuAction.viewOptions:
+              unawaited(_showViewOptions());
+          }
+        },
+      ),
+      if (!_isSearching) const _ThemeButton(),
+    ];
+  }
+
+  Widget _buildSearchButton(AppLocalizations l10n) {
+    return [
+      if (_isSearching)
+        IconButton(
+          icon: const Icon(Icons.clear),
+          tooltip: l10n.clearSearch,
+          onPressed: () => setState(_clearSearch),
+        )
+      else
+        AnimatedBuilder(
+          animation: controller,
+          builder: (context, _) => IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: l10n.search,
+            onPressed: !controller.hasNotes
+                ? null
+                : () {
+                    setState(() => _isSearching = true);
+                  },
+          ),
+        ),
+    ].single;
+  }
+
+  Widget _buildRepairButton(AppLocalizations l10n) {
+    return [
+      AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          if (controller.brokenNotes.isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return IconButton(
+            icon: const Icon(Icons.report_outlined),
+            tooltip: l10n.repairNotes,
+            onPressed: _showBrokenNotes,
+          );
+        },
+      ),
+    ].single;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -379,95 +445,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ),
           ),
         ),
-        actions: [
-          if (_isSearching)
-            IconButton(
-              icon: const Icon(Icons.clear),
-              tooltip: l10n.clearSearch,
-              onPressed: () => setState(_clearSearch),
-            )
-          else
-            AnimatedBuilder(
-              animation: controller,
-              builder: (context, _) => IconButton(
-                icon: const Icon(Icons.search),
-                tooltip: l10n.search,
-                onPressed: !controller.hasNotes
-                    ? null
-                    : () {
-                        setState(() => _isSearching = true);
-                      },
-              ),
-            ),
-          AnimatedBuilder(
-            animation: controller,
-            builder: (context, _) {
-              if (controller.brokenNotes.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return IconButton(
-                icon: const Icon(Icons.report_outlined),
-                tooltip: l10n.repairNotes,
-                onPressed: _showBrokenNotes,
-              );
-            },
-          ),
-          Semantics(
-            label: l10n.manageTags,
-            child: IconButton(
-              icon: const Icon(Icons.label_outline),
-              onPressed: _showTagsDialog,
-              tooltip: l10n.manageTags,
-            ),
-          ),
-          Semantics(
-            label: l10n.folders,
-            child: IconButton(
-              icon: const Icon(Icons.folder_outlined),
-              onPressed: _showFoldersDialog,
-              tooltip: l10n.folders,
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _showTrash,
-            tooltip: l10n.trash,
-          ),
-          PopupMenuButton<_HomeMenuAction>(
-            icon: const Icon(Icons.more_vert),
-            onSelected: (action) {
-              switch (action) {
-                case _HomeMenuAction.archive:
-                  unawaited(_showArchive());
-                case _HomeMenuAction.viewOptions:
-                  unawaited(_showViewOptions());
-              }
-            },
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: _HomeMenuAction.archive,
-                child: Text(l10n.archivedNotes),
-              ),
-              PopupMenuItem(
-                value: _HomeMenuAction.viewOptions,
-                child: Text(l10n.viewOptions),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 16),
-            child: IconButton(
-              icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
-              onPressed: () async {
-                final saved = await context.read<ThemeProvider>().toggleTheme();
-                if (!saved && context.mounted) {
-                  const FeedbackService().error(context, l10n.saveFailed);
-                }
-              },
-              tooltip: l10n.toggleTheme,
-            ),
-          ),
-        ],
+        actions: _buildActions(l10n),
       ),
       floatingActionButton: AnimatedBuilder(
         animation: _fabAnimation,
@@ -594,6 +572,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         isSearching:
                             _isSearching || controller.searchTerm.isNotEmpty,
                         hasActiveFilters: controller.filters.isActive,
+                        allArchived: !controller.includeArchived &&
+                            controller.allNotes.isNotEmpty &&
+                            controller.allNotes
+                                .every((note) => note.archivedAt != null),
+                        onViewArchive: () => unawaited(_showArchive()),
                       )
                     : NoteList(
                         controller: controller,
@@ -622,6 +605,99 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// The app bar overflow menu as one action, kept out of the permanent row.
+class _HomeMenuButton extends StatelessWidget {
+  const _HomeMenuButton({required this.onSelected});
+
+  final ValueChanged<_HomeMenuAction> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return PopupMenuButton<_HomeMenuAction>(
+      icon: const Icon(Icons.more_vert),
+      onSelected: onSelected,
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: _HomeMenuAction.archive,
+          child: Text(l10n.archivedNotes),
+        ),
+        PopupMenuItem(
+          value: _HomeMenuAction.viewOptions,
+          child: Text(l10n.viewOptions),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tags, folders and trash, hidden while search is open so the field gets
+/// their width: at 360 dp the six permanent actions leave none of it.
+class _PermanentActions extends StatelessWidget {
+  const _PermanentActions({
+    required this.onTags,
+    required this.onFolders,
+    required this.onTrash,
+  });
+
+  final VoidCallback onTags;
+  final VoidCallback onFolders;
+  final VoidCallback onTrash;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          label: l10n.manageTags,
+          child: IconButton(
+            icon: const Icon(Icons.label_outline),
+            onPressed: onTags,
+            tooltip: l10n.manageTags,
+          ),
+        ),
+        Semantics(
+          label: l10n.folders,
+          child: IconButton(
+            icon: const Icon(Icons.folder_outlined),
+            onPressed: onFolders,
+            tooltip: l10n.folders,
+          ),
+        ),
+        IconButton(
+          icon: const Icon(Icons.delete_outline),
+          onPressed: onTrash,
+          tooltip: l10n.trash,
+        ),
+      ],
+    );
+  }
+}
+
+class _ThemeButton extends StatelessWidget {
+  const _ThemeButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 16),
+      child: IconButton(
+        icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
+        onPressed: () async {
+          final saved = await context.read<ThemeProvider>().toggleTheme();
+          if (!saved && context.mounted) {
+            const FeedbackService().error(context, l10n.saveFailed);
+          }
+        },
+        tooltip: l10n.toggleTheme,
       ),
     );
   }

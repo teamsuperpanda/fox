@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/about_page.dart';
+import 'package:fox/archive_page.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/models/search_filters.dart';
 import 'package:fox/note_detail_page.dart';
@@ -112,11 +113,60 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
-      expect(find.byIcon(Icons.more_vert), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.more_vert),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+
+      final field = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(TextField),
+      );
+      expect(field, findsOneWidget);
+      expect(tester.getSize(field).width, greaterThan(0));
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.folder_outlined),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('an all-archived library points at the archive',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      await controller.mutations.archiveWrites.archive(
+        controller.notes.single.id,
+      );
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('No notes yet...'), findsNothing);
+      expect(find.text('All notes are archived'), findsOneWidget);
+
+      await tester.tap(find.text('View archive'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ArchivePage), findsOneWidget);
     });
     testWidgets('creating a note clears an active search', (tester) async {
       await controller.load();

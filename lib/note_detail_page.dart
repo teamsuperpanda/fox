@@ -72,6 +72,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     imagePicker: widget.imagePicker,
   );
   bool _hasPopped = false;
+  bool _archiving = false;
 
   @override
   void dispose() {
@@ -204,19 +205,22 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
 
   Future<void> _toggleArchive() async {
     final id = widget.existing?.id;
-    if (id == null) return;
+    if (id == null || _archiving || _session.isSaving || _hasPopped) return;
+    _archiving = true;
     final navigator = Navigator.of(context);
     final archived = widget.existing?.archivedAt != null;
 
-    // Flush open edits first, so a pending autosave cannot land after the
-    // archive write and rewrite archivedAt as unset. A clean draft writes
-    // nothing, so an untouched note keeps its updatedAt and stays in place on
-    // restore.
-    if (!await _flushForArchive()) return;
-
-    final writes = widget.controller.mutations.archiveWrites;
     try {
+      // Flush open edits first, so a pending autosave cannot land after the
+      // archive write and rewrite archivedAt as unset. A clean draft writes
+      // nothing, so an untouched note keeps its updatedAt and stays in place
+      // on restore.
+      if (!await _flushForArchive()) return;
+
+      final writes = widget.controller.mutations.archiveWrites;
       await (archived ? writes.unarchive(id) : writes.archive(id));
+      if (!mounted) return;
+      if (!archived) _showArchiveUndo(id);
       _popOnce(navigator, const NoteDetailResult(changed: true));
     } catch (e) {
       if (!mounted) return;
@@ -227,7 +231,28 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             : l10n.errorArchivingNote(e.toString()),
         error: true,
       );
+    } finally {
+      _archiving = false;
     }
+  }
+
+  /// Undo for a note archived from the editor. The snackbar is shown before
+  /// the pop so it survives on the root messenger.
+  void _showArchiveUndo(String id) {
+    final l10n = AppLocalizations.of(context);
+    const FeedbackService().undo(
+      context,
+      message: l10n.noteArchived,
+      actionLabel: l10n.undo,
+      onUndo: () async {
+        try {
+          await widget.controller.mutations.archiveWrites.unarchive(id);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+    );
   }
 
   /// Saves the open edits and reports why they did not save, so an archive

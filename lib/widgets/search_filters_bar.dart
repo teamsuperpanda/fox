@@ -49,6 +49,7 @@ class SearchFiltersBar extends StatelessWidget {
               controller.searchTerm.isNotEmpty)
             _scopeChip(l10n),
           _pinnedChip(l10n, filters),
+          _archivedChip(l10n),
           _tagChip(context, l10n, filters),
           _colorChip(context, l10n, filters),
           _dateChip(context, l10n, filters),
@@ -89,6 +90,17 @@ class SearchFiltersBar extends StatelessWidget {
       selected: filters.pinnedOnly,
       onSelected: (selected) =>
           controller.setFilters(filters.copyWith(pinnedOnly: selected)),
+    );
+  }
+
+  /// Search is the one place archived notes would otherwise be invisible: the
+  /// toggle lives in the view options, a menu away.
+  Widget _archivedChip(AppLocalizations l10n) {
+    return FilterChip(
+      avatar: const Icon(Icons.archive_outlined, size: 16),
+      label: Text(l10n.archivedNotes),
+      selected: controller.includeArchived,
+      onSelected: controller.setIncludeArchived,
     );
   }
 

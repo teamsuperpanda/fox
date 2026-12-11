@@ -1483,6 +1483,18 @@ abstract class AppLocalizations {
   /// **'Archived notes'**
   String get archivedNotes;
 
+  /// No description provided for @allNotesArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes are archived'**
+  String get allNotesArchived;
+
+  /// No description provided for @viewArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'View archive'**
+  String get viewArchive;
+
   /// No description provided for @archiveEmpty.
   ///
   /// In en, this message translates to:
