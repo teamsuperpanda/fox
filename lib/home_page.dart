@@ -102,6 +102,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (_fabWiggleStarted) _syncFabAnimation();
+    // The hint only shows while this route is current, so a route change (the
+    // welcome closing, an editor popping) is when it can finally appear. The
+    // callback runs after the frame because it shows a snackbar.
+    if (_fabWiggleStarted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeShowSwipeHint();
+      });
+    }
   }
 
   @override
@@ -203,6 +211,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   /// Shows the swipe hint once, after the welcome, when there is a note to
   /// swipe. Each dismissal is persisted so it never nags again.
   void _maybeShowSwipeHint() {
+    // Also registers a dependency, so the hint is retried when this route
+    // becomes current again (see [didChangeDependencies]).
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     if (_swipeHintShown || !controller.hasNotes) return;
     if (!controller.onboardingComplete || controller.swipeHintShown) return;
     _swipeHintShown = true;

@@ -6,7 +6,7 @@ import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/onboarding_welcome.dart';
 
 /// Shows the home page and opens the first-run welcome once, when the stored
-/// settings say the user has not finished it yet.
+/// settings say the user has not finished it yet and the library is empty.
 class WelcomeGate extends StatefulWidget {
   const WelcomeGate({
     required this.controller,
@@ -28,7 +28,12 @@ class _WelcomeGateState extends State<WelcomeGate> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || widget.controller.onboardingComplete) return;
+      if (!mounted) return;
+      // Notes already on disk mean an existing library (a restore imported on
+      // a fresh install), so neither the welcome nor its sample note applies.
+      if (widget.controller.onboardingComplete || widget.controller.hasNotes) {
+        return;
+      }
       unawaited(
         showDialog<void>(
           context: context,

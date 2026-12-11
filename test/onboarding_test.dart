@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:fox/welcome_gate.dart';
 
 import 'test_helpers.dart';
@@ -24,6 +27,19 @@ class _GatedRepository extends MockRepository {
     await gate.future;
     await super.upsert(note);
   }
+}
+
+/// Fails every settings write, so the onboarding flag cannot be persisted.
+class _FailingSettings extends SettingsService {
+  @override
+  Future<void> save(Settings settings) async =>
+      throw StateError('settings write failed');
+}
+
+/// Fails every delete, so removing the sample note cannot succeed.
+class _FailingDeleteRepository extends MockRepository {
+  @override
+  Future<void> delete(String id) async => throw StateError('delete failed');
 }
 
 Future<void> _openLastCard(WidgetTester tester) async {
@@ -55,6 +71,9 @@ void main() {
       expect(find.text('Welcome to Fox'), findsNothing);
       expect(controller.onboardingComplete, isTrue);
 
+      // A placeholder unmounts the gate, so the second one really runs its
+      // initState and has to read the persisted flag rather than reuse state.
+      await tester.pumpWidget(buildTestApp(const SizedBox()));
       await tester.pumpWidget(
         buildTestApp(WelcomeGate(controller: controller)),
       );
@@ -65,14 +84,14 @@ void main() {
 
     testWidgets('sample note is added and removed, real notes kept',
         (tester) async {
-      await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Real note', content: noteContent('keep me'));
-
       await tester.pumpWidget(
         buildTestApp(WelcomeGate(controller: controller)),
       );
       await _settle(tester);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Real note', content: noteContent('keep me'));
 
       await _openLastCard(tester);
       await tester.tap(find.text('Add a sample note'));
@@ -134,6 +153,56 @@ void main() {
         repo.notes.where((note) => note.title == 'Welcome to Fox'),
         hasLength(1),
       );
+    });
+
+    testWidgets('a failed flag write still closes the welcome once',
+        (tester) async {
+      final failing = NotesController(
+        MockRepository(),
+        settingsRepository: _FailingSettings(),
+      );
+      await tester.pumpWidget(buildTestApp(WelcomeGate(controller: failing)));
+      await _settle(tester);
+      await _openLastCard(tester);
+
+      await tester.tap(find.text('Add a sample note'));
+      await _settle(tester);
+
+      expect(find.text('Add a sample note'), findsNothing);
+      expect(
+        failing.notes.where((note) => note.title == 'Welcome to Fox'),
+        hasLength(1),
+      );
+      expect(failing.onboardingComplete, isFalse);
+    });
+
+    testWidgets('a failed sample removal is caught', (tester) async {
+      final failing = NotesController(_FailingDeleteRepository());
+      await tester.pumpWidget(buildTestApp(WelcomeGate(controller: failing)));
+      await _settle(tester);
+      await _openLastCard(tester);
+
+      await tester.tap(find.text('Add a sample note'));
+      await _settle(tester);
+      await tester.tap(find.text('Remove sample note'));
+      await _settle(tester);
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the welcome is skipped when the library already has notes',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Imported', content: noteContent());
+
+      await tester.pumpWidget(
+        buildTestApp(WelcomeGate(controller: controller)),
+      );
+      await _settle(tester);
+
+      expect(find.text('Welcome to Fox'), findsNothing);
+      expect(find.text('Imported'), findsOneWidget);
     });
 
     testWidgets('the system back gesture records the flag and closes',

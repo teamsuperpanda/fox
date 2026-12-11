@@ -80,16 +80,16 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     final noteId = await _writeSampleNote(l10n);
     if (!mounted) return;
+    // The flag is persisted before the dialog closes, so a failed write cannot
+    // re-open the welcome on top of the sample it just added.
+    final saved = await _saveOnboardingFlag();
+    if (!mounted) return;
     Navigator.of(context).pop();
-    messenger?.showSnackBar(
-      noteId == null
-          ? SnackBar(content: Text(l10n.saveFailed))
-          : _sampleNoteSnackBar(l10n, noteId),
-    );
-    // The dialog is gone either way, so a failed write cannot trap the user.
-    if (!await _saveOnboardingFlag()) {
+    if (noteId == null || !saved) {
       messenger?.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+      return;
     }
+    messenger?.showSnackBar(_sampleNoteSnackBar(l10n, noteId));
   }
 
   Future<String?> _writeSampleNote(AppLocalizations l10n) async {
@@ -114,10 +114,19 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
         content: Text(l10n.sampleNoteAdded),
         action: SnackBarAction(
           label: l10n.removeSampleNote,
-          onPressed: () =>
-              unawaited(widget.controller.mutations.remove(noteId)),
+          onPressed: () => unawaited(_removeSampleNote(noteId)),
         ),
       );
+
+  /// Never rethrows: a failed delete is logged, so the snackbar action cannot
+  /// surface as an uncaught async error.
+  Future<void> _removeSampleNote(String noteId) async {
+    try {
+      await widget.controller.mutations.remove(noteId);
+    } catch (e) {
+      debugPrint('OnboardingWelcome: failed to remove the sample note: $e');
+    }
+  }
 
   void _next() {
     if (_page == _cardCount - 1) {

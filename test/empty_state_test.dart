@@ -57,6 +57,7 @@ void main() {
         buildTestApp(
           Scaffold(
             body: EmptyState(
+              isSearching: true,
               actionLabel: 'Clear search',
               onAction: () => tapped++,
             ),
@@ -65,7 +66,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('No notes yet...'), findsOneWidget);
+      expect(find.text('No notes match your search.'), findsOneWidget);
       await tester.tap(find.text('Clear search'));
       expect(tapped, 1);
     });

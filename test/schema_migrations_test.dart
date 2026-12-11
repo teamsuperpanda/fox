@@ -204,6 +204,7 @@ void main() {
           Hive.box<Settings>(BoxNames.settings).get(SettingsService.key);
       expect(saved, isNotNull);
       expect(saved!.onboardingComplete, isTrue);
+      expect(saved.swipeHintShown, isTrue);
       expect(saved.themeMode, 'system');
     });
 

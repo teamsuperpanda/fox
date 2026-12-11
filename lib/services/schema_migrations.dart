@@ -48,15 +48,18 @@ Future<void> _addFolderAppearance(SchemaBoxes boxes) => Future<void>.value();
 Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
 
 /// A library that already holds notes belongs to a user who was writing before
-/// the welcome existed, so it must not see the first-run welcome. Fresh and
-/// migrated-later installs keep the default and get the welcome.
+/// the welcome existed, so it must not see the first-run welcome or the
+/// beginner swipe hint. Fresh and migrated-later installs keep the defaults.
 Future<void> _addOnboardingFlags(SchemaBoxes boxes) async {
   final box = boxes.settings;
   if (box == null || boxes.notes.isEmpty) return;
   final key = box.keys.isEmpty ? SettingsService.key : box.keys.first;
   final current = box.get(key) ?? Settings(themeMode: 'system');
-  if (current.onboardingComplete) return;
-  await box.put(key, current.copyWith(onboardingComplete: true));
+  if (current.onboardingComplete && current.swipeHintShown) return;
+  await box.put(
+    key,
+    current.copyWith(onboardingComplete: true, swipeHintShown: true),
+  );
 }
 
 /// Raised when the stored schema cannot be brought up to the current version.

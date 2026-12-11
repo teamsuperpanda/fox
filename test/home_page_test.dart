@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -103,6 +104,44 @@ void main() {
         find.text('Swipe a note right to pin it, left to delete it.'),
         findsOneWidget,
       );
+      expect(controller.swipeHintShown, isTrue);
+    });
+
+    testWidgets('the swipe hint waits for the top route to close',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+      final context = tester.element(find.byType(HomePage));
+
+      // Models a pushed editor (or the welcome) sitting above the list.
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (_) => const AlertDialog(title: Text('Editor')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await controller.completeOnboarding();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        find.text('Swipe a note right to pin it, left to delete it.'),
+        findsNothing,
+      );
+      expect(controller.swipeHintShown, isFalse);
+
+      Navigator.of(context).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
       expect(controller.swipeHintShown, isTrue);
     });
 
