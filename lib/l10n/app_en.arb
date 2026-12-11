@@ -428,6 +428,6 @@
         "type": "String"
       }
     }
-  }
-
+  },
+  "hapticsEnabled": "Haptic feedback"
 }

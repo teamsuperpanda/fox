@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Tutte le note nel cestino verranno eliminate definitivamente. Non può essere annullato.",
   "errorRestoringNote": "Errore durante il ripristino della nota: {error}",
   "errorDeletingForever": "Errore durante l'eliminazione della nota: {error}",
-  "errorEmptyingTrash": "Errore durante lo svuotamento del cestino: {error}"
-
+  "errorEmptyingTrash": "Errore durante lo svuotamento del cestino: {error}",
+  "hapticsEnabled": "Feedback aptico"
 }

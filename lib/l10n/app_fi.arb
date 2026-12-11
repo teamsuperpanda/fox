@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Kaikki roskakorissa olevat muistiinpanot poistetaan pysyvästi. Toimintoa ei voi kumota.",
   "errorRestoringNote": "Virhe muistiinpanon palauttamisessa: {error}",
   "errorDeletingForever": "Virhe muistiinpanon poistamisessa: {error}",
-  "errorEmptyingTrash": "Virhe roskakorin tyhjentämisessä: {error}"
-
+  "errorEmptyingTrash": "Virhe roskakorin tyhjentämisessä: {error}",
+  "hapticsEnabled": "Haptinen palaute"
 }

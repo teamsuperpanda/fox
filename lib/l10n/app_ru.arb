@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Все заметки в корзине будут удалены навсегда. Это нельзя отменить.",
   "errorRestoringNote": "Ошибка восстановления заметки: {error}",
   "errorDeletingForever": "Ошибка удаления заметки: {error}",
-  "errorEmptyingTrash": "Ошибка очистки корзины: {error}"
-
+  "errorEmptyingTrash": "Ошибка очистки корзины: {error}",
+  "hapticsEnabled": "Тактильный отклик"
 }

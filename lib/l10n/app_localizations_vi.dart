@@ -767,4 +767,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Lỗi khi dọn sạch thùng rác: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Phản hồi rung';
 }

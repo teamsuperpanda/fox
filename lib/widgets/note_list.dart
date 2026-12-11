@@ -5,6 +5,7 @@ import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/feedback_service.dart';
+import 'package:fox/services/haptics.dart';
 import 'package:fox/services/note_search.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/theme/design_tokens.dart';
@@ -357,6 +358,7 @@ class _NoteListTile extends StatelessWidget {
   Future<void> _delete(BuildContext context) async {
     try {
       await controller.mutations.remove(note.id);
+      lightHaptic(enabled: controller.hapticsEnabled);
       if (context.mounted) showUndoDeleteSnackBar(context, controller);
     } catch (e) {
       if (!context.mounted) return;
@@ -372,6 +374,7 @@ class _NoteListTile extends StatelessWidget {
   Future<void> _togglePin(BuildContext context) async {
     try {
       await controller.mutations.setPinned(note.id, !note.pinned);
+      lightHaptic(enabled: controller.hapticsEnabled);
     } catch (e) {
       if (!context.mounted) return;
       const FeedbackService().error(

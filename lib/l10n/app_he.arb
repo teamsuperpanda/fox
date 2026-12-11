@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "כל הפתקים באשפה יימחקו לצמיתות. לא ניתן לבטל פעולה זו.",
   "errorRestoringNote": "שגיאה בשחזור הפתק: {error}",
   "errorDeletingForever": "שגיאה במחיקת הפתק: {error}",
-  "errorEmptyingTrash": "שגיאה בריקון האשפה: {error}"
-
+  "errorEmptyingTrash": "שגיאה בריקון האשפה: {error}",
+  "hapticsEnabled": "משוב מגע"
 }

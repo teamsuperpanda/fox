@@ -767,4 +767,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Ошибка очистки корзины: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Тактильный отклик';
 }

@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Alla anteckningar i papperskorgen raderas permanent. Det går inte att ångra.",
   "errorRestoringNote": "Fel vid återställning av anteckning: {error}",
   "errorDeletingForever": "Fel vid radering av anteckning: {error}",
-  "errorEmptyingTrash": "Fel vid tömning av papperskorgen: {error}"
-
+  "errorEmptyingTrash": "Fel vid tömning av papperskorgen: {error}",
+  "hapticsEnabled": "Haptisk återkoppling"
 }

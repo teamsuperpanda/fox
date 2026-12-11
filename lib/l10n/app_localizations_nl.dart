@@ -770,4 +770,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Fout bij het legen van de prullenbak: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Haptische feedback';
 }

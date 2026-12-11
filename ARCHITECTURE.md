@@ -36,6 +36,7 @@ fox/
 │   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
 │   │   ├── notes_mutations.dart    # Note writes, undo stacks, attachment ref counts
 │   │   ├── folder_mutations.dart   # Folder writes, nesting and the folder delete undo
+│   │   ├── haptics.dart            # Light haptic tap behind the haptics setting
 │   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
@@ -54,8 +55,10 @@ fox/
 │   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
-│   │   ├── app_theme.dart    # Builds light and dark ThemeData from the tokens
-│   │   └── design_tokens.dart # Spacing, type, radius and elevation tokens
+│   │   ├── app_theme.dart    # Builds light and dark ThemeData from the tokens and route transitions
+│   │   ├── design_tokens.dart # Spacing, type, radius and elevation tokens
+│   │   ├── motion.dart      # Motion tokens: three durations, two curves, reduce-motion helper
+│   │   └── fade_through_page_transitions.dart # Page transition builders that honour reduce motion
 │   └── widgets/             # Reusable UI widgets
 │       ├── note_list.dart          # Dismissible note list with search highlighting
 │       ├── dialogs.dart            # Delete confirmation, undo snackbar

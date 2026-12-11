@@ -1488,6 +1488,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error emptying trash: {error}'**
   String errorEmptyingTrash(String error);
+
+  /// No description provided for @hapticsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get hapticsEnabled;
 }
 
 class _AppLocalizationsDelegate

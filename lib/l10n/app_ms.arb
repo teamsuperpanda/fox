@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Semua nota dalam tong sampah akan dipadamkan secara kekal. Tindakan ini tidak boleh dibatalkan.",
   "errorRestoringNote": "Ralat memulihkan nota: {error}",
   "errorDeletingForever": "Ralat memadam nota: {error}",
-  "errorEmptyingTrash": "Ralat mengosongkan tong sampah: {error}"
-
+  "errorEmptyingTrash": "Ralat mengosongkan tong sampah: {error}",
+  "hapticsEnabled": "Maklum balas haptik"
 }

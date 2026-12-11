@@ -766,4 +766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Error emptying trash: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Haptic feedback';
 }

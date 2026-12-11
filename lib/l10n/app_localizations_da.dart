@@ -768,4 +768,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Fejl ved tømning af papirkurv: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Haptisk feedback';
 }

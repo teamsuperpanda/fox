@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Çöp kutusundaki tüm notlar kalıcı olarak silinecek. Bu işlem geri alınamaz.",
   "errorRestoringNote": "Not geri yüklenirken hata: {error}",
   "errorDeletingForever": "Not silinirken hata: {error}",
-  "errorEmptyingTrash": "Çöp kutusu boşaltılırken hata: {error}"
-
+  "errorEmptyingTrash": "Çöp kutusu boşaltılırken hata: {error}",
+  "hapticsEnabled": "Dokunsal geri bildirim"
 }

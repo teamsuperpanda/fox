@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Semua catatan di sampah akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.",
   "errorRestoringNote": "Gagal memulihkan catatan: {error}",
   "errorDeletingForever": "Gagal menghapus catatan: {error}",
-  "errorEmptyingTrash": "Gagal mengosongkan sampah: {error}"
-
+  "errorEmptyingTrash": "Gagal mengosongkan sampah: {error}",
+  "hapticsEnabled": "Umpan balik haptik"
 }

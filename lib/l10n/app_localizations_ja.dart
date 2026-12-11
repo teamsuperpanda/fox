@@ -761,4 +761,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'ゴミ箱を空にする際にエラーが発生しました: $error';
   }
+
+  @override
+  String get hapticsEnabled => '触覚フィードバック';
 }

@@ -89,6 +89,9 @@ class NotesController extends ChangeNotifier {
   /// Note list row density, [Settings.comfortable] by default.
   String get listDensity => _preferences.listDensity;
 
+  /// Whether confirmed actions fire a light haptic tap.
+  bool get hapticsEnabled => _preferences.settings.hapticsEnabled;
+
   /// The whole persisted [Settings] value, for callers that need a snapshot.
   Settings get settings => _preferences.settings;
 
@@ -265,6 +268,9 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setListDensity(String value) =>
       _persistPreference(_preferences.setListDensity(value));
+
+  Future<void> setHapticsEnabled(bool value) =>
+      _persistPreference(_preferences.setHapticsEnabled(value));
 
   /// Notifies with the pending value, then rolls back and rethrows when the
   /// write fails so the UI never keeps a preference that was not saved.

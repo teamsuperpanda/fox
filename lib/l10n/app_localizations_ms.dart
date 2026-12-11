@@ -768,4 +768,7 @@ class AppLocalizationsMs extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Ralat mengosongkan tong sampah: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Maklum balas haptik';
 }

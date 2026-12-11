@@ -766,4 +766,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'خطأ في إفراغ سلة المهملات: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'الاستجابة اللمسية';
 }

@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Toate notele din coș vor fi șterse definitiv. Nu poate fi anulată.",
   "errorRestoringNote": "Eroare la restabilirea notei: {error}",
   "errorDeletingForever": "Eroare la ștergerea notei: {error}",
-  "errorEmptyingTrash": "Eroare la golirea coșului: {error}"
-
+  "errorEmptyingTrash": "Eroare la golirea coșului: {error}",
+  "hapticsEnabled": "Feedback haptic"
 }

@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Alle notities in de prullenbak worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt.",
   "errorRestoringNote": "Fout bij het herstellen van de notitie: {error}",
   "errorDeletingForever": "Fout bij het verwijderen van de notitie: {error}",
-  "errorEmptyingTrash": "Fout bij het legen van de prullenbak: {error}"
-
+  "errorEmptyingTrash": "Fout bij het legen van de prullenbak: {error}",
+  "hapticsEnabled": "Haptische feedback"
 }

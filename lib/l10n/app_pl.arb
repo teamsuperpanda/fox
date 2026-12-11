@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Wszystkie notatki w koszu zostaną trwale usunięte. Nie można tego cofnąć.",
   "errorRestoringNote": "Błąd podczas przywracania notatki: {error}",
   "errorDeletingForever": "Błąd podczas usuwania notatki: {error}",
-  "errorEmptyingTrash": "Błąd podczas opróżniania kosza: {error}"
-
+  "errorEmptyingTrash": "Błąd podczas opróżniania kosza: {error}",
+  "hapticsEnabled": "Informacja haptyczna"
 }

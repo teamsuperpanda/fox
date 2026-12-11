@@ -769,6 +769,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Error al vaciar la papelera: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Respuesta háptica';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -1537,4 +1540,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String errorEmptyingTrash(String error) {
     return 'Error al vaciar la papelera: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Respuesta háptica';
 }

@@ -1,8 +1,55 @@
+import 'package:flutter/cupertino.dart' show CupertinoRouteTransitionMixin;
 import 'package:flutter/material.dart';
 import 'package:fox/theme/design_tokens.dart';
+import 'package:fox/theme/fade_through_page_transitions.dart';
+import 'package:fox/theme/motion.dart';
 
 class AppTheme {
   static const _fontFamily = 'Inter';
+
+  /// iOS and macOS keep the Cupertino transition, which is the only builder
+  /// that installs the interactive edge-swipe back gesture. Every other
+  /// platform gets the fade-through transition.
+  ///
+  /// [reduceMotion] pins both durations to zero, because the builders'
+  /// duration getters have no context to read the platform setting.
+  static PageTransitionsTheme pageTransitions({bool reduceMotion = false}) {
+    final fade = FadeThroughPageTransitionsBuilder(
+      duration: reduceMotion ? Duration.zero : Motion.long,
+    );
+    final cupertino = ReducedMotionCupertinoPageTransitionsBuilder(
+      duration: reduceMotion
+          ? Duration.zero
+          : CupertinoRouteTransitionMixin.kTransitionDuration,
+    );
+    return PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: fade,
+        TargetPlatform.iOS: cupertino,
+        TargetPlatform.macOS: cupertino,
+        TargetPlatform.windows: fade,
+        TargetPlatform.linux: fade,
+        TargetPlatform.fuchsia: fade,
+      },
+    );
+  }
+
+  /// MaterialApp.builder wrapper: rebuilds the page transitions with the
+  /// platform's reduced motion setting, which is only readable below
+  /// MaterialApp.
+  static Widget applyReducedMotion(BuildContext context, Widget? child) {
+    final reduceMotion = MediaQuery.maybeReduceMotionOf(context) ?? false;
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Theme(
+      data: Theme.of(context).copyWith(
+        pageTransitionsTheme: pageTransitions(
+          reduceMotion: reduceMotion || disableAnimations,
+        ),
+      ),
+      child: child ?? const SizedBox.shrink(),
+    );
+  }
 
   static ThemeData light(Color accent) {
     final bg = Color.lerp(const Color(0xFFF8F5F1), accent, 0.06)!;
@@ -37,6 +84,7 @@ class AppTheme {
       brightness: brightness,
       useMaterial3: true,
       fontFamily: _fontFamily,
+      pageTransitionsTheme: pageTransitions(),
       scaffoldBackgroundColor: bg,
       appBarTheme: AppBarTheme(
         backgroundColor: bg,

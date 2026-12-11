@@ -666,6 +666,43 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('tapping the current colour fires no haptic', (tester) async {
+      var haptics = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') haptics++;
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      final note =
+          makeNote(id: 'tint', title: 'Tint me', color: noteColorOptions[1]);
+      mockRepo.notes.add(note);
+      await controller.load();
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byTooltip(l10n.noteColour));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(l10n.noteColourRed));
+      await tester.pumpAndSettle();
+
+      expect(haptics, 0);
+      handle.dispose();
+    });
+
     testWidgets('the folder picker moves the note to the chosen folder',
         (tester) async {
       final note = makeNote(id: 'movable', title: 'Move me');

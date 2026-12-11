@@ -7,9 +7,11 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/feedback_service.dart';
+import 'package:fox/services/haptics.dart';
 import 'package:fox/services/note_export.dart';
 import 'package:fox/services/note_links.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/theme/motion.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/link_dialog.dart';
 import 'package:fox/widgets/note_action_bar.dart';
@@ -145,7 +147,12 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       context: context,
       builder: (context) => NoteColorPickerDialog(
         selected: _session.color,
-        onSelected: _session.setColor,
+        onSelected: (hex) {
+          if (hex != _session.color) {
+            lightHaptic(enabled: widget.controller.hapticsEnabled);
+          }
+          _session.setColor(hex);
+        },
       ),
     );
   }
@@ -213,6 +220,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (!mounted) return;
     switch (result.outcome) {
       case NoteDeleteOutcome.deleted:
+        lightHaptic(enabled: widget.controller.hapticsEnabled);
         _popOnce(
           navigator,
           const NoteDetailResult(changed: true, deleted: true),
@@ -317,7 +325,10 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             onTags: _showTagsDialog,
             onColor: _showColorPicker,
             onToggleToolbar: _session.toggleToolbar,
-            onTogglePin: _session.togglePin,
+            onTogglePin: () {
+              lightHaptic(enabled: widget.controller.hapticsEnabled);
+              _session.togglePin();
+            },
             onShare: _showShareOptions,
           ),
           floatingActionButtonLocation:
@@ -330,10 +341,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
           ),
           body: AnimatedContainer(
             key: const ValueKey('note-editor-tint'),
-            duration: (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
-                ? Duration.zero
-                : const Duration(milliseconds: 250),
-            curve: Curves.easeInOut,
+            duration: Motion.duration(context, Motion.medium),
+            curve: Motion.decelerate,
             color: noteEditorTint(context, _session.color),
             child: NoteEditorForm(
               titleController: _session.titleController,

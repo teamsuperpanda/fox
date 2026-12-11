@@ -767,4 +767,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'कचरा खाली करने में त्रुटि: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'स्पर्श प्रतिक्रिया';
 }

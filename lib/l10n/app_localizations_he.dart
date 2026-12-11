@@ -764,4 +764,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'שגיאה בריקון האשפה: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'משוב מגע';
 }

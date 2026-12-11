@@ -79,6 +79,7 @@ void main() {
         containsAll(['Work', 'Clients']),
       );
       expect(settings['themeMode'], 'dark');
+      expect(settings['density'], Settings.comfortable);
     });
 
     test('skips a record it cannot decode and exports the rest', () async {

@@ -760,6 +760,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return '清空回收站时出错：$error';
   }
+
+  @override
+  String get hapticsEnabled => '触感反馈';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -1518,4 +1521,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String errorEmptyingTrash(String error) {
     return '清空回收筒時發生錯誤：$error';
   }
+
+  @override
+  String get hapticsEnabled => '觸覺回饋';
 }

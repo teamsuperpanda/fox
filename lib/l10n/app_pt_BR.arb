@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Todas as notas na lixeira serão excluídas permanentemente. Não é possível desfazer.",
   "errorRestoringNote": "Erro ao restaurar a nota: {error}",
   "errorDeletingForever": "Erro ao excluir a nota: {error}",
-  "errorEmptyingTrash": "Erro ao esvaziar a lixeira: {error}"
-
+  "errorEmptyingTrash": "Erro ao esvaziar a lixeira: {error}",
+  "hapticsEnabled": "Retorno tátil"
 }

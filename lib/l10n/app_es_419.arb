@@ -320,6 +320,6 @@
   "emptyTrashConfirm": "Todas las notas de la papelera se eliminarán definitivamente. No se puede deshacer.",
   "errorRestoringNote": "Error al restaurar la nota: {error}",
   "errorDeletingForever": "Error al eliminar la nota: {error}",
-  "errorEmptyingTrash": "Error al vaciar la papelera: {error}"
-
+  "errorEmptyingTrash": "Error al vaciar la papelera: {error}",
+  "hapticsEnabled": "Respuesta háptica"
 }

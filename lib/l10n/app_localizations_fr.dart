@@ -771,4 +771,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Erreur lors du vidage de la corbeille : $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Retour haptique';
 }

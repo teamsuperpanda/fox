@@ -85,6 +85,15 @@ void main() {
       expect(preferences.fabAnimation, isFalse);
     });
 
+    test('setHapticsEnabled false is persisted and read back', () async {
+      expect(settings.settings.hapticsEnabled, isTrue);
+
+      await preferences.setHapticsEnabled(false);
+
+      expect(settings.settings.hapticsEnabled, isFalse);
+      expect(ViewPreferences(settings).settings.hapticsEnabled, isFalse);
+    });
+
     test('search scope round-trips and falls back to all', () async {
       await preferences.setSearchScope(SearchScope.folder);
       expect(preferences.searchScope, SearchScope.folder);

@@ -768,4 +768,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Eroare la golirea coșului: $error';
   }
+
+  @override
+  String get hapticsEnabled => 'Feedback haptic';
 }
