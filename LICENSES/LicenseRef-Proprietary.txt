@@ -10,6 +10,10 @@ branding of the Fox application.
 These assets are proprietary. They are not covered by the MIT License that
 covers the Fox source code.
 
+The platform copies of these assets are covered by the same terms: the Android
+launcher icons and splash images under android/app/src/main/res/, and the iOS
+icon, branding and launch image sets under ios/Runner/Assets.xcassets/.
+
 They may be used only as part of the Fox application. Any other use, including
 bundling them into another application, redistributing them as standalone
 artwork, or using them to identify a different product, requires prior written

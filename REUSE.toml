@@ -1,13 +1,13 @@
 version = 1
 
 SPDX-PackageName = "Fox"
-SPDX-PackageSupplier = "Team Super Panda"
+SPDX-PackageSupplier = "Organization: Team Super Panda (https://github.com/teamsuperpanda)"
 SPDX-PackageDownloadLocation = "https://github.com/teamsuperpanda/fox"
 
-# Default: the source code is MIT.
+# Default: the source code is MIT. The tables below override it per path.
 [[annotations]]
 path = "**"
-precedence = "aggregate"
+precedence = "override"
 SPDX-FileCopyrightText = "2026 Team Super Panda"
 SPDX-License-Identifier = "MIT"
 
@@ -18,16 +18,23 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Team Super Panda"
 SPDX-License-Identifier = "LicenseRef-Proprietary"
 
+# Generated platform copies of the brand assets carry the same terms.
+[[annotations]]
+path = [
+  "android/app/src/main/res/mipmap-*/ic_launcher.*",
+  "android/app/src/main/res/drawable*/*.png",
+  "ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png",
+  "ios/Runner/Assets.xcassets/BrandingImage.imageset/*.png",
+  "ios/Runner/Assets.xcassets/LaunchImage.imageset/*.png",
+  "ios/Runner/Assets.xcassets/LaunchBackground.imageset/*.png",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Team Super Panda"
+SPDX-License-Identifier = "LicenseRef-Proprietary"
+
 # The bundled Inter font keeps its own copyright and OFL licence.
 [[annotations]]
 path = "assets/fonts/**"
 precedence = "override"
 SPDX-FileCopyrightText = "Rasmus Andersson / The Inter Project Authors"
 SPDX-License-Identifier = "OFL-1.1"
-
-# Root license.
-[[annotations]]
-path = ["LICENSE"]
-precedence = "override"
-SPDX-FileCopyrightText = "2026 Team Super Panda"
-SPDX-License-Identifier = "MIT"
