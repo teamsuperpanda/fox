@@ -48,7 +48,29 @@ void main() {
 
       expect(find.text('No notes match the filters.'), findsOneWidget);
       expect(find.text('No notes yet...'), findsNothing);
-      expect(find.byIcon(Icons.notes), findsNothing);
+      expect(find.byIcon(Icons.notes_outlined), findsNothing);
+    });
+
+    testWidgets('an all-archived library offers the archive', (tester) async {
+      var opened = false;
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: EmptyState(
+              allArchived: true,
+              onViewArchive: () => opened = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('All notes are archived'), findsOneWidget);
+      expect(find.text('No notes yet...'), findsNothing);
+      expect(find.byIcon(Icons.archive_outlined), findsOneWidget);
+
+      await tester.tap(find.text('View archive'));
+      expect(opened, isTrue);
     });
 
     testWidgets('renders its primary action and runs it', (tester) async {
@@ -96,7 +118,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.notes), findsOneWidget);
+      expect(find.byIcon(Icons.notes_outlined), findsOneWidget);
       expect(find.text('No notes yet...'), findsOneWidget);
     });
 

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/note_colors.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/note_list.dart';
 
@@ -17,6 +19,26 @@ class _FailingDeleteRepository extends MockRepository {
   @override
   Future<void> upsert(Note note) => Future.error(StateError('upsert failed'));
 }
+
+/// Records platform calls so a test can assert the haptic tap fired once.
+List<MethodCall> _recordHaptics(WidgetTester tester) {
+  final calls = <MethodCall>[];
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      calls.add(call);
+      return null;
+    },
+  );
+  addTearDown(
+    () => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null),
+  );
+  return calls;
+}
+
+Iterable<MethodCall> _hapticCalls(List<MethodCall> calls) =>
+    calls.where((call) => call.method == 'HapticFeedback.vibrate');
 
 void main() {
   group('NoteList Widget', () {
@@ -332,6 +354,140 @@ void main() {
 
       expect(find.byIcon(Icons.push_pin), findsOneWidget);
       expect(find.byIcon(Icons.push_pin_outlined), findsNothing);
+    });
+
+    testWidgets('active row offers Archive, marks none and shows Undo',
+        (tester) async {
+      final calls = _recordHaptics(tester);
+      final note = makeNote(title: 'Active');
+      mockRepo.notes.add(note);
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(controller: controller, notes: [note]),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.archive_outlined), findsNothing);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('Archive'), findsOneWidget);
+      expect(find.text('Unarchive'), findsNothing);
+
+      await tester.tap(find.text('Archive'));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes, isEmpty);
+      expect(controller.archivedNotes, hasLength(1));
+      expect(find.text('Undo'), findsOneWidget);
+      expect(_hapticCalls(calls), hasLength(1));
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(controller.archivedNotes, isEmpty);
+      expect(controller.notes.single.id, note.id);
+    });
+
+    testWidgets('archived row is marked and offers Unarchive', (tester) async {
+      final calls = _recordHaptics(tester);
+      final note = makeNote(title: 'Shelved');
+      mockRepo.notes.add(note);
+      await controller.load();
+      await controller.mutations.archiveWrites.archive(note.id);
+      final archived = controller.archivedNotes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(controller: controller, notes: [archived]),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.archive_outlined), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('Unarchive'), findsOneWidget);
+      expect(find.text('Archive'), findsNothing);
+
+      await tester.tap(find.text('Unarchive'));
+      await tester.pumpAndSettle();
+
+      expect(controller.archivedNotes, isEmpty);
+      expect(controller.notes.single.id, note.id);
+      expect(_hapticCalls(calls), hasLength(1));
+    });
+
+    testWidgets('tapping an active row opens it', (tester) async {
+      final note = makeNote(title: 'Tap Me');
+      final tapped = <Note>[];
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(
+              controller: controller,
+              notes: [note],
+              onNoteTap: tapped.add,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Tap Me'));
+      await tester.pumpAndSettle();
+
+      expect(tapped.single.id, note.id);
+    });
+
+    testWidgets('tapping an archived row opens it', (tester) async {
+      final note = makeNote(
+        title: 'Archived Tap',
+        archivedAt: DateTime(2025),
+      );
+      final tapped = <Note>[];
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(
+              controller: controller,
+              notes: [note],
+              onNoteTap: tapped.add,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Archived Tap'));
+      await tester.pumpAndSettle();
+
+      expect(tapped.single.id, note.id);
+    });
+
+    testWidgets('compact density makes the row shorter', (tester) async {
+      final note = makeNote(title: 'Row');
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(body: NoteList(controller: controller, notes: [note])),
+        ),
+      );
+      final comfortable = tester.getSize(find.byType(Dismissible).first);
+
+      await controller.setListDensity(Settings.compact);
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(body: NoteList(controller: controller, notes: [note])),
+        ),
+      );
+      final compact = tester.getSize(find.byType(Dismissible).first);
+
+      expect(compact.height, lessThan(comfortable.height));
     });
   });
 }

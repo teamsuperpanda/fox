@@ -86,20 +86,48 @@ class NotesController extends ChangeNotifier {
 
   bool get fabAnimation => _preferences.fabAnimation;
 
+  /// Note list row density, [Settings.comfortable] by default.
+  String get listDensity => _preferences.settings.density;
+
+  /// Whether confirmed actions fire a light haptic tap.
+  bool get hapticsEnabled => _preferences.settings.hapticsEnabled;
+
+  bool get includeArchived => _preferences.settings.includeArchived;
+
   /// The whole persisted [Settings] value, for callers that need a snapshot.
   Settings get settings => _preferences.settings;
 
   List<Note> get _unfilteredNotes => _mutations.notes;
 
+  /// Active notes, plus archived ones when the preference includes them.
+  List<Note> get _sourceNotes => includeArchived
+      ? [..._mutations.notes, ..._mutations.archived]
+      : _mutations.notes;
+
   List<Note> _visibleNotes = const [];
   List<Note> get notes => _visibleNotes;
 
-  bool get hasNotes => _unfilteredNotes.isNotEmpty;
+  /// Archived notes are live data even when the main list is empty, so the
+  /// search and archive actions stay reachable.
+  bool get hasNotes =>
+      _unfilteredNotes.isNotEmpty || _mutations.archived.isNotEmpty;
 
-  List<Note> get allNotes => List.unmodifiable(_unfilteredNotes);
+  /// Archived notes, newest archive first, so the archive page does not
+  /// reorder itself after a restart.
+  List<Note> get archivedNotes {
+    final notes = [..._mutations.archived];
+    notes.sort((a, b) => (b.archivedAt?.millisecondsSinceEpoch ?? 0)
+        .compareTo(a.archivedAt?.millisecondsSinceEpoch ?? 0));
+    return notes;
+  }
+
+  /// Every live note, archived included, so an export and its counts do not
+  /// silently drop the archive.
+  List<Note> get allNotes =>
+      List.unmodifiable([..._unfilteredNotes, ..._mutations.archived]);
 
   /// Notes whose stored content cannot be parsed and must not be overwritten.
-  List<Note> get brokenNotes => _unfilteredNotes
+  List<Note> get brokenNotes => allNotes
       .where((note) => note.contentStatus == NoteContentStatus.unparseable)
       .toList();
 
@@ -151,12 +179,14 @@ class NotesController extends ChangeNotifier {
 
   String? get selectedTag => _preferences.selectedTag;
 
-  /// Every tag in use, mapped to the number of notes carrying it. Ordered by
+  /// Every tag in use on a live note, active or archived, mapped to the number
+  /// of notes carrying it. Archived notes are included so the count and the
+  /// rename and delete sweeps below agree on what they cover. Ordered by
   /// note count (descending) and then alphabetically, so the chip row and the
   /// tag manager stay stable between rebuilds.
   Map<String, int> get tagCounts {
     final counts = <String, int>{};
-    for (final note in _unfilteredNotes) {
+    for (final note in [..._unfilteredNotes, ..._mutations.archived]) {
       for (final tag in note.tags) {
         counts[tag] = (counts[tag] ?? 0) + 1;
       }
@@ -188,8 +218,9 @@ class NotesController extends ChangeNotifier {
     await _mutations.load();
     _unreadableNotes = _mutations.unreadableRecords;
     // A corrupt or skipped record reports no images, so a sweep would delete.
-    // Trashed notes are indexed too, so their content counts here as well.
-    final hasUnparseable = [..._unfilteredNotes, ...trash].any(
+    // Trashed and archived notes are indexed too, so their content counts here.
+    final hasUnparseable =
+        [..._unfilteredNotes, ..._mutations.archived, ...trash].any(
       (note) => note.contentStatus == NoteContentStatus.unparseable,
     );
     if (!hasUnparseable && _unreadableNotes == 0) {
@@ -210,9 +241,10 @@ class NotesController extends ChangeNotifier {
     }
     final scopeToFolder =
         _searchTerm.isEmpty || searchScope == SearchScope.folder;
+    final source = _sourceNotes;
     final candidates = _filters.isActive
-        ? _unfilteredNotes.where(_matchesFilters).toList(growable: false)
-        : _unfilteredNotes;
+        ? source.where(_matchesFilters).toList(growable: false)
+        : source;
     _visibleNotes = _query.apply(
       candidates,
       folderId: scopeToFolder ? _preferences.selectedFolderId : null,
@@ -259,6 +291,25 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setFabAnimation(bool value) =>
       _persistPreference(_preferences.setFabAnimation(value));
+
+  Future<void> setListDensity(String value) =>
+      _persistPreference(_preferences.setListDensity(value));
+
+  Future<void> setHapticsEnabled(bool value) =>
+      _persistPreference(_preferences.setHapticsEnabled(value));
+
+  Future<void> setIncludeArchived(bool value) async {
+    final write = _preferences.setIncludeArchived(value);
+    _updateView();
+    notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      _updateView();
+      notifyListeners();
+      rethrow;
+    }
+  }
 
   /// Notifies with the pending value, then rolls back and rethrows when the
   /// write fails so the UI never keeps a preference that was not saved.

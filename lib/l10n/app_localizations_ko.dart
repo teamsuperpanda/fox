@@ -751,6 +751,56 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => '추가 작업';
+
+  @override
+  String get listDensity => '목록 밀도';
+
+  @override
+  String get densityComfortable => '여유롭게';
+
+  @override
+  String get densityCompact => '촘촘하게';
+
+  @override
+  String get hapticsEnabled => '햅틱 피드백';
+
+  @override
   String get onboardingTitle1 => 'Welcome to Fox';
 
   @override

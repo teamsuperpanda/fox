@@ -68,6 +68,7 @@ class _MyAppState extends State<MyApp> {
       themeMode: themeProvider.themeMode,
       theme: AppTheme.light(themeProvider.accentColor),
       darkTheme: AppTheme.dark(themeProvider.accentColor),
+      builder: AppTheme.applyReducedMotion,
       home: WelcomeGate(
         controller: widget.notesController,
         incomingLinks: _incomingLinks,

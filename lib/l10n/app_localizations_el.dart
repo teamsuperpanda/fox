@@ -760,6 +760,56 @@ class AppLocalizationsEl extends AppLocalizations {
   }
 
   @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Περισσότερες ενέργειες';
+
+  @override
+  String get listDensity => 'Πυκνότητα λίστας';
+
+  @override
+  String get densityComfortable => 'Άνετη';
+
+  @override
+  String get densityCompact => 'Συμπαγής';
+
+  @override
+  String get hapticsEnabled => 'Απτική ανάδραση';
+
+  @override
   String get onboardingTitle1 => 'Welcome to Fox';
 
   @override

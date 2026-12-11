@@ -9,6 +9,7 @@ import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/import_service.dart';
+import 'package:fox/services/notes_controller.dart';
 
 import 'test_helpers.dart';
 
@@ -111,6 +112,37 @@ void main() {
     expect(notes.single.folderId, folders.single.id);
   });
 
+  test('an archived note survives export and import', () async {
+    final source = NotesController(MemoryRepo());
+    await source.load();
+    await source.mutations.addOrUpdate(title: 'Live', content: noteContent());
+    await source.mutations
+        .addOrUpdate(title: 'Shelved', content: noteContent());
+    final archivedId =
+        source.notes.firstWhere((note) => note.title == 'Shelved').id;
+    await source.mutations.archiveWrites.archive(archivedId);
+
+    final export = await FoxExporter(
+      clock: () => DateTime.utc(2026, 11, 7),
+      appVersion: () async => '3.0.0+21',
+    ).export(
+      notes: source.allNotes,
+      folders: source.folders,
+      settings: source.settings,
+      outputDirectory: tempDir,
+    );
+
+    final repo = MemoryRepo();
+    await repo.init();
+    await FoxImporter(repository: repo, backupDirectory: tempDir)
+        .importBytes(export.bytes);
+
+    final restored =
+        (await repo.getAll()).firstWhere((note) => note.id == archivedId);
+    expect(export.noteCount, 2);
+    expect(restored.archivedAt, isNotNull);
+  });
+
   test('importing the same archive twice does not duplicate notes', () async {
     final repo = MemoryRepo();
     await repo.init();
@@ -152,6 +184,64 @@ void main() {
 
     expect(result.updatedNotes, 1);
     expect((await repo.getAll()).single.title, 'New');
+  });
+
+  test('an archive-only change keeps a newer stored body', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final stored = makeNote(
+      id: 'note-1',
+      title: 'Stored',
+      content: r'[{"insert":"newer body\n"}]',
+      updatedAt: DateTime.utc(2026, 6),
+    );
+    final imported = makeNote(
+      id: 'note-1',
+      title: 'Old import',
+      content: r'[{"insert":"older body\n"}]',
+      updatedAt: DateTime.utc(2026),
+      archivedAt: DateTime.utc(2026),
+    );
+    await repo.upsert(stored);
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+    ).importJson(buildArchive(notes: [imported], folders: []).encode());
+
+    expect(result.updatedNotes, 1);
+    final saved = (await repo.getAll()).single;
+    expect(saved.title, 'Stored');
+    expect(saved.content, stored.content);
+    expect(saved.updatedAt, stored.updatedAt);
+    expect(saved.archivedAt, isNotNull);
+  });
+
+  test('an import never resurrects a trashed note', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final trashed = makeNote(
+      id: 'note-1',
+      title: 'Trashed',
+      updatedAt: DateTime.utc(2026),
+      deletedAt: DateTime.utc(2026, 2),
+    );
+    final imported = makeNote(
+      id: 'note-1',
+      title: 'Resurrected',
+      updatedAt: DateTime.utc(2026, 6),
+    );
+    await repo.upsert(trashed);
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+    ).importJson(buildArchive(notes: [imported], folders: []).encode());
+
+    expect(result.skippedNotes, 1);
+    final saved = (await repo.getAll()).single;
+    expect(saved.title, 'Trashed');
+    expect(saved.deletedAt, isNotNull);
   });
 
   test('a corrupt envelope is rejected with no partial writes', () async {

@@ -750,6 +750,56 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '宽松';
+
+  @override
+  String get densityCompact => '紧凑';
+
+  @override
+  String get hapticsEnabled => '触感反馈';
+
+  @override
   String get onboardingTitle1 => 'Welcome to Fox';
 
   @override
@@ -1552,6 +1602,56 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String errorEmptyingTrash(String error) {
     return '清空回收筒時發生錯誤：$error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '寬鬆';
+
+  @override
+  String get densityCompact => '緊湊';
+
+  @override
+  String get hapticsEnabled => '觸覺回饋';
 
   @override
   String get onboardingTitle1 => 'Welcome to Fox';

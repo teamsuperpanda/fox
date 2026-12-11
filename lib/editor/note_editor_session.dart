@@ -179,6 +179,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   /// write so its warning is on screen while the write is in flight.
   Future<NoteSaveResult> save({VoidCallback? onTitleOnly}) async {
     _autosaveTimer?.cancel();
+    await _waitForInFlightWrite();
     final title = titleController.text.trim();
     final content = _codec.fromDocument(contentController.document);
 
@@ -200,6 +201,11 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       return const NoteSaveResult(NoteSaveOutcome.tooLong);
     }
 
+    // A clean draft has nothing to write, so leave the stored note (and its
+    // updatedAt) alone. This is what lets archive run on an untouched note
+    // without sending it to the top of its folder on restore.
+    if (!_dirty) return const NoteSaveResult(NoteSaveOutcome.saved);
+
     if (title.isNotEmpty && !content.hasContent) onTitleOnly?.call();
     return await _write();
   }
@@ -207,12 +213,17 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   Future<NoteSaveResult> _write() async {
     _saving = true;
     notifyListeners();
+    // An explicit save is a write like an autosave, so anything that waits on
+    // `_inFlightWrite` (delete, archive flush) sees it and cannot race it.
+    final write = _persistNote();
+    _inFlightWrite = write;
     try {
-      await _persistNote();
+      await write;
       return const NoteSaveResult(NoteSaveOutcome.saved);
     } catch (e) {
       return NoteSaveResult(NoteSaveOutcome.failed, error: e);
     } finally {
+      if (identical(_inFlightWrite, write)) _inFlightWrite = null;
       _saving = false;
       if (!_disposed) notifyListeners();
     }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/theme/design_tokens.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -7,8 +8,10 @@ class EmptyState extends StatelessWidget {
     this.isSearching = false,
     this.hasActiveFilters = false,
     this.isEmptyFolder = false,
+    this.allArchived = false,
     this.actionLabel,
     this.onAction,
+    this.onViewArchive,
   });
 
   /// When `true`, the widget shows a "no results" message instead of the
@@ -21,11 +24,18 @@ class EmptyState extends StatelessWidget {
   /// Shows the folder-empty copy when neither search nor filters are active.
   final bool isEmptyFolder;
 
+  /// Every note is archived and the list hides them, so the empty list would
+  /// otherwise look like data loss.
+  final bool allArchived;
+
   /// The primary action's label, shown only together with [onAction].
   final String? actionLabel;
 
   /// The one action that clears the reason the list is empty.
   final VoidCallback? onAction;
+
+  /// Opens the archive from the [allArchived] state.
+  final VoidCallback? onViewArchive;
 
   (IconData, String) _content(AppLocalizations l10n) => isSearching
       ? (Icons.search_off, l10n.noNotesMatchSearch)
@@ -33,7 +43,20 @@ class EmptyState extends StatelessWidget {
           ? (Icons.filter_alt_off_outlined, l10n.noNotesMatchFilters)
           : isEmptyFolder
               ? (Icons.folder_open, l10n.folderEmpty)
-              : (Icons.notes, l10n.noNotesYet);
+              : allArchived
+                  ? (Icons.archive_outlined, l10n.allNotesArchived)
+                  : (Icons.notes_outlined, l10n.noNotesYet);
+
+  Widget? _archiveAction(AppLocalizations l10n) {
+    if (!allArchived || onViewArchive == null) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: TextButton(
+        onPressed: onViewArchive,
+        child: Text(l10n.viewArchive),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,9 +64,10 @@ class EmptyState extends StatelessWidget {
     final (icon, message) = _content(l10n);
     final label = actionLabel;
     final action = onAction;
+    final archiveAction = _archiveAction(l10n);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(DesignTokens.spaceXxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -55,32 +79,22 @@ class EmptyState extends StatelessWidget {
                   .onSurfaceVariant
                   .withValues(alpha: 0.4),
             ),
-            _EmptyStateText(message: message),
+            const SizedBox(height: DesignTokens.spaceLg),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
             if (label != null && action != null)
               _EmptyStateAction(label: label, onPressed: action),
+            if (archiveAction != null) archiveAction,
           ],
         ),
       ),
     );
   }
-}
-
-class _EmptyStateText extends StatelessWidget {
-  const _EmptyStateText({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 16),
-        child: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-      );
 }
 
 class _EmptyStateAction extends StatelessWidget {

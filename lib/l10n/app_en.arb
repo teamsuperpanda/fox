@@ -9,9 +9,7 @@
   "noNotesYet": "No notes yet...",
   "noNotesMatchSearch": "No notes match your search.",
   "selectNoteToEdit": "Select a note to edit",
-
   "noteNotFound": "Note not found",
-
   "folders": "Folders",
   "viewOptions": "View options",
   "toggleTheme": "Toggle theme",
@@ -425,6 +423,35 @@
       }
     }
   },
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "allNotesArchived": "All notes are archived",
+  "viewArchive": "View archive",
+  "archiveEmpty": "No archived notes",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "@errorArchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorUnarchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "listDensity": "List density",
+  "densityComfortable": "Comfortable",
+  "densityCompact": "Compact",
+  "hapticsEnabled": "Haptic feedback",
   "onboardingTitle1": "Welcome to Fox",
   "onboardingBody1": "A free, private notes app. No account and no cloud.",
   "onboardingTitle2": "Your notes stay on this device",

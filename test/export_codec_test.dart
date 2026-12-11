@@ -44,9 +44,12 @@ void main() {
             showContent: false,
             alternatingColors: true,
             fabAnimation: false,
+            hapticsEnabled: false,
             sortBy: 'titleAsc',
             accentColor: '#8B9A6B',
             searchScope: 'folder',
+            density: Settings.compact,
+            includeArchived: true,
           ),
         );
 
@@ -146,6 +149,7 @@ void main() {
         folderId: 'folder-1',
         color: '#FF5252',
         deletedAt: DateTime.utc(2026, 1, 2, 3, 4, 5),
+        archivedAt: DateTime.utc(2026, 1, 3, 4, 5, 6),
       );
       final archive = FoxExportArchive(
         exportedAt: DateTime.utc(2026),
@@ -166,6 +170,7 @@ void main() {
         'folderId': note.folderId,
         'color': note.color,
         'deletedAt': note.deletedAt,
+        'archivedAt': note.archivedAt,
       };
       final actual = <String, Object?>{
         'id': decoded.id,
@@ -177,6 +182,7 @@ void main() {
         'folderId': decoded.folderId,
         'color': decoded.color,
         'deletedAt': decoded.deletedAt,
+        'archivedAt': decoded.archivedAt,
       };
 
       expect(expected.keys.toSet(), Note.fieldNames.toSet());
@@ -195,9 +201,12 @@ void main() {
       expect(settings.showContent, isFalse);
       expect(settings.alternatingColors, isTrue);
       expect(settings.fabAnimation, isFalse);
+      expect(settings.hapticsEnabled, isFalse);
       expect(settings.sortBy, 'titleAsc');
       expect(settings.accentColor, '#8B9A6B');
       expect(settings.searchScope, 'folder');
+      expect(settings.density, Settings.compact);
+      expect(settings.includeArchived, isTrue);
     });
 
     test('defaults a missing search scope to all', () {

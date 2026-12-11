@@ -252,9 +252,11 @@ void main() {
     });
 
     test('the schema version was bumped for the added fields', () {
-      expect(currentSchemaVersion, 4);
-      expect(schemaMigrations, contains(2));
-      expect(schemaMigrations, contains(3));
+      expect(currentSchemaVersion, 7);
+      expect(schemaMigrations.keys, containsAll([2, 3, 4, 5, 6]));
+      for (var version = 1; version < currentSchemaVersion; version++) {
+        expect(schemaMigrations, contains(version));
+      }
     });
   });
 }

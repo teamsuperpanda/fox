@@ -51,6 +51,50 @@ void main() {
       expect(controller.tagCounts, isEmpty);
     });
 
+    test('tagCounts includes a tag only an archived note carries', () async {
+      await controller.mutations.addOrUpdate(
+        title: 'Shelved',
+        content: noteContent(),
+        tags: ['filed'],
+      );
+      final id = controller.notes.single.id;
+      await controller.mutations.archiveWrites.archive(id);
+
+      expect(controller.tagCounts, {'filed': 1});
+    });
+
+    test('deleteTag also clears it from an archived note', () async {
+      await controller.mutations.addOrUpdate(
+        title: 'Shelved',
+        content: noteContent(),
+        tags: ['work', 'keep'],
+      );
+      final id = controller.notes.single.id;
+      await controller.mutations.archiveWrites.archive(id);
+
+      await controller.mutations.deleteTag('work');
+
+      expect(controller.archivedNotes.single.tags, ['keep']);
+      expect(controller.tagCounts, {'keep': 1});
+    });
+
+    test('renameTag also renames it on an archived note', () async {
+      await controller.mutations.addOrUpdate(
+        title: 'Shelved',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      final id = controller.notes.single.id;
+      await controller.mutations.archiveWrites.archive(id);
+
+      await controller.mutations.renameTag('work', 'job');
+
+      expect(controller.archivedNotes.single.tags, ['job']);
+
+      await controller.mutations.archiveWrites.unarchive(id);
+      expect(controller.notes.single.tags, ['job']);
+    });
+
     test('setSelectedTag filters the list and notifies', () async {
       await controller.mutations.addOrUpdate(
         title: 'Work note',

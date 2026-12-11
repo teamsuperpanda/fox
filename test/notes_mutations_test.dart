@@ -165,6 +165,81 @@ void main() {
       expect(changes, 42);
     });
 
+    test('archive removes the note from the live list and restore returns it',
+        () async {
+      await mutations.folderWrites.addFolder('Work');
+      final work = mutations.folders.single;
+      final note = await addNote(folderId: work.id);
+
+      await mutations.archiveWrites.archive(note.id);
+      expect(mutations.notes, isEmpty);
+      expect(mutations.archived.single.id, note.id);
+
+      await mutations.archiveWrites.unarchive(note.id);
+      expect(mutations.archived, isEmpty);
+      expect(mutations.notes.single.id, note.id);
+      expect(mutations.notes.single.folderId, work.id);
+      expect(mutations.notes.single.updatedAt, note.updatedAt);
+    });
+
+    test('editing an archived note keeps it archived', () async {
+      final note = await addNote(title: 'Kept');
+      await mutations.archiveWrites.archive(note.id);
+
+      await mutations.addOrUpdate(
+        id: note.id,
+        title: 'Edited',
+        content: noteContent('body'),
+      );
+
+      expect(mutations.notes, isEmpty);
+      expect(mutations.archived.single.title, 'Edited');
+      expect(mutations.archived.single.archivedAt, isNotNull);
+      expect((await repo.getAll()).single.archivedAt, isNotNull);
+    });
+
+    test('pinning an archived note does not duplicate it into the live list',
+        () async {
+      final note = await addNote();
+      await mutations.archiveWrites.archive(note.id);
+
+      await mutations.setPinned(note.id, true);
+
+      expect(mutations.notes, isEmpty);
+      expect(mutations.archived.single.pinned, isTrue);
+      expect((await repo.getAll()).single.pinned, isTrue);
+    });
+
+    test('moving an archived note does not duplicate it into the live list',
+        () async {
+      await mutations.folderWrites.addFolder('Work');
+      final work = mutations.folders.single;
+      final note = await addNote();
+      await mutations.archiveWrites.archive(note.id);
+
+      final move = await mutations.moveToFolder(note.id, work.id);
+
+      expect(mutations.notes, isEmpty);
+      expect(mutations.archived.single.folderId, work.id);
+
+      await mutations.undoMove(move);
+      expect(mutations.notes, isEmpty);
+      expect(mutations.archived.single.folderId, isNull);
+    });
+
+    test('unarchive clears a folder deleted while the note was archived',
+        () async {
+      await mutations.folderWrites.addFolder('Temp');
+      final folderId = mutations.folders.single.id;
+      final note = await addNote(folderId: folderId);
+      await mutations.archiveWrites.archive(note.id);
+      await mutations.folderWrites.deleteFolder(folderId);
+
+      await mutations.archiveWrites.unarchive(note.id);
+
+      expect(mutations.notes.single.folderId, isNull);
+    });
+
     test('moveToFolder files a note and undoMove puts it back', () async {
       await mutations.folderWrites.addFolder('Work');
       final work = mutations.folders.single;

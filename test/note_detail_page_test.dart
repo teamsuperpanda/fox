@@ -83,6 +83,23 @@ class GatedRepository extends MockRepository {
   }
 }
 
+/// Parks only archive writes, so a test can tap a second action while the
+/// first one is still in flight.
+class ArchiveGateRepository extends MockRepository {
+  final List<Completer<void>> archiveWrites = [];
+  bool gate = false;
+
+  @override
+  Future<void> upsert(Note note) async {
+    if (gate && note.archivedAt != null) {
+      final completer = Completer<void>();
+      archiveWrites.add(completer);
+      await completer.future;
+    }
+    await super.upsert(note);
+  }
+}
+
 class GatedUpsertRepository extends MockRepository {
   final Completer<void> upsertCompleter = Completer<void>();
 
@@ -666,6 +683,43 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('tapping the current colour fires no haptic', (tester) async {
+      var haptics = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') haptics++;
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      final note =
+          makeNote(id: 'tint', title: 'Tint me', color: noteColorOptions[1]);
+      mockRepo.notes.add(note);
+      await controller.load();
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(
+            existing: note, controller: controller, showToolbar: false)),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+
+      await tester.tap(find.byTooltip(l10n.noteColour));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel(l10n.noteColourRed));
+      await tester.pumpAndSettle();
+
+      expect(haptics, 0);
+      handle.dispose();
+    });
+
     testWidgets('the folder picker moves the note to the chosen folder',
         (tester) async {
       final note = makeNote(id: 'movable', title: 'Move me');
@@ -857,6 +911,203 @@ void main() {
 
       expect(find.textContaining('Error deleting note'), findsOneWidget);
       expect(find.byType(NoteDetailPage), findsOneWidget);
+    });
+
+    testWidgets('archive refuses an emptied note and says why', (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Only Title', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Note cannot be empty'), findsOneWidget);
+      expect(controller.notes, hasLength(1));
+      expect(controller.archivedNotes, isEmpty);
+    });
+
+    testWidgets('archive refuses an over-long title and says why',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Short', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+
+      await tester.enterText(
+        find.byType(TextField).first,
+        'a' * (AppConstants.maxTitleLength + 1),
+      );
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+            'Too long: maximum ${AppConstants.maxTitleLength} characters'),
+        findsOneWidget,
+      );
+      expect(controller.archivedNotes, isEmpty);
+    });
+
+    testWidgets('archive reports a failed save instead of doing nothing',
+        (tester) async {
+      final failingRepo = FailingDeleteRepository();
+      final failingController = NotesController(failingRepo);
+      await failingController.load();
+      await failingController.mutations
+          .addOrUpdate(title: 'Fails', content: noteContent());
+      final note = failingController.notes.single;
+      failingRepo.failing = true;
+
+      await tester.pumpWidget(
+        buildTestApp(
+            NoteDetailPage(existing: note, controller: failingController)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Fails edited');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Error saving note'), findsOneWidget);
+      expect(failingController.archivedNotes, isEmpty);
+    });
+
+    testWidgets('archive flushes pending edits and keeps the note archived',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Original', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Edited');
+      // Inside the autosave debounce, so only the archive flush can save it.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes, isEmpty);
+      expect(controller.archivedNotes.single.title, 'Edited');
+      final stored = (await mockRepo.getAll()).single;
+      expect(stored.title, 'Edited');
+      expect(stored.archivedAt, isNotNull);
+    });
+
+    testWidgets('archiving from the editor leaves an Undo on the list',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(
+                      builder: (_) => NoteDetailPage(
+                        existing: note,
+                        controller: controller,
+                      ),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(controller.archivedNotes, hasLength(1));
+      expect(find.text('Note archived'), findsOneWidget);
+      expect(find.text('Undo'), findsOneWidget);
+    });
+
+    testWidgets('a second archive tap while the first is in flight is ignored',
+        (tester) async {
+      final gatedRepo = ArchiveGateRepository();
+      final gatedController = NotesController(gatedRepo);
+      await gatedController.load();
+      await gatedController.mutations
+          .addOrUpdate(title: 'Gated', content: noteContent());
+      final note = gatedController.notes.single;
+      gatedRepo.gate = true;
+
+      await tester.pumpWidget(
+        buildTestApp(
+            NoteDetailPage(existing: note, controller: gatedController)),
+      );
+
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pump();
+
+      expect(gatedRepo.archiveWrites, hasLength(1));
+
+      gatedRepo.archiveWrites.single.complete();
+      await tester.pumpAndSettle();
+
+      expect(gatedController.archivedNotes, hasLength(1));
+      expect(gatedRepo.archiveWrites, hasLength(1));
+    });
+
+    testWidgets('an archived note offers unarchive', (tester) async {
+      var haptics = 0;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') haptics++;
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      final note = controller.notes.single;
+      await controller.mutations.archiveWrites.archive(note.id);
+      final archived = controller.archivedNotes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(
+            NoteDetailPage(existing: archived, controller: controller)),
+      );
+
+      await tester.tap(find.byIcon(Icons.unarchive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes.single.id, note.id);
+      expect(controller.archivedNotes, isEmpty);
+      expect(haptics, 1);
     });
 
     testWidgets('delete in the pane reports through onClosed, not a pop',

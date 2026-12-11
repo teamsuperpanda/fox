@@ -15,6 +15,7 @@ fox/
 │   ├── about_page.dart     # About screen: version, licence, links, licence registry
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
 │   ├── trash_page.dart      # Trash: restore, permanent delete, empty, 30-day note
+│   ├── archive_page.dart    # Archived notes: restore or open to edit
 │   ├── welcome_gate.dart    # Shows the home page and the first-run welcome once
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
@@ -36,7 +37,9 @@ fox/
 │   │   ├── notes_controller.dart   # Note list state, composes query, mutations and preferences
 │   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
 │   │   ├── notes_mutations.dart    # Note writes, undo stacks, attachment ref counts
+│   │   ├── archive_mutations.dart  # Archive and restore writes
 │   │   ├── folder_mutations.dart   # Folder writes, nesting and the folder delete undo
+│   │   ├── haptics.dart            # Light haptic tap behind the haptics setting
 │   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
@@ -55,7 +58,10 @@ fox/
 │   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
-│   │   └── app_theme.dart
+│   │   ├── app_theme.dart    # Builds light and dark ThemeData from the tokens and route transitions
+│   │   ├── design_tokens.dart # Spacing, type, radius and elevation tokens
+│   │   ├── motion.dart      # Motion tokens: three durations, two curves, reduce-motion helper
+│   │   └── fade_through_page_transitions.dart # Page transition builders that honour reduce motion
 │   └── widgets/             # Reusable UI widgets
 │       ├── note_list.dart          # Dismissible note list with search highlighting
 │       ├── dialogs.dart            # Delete confirmation, undo snackbar
@@ -66,7 +72,7 @@ fox/
 │       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback
 │       ├── link_dialog.dart        # Add, edit, remove or visit a link
 │       ├── local_image_embed.dart  # Quill embed builder for stored image files
-│       ├── note_action_bar.dart    # Save and delete FABs for the note editor
+│       ├── note_action_bar.dart    # Save, delete and archive FABs for the note editor
 │       ├── note_broken_view.dart   # Read-only fallback for unparseable note content
 │       ├── note_color_picker_dialog.dart # Per-note highlight colour picker
 │       ├── note_editor_app_bar.dart # Note editor app bar: back, folder, tags, pin
@@ -147,15 +153,17 @@ no `*.g.dart` files. Note content is stored as Quill Delta JSON.
 **Storage boxes:**
 
 - `notes_db`: Note objects (UUID key, Quill Delta content, pinned, tags, folderId,
-  colour, timestamps, `deletedAt`)
+  colour, timestamps, `deletedAt`, `archivedAt`)
 - `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (theme, locale, view preferences, sort,
-  accent colour)
+  accent colour, note list density)
 - `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
 
 **Trash:** deleting a note sets its `deletedAt` instead of removing the record, so the note leaves every list but stays in `notes_db`. `NotesMutations` keeps those notes in a trash list, oldest purge first, and restores one to its folder and sort position by clearing `deletedAt`. A bounded in-memory undo stack (20 ids per session) restores deletes in order. On every `load()`, trashed notes older than `Note.trashRetention` (30 days) are deleted permanently, and the startup image sweep then removes any attachment they alone referenced. Restore, permanent delete and empty trash are the only paths that free a trashed note's images.
+
+**Archive:** setting `archivedAt` takes a note out of the main list and search without deleting it. `ArchiveMutations` owns the archived list; restore clears `archivedAt` and returns the note to its folder and sort position. The include-archived setting puts them back in the main list and search. The editor flushes pending edits before archiving, so no late autosave can clear the flag.
 
 ### 3.3. Rich Text Editor
 
@@ -193,7 +201,10 @@ an error instead of failing silently.
 
 **Description:** Material 3 light and dark themes with a dynamic accent colour.
 A single `AppTheme` class exposes `light(Color)` and `dark(Color)`. Ten accent
-colours are defined in `models/note_colors.dart`.
+colours are defined in `models/note_colors.dart`. Spacing, type sizes, corner
+radii and elevation come from `lib/theme/design_tokens.dart` (`DesignTokens`),
+which the theme, the empty state, the settings sections and the note list row
+read instead of hardcoded numbers.
 
 **Technologies:** Material 3, `ThemeData`, the bundled Inter font family. There
 is no `google_fonts` dependency and no runtime font download.
@@ -291,12 +302,14 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 4. v2 added folder `icon` and `color`; v3 added note
-`deletedAt` for the trash. Both steps are no-ops because the adapters read the
-older shapes, and the version is recorded so a later build knows the data
-predates the field. v4 added the settings onboarding flags, and its step marks
-`onboardingComplete` on a library that already holds notes, so an existing user
-does not get the first-run welcome after the update.
+Current version is 7. v2 added folder `icon` and `color`; v3 added note
+`deletedAt` for the trash; v4 added the settings note list `density`; v5 added
+the settings `hapticsEnabled` flag; v6 added note `archivedAt` and the settings
+`includeArchived` flag. Those steps are no-ops because the adapters read the older
+shapes with a default, and the version is recorded so a later build knows the
+data predates the field. v7 added the settings onboarding flags, and its step
+marks `onboardingComplete` on a library that already holds notes, so an existing
+user does not get the first-run welcome after the update.
 
 Rules for a stored model:
 

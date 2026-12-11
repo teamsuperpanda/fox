@@ -759,6 +759,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Más acciones';
+
+  @override
+  String get listDensity => 'Densidad de la lista';
+
+  @override
+  String get densityComfortable => 'Cómoda';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
+  String get hapticsEnabled => 'Respuesta háptica';
+
+  @override
   String get onboardingTitle1 => 'Welcome to Fox';
 
   @override
@@ -1571,6 +1621,56 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String errorEmptyingTrash(String error) {
     return 'Error al vaciar la papelera: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Más acciones';
+
+  @override
+  String get listDensity => 'Densidad de la lista';
+
+  @override
+  String get densityComfortable => 'Cómoda';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
+  String get hapticsEnabled => 'Respuesta háptica';
 
   @override
   String get onboardingTitle1 => 'Welcome to Fox';

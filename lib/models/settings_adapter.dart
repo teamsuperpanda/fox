@@ -9,7 +9,7 @@ class SettingsAdapter extends TypeAdapter<Settings> {
   final int typeId = 2;
 
   /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 13;
+  static const int fieldCount = 16;
 
   /// Reads the per-folder sort map without trusting its runtime type.
   Map<String, String> _readFolderSorts(Object? value) {
@@ -40,8 +40,13 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       searchScope: readString(fields[8]) ?? 'all',
       selectedFolderId: readString(fields[9]),
       folderSorts: _readFolderSorts(fields[10]),
-      onboardingComplete: readBool(fields[11]) ?? false,
-      swipeHintShown: readBool(fields[12]) ?? false,
+      density: readString(fields[11]) == Settings.compact
+          ? Settings.compact
+          : Settings.comfortable,
+      hapticsEnabled: readBool(fields[12]) ?? true,
+      includeArchived: readBool(fields[13]) ?? false,
+      onboardingComplete: readBool(fields[14]) ?? false,
+      swipeHintShown: readBool(fields[15]) ?? false,
     );
   }
 
@@ -71,8 +76,14 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.writeByte(10);
     writer.write(obj.folderSorts);
     writer.writeByte(11);
-    writer.write(obj.onboardingComplete);
+    writer.write(obj.density);
     writer.writeByte(12);
+    writer.write(obj.hapticsEnabled);
+    writer.writeByte(13);
+    writer.write(obj.includeArchived);
+    writer.writeByte(14);
+    writer.write(obj.onboardingComplete);
+    writer.writeByte(15);
     writer.write(obj.swipeHintShown);
   }
 

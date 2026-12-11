@@ -26,7 +26,9 @@ class FoxExportArchive {
   });
 
   /// Bump when the on-disk shape changes in a way older builds cannot read.
-  static const int currentSchemaVersion = 1;
+  /// v2 added note `archivedAt` and the `includeArchived` setting; a v1 backup
+  /// still decodes with both defaulted.
+  static const int currentSchemaVersion = 2;
 
   static const String formatId = 'fox-backup';
 
@@ -201,9 +203,12 @@ class FoxExportArchive {
       'showContent': settings.showContent,
       'alternatingColors': settings.alternatingColors,
       'fabAnimation': settings.fabAnimation,
+      'hapticsEnabled': settings.hapticsEnabled,
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
       'searchScope': settings.searchScope,
+      'density': settings.density,
+      'includeArchived': settings.includeArchived,
     };
   }
 
@@ -233,6 +238,7 @@ class FoxExportArchive {
       folderId: folderId is String ? folderId : null,
       color: color is String ? color : null,
       deletedAt: _optionalDate(fields['deletedAt'], '$path.deletedAt'),
+      archivedAt: _optionalDate(fields['archivedAt'], '$path.archivedAt'),
     );
   }
 
@@ -276,6 +282,7 @@ class FoxExportArchive {
       showContent: value['showContent'] != false,
       alternatingColors: value['alternatingColors'] == true,
       fabAnimation: value['fabAnimation'] != false,
+      hapticsEnabled: value['hapticsEnabled'] != false,
       sortBy:
           value['sortBy'] is String ? value['sortBy'] as String : 'dateDesc',
       accentColor: value['accentColor'] is String
@@ -284,6 +291,10 @@ class FoxExportArchive {
       searchScope: value['searchScope'] is String
           ? value['searchScope'] as String
           : 'all',
+      density: value['density'] == Settings.compact
+          ? Settings.compact
+          : Settings.comfortable,
+      includeArchived: value['includeArchived'] == true,
     );
   }
 
@@ -313,6 +324,7 @@ Object? _noteField(Note note, String field) {
     'folderId' => note.folderId,
     'color' => note.color,
     'deletedAt' => note.deletedAt?.toUtc().toIso8601String(),
+    'archivedAt' => note.archivedAt?.toUtc().toIso8601String(),
     _ => throw StateError('Note field "$field" has no export mapping'),
   };
 }
