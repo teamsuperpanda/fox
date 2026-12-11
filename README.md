@@ -121,6 +121,8 @@ modify it and redistribute it, including commercially, as long as the copyright
 notice is kept.
 
 The Fox name, logo and brand assets are proprietary and are not covered by the
-code license: they may only be used as part of the Fox application.
+code license: they may only be used as part of the Fox application. That
+includes the platform copies of the icons and launch images under `android/`
+and `ios/`.
 
 Fox was relicensed from PolyForm Noncommercial 1.0.0 to MIT in 2026.
