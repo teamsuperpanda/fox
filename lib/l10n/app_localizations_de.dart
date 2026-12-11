@@ -34,6 +34,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Notizen stimmen mit deiner Suche überein.';
 
   @override
+  String get selectNoteToEdit => 'Notiz zum Bearbeiten auswählen';
+
+  @override
   String get noteNotFound => 'Notiz nicht gefunden';
 
   @override
@@ -768,7 +771,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

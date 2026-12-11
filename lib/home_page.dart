@@ -23,6 +23,10 @@ import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:provider/provider.dart';
 
+/// The app bar overflow menu, kept out of the permanent actions so the row fits
+/// a 360 dp phone with the leading logo in place.
+enum _HomeMenuAction { archive, viewOptions }
+
 class HomePage extends StatefulWidget {
   const HomePage({
     required this.controller,
@@ -42,9 +46,10 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   static const _searchBreakWidth = 368.0;
 
-  /// Wider than [_searchBreakWidth]: a filtered title is a folder name, and
-  /// below this width the leading control and six actions leave it no room.
-  static const _filterBreakWidth = 408.0;
+  /// Wider than [_searchBreakWidth]: a filtered title is a folder name. With a
+  /// 56 dp leading control and six 48 dp actions plus 16 dp of trailing padding,
+  /// a 360 dp phone has no room for a centred folder title either.
+  static const _filterBreakWidth = 360.0;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -53,6 +58,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _isSearching = false;
   bool _reduceMotion = false;
   bool _fabWiggleStarted = false;
+
+  /// The note open in the tablet detail pane, or null when nothing is open.
+  Note? _paneNote;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
@@ -114,6 +122,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void _onChanged() {
     if (!mounted) return;
     _syncFabAnimation();
+    // The pane only ever shows a live note: once the note is trashed or
+    // deleted from the list the editor must not keep writing to it.
+    final pane = _paneNote;
+    if (pane != null && controller.findNote(pane.id) == null) {
+      setState(() => _paneNote = null);
+    }
   }
 
   /// The active folder filter as a display name, or null when unfiltered.
@@ -198,6 +212,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   final _openNoteIds = <String>{};
 
   Future<void> _openNote(Note note) async {
+    // A tablet sized window in both directions gets the two pane layout; a
+    // landscape phone keeps the pushed editor.
+    if (MediaQuery.sizeOf(context).shortestSide >=
+        AppConstants.twoPaneBreakWidth) {
+      setState(() => _paneNote = note);
+      return;
+    }
     if (!_openNoteIds.add(note.id)) return;
     try {
       final result = await Navigator.of(context).push<NoteDetailResult>(
@@ -215,6 +236,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     } finally {
       _openNoteIds.remove(note.id);
     }
+  }
+
+  void _closePane(NoteDetailResult result) {
+    setState(() => _paneNote = null);
+    if (result.deleted) showUndoDeleteSnackBar(context, controller);
   }
 
   /// Opens the route a `fox://` link asks for. Deferred to the next frame
@@ -407,15 +433,26 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             onPressed: _showTrash,
             tooltip: l10n.trash,
           ),
-          IconButton(
-            icon: const Icon(Icons.archive_outlined),
-            onPressed: _showArchive,
-            tooltip: l10n.archivedNotes,
-          ),
-          IconButton(
-            icon: const Icon(Icons.tune),
-            onPressed: _showViewOptions,
-            tooltip: l10n.viewOptions,
+          PopupMenuButton<_HomeMenuAction>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (action) {
+              switch (action) {
+                case _HomeMenuAction.archive:
+                  unawaited(_showArchive());
+                case _HomeMenuAction.viewOptions:
+                  unawaited(_showViewOptions());
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _HomeMenuAction.archive,
+                child: Text(l10n.archivedNotes),
+              ),
+              PopupMenuItem(
+                value: _HomeMenuAction.viewOptions,
+                child: Text(l10n.viewOptions),
+              ),
+            ],
           ),
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
@@ -453,7 +490,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           final selectedFolder =
               controller.findFolder(controller.selectedFolderId);
-          return Column(
+          final list = Column(
             children: [
               FolderDropBar(
                 controller: controller,
@@ -563,6 +600,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         notes: notes,
                         onNoteTap: _openNote,
                       ),
+              ),
+            ],
+          );
+          if (MediaQuery.sizeOf(context).shortestSide <
+              AppConstants.twoPaneBreakWidth) {
+            return list;
+          }
+          return Row(
+            children: [
+              Expanded(flex: 2, child: list),
+              const VerticalDivider(width: 1),
+              Expanded(
+                flex: 3,
+                child: NoteDetailPane(
+                  controller: controller,
+                  note: _paneNote,
+                  onClosed: _closePane,
+                ),
               ),
             ],
           );

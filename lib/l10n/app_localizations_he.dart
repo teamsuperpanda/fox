@@ -33,6 +33,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noNotesMatchSearch => 'אין פתקים התואמים לחיפוש שלך.';
 
   @override
+  String get selectNoteToEdit => 'בחר פתק לעריכה';
+
+  @override
   String get noteNotFound => 'הפתק לא נמצא';
 
   @override
@@ -763,7 +766,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

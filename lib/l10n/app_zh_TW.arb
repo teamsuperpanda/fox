@@ -5,7 +5,9 @@
   "search": "搜尋...",
   "noNotesYet": "還沒有筆記...",
   "noNotesMatchSearch": "沒有符合搜尋的筆記。",
+  "selectNoteToEdit": "選擇要編輯的筆記",
   "noteNotFound": "找不到筆記",
+
   "folders": "資料夾",
   "viewOptions": "顯示選項",
   "toggleTheme": "切換主題",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

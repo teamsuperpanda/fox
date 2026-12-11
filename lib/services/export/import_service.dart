@@ -52,7 +52,8 @@ class ImportResult {
 
 /// Merges a Fox export into the current library without duplicating notes.
 ///
-/// An existing id wins unless the imported note has a newer `updatedAt`.
+/// An existing id wins unless the imported note has a newer `updatedAt` or a
+/// different archive state, since archiving leaves `updatedAt` alone.
 /// Folders are matched by id first, then by name case-insensitively, and a
 /// pre-import backup is always written before the first write.
 class FoxImporter {
@@ -181,7 +182,8 @@ class FoxImporter {
       if (current == null) {
         toWrite.add(merged);
         added++;
-      } else if (merged.updatedAt.isAfter(current.updatedAt)) {
+      } else if (merged.updatedAt.isAfter(current.updatedAt) ||
+          _archiveChanged(merged, current)) {
         toWrite.add(merged);
         updated++;
       } else {
@@ -190,6 +192,13 @@ class FoxImporter {
     }
     return (toWrite: toWrite, added: added, updated: updated, skipped: skipped);
   }
+
+  /// Whether the imported note and the stored one disagree on being archived.
+  /// Archiving does not bump `updatedAt`, so an import over a note archived in
+  /// the other direction would otherwise be skipped and the flag lost.
+  static bool _archiveChanged(Note a, Note b) =>
+      a.archivedAt?.millisecondsSinceEpoch !=
+      b.archivedAt?.millisecondsSinceEpoch;
 
   Future<File> _writeBackup(List<Note> notes, List<Folder> folders) async {
     final now = _clock();

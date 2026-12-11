@@ -333,5 +333,114 @@ void main() {
       expect(find.byIcon(Icons.push_pin), findsOneWidget);
       expect(find.byIcon(Icons.push_pin_outlined), findsNothing);
     });
+
+    testWidgets('active row offers Archive, marks none and shows Undo',
+        (tester) async {
+      final note = makeNote(title: 'Active');
+      mockRepo.notes.add(note);
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(controller: controller, notes: [note]),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.archive_outlined), findsNothing);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('Archive'), findsOneWidget);
+      expect(find.text('Unarchive'), findsNothing);
+
+      await tester.tap(find.text('Archive'));
+      await tester.pumpAndSettle();
+
+      expect(controller.notes, isEmpty);
+      expect(controller.archivedNotes, hasLength(1));
+      expect(find.text('Undo'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+
+      expect(controller.archivedNotes, isEmpty);
+      expect(controller.notes.single.id, note.id);
+    });
+
+    testWidgets('archived row is marked and offers Unarchive', (tester) async {
+      final note = makeNote(title: 'Shelved');
+      mockRepo.notes.add(note);
+      await controller.load();
+      await controller.mutations.archiveWrites.archive(note.id);
+      final archived = controller.archivedNotes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(controller: controller, notes: [archived]),
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.archive_outlined), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      expect(find.text('Unarchive'), findsOneWidget);
+      expect(find.text('Archive'), findsNothing);
+
+      await tester.tap(find.text('Unarchive'));
+      await tester.pumpAndSettle();
+
+      expect(controller.archivedNotes, isEmpty);
+      expect(controller.notes.single.id, note.id);
+    });
+
+    testWidgets('tapping an active row opens it', (tester) async {
+      final note = makeNote(title: 'Tap Me');
+      final tapped = <Note>[];
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(
+              controller: controller,
+              notes: [note],
+              onNoteTap: tapped.add,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Tap Me'));
+      await tester.pumpAndSettle();
+
+      expect(tapped.single.id, note.id);
+    });
+
+    testWidgets('tapping an archived row opens it', (tester) async {
+      final note = makeNote(
+        title: 'Archived Tap',
+        archivedAt: DateTime(2025),
+      );
+      final tapped = <Note>[];
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: NoteList(
+              controller: controller,
+              notes: [note],
+              onNoteTap: tapped.add,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Archived Tap'));
+      await tester.pumpAndSettle();
+
+      expect(tapped.single.id, note.id);
+    });
   });
 }

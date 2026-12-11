@@ -46,21 +46,11 @@ Future<void> _addFolderAppearance(SchemaBoxes boxes) => Future<void>.value();
 
 Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
 
-/// Rewrites each note through the current adapter so the stored shape carries
-/// `archivedAt`. One unreadable record is skipped instead of aborting startup,
-/// and rewriting an already-migrated note is a no-op value change, so replay is
-/// safe.
-Future<void> _addNoteArchivedAt(SchemaBoxes boxes) async {
-  for (final key in boxes.notes.keys.toList(growable: false)) {
-    try {
-      final note = boxes.notes.get(key);
-      if (note == null) continue;
-      await boxes.notes.put(key, note);
-    } catch (_) {
-      // Skip a record that cannot be decoded; startup would fail on it.
-    }
-  }
-}
+/// The tolerant adapter reads a pre-field record as unarchived, so the stored
+/// shape needs no rewrite: a pass over every note here was thousands of
+/// sequential writes before the first frame. Kept as a no-op step so the
+/// version chain stays contiguous.
+Future<void> _addNoteArchivedAt(SchemaBoxes boxes) => Future<void>.value();
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

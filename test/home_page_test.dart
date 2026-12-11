@@ -94,11 +94,29 @@ void main() {
       expect(find.text('Folders'), findsOneWidget);
     });
 
-    testWidgets('Tune icon is present on home page', (tester) async {
+    testWidgets('overflow menu holds the view options', (tester) async {
+      await controller.setFabAnimation(false);
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
-      expect(find.byIcon(Icons.tune), findsOneWidget);
+      expect(find.byIcon(Icons.tune), findsNothing);
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+
+      expect(find.text('View options'), findsOneWidget);
+    });
+
+    testWidgets('app bar actions fit a 360 dp phone without overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.byIcon(Icons.more_vert), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
     testWidgets('creating a note clears an active search', (tester) async {
       await controller.load();
@@ -405,7 +423,9 @@ void main() {
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.tune));
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View options'));
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(find.text('About'), 300);

@@ -33,6 +33,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noNotesMatchSearch => 'لا توجد ملاحظات تطابق بحثك.';
 
   @override
+  String get selectNoteToEdit => 'اختر ملاحظة للتحرير';
+
+  @override
   String get noteNotFound => 'الملاحظة غير موجودة';
 
   @override
@@ -765,7 +768,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

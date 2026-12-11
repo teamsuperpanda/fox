@@ -5,7 +5,9 @@
   "search": "Αναζήτηση...",
   "noNotesYet": "Δεν υπάρχουν σημειώσεις ακόμα...",
   "noNotesMatchSearch": "Καμία σημείωση δεν ταιριάζει με την αναζήτησή σας.",
+  "selectNoteToEdit": "Επιλέξτε μια σημείωση για επεξεργασία",
   "noteNotFound": "Η σημείωση δεν βρέθηκε",
+
   "folders": "Φάκελοι",
   "viewOptions": "Επιλογές Προβολής",
   "toggleTheme": "Εναλλαγή Θέματος",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

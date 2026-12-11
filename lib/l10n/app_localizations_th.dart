@@ -33,6 +33,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get noNotesMatchSearch => 'ไม่มีบันทึกที่ตรงกับการค้นหา';
 
   @override
+  String get selectNoteToEdit => 'เลือกโน้ตเพื่อแก้ไข';
+
+  @override
   String get noteNotFound => 'ไม่พบโน้ต';
 
   @override
@@ -765,7 +768,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

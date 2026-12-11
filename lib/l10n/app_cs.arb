@@ -5,7 +5,9 @@
   "search": "Hledat...",
   "noNotesYet": "Zatím žádné poznámky...",
   "noNotesMatchSearch": "Žádné poznámky neodpovídají vašemu hledání.",
+  "selectNoteToEdit": "Vyberte poznámku k úpravě",
   "noteNotFound": "Poznámka nenalezena",
+
   "folders": "Složky",
   "viewOptions": "Možnosti zobrazení",
   "toggleTheme": "Přepnout motiv",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

@@ -33,6 +33,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get noNotesMatchSearch => 'Ingen noter matcher din søgning.';
 
   @override
+  String get selectNoteToEdit => 'Vælg en note, der skal redigeres';
+
+  @override
   String get noteNotFound => 'Note ikke fundet';
 
   @override
@@ -767,7 +770,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

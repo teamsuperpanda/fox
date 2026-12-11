@@ -199,6 +199,12 @@ abstract class AppLocalizations {
   /// **'No notes match your search.'**
   String get noNotesMatchSearch;
 
+  /// No description provided for @selectNoteToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a note to edit'**
+  String get selectNoteToEdit;
+
   /// No description provided for @noteNotFound.
   ///
   /// In en, this message translates to:
@@ -1482,6 +1488,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No archived notes'**
   String get archiveEmpty;
+
+  /// No description provided for @noteArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Note archived'**
+  String get noteArchived;
 
   /// No description provided for @includeArchivedNotes.
   ///

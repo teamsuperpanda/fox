@@ -5,7 +5,9 @@
   "search": "Søg...",
   "noNotesYet": "Ingen noter endnu...",
   "noNotesMatchSearch": "Ingen noter matcher din søgning.",
+  "selectNoteToEdit": "Vælg en note, der skal redigeres",
   "noteNotFound": "Note ikke fundet",
+
   "folders": "Mapper",
   "viewOptions": "Visningsmuligheder",
   "toggleTheme": "Skift tema",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

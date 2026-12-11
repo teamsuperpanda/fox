@@ -5,7 +5,9 @@
   "search": "Ara...",
   "noNotesYet": "Henüz not yok...",
   "noNotesMatchSearch": "Aramanızla eşleşen not yok.",
+  "selectNoteToEdit": "Düzenlemek için bir not seçin",
   "noteNotFound": "Not bulunamadı",
+
   "folders": "Klasörler",
   "viewOptions": "Görünüm seçenekleri",
   "toggleTheme": "Temayı değiştir",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

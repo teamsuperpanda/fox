@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNotesMatchSearch => 'No notes match your search.';
 
   @override
+  String get selectNoteToEdit => 'Select a note to edit';
+
+  @override
   String get noteNotFound => 'Note not found';
 
   @override
@@ -763,6 +766,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
 
   @override
   String get includeArchivedNotes =>

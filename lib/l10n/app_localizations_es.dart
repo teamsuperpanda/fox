@@ -33,6 +33,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get noNotesMatchSearch => 'Ninguna nota coincide con tu búsqueda.';
 
   @override
+  String get selectNoteToEdit => 'Selecciona una nota para editar';
+
+  @override
   String get noteNotFound => 'Nota no encontrada';
 
   @override
@@ -768,7 +771,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {
@@ -809,6 +816,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   @override
   String get noNotesMatchSearch =>
       'No hay notas que coincidan con tu búsqueda.';
+
+  @override
+  String get selectNoteToEdit => 'Selecciona una nota para editar';
 
   @override
   String get noteNotFound => 'Nota no encontrada';
@@ -1546,7 +1556,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

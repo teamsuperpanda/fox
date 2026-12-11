@@ -34,6 +34,9 @@ class AppLocalizationsFi extends AppLocalizations {
       'Hakuasi vastaavia muistiinpanoja ei löytynyt.';
 
   @override
+  String get selectNoteToEdit => 'Valitse muistiinpano muokattavaksi';
+
+  @override
   String get noteNotFound => 'Muistiinpanoa ei löytynyt';
 
   @override
@@ -768,7 +771,11 @@ class AppLocalizationsFi extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

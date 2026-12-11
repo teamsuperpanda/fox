@@ -33,6 +33,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noNotesMatchSearch => '没有匹配搜索的笔记。';
 
   @override
+  String get selectNoteToEdit => '选择要编辑的笔记';
+
+  @override
   String get noteNotFound => '未找到笔记';
 
   @override
@@ -759,7 +762,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {
@@ -799,6 +806,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get noNotesMatchSearch => '沒有符合搜尋的筆記。';
+
+  @override
+  String get selectNoteToEdit => '選擇要編輯的筆記';
 
   @override
   String get noteNotFound => '找不到筆記';
@@ -1527,7 +1537,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

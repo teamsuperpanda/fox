@@ -118,6 +118,7 @@ class _NoteListTile extends StatelessWidget {
     final noteFolder = folders[note.folderId];
     final trimmedText = note.plainText.trim();
     final progress = note.checklistProgress;
+    final isArchived = note.archivedAt != null;
     return Dismissible(
       key: ValueKey(note.id),
       // Deletion is handled inside confirmDismiss so Dismissible never removes
@@ -228,15 +229,30 @@ class _NoteListTile extends StatelessWidget {
                         color: colorScheme.primary,
                       ),
                     ],
+                    if (isArchived) ...[
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.archive_outlined,
+                        size: 16,
+                        color: colorScheme.outline,
+                      ),
+                    ],
                     PopupMenuButton<String>(
-                      tooltip: l10n.archive,
                       icon: const Icon(Icons.more_vert, size: 20),
-                      onSelected: (_) => _archive(context),
+                      onSelected: (value) => value == 'unarchive'
+                          ? _unarchive(context)
+                          : _archive(context),
                       itemBuilder: (context) => [
-                        PopupMenuItem(
-                          value: 'archive',
-                          child: Text(l10n.archive),
-                        ),
+                        if (isArchived)
+                          PopupMenuItem(
+                            value: 'unarchive',
+                            child: Text(l10n.unarchive),
+                          )
+                        else
+                          PopupMenuItem(
+                            value: 'archive',
+                            child: Text(l10n.archive),
+                          ),
                       ],
                     ),
                   ],
@@ -374,6 +390,21 @@ class _NoteListTile extends StatelessWidget {
   Future<void> _archive(BuildContext context) async {
     try {
       await controller.mutations.archiveWrites.archive(note.id);
+      if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      const FeedbackService().undo(
+        context,
+        message: l10n.noteArchived,
+        actionLabel: l10n.undo,
+        onUndo: () async {
+          try {
+            await controller.mutations.archiveWrites.unarchive(note.id);
+            return true;
+          } catch (_) {
+            return false;
+          }
+        },
+      );
     } catch (e) {
       if (!context.mounted) return;
       final l10n = AppLocalizations.of(context);
@@ -382,6 +413,21 @@ class _NoteListTile extends StatelessWidget {
         l10n.errorArchivingNote(e.toString()),
         retryLabel: l10n.retry,
         onRetry: () => _archive(context),
+      );
+    }
+  }
+
+  Future<void> _unarchive(BuildContext context) async {
+    try {
+      await controller.mutations.archiveWrites.unarchive(note.id);
+    } catch (e) {
+      if (!context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      const FeedbackService().error(
+        context,
+        l10n.errorUnarchivingNote(e.toString()),
+        retryLabel: l10n.retry,
+        onRetry: () => _unarchive(context),
       );
     }
   }

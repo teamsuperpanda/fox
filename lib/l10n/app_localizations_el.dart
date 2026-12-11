@@ -34,6 +34,9 @@ class AppLocalizationsEl extends AppLocalizations {
       'Καμία σημείωση δεν ταιριάζει με την αναζήτησή σας.';
 
   @override
+  String get selectNoteToEdit => 'Επιλέξτε μια σημείωση για επεξεργασία';
+
+  @override
   String get noteNotFound => 'Η σημείωση δεν βρέθηκε';
 
   @override
@@ -769,7 +772,11 @@ class AppLocalizationsEl extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

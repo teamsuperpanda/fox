@@ -33,6 +33,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get noNotesMatchSearch => 'আপনার অনুসন্ধানের সাথে কোনো নোট মেলেনি।';
 
   @override
+  String get selectNoteToEdit => 'সম্পাদনা করতে একটি নোট নির্বাচন করুন';
+
+  @override
   String get noteNotFound => 'নোট পাওয়া যায়নি';
 
   @override
@@ -766,7 +769,11 @@ class AppLocalizationsBn extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

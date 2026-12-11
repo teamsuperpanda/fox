@@ -859,6 +859,77 @@ void main() {
       expect(find.byType(NoteDetailPage), findsOneWidget);
     });
 
+    testWidgets('archive refuses an emptied note and says why', (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Only Title', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Note cannot be empty'), findsOneWidget);
+      expect(controller.notes, hasLength(1));
+      expect(controller.archivedNotes, isEmpty);
+    });
+
+    testWidgets('archive refuses an over-long title and says why',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Short', content: noteContent());
+      final note = controller.notes.single;
+
+      await tester.pumpWidget(
+        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
+      );
+
+      await tester.enterText(
+        find.byType(TextField).first,
+        'a' * (AppConstants.maxTitleLength + 1),
+      );
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+            'Too long: maximum ${AppConstants.maxTitleLength} characters'),
+        findsOneWidget,
+      );
+      expect(controller.archivedNotes, isEmpty);
+    });
+
+    testWidgets('archive reports a failed save instead of doing nothing',
+        (tester) async {
+      final failingRepo = FailingDeleteRepository();
+      final failingController = NotesController(failingRepo);
+      await failingController.load();
+      await failingController.mutations
+          .addOrUpdate(title: 'Fails', content: noteContent());
+      final note = failingController.notes.single;
+      failingRepo.failing = true;
+
+      await tester.pumpWidget(
+        buildTestApp(
+            NoteDetailPage(existing: note, controller: failingController)),
+      );
+
+      await tester.enterText(find.byType(TextField).first, 'Fails edited');
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.archive_outlined));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Error saving note'), findsOneWidget);
+      expect(failingController.archivedNotes, isEmpty);
+    });
+
     testWidgets('archive flushes pending edits and keeps the note archived',
         (tester) async {
       await controller.load();
@@ -901,6 +972,37 @@ void main() {
 
       expect(controller.notes.single.id, note.id);
       expect(controller.archivedNotes, isEmpty);
+    });
+
+    testWidgets('delete in the pane reports through onClosed, not a pop',
+        (tester) async {
+      final controller = NotesController(MockRepository());
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Pane delete',
+        content: noteContent(),
+      );
+      final existing = controller.notes.first;
+      final results = <NoteDetailResult>[];
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(
+            existing: existing,
+            controller: controller,
+            onClosed: results.add,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.delete));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(results, hasLength(1));
+      expect(results.single.deleted, isTrue);
+      expect(controller.trash, hasLength(1));
     });
 
     testWidgets('delete pops only after awaited delete success',

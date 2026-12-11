@@ -5,7 +5,9 @@
   "search": "검색...",
   "noNotesYet": "아직 노트가 없습니다...",
   "noNotesMatchSearch": "검색과 일치하는 노트가 없습니다.",
+  "selectNoteToEdit": "편집할 노트 선택",
   "noteNotFound": "노트를 찾을 수 없습니다",
+
   "folders": "폴더",
   "viewOptions": "보기 옵션",
   "toggleTheme": "테마 전환",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

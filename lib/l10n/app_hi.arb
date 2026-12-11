@@ -5,7 +5,9 @@
   "search": "खोजें...",
   "noNotesYet": "अभी तक कोई नोट नहीं...",
   "noNotesMatchSearch": "आपकी खोज से मेल खाने वाला कोई नोट नहीं।",
+  "selectNoteToEdit": "संपादित करने के लिए एक नोट चुनें",
   "noteNotFound": "नोट नहीं मिला",
+
   "folders": "फ़ोल्डर",
   "viewOptions": "दृश्य विकल्प",
   "toggleTheme": "थीम बदलें",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

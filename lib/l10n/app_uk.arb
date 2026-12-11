@@ -5,7 +5,9 @@
   "search": "Пошук...",
   "noNotesYet": "Ще немає нотаток...",
   "noNotesMatchSearch": "Жодна нотатка не відповідає вашому пошуку.",
+  "selectNoteToEdit": "Виберіть нотатку для редагування",
   "noteNotFound": "Нотатку не знайдено",
+
   "folders": "Папки",
   "viewOptions": "Параметри перегляду",
   "toggleTheme": "Змінити тему",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

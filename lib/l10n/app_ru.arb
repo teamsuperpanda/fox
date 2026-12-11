@@ -5,7 +5,9 @@
   "search": "Поиск...",
   "noNotesYet": "Заметок пока нет...",
   "noNotesMatchSearch": "Нет заметок, соответствующих поиску.",
+  "selectNoteToEdit": "Выберите заметку для редактирования",
   "noteNotFound": "Заметка не найдена",
+
   "folders": "Папки",
   "viewOptions": "Параметры отображения",
   "toggleTheme": "Переключить тему",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

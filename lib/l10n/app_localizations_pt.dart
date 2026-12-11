@@ -33,6 +33,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noNotesMatchSearch => 'Nenhuma nota corresponde à sua pesquisa.';
 
   @override
+  String get selectNoteToEdit => 'Selecione uma nota para editar';
+
+  @override
   String get noteNotFound => 'Nota não encontrada';
 
   @override
@@ -768,7 +771,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {
@@ -808,6 +815,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get noNotesMatchSearch => 'Nenhuma nota corresponde à sua pesquisa.';
+
+  @override
+  String get selectNoteToEdit => 'Selecione uma nota para editar';
 
   @override
   String get noteNotFound => 'Nota não encontrada';
@@ -1544,7 +1554,11 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {
@@ -1584,6 +1598,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get noNotesMatchSearch => 'Nenhuma nota corresponde à sua pesquisa.';
+
+  @override
+  String get selectNoteToEdit => 'Selecione uma nota para editar';
 
   @override
   String get noteNotFound => 'Nota não encontrada';
@@ -2321,7 +2338,11 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

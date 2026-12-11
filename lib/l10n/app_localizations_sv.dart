@@ -33,6 +33,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noNotesMatchSearch => 'Inga anteckningar matchar din sökning.';
 
   @override
+  String get selectNoteToEdit => 'Välj en anteckning att redigera';
+
+  @override
   String get noteNotFound => 'Anteckningen hittades inte';
 
   @override
@@ -767,7 +770,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

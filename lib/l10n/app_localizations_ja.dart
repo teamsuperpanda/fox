@@ -33,6 +33,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noNotesMatchSearch => '検索に一致するノートがありません。';
 
   @override
+  String get selectNoteToEdit => '編集するノートを選択';
+
+  @override
   String get noteNotFound => 'ノートが見つかりません';
 
   @override
@@ -760,7 +763,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

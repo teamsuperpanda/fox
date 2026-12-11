@@ -5,7 +5,9 @@
   "search": "بحث...",
   "noNotesYet": "لا توجد ملاحظات بعد...",
   "noNotesMatchSearch": "لا توجد ملاحظات تطابق بحثك.",
+  "selectNoteToEdit": "اختر ملاحظة للتحرير",
   "noteNotFound": "الملاحظة غير موجودة",
+
   "folders": "المجلدات",
   "viewOptions": "خيارات العرض",
   "toggleTheme": "تبديل المظهر",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

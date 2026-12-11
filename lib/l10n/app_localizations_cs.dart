@@ -34,6 +34,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Žádné poznámky neodpovídají vašemu hledání.';
 
   @override
+  String get selectNoteToEdit => 'Vyberte poznámku k úpravě';
+
+  @override
   String get noteNotFound => 'Poznámka nenalezena';
 
   @override
@@ -768,7 +771,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

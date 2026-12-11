@@ -34,6 +34,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không có ghi chú nào phù hợp với tìm kiếm của bạn.';
 
   @override
+  String get selectNoteToEdit => 'Chọn ghi chú để chỉnh sửa';
+
+  @override
   String get noteNotFound => 'Không tìm thấy ghi chú';
 
   @override
@@ -766,7 +769,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

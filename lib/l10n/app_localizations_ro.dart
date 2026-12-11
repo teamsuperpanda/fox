@@ -33,6 +33,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noNotesMatchSearch => 'Nicio notă nu corespunde căutării.';
 
   @override
+  String get selectNoteToEdit => 'Selectați o notă pentru editare';
+
+  @override
   String get noteNotFound => 'Nota nu a fost găsită';
 
   @override
@@ -767,7 +770,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

@@ -5,7 +5,9 @@
   "search": "Cerca...",
   "noNotesYet": "Nessuna nota ancora...",
   "noNotesMatchSearch": "Nessuna nota corrisponde alla ricerca.",
+  "selectNoteToEdit": "Seleziona una nota da modificare",
   "noteNotFound": "Nota non trovata",
+
   "folders": "Cartelle",
   "viewOptions": "Opzioni di visualizzazione",
   "toggleTheme": "Cambia tema",
@@ -319,7 +321,8 @@
   "unarchive": "Unarchive",
   "archivedNotes": "Archived notes",
   "archiveEmpty": "No archived notes",
-  "includeArchivedNotes": "Show archived notes in the list",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
   "errorArchivingNote": "Could not archive note: {error}",
   "errorUnarchivingNote": "Could not restore archived note: {error}"
 

@@ -34,6 +34,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Tidak ada catatan yang cocok dengan pencarian Anda.';
 
   @override
+  String get selectNoteToEdit => 'Pilih catatan untuk diedit';
+
+  @override
   String get noteNotFound => 'Catatan tidak ditemukan';
 
   @override
@@ -768,7 +771,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {

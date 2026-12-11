@@ -33,6 +33,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noNotesMatchSearch => 'Нет заметок, соответствующих поиску.';
 
   @override
+  String get selectNoteToEdit => 'Выберите заметку для редактирования';
+
+  @override
   String get noteNotFound => 'Заметка не найдена';
 
   @override
@@ -766,7 +769,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
-  String get includeArchivedNotes => 'Show archived notes in the list';
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
 
   @override
   String errorArchivingNote(String error) {
