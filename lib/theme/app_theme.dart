@@ -38,10 +38,13 @@ class AppTheme {
   /// platform's reduced motion setting, which is only readable below
   /// MaterialApp.
   static Widget applyReducedMotion(BuildContext context, Widget? child) {
+    final reduceMotion = MediaQuery.maybeReduceMotionOf(context) ?? false;
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Theme(
       data: Theme.of(context).copyWith(
         pageTransitionsTheme: pageTransitions(
-          reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+          reduceMotion: reduceMotion || disableAnimations,
         ),
       ),
       child: child ?? const SizedBox.shrink(),

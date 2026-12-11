@@ -148,7 +148,9 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       builder: (context) => NoteColorPickerDialog(
         selected: _session.color,
         onSelected: (hex) {
-          lightHaptic(enabled: widget.controller.hapticsEnabled);
+          if (hex != _session.color) {
+            lightHaptic(enabled: widget.controller.hapticsEnabled);
+          }
           _session.setColor(hex);
         },
       ),

@@ -27,16 +27,18 @@ class FadeThroughPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (duration == Duration.zero) return child;
+    // Drive the animation instead of building a CurvedAnimation: Flutter
+    // re-invokes buildTransitions per frame, and each CurvedAnimation would
+    // register an undisposed status listener.
+    final curved = animation.drive(CurveTween(curve: Motion.decelerate));
+    final leaving = Tween<double>(begin: 1, end: 0)
+        .chain(CurveTween(curve: Motion.accelerate));
     return FadeTransition(
-      opacity: CurvedAnimation(parent: animation, curve: Motion.decelerate),
+      opacity: curved,
       child: FadeTransition(
-        opacity: Tween<double>(begin: 1, end: 0).animate(
-          CurvedAnimation(parent: secondaryAnimation, curve: Motion.accelerate),
-        ),
+        opacity: leaving.animate(secondaryAnimation),
         child: ScaleTransition(
-          scale: Tween<double>(begin: 0.96, end: 1).animate(
-            CurvedAnimation(parent: animation, curve: Motion.decelerate),
-          ),
+          scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
           child: child,
         ),
       ),

@@ -9,9 +9,11 @@ const _accent = Color(0xFF8B9A6B);
 
 Duration? _pushedDuration;
 
-Widget _app() {
+Widget _app({TargetPlatform? platform}) {
+  var theme = AppTheme.light(_accent);
+  if (platform != null) theme = theme.copyWith(platform: platform);
   return MaterialApp(
-    theme: AppTheme.light(_accent),
+    theme: theme,
     builder: AppTheme.applyReducedMotion,
     home: Builder(
       builder: (context) => TextButton(
@@ -168,6 +170,33 @@ void main() {
           tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
 
       await tester.pumpWidget(_app());
+      await tester.tap(find.text('push'));
+      await tester.pumpAndSettle();
+
+      expect(_pushedDuration, Duration.zero);
+    });
+
+    testWidgets('iOS Reduce Motion zeroes the fade-through path',
+        (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+      await tester.pumpWidget(_app());
+      await tester.tap(find.text('push'));
+      await tester.pumpAndSettle();
+
+      expect(_pushedDuration, Duration.zero);
+    });
+
+    testWidgets('iOS Reduce Motion zeroes the Cupertino path', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(reduceMotion: true);
+      addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+
+      await tester.pumpWidget(_app(platform: TargetPlatform.iOS));
       await tester.tap(find.text('push'));
       await tester.pumpAndSettle();
 

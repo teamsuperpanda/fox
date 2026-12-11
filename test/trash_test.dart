@@ -253,7 +253,7 @@ void main() {
 
     test('the schema version was bumped for deletedAt', () {
       expect(currentSchemaVersion, 5);
-      for (final version in [2, 3, 4]) {
+      for (var version = 1; version < currentSchemaVersion; version++) {
         expect(schemaMigrations, contains(version));
       }
     });

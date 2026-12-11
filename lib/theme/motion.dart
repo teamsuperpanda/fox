@@ -14,8 +14,13 @@ abstract final class Motion {
   static const Curve accelerate = Curves.easeInCubic;
 
   /// [token], or [Duration.zero] when the platform asks for reduced motion.
-  static Duration duration(BuildContext context, Duration token) =>
-      MediaQuery.maybeDisableAnimationsOf(context) ?? false
-          ? Duration.zero
-          : token;
+  ///
+  /// iOS reports Reduce Motion through `reduceMotion`, which does not set
+  /// `disableAnimations`, so both signals are checked.
+  static Duration duration(BuildContext context, Duration token) {
+    final reduceMotion = MediaQuery.maybeReduceMotionOf(context) ?? false;
+    final disableAnimations =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return reduceMotion || disableAnimations ? Duration.zero : token;
+  }
 }

@@ -78,6 +78,7 @@ class DataExport {
       'hapticsEnabled': settings.hapticsEnabled,
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
+      'density': settings.density,
     };
   }
 }

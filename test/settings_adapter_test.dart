@@ -39,7 +39,7 @@ class _SettingsV8Adapter extends TypeAdapter<Settings> {
 }
 
 /// The field set before `hapticsEnabled`, so the default can be checked.
-class _SettingsV11Adapter extends TypeAdapter<Settings> {
+class _SettingsV12Adapter extends TypeAdapter<Settings> {
   @override
   final int typeId = 2;
 
@@ -48,7 +48,7 @@ class _SettingsV11Adapter extends TypeAdapter<Settings> {
 
   @override
   void write(BinaryWriter writer, Settings obj) {
-    writer.writeByte(11);
+    writer.writeByte(12);
     writer.writeByte(0);
     writer.write(obj.themeMode);
     writer.writeByte(1);
@@ -71,6 +71,8 @@ class _SettingsV11Adapter extends TypeAdapter<Settings> {
     writer.write(obj.selectedFolderId);
     writer.writeByte(10);
     writer.write(obj.folderSorts);
+    writer.writeByte(11);
+    writer.write(obj.density);
   }
 }
 
@@ -126,11 +128,15 @@ void main() {
 
     test('a record without haptics reads back with haptics on', () async {
       Hive.resetAdapters();
-      Hive.registerAdapter(_SettingsV11Adapter());
+      Hive.registerAdapter(_SettingsV12Adapter());
       final writer = await Hive.openBox<Settings>(BoxNames.settings);
       await writer.put(
         'app_settings',
-        Settings(themeMode: 'light', showTags: false),
+        Settings(
+          themeMode: 'light',
+          showTags: false,
+          density: Settings.compact,
+        ),
       );
       await writer.close();
 
@@ -141,6 +147,7 @@ void main() {
 
       expect(restored.themeMode, 'light');
       expect(restored.showTags, isFalse);
+      expect(restored.density, Settings.compact);
       expect(restored.hapticsEnabled, isTrue);
       await reader.close();
     });
