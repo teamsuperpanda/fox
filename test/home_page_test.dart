@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -73,6 +74,85 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.byType(NoteDetailPage), findsOneWidget);
+    });
+
+    testWidgets('the Unfiled view does not say the folder is empty',
+        (tester) async {
+      await controller.load();
+      await controller.mutations.folderWrites.addFolder('Work');
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('This folder has no notes yet.'), findsNothing);
+      expect(find.text('No notes yet...'), findsOneWidget);
+    });
+
+    testWidgets('the swipe hint appears when onboarding completes',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+      expect(
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
+        findsNothing,
+      );
+
+      await controller.completeOnboarding();
+      await tester.pump();
+
+      expect(
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
+        findsOneWidget,
+      );
+      expect(controller.swipeHintShown, isTrue);
+    });
+
+    testWidgets('the swipe hint waits for the top route to close',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+      final context = tester.element(find.byType(HomePage));
+
+      // Models a pushed editor (or the welcome) sitting above the list.
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (_) => const AlertDialog(title: Text('Editor')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await controller.completeOnboarding();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
+        findsNothing,
+      );
+      expect(controller.swipeHintShown, isFalse);
+
+      Navigator.of(context).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(controller.swipeHintShown, isTrue);
     });
 
     testWidgets('Search icon toggles search bar when notes exist',
@@ -541,6 +621,33 @@ void main() {
       expect(find.text('No notes match the filters.'), findsOneWidget);
       expect(find.text('No notes yet...'), findsNothing);
       expect(find.text('No results'), findsOneWidget);
+    });
+
+    testWidgets('clearing the search also clears an active filter',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Unpinned', content: noteContent());
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField).first, 'nothing matches');
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('No notes match your search.'), findsOneWidget);
+
+      // The label says clear search, so it must clear the filter too or the
+      // list stays empty for the same filter.
+      await tester.tap(find.text('Clear search'));
+      await tester.pump();
+
+      expect(controller.searchTerm, isEmpty);
+      expect(controller.filters.isActive, isFalse);
+      expect(find.text('Unpinned'), findsOneWidget);
     });
 
     testWidgets('a failed filter write keeps the folder name and the filter',

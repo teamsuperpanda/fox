@@ -807,6 +807,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get hapticsEnabled => 'Retorno tátil';
+
+  @override
+  String get onboardingTitle1 => 'Welcome to Fox';
+
+  @override
+  String get onboardingBody1 =>
+      'A free, private notes app. No account and no cloud.';
+
+  @override
+  String get onboardingTitle2 => 'Your notes stay on this device';
+
+  @override
+  String get onboardingBody2 =>
+      'Everything is stored locally. Export a backup whenever you want.';
+
+  @override
+  String get onboardingTitle3 => 'Find things fast';
+
+  @override
+  String get onboardingBody3 =>
+      'Organise with folders and tags. Swipe a note right to pin it.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStart => 'Start writing';
+
+  @override
+  String get onboardingSample => 'Add a sample note';
+
+  @override
+  String get sampleNoteTitle => 'Welcome to Fox';
+
+  @override
+  String get sampleNoteBody =>
+      'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.';
+
+  @override
+  String get sampleNoteAdded => 'Sample note added';
+
+  @override
+  String get removeSampleNote => 'Remove sample note';
+
+  @override
+  String get swipeHint => 'Swipe a note right to pin it, left to delete it.';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get folderEmpty => 'This folder has no notes yet.';
+
+  @override
+  String get showAllNotes => 'Show all notes';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1611,6 +1669,64 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get hapticsEnabled => 'Retorno tátil';
+
+  @override
+  String get onboardingTitle1 => 'Welcome to Fox';
+
+  @override
+  String get onboardingBody1 =>
+      'A free, private notes app. No account and no cloud.';
+
+  @override
+  String get onboardingTitle2 => 'Your notes stay on this device';
+
+  @override
+  String get onboardingBody2 =>
+      'Everything is stored locally. Export a backup whenever you want.';
+
+  @override
+  String get onboardingTitle3 => 'Find things fast';
+
+  @override
+  String get onboardingBody3 =>
+      'Organise with folders and tags. Swipe a note right to pin it.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStart => 'Start writing';
+
+  @override
+  String get onboardingSample => 'Add a sample note';
+
+  @override
+  String get sampleNoteTitle => 'Welcome to Fox';
+
+  @override
+  String get sampleNoteBody =>
+      'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.';
+
+  @override
+  String get sampleNoteAdded => 'Sample note added';
+
+  @override
+  String get removeSampleNote => 'Remove sample note';
+
+  @override
+  String get swipeHint => 'Swipe a note right to pin it, left to delete it.';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get folderEmpty => 'This folder has no notes yet.';
+
+  @override
+  String get showAllNotes => 'Show all notes';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2416,4 +2532,62 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get hapticsEnabled => 'Retorno tátil';
+
+  @override
+  String get onboardingTitle1 => 'Welcome to Fox';
+
+  @override
+  String get onboardingBody1 =>
+      'A free, private notes app. No account and no cloud.';
+
+  @override
+  String get onboardingTitle2 => 'Your notes stay on this device';
+
+  @override
+  String get onboardingBody2 =>
+      'Everything is stored locally. Export a backup whenever you want.';
+
+  @override
+  String get onboardingTitle3 => 'Find things fast';
+
+  @override
+  String get onboardingBody3 =>
+      'Organise with folders and tags. Swipe a note right to pin it.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStart => 'Start writing';
+
+  @override
+  String get onboardingSample => 'Add a sample note';
+
+  @override
+  String get sampleNoteTitle => 'Welcome to Fox';
+
+  @override
+  String get sampleNoteBody =>
+      'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.';
+
+  @override
+  String get sampleNoteAdded => 'Sample note added';
+
+  @override
+  String get removeSampleNote => 'Remove sample note';
+
+  @override
+  String get swipeHint => 'Swipe a note right to pin it, left to delete it.';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get folderEmpty => 'This folder has no notes yet.';
+
+  @override
+  String get showAllNotes => 'Show all notes';
 }

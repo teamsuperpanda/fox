@@ -16,6 +16,8 @@ class Settings {
     this.folderSorts = const <String, String>{},
     this.density = comfortable,
     this.includeArchived = false,
+    this.onboardingComplete = false,
+    this.swipeHintShown = false,
   });
 
   /// Note list row density values.
@@ -48,6 +50,12 @@ class Settings {
   /// Whether archived notes are shown in the main list and search.
   final bool includeArchived;
 
+  /// Whether the first-run welcome has been dismissed or finished.
+  final bool onboardingComplete;
+
+  /// Whether the swipe-to-pin/delete hint has been shown once.
+  final bool swipeHintShown;
+
   ThemeMode get theme {
     return switch (themeMode) {
       'light' => ThemeMode.light,
@@ -76,6 +84,8 @@ class Settings {
     Map<String, String>? folderSorts,
     String? density,
     bool? includeArchived,
+    bool? onboardingComplete,
+    bool? swipeHintShown,
   }) {
     return Settings(
       themeMode: themeMode ?? this.themeMode,
@@ -94,6 +104,8 @@ class Settings {
       folderSorts: folderSorts ?? this.folderSorts,
       density: density ?? this.density,
       includeArchived: includeArchived ?? this.includeArchived,
+      onboardingComplete: onboardingComplete ?? this.onboardingComplete,
+      swipeHintShown: swipeHintShown ?? this.swipeHintShown,
     );
   }
 }

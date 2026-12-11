@@ -40,6 +40,19 @@ void main() {
     }
   }
 
+  Future<void> pumpUntilGone(
+    WidgetTester tester,
+    Finder finder, {
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final deadline = DateTime.now().add(timeout);
+    while (DateTime.now().isBefore(deadline)) {
+      if (finder.evaluate().isEmpty) return;
+      await tester.pump(step);
+    }
+    fail('Timed out after $timeout waiting for $finder to go away.');
+  }
+
   // One test, end to end: the app owns a real Hive database, so the scenario
   // cleans up after itself instead of leaking state into later runs.
   testWidgets('create, save, reopen, pin, delete and undo a note',
@@ -50,6 +63,15 @@ void main() {
     await tester.pump();
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
         reason: 'the home page');
+
+    // A fresh install opens the welcome over the list, so dismiss it the way
+    // a first-run user does before the list is reachable.
+    final skip = find.text('Skip');
+    if (skip.evaluate().isNotEmpty) {
+      await tester.tap(skip);
+      await pumpUntilGone(tester, skip);
+    }
+    await pumpFrames(tester);
 
     // The title is hidden on phone widths, so assert the create action instead.
     expect(find.byIcon(Icons.add), findsOneWidget);

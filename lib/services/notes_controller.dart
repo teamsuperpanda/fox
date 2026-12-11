@@ -323,6 +323,23 @@ class NotesController extends ChangeNotifier {
     }
   }
 
+  bool get onboardingComplete =>
+      _settingsRepository.settings.onboardingComplete;
+
+  Future<void> completeOnboarding() => _persistPreference(
+        _settingsRepository.save(
+          _settingsRepository.settings.copyWith(onboardingComplete: true),
+        ),
+      );
+
+  bool get swipeHintShown => _settingsRepository.settings.swipeHintShown;
+
+  Future<void> markSwipeHintShown() => _persistPreference(
+        _settingsRepository.save(
+          _settingsRepository.settings.copyWith(swipeHintShown: true),
+        ),
+      );
+
   Future<void> setSelectedFolder(String? folderId) async {
     final previous = _preferences.selectedFolderId;
     _preferences.selectedFolderId = folderId;

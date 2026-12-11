@@ -165,6 +165,27 @@ void main() {
       await reopened.close();
     });
 
+    test('round-trips the onboarding flags through a box', () async {
+      Hive.resetAdapters();
+      Hive.registerAdapter(SettingsAdapter());
+      final box = await Hive.openBox<Settings>(BoxNames.settings);
+      await box.put(
+        'app_settings',
+        Settings(
+          themeMode: 'system',
+          onboardingComplete: true,
+          swipeHintShown: true,
+        ),
+      );
+      await box.close();
+      final reopened = await Hive.openBox<Settings>(BoxNames.settings);
+      final restored = reopened.get('app_settings')!;
+
+      expect(restored.onboardingComplete, isTrue);
+      expect(restored.swipeHintShown, isTrue);
+      await reopened.close();
+    });
+
     test('an eleven-field record reads back with the new defaults', () async {
       Hive.resetAdapters();
       Hive.registerAdapter(_SettingsV11Adapter());

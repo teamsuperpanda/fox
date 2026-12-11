@@ -73,6 +73,41 @@ void main() {
       expect(opened, isTrue);
     });
 
+    testWidgets('renders its primary action and runs it', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: EmptyState(
+              isSearching: true,
+              actionLabel: 'Clear search',
+              onAction: () => tapped++,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No notes match your search.'), findsOneWidget);
+      await tester.tap(find.text('Clear search'));
+      expect(tapped, 1);
+    });
+
+    testWidgets('displays folder message when the folder is empty',
+        (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          const Scaffold(
+            body: EmptyState(isEmptyFolder: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('This folder has no notes yet.'), findsOneWidget);
+      expect(find.text('No notes yet...'), findsNothing);
+    });
+
     testWidgets('content is wrapped in a Center widget', (tester) async {
       await tester.pumpWidget(
         buildTestApp(

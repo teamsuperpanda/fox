@@ -16,6 +16,7 @@ fox/
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
 │   ├── trash_page.dart      # Trash: restore, permanent delete, empty, 30-day note
 │   ├── archive_page.dart    # Archived notes: restore or open to edit
+│   ├── welcome_gate.dart    # Shows the home page and the first-run welcome once
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
 │   ├── editor/             # Editor state and Quill-facing helpers
@@ -65,6 +66,7 @@ fox/
 │       ├── note_list.dart          # Dismissible note list with search highlighting
 │       ├── dialogs.dart            # Delete confirmation, undo snackbar
 │       ├── empty_state.dart        # Empty state widget
+│       ├── onboarding_welcome.dart # First-run welcome dialog
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback
@@ -300,12 +302,14 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 6. v2 added folder `icon` and `color`; v3 added note
+Current version is 7. v2 added folder `icon` and `color`; v3 added note
 `deletedAt` for the trash; v4 added the settings note list `density`; v5 added
 the settings `hapticsEnabled` flag; v6 added note `archivedAt` and the settings
-`includeArchived` flag. Every step is a no-op because the adapters read the older
+`includeArchived` flag. Those steps are no-ops because the adapters read the older
 shapes with a default, and the version is recorded so a later build knows the
-data predates the field.
+data predates the field. v7 added the settings onboarding flags, and its step
+marks `onboardingComplete` on a library that already holds notes, so an existing
+user does not get the first-run welcome after the update.
 
 Rules for a stored model:
 

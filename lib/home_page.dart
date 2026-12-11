@@ -60,6 +60,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _isSearching = false;
   bool _reduceMotion = false;
   bool _fabWiggleStarted = false;
+  bool _swipeHintShown = false;
 
   /// The note open in the tablet detail pane, or null when nothing is open.
   Note? _paneNote;
@@ -100,6 +101,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (!mounted) return;
       _fabWiggleStarted = true;
       _syncFabAnimation();
+      _maybeShowSwipeHint();
     });
   }
 
@@ -108,6 +110,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (_fabWiggleStarted) _syncFabAnimation();
+    // The hint only shows while this route is current, so a route change (the
+    // welcome closing, an editor popping) is when it can finally appear. The
+    // callback runs after the frame because it shows a snackbar.
+    if (_fabWiggleStarted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeShowSwipeHint();
+      });
+    }
   }
 
   @override
@@ -124,6 +134,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void _onChanged() {
     if (!mounted) return;
     _syncFabAnimation();
+    // The onboarding flag flips while the welcome is open, and the first frame
+    // ran before it did, so the hint has to be tried again here.
+    _maybeShowSwipeHint();
     // The pane only ever shows a live note: once the note is trashed or
     // deleted from the list the editor must not keep writing to it.
     final pane = _paneNote;
@@ -199,6 +212,41 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       // A leftover query would hide the note that was just created.
       _clearSearch();
       setState(() {});
+      _maybeShowSwipeHint();
+    }
+  }
+
+  /// Shows the swipe hint once, after the welcome, when there is a note to
+  /// swipe. Each dismissal is persisted so it never nags again.
+  void _maybeShowSwipeHint() {
+    // Also registers a dependency, so the hint is retried when this route
+    // becomes current again (see [didChangeDependencies]).
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (_swipeHintShown || !controller.hasNotes) return;
+    if (!controller.onboardingComplete || controller.swipeHintShown) return;
+    _swipeHintShown = true;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.swipeHint),
+        action: SnackBarAction(
+          label: l10n.gotIt,
+          onPressed: messenger.hideCurrentSnackBar,
+        ),
+      ),
+    );
+    unawaited(_markSwipeHintShown());
+  }
+
+  /// Records the hint as shown. A failed write is caught here rather than
+  /// escaping as an uncaught async error, the same way [_clearFolderFilter]
+  /// handles a failed settings write.
+  Future<void> _markSwipeHintShown() async {
+    try {
+      await controller.markSwipeHintShown();
+    } catch (e) {
+      debugPrint('HomePage: failed to persist the swipe hint: $e');
     }
   }
 
@@ -322,6 +370,38 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       MaterialPageRoute(
         builder: (_) => TrashPage(controller: controller),
       ),
+    );
+  }
+
+  /// The empty list state, always carrying the action that clears the reason
+  /// the list is empty and, when every note is archived, the archive itself.
+  Widget _emptyState(AppLocalizations l10n) {
+    final searching = _isSearching || controller.searchTerm.isNotEmpty;
+    final filtered = controller.filters.isActive;
+    return EmptyState(
+      isSearching: searching,
+      hasActiveFilters: filtered,
+      isEmptyFolder: !searching &&
+          !filtered &&
+          controller.selectedFolderId != null &&
+          controller.selectedFolderId != AppConstants.unfiledFolderId,
+      allArchived: !controller.includeArchived &&
+          controller.allNotes.isNotEmpty &&
+          controller.allNotes.every((note) => note.archivedAt != null),
+      actionLabel: searching
+          ? l10n.clearSearch
+          : filtered
+              ? l10n.showAllNotes
+              : l10n.addNote,
+      onAction: searching
+          ? () => setState(() {
+                _clearSearch();
+                if (filtered) controller.clearFilters();
+              })
+          : filtered
+              ? controller.clearFilters
+              : _addNote,
+      onViewArchive: () => unawaited(_showArchive()),
     );
   }
 
@@ -576,16 +656,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 SearchFiltersBar(controller: controller),
               Expanded(
                 child: notes.isEmpty
-                    ? EmptyState(
-                        isSearching:
-                            _isSearching || controller.searchTerm.isNotEmpty,
-                        hasActiveFilters: controller.filters.isActive,
-                        allArchived: !controller.includeArchived &&
-                            controller.allNotes.isNotEmpty &&
-                            controller.allNotes
-                                .every((note) => note.archivedAt != null),
-                        onViewArchive: () => unawaited(_showArchive()),
-                      )
+                    ? _emptyState(l10n)
                     : NoteList(
                         controller: controller,
                         notes: notes,
