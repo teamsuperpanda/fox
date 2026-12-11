@@ -10,7 +10,7 @@ in the same pull request.
 fox/
 ├── lib/                    # Application source
 │   ├── main.dart           # Entry point, DI wiring, splash and app shell
-│   ├── home_page.dart      # Note list with search, FAB and folder filter
+│   ├── home_page.dart      # Note list with search, FAB and folder filter, plus the tablet two pane layout
 │   ├── note_detail_page.dart # Note editor page: composes the widgets below
 │   ├── about_page.dart     # About screen: version, licence, links, licence registry
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
@@ -217,7 +217,25 @@ images for the 30-day retention window.
 
 **Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
 
-### 3.6. Export and Import
+### 3.7. Responsive Layout
+
+**Name:** Home layout breakpoint
+
+**Description:** `defaultStartup` sets the orientation mask from the screen's
+shortest side through `supportedOrientationsFor`: a phone keeps portrait and
+both landscape sides, a tablet may also be upside down. `Info.plist` carries the
+same mask, which iOS intersects with it.
+
+`HomePage` shows a single pane below `AppConstants.twoPaneBreakWidth` (600 dp)
+measured on the shortest side, so a landscape phone keeps the phone layout. From
+that width it shows the note list on the left and the editor or a placeholder on
+the right. A selected note lives in `_HomePageState`, so rotating or resizing
+across the breakpoint keeps it, and `NoteDetailPage.onClosed` reports back
+instead of popping a route that was never pushed.
+
+**Technologies:** Flutter `MediaQuery`, `SystemChrome.setPreferredOrientations`
+
+### 3.8. Export and Import
 
 **Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
 
@@ -383,14 +401,14 @@ The measurements are a container baseline, not a mid-range device baseline, so t
 
 **Project Name:** Fox
 
-**Version:** 2.1.1 (build 20)
+**Version:** 3.0.0 (build 21)
 
 **Repository URL:** https://github.com/teamsuperpanda/fox
 
 **License:** MIT for the code; the Fox name and brand assets are proprietary
 and not covered by that license.
 
-**Date of Last Update:** 2026-12-06
+**Date of Last Update:** 2026-12-11
 
 ## 12. Glossary
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/folder_adapter.dart';
@@ -214,6 +215,61 @@ void main() {
       expect(attempts, 2);
       expect(find.text('open with 0'), findsOneWidget);
       expect(find.text('Retry'), findsNothing);
+    });
+
+    testWidgets('the orientation mask follows a resize', (tester) async {
+      final calls = <List<String>>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemChrome.setPreferredOrientations') {
+            calls.add((call.arguments as List).cast<String>());
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 800);
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        FoxRoot(startup: () => throw StateError('storage broken')),
+      );
+      await tester.pumpAndSettle();
+      expect(calls, isEmpty,
+          reason: 'the launch mask is set by defaultStartup');
+
+      // An iPad opened in Slide Over starts narrow and widens later.
+      tester.view.physicalSize = const Size(1024, 1366);
+      tester.binding.handleMetricsChanged();
+      await tester.pumpAndSettle();
+
+      expect(calls, hasLength(1));
+      expect(
+        calls.single,
+        DeviceOrientation.values.map((o) => o.toString()).toList(),
+      );
+
+      tester.view.physicalSize = const Size(400, 800);
+      tester.binding.handleMetricsChanged();
+      await tester.pumpAndSettle();
+
+      expect(calls, hasLength(2));
+      expect(
+        calls.last,
+        [
+          DeviceOrientation.portraitUp.toString(),
+          DeviceOrientation.landscapeLeft.toString(),
+          DeviceOrientation.landscapeRight.toString(),
+        ],
+      );
     });
 
     testWidgets('the failure screen keeps the error readable', (tester) async {

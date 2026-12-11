@@ -33,6 +33,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noNotesMatchSearch => 'Aramanızla eşleşen not yok.';
 
   @override
+  String get selectNoteToEdit => 'Düzenlemek için bir not seçin';
+
+  @override
   String get noteNotFound => 'Not bulunamadı';
 
   @override
