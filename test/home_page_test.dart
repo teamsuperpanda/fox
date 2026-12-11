@@ -169,6 +169,36 @@ void main() {
       expect(find.text('Toggle theme'), findsOneWidget);
     });
 
+    testWidgets('overflow menu tracks notes added after the first build',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Repair notes'), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Repair notes'), findsOneWidget);
+    });
+
     testWidgets('collapses the app bar actions at 320 dp and 200% text scale',
         (tester) async {
       tester.view.physicalSize = const Size(320, 640);
@@ -192,6 +222,16 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byIcon(Icons.more_vert), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Repair notes'), findsOneWidget);
+      expect(find.text('Folders'), findsOneWidget);
+      expect(find.text('View options'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsOneWidget);
     });
 
     testWidgets('repair action lists unparseable notes', (tester) async {

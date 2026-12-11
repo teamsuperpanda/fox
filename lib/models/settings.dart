@@ -40,8 +40,6 @@ class Settings {
   /// Note list row density: [comfortable] or [compact].
   final String density;
 
-  bool get isCompactDensity => density == compact;
-
   ThemeMode get theme {
     return switch (themeMode) {
       'light' => ThemeMode.light,

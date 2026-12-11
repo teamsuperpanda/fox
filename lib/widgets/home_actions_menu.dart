@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fox/theme/design_tokens.dart';
 
 /// One app bar action, as a menu entry.
 class HomeAction {
@@ -26,7 +27,9 @@ class HomeActionsMenu extends StatelessWidget {
     super.key,
   });
 
-  final List<HomeAction> actions;
+  /// Built when the menu opens, not when the page builds, so search and
+  /// repair entries reflect the controller's current state.
+  final List<HomeAction> Function() actions;
   final String tooltip;
 
   @override
@@ -36,15 +39,20 @@ class HomeActionsMenu extends StatelessWidget {
       tooltip: tooltip,
       onSelected: (action) => action.onSelected(),
       itemBuilder: (context) => [
-        for (final action in actions)
+        for (final action in actions())
           PopupMenuItem<HomeAction>(
             value: action,
             enabled: action.enabled,
             child: Row(
               children: [
                 Icon(action.icon),
-                const SizedBox(width: 16),
-                Text(action.label),
+                const SizedBox(width: DesignTokens.spaceLg),
+                Flexible(
+                  child: Text(
+                    action.label,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           ),

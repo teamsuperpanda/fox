@@ -10,6 +10,7 @@ import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/settings_page.dart';
+import 'package:fox/theme/design_tokens.dart';
 import 'package:fox/trash_page.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/dialogs.dart';
@@ -323,8 +324,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   /// The app bar actions as menu entries, for a screen too narrow for the row.
-  /// Read here, so a broken note found after load is in the menu when it opens.
-  List<HomeAction> _overflowActions(AppLocalizations l10n) => [
+  /// Built lazily by the menu, so a note imported or broken after the last
+  /// build still gets the right entry.
+  List<HomeAction> _overflowActions(
+    AppLocalizations l10n,
+    IconData themeIcon,
+  ) =>
+      [
         if (_isSearching)
           _action(Icons.clear, l10n.clearSearch, () => setState(_clearSearch))
         else
@@ -340,11 +346,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         _action(Icons.folder_outlined, l10n.folders, _showFoldersDialog),
         _action(Icons.delete_outline, l10n.trash, _showTrash),
         _action(Icons.tune, l10n.viewOptions, _showViewOptions),
-        _action(
-          context.read<ThemeProvider>().getThemeIcon(),
-          l10n.toggleTheme,
-          () => _toggleTheme(l10n),
-        ),
+        _action(themeIcon, l10n.toggleTheme, () => _toggleTheme(l10n)),
       ];
 
   Future<void> _toggleTheme(AppLocalizations l10n) async {
@@ -357,6 +359,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final themeIcon = context.watch<ThemeProvider>().getThemeIcon();
 
     return Scaffold(
       appBar: AppBar(
@@ -405,7 +408,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         actions: MediaQuery.sizeOf(context).width <= _actionsBreakWidth
             ? [
                 HomeActionsMenu(
-                  actions: _overflowActions(l10n),
+                  actions: () => _overflowActions(l10n, themeIcon),
                   tooltip: l10n.moreActions,
                 ),
               ]
@@ -469,9 +472,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   tooltip: l10n.viewOptions,
                 ),
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 16),
+                  padding: const EdgeInsetsDirectional.only(
+                    end: DesignTokens.spaceLg,
+                  ),
                   child: IconButton(
-                    icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
+                    icon: Icon(themeIcon),
                     onPressed: () async {
                       final saved =
                           await context.read<ThemeProvider>().toggleTheme();
