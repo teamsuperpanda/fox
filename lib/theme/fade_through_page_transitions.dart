@@ -4,13 +4,17 @@ import 'package:fox/theme/motion.dart';
 /// Fade-through route transition: the outgoing page fades out while the
 /// incoming one fades in and settles from 96% scale.
 ///
-/// Honours reduced motion by returning the child untouched, so the route swaps
-/// without animating.
+/// [duration] defaults to [Motion.long]. A zero [duration] means reduced
+/// motion: the route swaps immediately and the child is returned untouched.
+/// Reduced motion is resolved by the caller, because the duration getter has
+/// no context to read the platform setting from.
 class FadeThroughPageTransitionsBuilder extends PageTransitionsBuilder {
-  const FadeThroughPageTransitionsBuilder();
+  const FadeThroughPageTransitionsBuilder({this.duration = Motion.long});
+
+  final Duration duration;
 
   @override
-  Duration get transitionDuration => Motion.long;
+  Duration get transitionDuration => duration;
 
   @override
   Widget buildTransitions<T>(
@@ -20,7 +24,7 @@ class FadeThroughPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    if (duration == Duration.zero) return child;
     return FadeTransition(
       opacity: CurvedAnimation(parent: animation, curve: Motion.decelerate),
       child: FadeTransition(

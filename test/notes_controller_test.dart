@@ -676,6 +676,21 @@ void main() {
       expect(count, 1);
     });
 
+    test('setHapticsEnabled false is persisted and re-read', () async {
+      final settings = SettingsService();
+      final controller = NotesController(
+        MockRepository(),
+        settingsRepository: settings,
+      );
+      await controller.load();
+
+      await controller.setHapticsEnabled(false);
+
+      expect(controller.hapticsEnabled, isFalse);
+      expect(settings.settings.hapticsEnabled, isFalse);
+      expect(controller.preferences.hapticsEnabled, isFalse);
+    });
+
     test('reads preferences from the settings service', () async {
       final settings = SettingsService();
       await settings.setSortBy('titleAsc');
