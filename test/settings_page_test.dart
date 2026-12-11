@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note_colors.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -83,6 +84,23 @@ void main() {
 
       await tester.scrollUntilVisible(find.byType(AboutSettingsSection), 200);
       expect(find.byType(AboutSettingsSection), findsOneWidget);
+    });
+
+    testWidgets('selecting compact density persists it', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(SettingsPage(controller: controller)),
+      );
+
+      await tester.scrollUntilVisible(find.text('Compact'), 200);
+      expect(find.text('List density'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Compact'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Compact'));
+      await tester.pumpAndSettle();
+
+      expect(controller.listDensity, Settings.compact);
+      expect(controller.settings.density, Settings.compact);
     });
   });
 

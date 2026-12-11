@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart'
+    show CupertinoPageTransitionsBuilder, CupertinoRouteTransitionMixin;
 import 'package:flutter/material.dart';
 import 'package:fox/theme/motion.dart';
 
@@ -40,4 +42,18 @@ class FadeThroughPageTransitionsBuilder extends PageTransitionsBuilder {
       ),
     );
   }
+}
+
+/// [CupertinoPageTransitionsBuilder] with the same interactive edge-swipe back
+/// gesture, but a [duration] the caller can zero for reduced motion.
+class ReducedMotionCupertinoPageTransitionsBuilder
+    extends CupertinoPageTransitionsBuilder {
+  const ReducedMotionCupertinoPageTransitionsBuilder({
+    this.duration = CupertinoRouteTransitionMixin.kTransitionDuration,
+  });
+
+  final Duration duration;
+
+  @override
+  Duration get transitionDuration => duration;
 }

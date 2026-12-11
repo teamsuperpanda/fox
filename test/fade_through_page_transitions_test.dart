@@ -62,11 +62,24 @@ void main() {
       }
     });
 
-    test('reduced motion pins the fade-through duration to zero', () {
+    test('reduced motion pins both builders to zero', () {
       final builders = AppTheme.pageTransitions(reduceMotion: true).builders;
 
       expect(
           builders[TargetPlatform.android]!.transitionDuration, Duration.zero);
+      expect(
+        builders[TargetPlatform.iOS]!.transitionDuration,
+        Duration.zero,
+      );
+      expect(
+        builders[TargetPlatform.iOS],
+        isA<CupertinoPageTransitionsBuilder>(),
+      );
+    });
+
+    test('an animated app keeps the Cupertino route duration', () {
+      final builders = AppTheme.pageTransitions().builders;
+
       expect(
         builders[TargetPlatform.iOS]!.transitionDuration,
         isNot(Duration.zero),

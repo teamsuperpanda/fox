@@ -282,6 +282,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get animateAddButton => 'Hiệu ứng nút thêm';
 
   @override
+  String get moreActions => 'Thao tác khác';
+
+  @override
+  String get listDensity => 'Mật độ danh sách';
+
+  @override
+  String get densityComfortable => 'Thoải mái';
+
+  @override
+  String get densityCompact => 'Gọn';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

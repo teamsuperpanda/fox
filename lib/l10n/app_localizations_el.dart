@@ -283,6 +283,18 @@ class AppLocalizationsEl extends AppLocalizations {
   String get animateAddButton => 'Κινούμενο κουμπί προσθήκης';
 
   @override
+  String get moreActions => 'Περισσότερες ενέργειες';
+
+  @override
+  String get listDensity => 'Πυκνότητα λίστας';
+
+  @override
+  String get densityComfortable => 'Άνετη';
+
+  @override
+  String get densityCompact => 'Συμπαγής';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

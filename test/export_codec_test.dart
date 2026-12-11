@@ -48,6 +48,7 @@ void main() {
             sortBy: 'titleAsc',
             accentColor: '#8B9A6B',
             searchScope: 'folder',
+            density: Settings.compact,
           ),
         );
 
@@ -200,6 +201,7 @@ void main() {
       expect(settings.sortBy, 'titleAsc');
       expect(settings.accentColor, '#8B9A6B');
       expect(settings.searchScope, 'folder');
+      expect(settings.density, Settings.compact);
     });
 
     test('defaults a missing search scope to all', () {

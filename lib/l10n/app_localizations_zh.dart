@@ -280,6 +280,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get animateAddButton => '添加按钮动画';
 
   @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '宽松';
+
+  @override
+  String get densityCompact => '紧凑';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -1027,6 +1039,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get animateAddButton => '新增按鈕動畫';
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '寬鬆';
+
+  @override
+  String get densityCompact => '緊湊';
 
   @override
   String checklistProgress(int done, int total) {

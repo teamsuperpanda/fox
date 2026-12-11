@@ -1,26 +1,32 @@
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/cupertino.dart' show CupertinoRouteTransitionMixin;
 import 'package:flutter/material.dart';
+import 'package:fox/theme/design_tokens.dart';
 import 'package:fox/theme/fade_through_page_transitions.dart';
 import 'package:fox/theme/motion.dart';
 
 class AppTheme {
   static const _fontFamily = 'Inter';
 
-  /// iOS and macOS keep [CupertinoPageTransitionsBuilder], which is the only
-  /// builder that installs the interactive edge-swipe back gesture. Every other
+  /// iOS and macOS keep the Cupertino transition, which is the only builder
+  /// that installs the interactive edge-swipe back gesture. Every other
   /// platform gets the fade-through transition.
   ///
-  /// [reduceMotion] pins the fade-through duration to zero, because the
-  /// builder's duration getter has no context to read the platform setting.
+  /// [reduceMotion] pins both durations to zero, because the builders'
+  /// duration getters have no context to read the platform setting.
   static PageTransitionsTheme pageTransitions({bool reduceMotion = false}) {
     final fade = FadeThroughPageTransitionsBuilder(
       duration: reduceMotion ? Duration.zero : Motion.long,
     );
+    final cupertino = ReducedMotionCupertinoPageTransitionsBuilder(
+      duration: reduceMotion
+          ? Duration.zero
+          : CupertinoRouteTransitionMixin.kTransitionDuration,
+    );
     return PageTransitionsTheme(
       builders: {
         TargetPlatform.android: fade,
-        TargetPlatform.iOS: const CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: const CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: cupertino,
+        TargetPlatform.macOS: cupertino,
         TargetPlatform.windows: fade,
         TargetPlatform.linux: fade,
         TargetPlatform.fuchsia: fade,
@@ -84,7 +90,7 @@ class AppTheme {
         titleTextStyle: TextStyle(
           fontFamily: _fontFamily,
           color: fg,
-          fontSize: 20,
+          fontSize: DesignTokens.titleSize,
           fontWeight: FontWeight.bold,
         ),
       ),

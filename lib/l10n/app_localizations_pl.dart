@@ -281,6 +281,18 @@ class AppLocalizationsPl extends AppLocalizations {
   String get animateAddButton => 'Animuj przycisk dodawania';
 
   @override
+  String get moreActions => 'Więcej działań';
+
+  @override
+  String get listDensity => 'Gęstość listy';
+
+  @override
+  String get densityComfortable => 'Wygodna';
+
+  @override
+  String get densityCompact => 'Kompaktowa';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

@@ -6,10 +6,10 @@ import 'package:hive_ce/hive.dart';
 /// On-disk schema version. Bump for every model or adapter change.
 /// Field indices and typeIds are permanent; append fields and add a migration.
 ///
-/// v2 added folder `icon`/`color`; v3 added note `deletedAt`, read as null by
-/// the tolerant adapters; v4 added the settings `hapticsEnabled` flag, read as
-/// true by the tolerant adapter.
-const int currentSchemaVersion = 4;
+/// v2 added folder `icon`/`color`; v3 added note `deletedAt`; v4 added the
+/// settings list `density`; v5 added the settings `hapticsEnabled` flag, each
+/// read with a default by the tolerant adapters.
+const int currentSchemaVersion = 5;
 
 /// Pre-versioning releases wrote the 2.1.1 schema, which is version 1.
 const int legacySchemaVersion = 1;
@@ -40,12 +40,15 @@ typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 const Map<int, SchemaStep> schemaMigrations = {
   1: _addFolderAppearance,
   2: _addNoteDeletedAt,
-  3: _addHapticsSetting,
+  3: _addSettingsDensity,
+  4: _addHapticsSetting,
 };
 
 Future<void> _addFolderAppearance(SchemaBoxes boxes) => Future<void>.value();
 
 Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
+
+Future<void> _addSettingsDensity(SchemaBoxes boxes) => Future<void>.value();
 
 Future<void> _addHapticsSetting(SchemaBoxes boxes) => Future<void>.value();
 

@@ -280,6 +280,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get animateAddButton => '追加ボタンをアニメーション';
 
   @override
+  String get moreActions => 'その他の操作';
+
+  @override
+  String get listDensity => 'リストの密度';
+
+  @override
+  String get densityComfortable => 'ゆったり';
+
+  @override
+  String get densityCompact => 'コンパクト';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

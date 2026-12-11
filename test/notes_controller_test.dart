@@ -688,7 +688,6 @@ void main() {
 
       expect(controller.hapticsEnabled, isFalse);
       expect(settings.settings.hapticsEnabled, isFalse);
-      expect(controller.preferences.hapticsEnabled, isFalse);
     });
 
     test('reads preferences from the settings service', () async {

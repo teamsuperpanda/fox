@@ -102,6 +102,7 @@ void main() {
         sortBy: 'titleAsc',
         accentColor: '#8B9A6B',
         searchScope: 'folder',
+        density: Settings.compact,
       );
 
       await box.put('app_settings', original);
@@ -119,6 +120,7 @@ void main() {
       expect(restored.sortBy, 'titleAsc');
       expect(restored.accentColor, '#8B9A6B');
       expect(restored.searchScope, 'folder');
+      expect(restored.density, Settings.compact);
       await reopened.close();
     });
 
@@ -166,6 +168,7 @@ void main() {
       expect(restored.showTags, isFalse);
       expect(restored.sortBy, 'titleDesc');
       expect(restored.searchScope, 'all');
+      expect(restored.density, Settings.comfortable);
       await reader.close();
     });
   });

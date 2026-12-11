@@ -281,6 +281,18 @@ class AppLocalizationsMs extends AppLocalizations {
   String get animateAddButton => 'Animasikan butang tambah';
 
   @override
+  String get moreActions => 'Tindakan lain';
+
+  @override
+  String get listDensity => 'Ketumpatan senarai';
+
+  @override
+  String get densityComfortable => 'Selesa';
+
+  @override
+  String get densityCompact => 'Padat';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

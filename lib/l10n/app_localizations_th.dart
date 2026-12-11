@@ -281,6 +281,18 @@ class AppLocalizationsTh extends AppLocalizations {
   String get animateAddButton => 'เคลื่อนไหวปุ่มเพิ่ม';
 
   @override
+  String get moreActions => 'การกระทำเพิ่มเติม';
+
+  @override
+  String get listDensity => 'ความหนาแน่นของรายการ';
+
+  @override
+  String get densityComfortable => 'สบาย';
+
+  @override
+  String get densityCompact => 'กะทัดรัด';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

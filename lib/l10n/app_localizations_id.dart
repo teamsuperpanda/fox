@@ -283,6 +283,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get animateAddButton => 'Animasi tombol tambah';
 
   @override
+  String get moreActions => 'Tindakan lainnya';
+
+  @override
+  String get listDensity => 'Kepadatan daftar';
+
+  @override
+  String get densityComfortable => 'Nyaman';
+
+  @override
+  String get densityCompact => 'Rapat';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }

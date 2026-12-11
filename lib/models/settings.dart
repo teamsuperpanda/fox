@@ -14,7 +14,12 @@ class Settings {
     this.searchScope = 'all',
     this.selectedFolderId,
     this.folderSorts = const <String, String>{},
+    this.density = comfortable,
   });
+
+  /// Note list row density values.
+  static const String comfortable = 'comfortable';
+  static const String compact = 'compact';
   final String themeMode; // 'system'|'light'|'dark'
 
   final String? locale;
@@ -35,6 +40,9 @@ class Settings {
 
   /// Per-folder sort overrides, keyed by folder id.
   final Map<String, String> folderSorts;
+
+  /// Note list row density: [comfortable] or [compact].
+  final String density;
 
   ThemeMode get theme {
     return switch (themeMode) {
@@ -62,6 +70,7 @@ class Settings {
     String? selectedFolderId,
     bool clearSelectedFolder = false,
     Map<String, String>? folderSorts,
+    String? density,
   }) {
     return Settings(
       themeMode: themeMode ?? this.themeMode,
@@ -78,6 +87,7 @@ class Settings {
           ? null
           : (selectedFolderId ?? this.selectedFolderId),
       folderSorts: folderSorts ?? this.folderSorts,
+      density: density ?? this.density,
     );
   }
 }

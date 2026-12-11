@@ -282,6 +282,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get animateAddButton => 'Animar botão de adicionar';
 
   @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -1040,6 +1052,18 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get animateAddButton => 'Animar botão de adicionar';
 
   @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
@@ -1795,6 +1819,18 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get animateAddButton => 'Animar botão de adicionar';
+
+  @override
+  String get moreActions => 'Mais ações';
+
+  @override
+  String get listDensity => 'Densidade da lista';
+
+  @override
+  String get densityComfortable => 'Confortável';
+
+  @override
+  String get densityCompact => 'Compacta';
 
   @override
   String checklistProgress(int done, int total) {

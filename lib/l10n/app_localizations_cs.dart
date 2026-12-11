@@ -282,6 +282,18 @@ class AppLocalizationsCs extends AppLocalizations {
   String get animateAddButton => 'Animovat tlačítko přidání';
 
   @override
+  String get moreActions => 'Další akce';
+
+  @override
+  String get listDensity => 'Hustota seznamu';
+
+  @override
+  String get densityComfortable => 'Pohodlná';
+
+  @override
+  String get densityCompact => 'Kompaktní';
+
+  @override
   String checklistProgress(int done, int total) {
     return '$done of $total done';
   }
