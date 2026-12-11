@@ -33,6 +33,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get noNotesMatchSearch => 'Ingen noter matcher din søgning.';
 
   @override
+  String get selectNoteToEdit => 'Vælg en note, der skal redigeres';
+
+  @override
   String get noteNotFound => 'Note ikke fundet';
 
   @override

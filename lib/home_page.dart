@@ -53,6 +53,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _reduceMotion = false;
   bool _fabWiggleStarted = false;
   bool _swipeHintShown = false;
+
+  /// The note open in the tablet detail pane, or null when nothing is open.
+  Note? _paneNote;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
@@ -118,6 +121,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // The onboarding flag flips while the welcome is open, and the first frame
     // ran before it did, so the hint has to be tried again here.
     _maybeShowSwipeHint();
+    // The pane only ever shows a live note: once the note is trashed or
+    // deleted from the list the editor must not keep writing to it.
+    final pane = _paneNote;
+    if (pane != null && controller.findNote(pane.id) == null) {
+      setState(() => _paneNote = null);
+    }
   }
 
   /// The active folder filter as a display name, or null when unfiltered.
@@ -234,6 +243,13 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   final _openNoteIds = <String>{};
 
   Future<void> _openNote(Note note) async {
+    // A tablet sized window in both directions gets the two pane layout; a
+    // landscape phone keeps the pushed editor.
+    if (MediaQuery.sizeOf(context).shortestSide >=
+        AppConstants.twoPaneBreakWidth) {
+      setState(() => _paneNote = note);
+      return;
+    }
     if (!_openNoteIds.add(note.id)) return;
     try {
       final result = await Navigator.of(context).push<NoteDetailResult>(
@@ -251,6 +267,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     } finally {
       _openNoteIds.remove(note.id);
     }
+  }
+
+  void _closePane(NoteDetailResult result) {
+    setState(() => _paneNote = null);
+    if (result.deleted) showUndoDeleteSnackBar(context, controller);
   }
 
   /// Opens the route a `fox://` link asks for. Deferred to the next frame
@@ -501,7 +522,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           final selectedFolder =
               controller.findFolder(controller.selectedFolderId);
-          return Column(
+          final list = Column(
             children: [
               FolderDropBar(
                 controller: controller,
@@ -607,6 +628,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                         notes: notes,
                         onNoteTap: _openNote,
                       ),
+              ),
+            ],
+          );
+          if (MediaQuery.sizeOf(context).shortestSide <
+              AppConstants.twoPaneBreakWidth) {
+            return list;
+          }
+          return Row(
+            children: [
+              Expanded(flex: 2, child: list),
+              const VerticalDivider(width: 1),
+              Expanded(
+                flex: 3,
+                child: NoteDetailPane(
+                  controller: controller,
+                  note: _paneNote,
+                  onClosed: _closePane,
+                ),
               ),
             ],
           );
