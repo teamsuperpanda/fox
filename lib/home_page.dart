@@ -383,7 +383,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ? l10n.showAllNotes
               : l10n.addNote,
       onAction: searching
-          ? () => setState(_clearSearch)
+          ? () => setState(() {
+                _clearSearch();
+                if (filtered) controller.clearFilters();
+              })
           : filtered
               ? controller.clearFilters
               : _addNote,

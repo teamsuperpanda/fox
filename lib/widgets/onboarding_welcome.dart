@@ -73,9 +73,14 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
     }
   }
 
+  /// Owns the close like [_finish]: a tap on Skip or the back gesture while the
+  /// sample write is in flight returns early, so exactly one path pops.
   Future<void> _addSampleNote() async {
-    if (_savingSample) return;
-    _savingSample = true;
+    if (_closing || _savingSample) return;
+    setState(() {
+      _closing = true;
+      _savingSample = true;
+    });
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final noteId = await _writeSampleNote(l10n);
@@ -165,6 +170,7 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
           l10n: l10n,
           onNext: _next,
           onSample: _addSampleNote,
+          busy: _savingSample,
         ),
       ];
 
@@ -210,6 +216,7 @@ class _WelcomeControls extends StatelessWidget {
     required this.l10n,
     required this.onNext,
     required this.onSample,
+    required this.busy,
   });
 
   final int page;
@@ -219,6 +226,10 @@ class _WelcomeControls extends StatelessWidget {
   final VoidCallback onNext;
   final VoidCallback onSample;
 
+  /// True while a sample write is in flight; both close paths are disabled so
+  /// the welcome cannot pop under a write that then pops a second time.
+  final bool busy;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -227,12 +238,12 @@ class _WelcomeControls extends StatelessWidget {
         _PageDots(page: page, count: count),
         const SizedBox(height: 16),
         FilledButton(
-          onPressed: onNext,
+          onPressed: busy ? null : onNext,
           child: Text(isLast ? l10n.onboardingStart : l10n.onboardingNext),
         ),
         if (isLast)
           TextButton(
-            onPressed: onSample,
+            onPressed: busy ? null : onSample,
             child: Text(l10n.onboardingSample),
           ),
       ],

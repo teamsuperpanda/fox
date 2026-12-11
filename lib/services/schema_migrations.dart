@@ -53,11 +53,10 @@ Future<void> _addNoteDeletedAt(SchemaBoxes boxes) => Future<void>.value();
 Future<void> _addOnboardingFlags(SchemaBoxes boxes) async {
   final box = boxes.settings;
   if (box == null || boxes.notes.isEmpty) return;
-  final key = box.keys.isEmpty ? SettingsService.key : box.keys.first;
-  final current = box.get(key) ?? Settings(themeMode: 'system');
+  final current = box.get(SettingsService.key) ?? Settings(themeMode: 'system');
   if (current.onboardingComplete && current.swipeHintShown) return;
   await box.put(
-    key,
+    SettingsService.key,
     current.copyWith(onboardingComplete: true, swipeHintShown: true),
   );
 }

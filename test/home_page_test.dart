@@ -93,7 +93,8 @@ void main() {
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
       expect(
-        find.text('Swipe a note right to pin it, left to delete it.'),
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
         findsNothing,
       );
 
@@ -101,7 +102,8 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Swipe a note right to pin it, left to delete it.'),
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
         findsOneWidget,
       );
       expect(controller.swipeHintShown, isTrue);
@@ -133,7 +135,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(
-        find.text('Swipe a note right to pin it, left to delete it.'),
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
         findsNothing,
       );
       expect(controller.swipeHintShown, isFalse);
@@ -393,6 +396,33 @@ void main() {
       expect(find.text('No notes match the filters.'), findsOneWidget);
       expect(find.text('No notes yet...'), findsNothing);
       expect(find.text('No results'), findsOneWidget);
+    });
+
+    testWidgets('clearing the search also clears an active filter',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Unpinned', content: noteContent());
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField).first, 'nothing matches');
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('No notes match your search.'), findsOneWidget);
+
+      // The label says clear search, so it must clear the filter too or the
+      // list stays empty for the same filter.
+      await tester.tap(find.text('Clear search'));
+      await tester.pump();
+
+      expect(controller.searchTerm, isEmpty);
+      expect(controller.filters.isActive, isFalse);
+      expect(find.text('Unpinned'), findsOneWidget);
     });
 
     testWidgets('a failed filter write keeps the folder name and the filter',

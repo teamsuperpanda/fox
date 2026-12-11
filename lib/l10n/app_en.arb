@@ -436,10 +436,10 @@
   "onboardingStart": "Start writing",
   "onboardingSample": "Add a sample note",
   "sampleNoteTitle": "Welcome to Fox",
-  "sampleNoteBody": "This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.",
+  "sampleNoteBody": "This is a sample note. Swipe it to pin it, or swipe the other way to delete it. Remove it any time and your other notes stay untouched.",
   "sampleNoteAdded": "Sample note added",
   "removeSampleNote": "Remove sample note",
-  "swipeHint": "Swipe a note right to pin it, left to delete it.",
+  "swipeHint": "Swipe a note to pin it, or swipe the other way to delete it.",
   "gotIt": "Got it",
   "folderEmpty": "This folder has no notes yet.",
   "showAllNotes": "Show all notes"

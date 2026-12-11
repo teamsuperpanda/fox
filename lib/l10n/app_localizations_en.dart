@@ -793,7 +793,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sampleNoteBody =>
-      'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.';
+      'This is a sample note. Swipe it to pin it, or swipe the other way to delete it. Remove it any time and your other notes stay untouched.';
 
   @override
   String get sampleNoteAdded => 'Sample note added';
@@ -802,7 +802,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get removeSampleNote => 'Remove sample note';
 
   @override
-  String get swipeHint => 'Swipe a note right to pin it, left to delete it.';
+  String get swipeHint =>
+      'Swipe a note to pin it, or swipe the other way to delete it.';
 
   @override
   String get gotIt => 'Got it';

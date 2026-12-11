@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fox/home_page.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:fox/welcome_gate.dart';
+import 'package:fox/widgets/onboarding_welcome.dart';
 
 import 'test_helpers.dart';
 
@@ -36,10 +38,16 @@ class _FailingSettings extends SettingsService {
       throw StateError('settings write failed');
 }
 
-/// Fails every delete, so removing the sample note cannot succeed.
-class _FailingDeleteRepository extends MockRepository {
+/// Fails a note write that trashes the note, so removing the sample note
+/// cannot succeed. The sample add itself still goes through.
+class _FailingTrashRepository extends MockRepository {
   @override
-  Future<void> delete(String id) async => throw StateError('delete failed');
+  Future<void> upsert(Note note) async {
+    if (note.deletedAt != null) {
+      throw StateError('trash write failed');
+    }
+    await super.upsert(note);
+  }
 }
 
 Future<void> _openLastCard(WidgetTester tester) async {
@@ -177,7 +185,7 @@ void main() {
     });
 
     testWidgets('a failed sample removal is caught', (tester) async {
-      final failing = NotesController(_FailingDeleteRepository());
+      final failing = NotesController(_FailingTrashRepository());
       await tester.pumpWidget(buildTestApp(WelcomeGate(controller: failing)));
       await _settle(tester);
       await _openLastCard(tester);
@@ -187,7 +195,73 @@ void main() {
       await tester.tap(find.text('Remove sample note'));
       await _settle(tester);
 
+      // The throw travels from upsert through remove; the note staying put and
+      // an empty trash prove the catch swallowed it.
       expect(tester.takeException(), isNull);
+      expect(
+        failing.notes.map((note) => note.title),
+        contains('Welcome to Fox'),
+      );
+      expect(failing.trash, isEmpty);
+    });
+
+    testWidgets('a close during the sample write pops the welcome once',
+        (tester) async {
+      final repo = _GatedRepository();
+      final gated = NotesController(repo);
+
+      await tester.pumpWidget(buildTestApp(WelcomeGate(controller: gated)));
+      await _settle(tester);
+      await _openLastCard(tester);
+
+      await tester.tap(find.text('Add a sample note'));
+      await tester.pump();
+
+      // Skip is a second close path while the write is in flight; a second pop
+      // would take the home page with it.
+      await tester.tap(find.text('Skip'));
+      await tester.pump();
+
+      repo.gate.complete();
+      await _settle(tester);
+      await _settle(tester);
+
+      expect(find.byType(OnboardingWelcome), findsNothing);
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+
+    testWidgets('the sample write disables both close controls',
+        (tester) async {
+      final repo = _GatedRepository();
+      final gated = NotesController(repo);
+
+      await tester.pumpWidget(buildTestApp(WelcomeGate(controller: gated)));
+      await _settle(tester);
+      await _openLastCard(tester);
+
+      await tester.tap(find.text('Add a sample note'));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Start writing'),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<TextButton>(
+              find.widgetWithText(TextButton, 'Add a sample note'),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      repo.gate.complete();
+      await _settle(tester);
+      await _settle(tester);
     });
 
     testWidgets('the welcome is skipped when the library already has notes',

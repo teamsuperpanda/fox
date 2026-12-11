@@ -208,6 +208,33 @@ void main() {
       expect(saved.themeMode, 'system');
     });
 
+    test('an upgrade writes the flags to the app settings record', () async {
+      StorageService.registerAdapters();
+      final schema = await Hive.openBox<int>(BoxNames.schema);
+      final notes = await Hive.openBox<Note>(BoxNames.notes);
+      final settings = await Hive.openBox<Settings>(BoxNames.settings);
+      await notes.put(
+        'note-1',
+        Note(
+          id: 'note-1',
+          title: 'Existing note',
+          content: '',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      // A stale record under another key must not receive the flags.
+      await settings.put('legacy', Settings(themeMode: 'dark'));
+      await schema.put(schemaVersionKey, currentSchemaVersion - 1);
+
+      await StorageService.openBoxes();
+
+      final saved = Hive.box<Settings>(BoxNames.settings);
+      expect(saved.get(SettingsService.key)?.onboardingComplete, isTrue);
+      expect(saved.get(SettingsService.key)?.themeMode, 'system');
+      expect(saved.get('legacy')?.onboardingComplete ?? false, isFalse);
+    });
+
     test('an upgrade with no notes keeps the first-run welcome', () async {
       StorageService.registerAdapters();
       final schema = await Hive.openBox<int>(BoxNames.schema);

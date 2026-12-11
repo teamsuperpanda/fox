@@ -1534,7 +1534,7 @@ abstract class AppLocalizations {
   /// No description provided for @sampleNoteBody.
   ///
   /// In en, this message translates to:
-  /// **'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.'**
+  /// **'This is a sample note. Swipe it to pin it, or swipe the other way to delete it. Remove it any time and your other notes stay untouched.'**
   String get sampleNoteBody;
 
   /// No description provided for @sampleNoteAdded.
@@ -1552,7 +1552,7 @@ abstract class AppLocalizations {
   /// No description provided for @swipeHint.
   ///
   /// In en, this message translates to:
-  /// **'Swipe a note right to pin it, left to delete it.'**
+  /// **'Swipe a note to pin it, or swipe the other way to delete it.'**
   String get swipeHint;
 
   /// No description provided for @gotIt.
