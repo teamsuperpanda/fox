@@ -73,6 +73,32 @@ void main() {
       );
     });
 
+    test('builds plain store copy from the newest changelog entry', () {
+      const changelog = '''# Changelog
+
+## [3.1.0](https://example.com/compare/v3.0.0...v3.1.0) (2026-12-20)
+
+### Features
+
+* add reminders ([#87](https://example.com/87))
+
+## [3.0.0](https://example.com/compare/v2.1.1...v3.0.0) (2026-12-01)
+
+* old
+''';
+      final entry = latestChangelogEntry(changelog);
+      expect(entry, contains('Features:'));
+      expect(entry, contains('• add reminders (#87)'));
+      expect(entry, isNot(contains('old')));
+    });
+
+    test('truncates generated store copy to the Play limit', () {
+      final long = List.filled(60, '• a release note line').join('\n');
+      final note = truncateStoreNote(long);
+      expect(note.length, lessThanOrEqualTo(500));
+      expect(note.endsWith('…'), isTrue);
+    });
+
     test('maps release-note locales to iOS metadata folders', () {
       expect(iosLocaleFor('ar'), 'ar-SA');
       expect(iosLocaleFor('id'), 'id-ID');

@@ -6,7 +6,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
@@ -100,38 +100,3 @@ jobs:
       upload: true
       destination: testflight
     secrets: inherit
-
-  github_release:
-    name: GitHub Release
-    needs: [play, apple]
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version-file: .fvmrc
-          channel: stable
-          cache: true
-
-      - name: Collect merged pull requests since the previous tag
-        run: |
-          previous="$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)"
-          range="${previous:+$previous..}$GITHUB_SHA"
-          git log "$range" --merges --pretty=format:'- %s (%h)' > merged-prs.md
-
-      - name: Generate the release body
-        run: dart tool/release_notes.dart --github-body release-body.md --prs merged-prs.md
-
-      - name: Create the GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" \
-            --title "Fox ${GITHUB_REF_NAME#v}" \
-            --notes-file release-body.md

@@ -121,11 +121,16 @@ This app supports 31 locales via ARB files in `lib/l10n/`.
 
 ## Releasing
 
-Releases are tag driven: a `vMAJOR.MINOR.PATCH` tag matching the `pubspec.yaml`
-version, with no build number (for example `v3.0.0`; the build number stays in
-`pubspec.yaml`), runs `.github/workflows/release.yml`, which validates the tag,
-re-runs the CI checks on the tagged commit, and only then publishes to the Play
-internal track and TestFlight by calling the reusable store workflows.
+Releases are driven by release-please: merge the release PR and it bumps the
+`pubspec.yaml` version and build number, writes `CHANGELOG.md`, creates the
+`vMAJOR.MINOR.PATCH` tag and the GitHub Release. The tag runs
+`.github/workflows/release.yml`, which validates the tag, re-runs the CI checks
+on the tagged commit, and only then publishes to the Play internal track and
+TestFlight by calling the reusable store workflows. Add a fine-grained PAT with
+contents and pull requests write access as the `RELEASE_PLEASE_TOKEN` repository
+secret so the tag triggers the release workflow. Store copy comes from
+`CHANGELOG.md` for `en-US`; entries in `release_notes.json` override it per
+locale.
 
 Each store can also be run on its own from the Actions tab with "Run workflow"
 on `Google Play` (`.github/workflows/play.yml`) or `Apple`
