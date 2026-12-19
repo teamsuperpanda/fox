@@ -70,11 +70,13 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install dependencies
-        run: flutter pub get
-
+      # Must run before pub get so .flutter-plugins-dependencies lists the
+      # plugin pods instead of Swift packages.
       - name: Use CocoaPods, not Swift Package Manager
         run: flutter config --no-enable-swift-package-manager
+
+      - name: Install dependencies
+        run: flutter pub get
 
       - name: Generate localization
         run: flutter gen-l10n
