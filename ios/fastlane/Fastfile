@@ -50,13 +50,14 @@ platform :ios do
       path: "Runner.xcodeproj",
       use_automatic_signing: true,
       team_id: team_id,
+      code_sign_identity: "Apple Distribution",
       targets: ["Runner"]
     )
 
     build_app(
       scheme: "Runner",
       workspace: "Runner.xcworkspace",
-      export_method: "app-store",
+      export_method: "app-store-connect",
       xcargs: signing_xcargs,
       export_xcargs: signing_xcargs
     )
