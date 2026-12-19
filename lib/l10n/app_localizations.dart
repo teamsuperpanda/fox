@@ -104,7 +104,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -112,7 +113,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -204,6 +207,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note not found'**
   String get noteNotFound;
+
+  /// No description provided for @reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminder;
+
+  /// No description provided for @setReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Set reminder'**
+  String get setReminder;
+
+  /// No description provided for @editReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reminder'**
+  String get editReminder;
+
+  /// No description provided for @clearReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear reminder'**
+  String get clearReminder;
+
+  /// No description provided for @reminderDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get reminderDate;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTime;
+
+  /// No description provided for @reminderInPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time in the future.'**
+  String get reminderInPast;
+
+  /// No description provided for @reminderSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder set'**
+  String get reminderSet;
+
+  /// No description provided for @reminderCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder cleared'**
+  String get reminderCleared;
+
+  /// No description provided for @reminderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder: {date}'**
+  String reminderAt(String date);
+
+  /// No description provided for @reminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get reminders;
+
+  /// No description provided for @notificationsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are on'**
+  String get notificationsOn;
+
+  /// No description provided for @notificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off'**
+  String get notificationsOff;
+
+  /// No description provided for @notificationsOffExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are saved but will not appear until you allow notifications in system settings.'**
+  String get notificationsOffExplanation;
+
+  /// No description provided for @notificationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification settings'**
+  String get notificationSettings;
+
+  /// No description provided for @openSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettings;
+
+  /// No description provided for @exactAlarmsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact alarms are off'**
+  String get exactAlarmsOff;
+
+  /// No description provided for @exactAlarmsExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may arrive a few minutes late until you allow exact alarms in system settings.'**
+  String get exactAlarmsExplanation;
+
+  /// No description provided for @exactAlarmSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow exact alarms'**
+  String get exactAlarmSettings;
+
+  /// No description provided for @remindersUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are not available on this device.'**
+  String get remindersUnsupported;
+
+  /// No description provided for @remindersUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read reminder settings'**
+  String get remindersUnavailable;
 
   /// No description provided for @folders.
   ///

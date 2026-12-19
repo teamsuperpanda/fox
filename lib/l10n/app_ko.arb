@@ -6,6 +6,34 @@
   "noNotesYet": "아직 노트가 없습니다...",
   "noNotesMatchSearch": "검색과 일치하는 노트가 없습니다.",
   "noteNotFound": "노트를 찾을 수 없습니다",
+  "reminder": "Reminder",
+  "setReminder": "Set reminder",
+  "editReminder": "Edit reminder",
+  "clearReminder": "Clear reminder",
+  "reminderDate": "Date",
+  "reminderTime": "Time",
+  "reminderInPast": "Choose a time in the future.",
+  "reminderSet": "Reminder set",
+  "reminderCleared": "Reminder cleared",
+  "reminderAt": "Reminder: {date}",
+  "@reminderAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders": "Reminders",
+  "notificationsOn": "Notifications are on",
+  "notificationsOff": "Notifications are off",
+  "notificationsOffExplanation": "Reminders are saved but will not appear until you allow notifications in system settings.",
+  "notificationSettings": "Notification settings",
+  "openSettings": "Open settings",
+  "exactAlarmsOff": "Exact alarms are off",
+  "exactAlarmsExplanation": "Reminders may arrive a few minutes late until you allow exact alarms in system settings.",
+  "exactAlarmSettings": "Allow exact alarms",
+  "remindersUnsupported": "Reminders are not available on this device.",
+  "remindersUnavailable": "Could not read reminder settings",
   "folders": "폴더",
   "viewOptions": "보기 옵션",
   "toggleTheme": "테마 전환",

@@ -11,6 +11,9 @@ import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/view_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+/// Sentinel for a nullable argument that was not passed to `addOrUpdate`.
+const Object _keepRemindAt = Object();
+
 /// Owner of every write to the stored notes, and the entry point to the folder
 /// writes in [FolderMutations].
 ///
@@ -137,6 +140,7 @@ class NotesMutations {
     List<String> tags = const [],
     String? folderId,
     String? color,
+    Object? remindAt = _keepRemindAt,
   }) async {
     final existing = id == null ? null : find(id);
     final trimmedTitle = _validatedTitle(title, content, existing);
@@ -151,6 +155,9 @@ class NotesMutations {
       tags: tags,
       folderId: folderId,
       color: color,
+      remindAt: identical(remindAt, _keepRemindAt)
+          ? existing?.remindAt
+          : remindAt as DateTime?,
     );
     final previous = find(note.id);
     await _repo.upsert(note);

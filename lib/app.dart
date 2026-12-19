@@ -62,6 +62,7 @@ class MyApp extends StatelessWidget {
       home: HomePage(
         controller: notesController,
         incomingLinks: foxIncomingLinks(),
+        notificationLinks: notesController.reminders.links,
       ),
     );
   }

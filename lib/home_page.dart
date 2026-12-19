@@ -26,6 +26,7 @@ class HomePage extends StatefulWidget {
   const HomePage({
     required this.controller,
     this.incomingLinks = const Stream.empty(),
+    this.notificationLinks = const Stream.empty(),
     super.key,
   });
   final NotesController controller;
@@ -34,11 +35,16 @@ class HomePage extends StatefulWidget {
   /// source never touches the platform channel.
   final Stream<String> incomingLinks;
 
+  /// `fox://note/<id>` payloads from reminder notification taps, handled by
+  /// the same deep-link path as incoming OS links.
+  final Stream<String> notificationLinks;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
+class _HomePageState extends State<HomePage>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   static const _searchBreakWidth = 320.0;
 
   /// Wider than [_searchBreakWidth]: a filtered title is a folder name, and
@@ -55,12 +61,27 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
+  StreamSubscription<String>? _notificationLinks;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     controller.addListener(_onChanged);
     _links = widget.incomingLinks.listen(_onIncomingLink);
+    _notificationLinks = widget.notificationLinks.listen(_onIncomingLink);
+    _initAnimations();
+    _initSearch();
+    // Kick off the FAB wiggle after the first frame so it doesn't block
+    // pumpAndSettle in tests (a repeating animation never "settles").
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _fabWiggleStarted = true;
+      _syncFabAnimation();
+    });
+  }
+
+  void _initAnimations() {
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -76,19 +97,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // Rest upright. The tween spans -0.05 to 0.05 rad, so 0 rad is 0.5. Without
     // this the FAB stays tilted at -0.05 rad when the animation is disabled.
     _fabController.value = 0.5;
+  }
 
+  void _initSearch() {
     _searchController.addListener(() {
       _searchDebounce?.cancel();
       _searchDebounce = Timer(const Duration(milliseconds: 150), () {
         controller.setSearchTerm(_searchController.text);
       });
-    });
-    // Kick off the FAB wiggle after the first frame so it doesn't block
-    // pumpAndSettle in tests (a repeating animation never "settles").
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _fabWiggleStarted = true;
-      _syncFabAnimation();
     });
   }
 
@@ -103,11 +119,20 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void dispose() {
     _searchDebounce?.cancel();
     unawaited(_links?.cancel());
+    unawaited(_notificationLinks?.cancel());
+    WidgetsBinding.instance.removeObserver(this);
     controller.removeListener(_onChanged);
     _animationController.dispose();
     _fabController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(controller.resyncReminders());
+    }
   }
 
   void _onChanged() {

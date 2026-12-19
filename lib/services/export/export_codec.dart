@@ -233,6 +233,7 @@ class FoxExportArchive {
       folderId: folderId is String ? folderId : null,
       color: color is String ? color : null,
       deletedAt: _optionalDate(fields['deletedAt'], '$path.deletedAt'),
+      remindAt: _optionalDate(fields['remindAt'], '$path.remindAt'),
     );
   }
 
@@ -313,6 +314,7 @@ Object? _noteField(Note note, String field) {
     'folderId' => note.folderId,
     'color' => note.color,
     'deletedAt' => note.deletedAt?.toUtc().toIso8601String(),
+    'remindAt' => note.remindAt?.toUtc().toIso8601String(),
     _ => throw StateError('Note field "$field" has no export mapping'),
   };
 }

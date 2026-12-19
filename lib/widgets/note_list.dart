@@ -118,6 +118,14 @@ class _NoteListTile extends StatelessWidget {
     final noteFolder = folders[note.folderId];
     final trimmedText = note.plainText.trim();
     final progress = note.checklistProgress;
+    final remindAt = note.remindAt;
+    final material = MaterialLocalizations.of(context);
+    final reminderLabel = remindAt == null
+        ? null
+        : l10n.reminderAt(
+            '${material.formatMediumDate(remindAt)} '
+            '${material.formatTimeOfDay(TimeOfDay.fromDateTime(remindAt))}',
+          );
     return Dismissible(
       key: ValueKey(note.id),
       // Deletion is handled inside confirmDismiss so Dismissible never removes
@@ -220,6 +228,24 @@ class _NoteListTile extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (reminderLabel != null) ...[
+                      const SizedBox(width: 8),
+                      Tooltip(
+                        message: reminderLabel,
+                        excludeFromSemantics: true,
+                        child: Semantics(
+                          label: reminderLabel,
+                          container: true,
+                          child: ExcludeSemantics(
+                            child: Icon(
+                              Icons.notifications_active_outlined,
+                              size: 16,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     if (note.pinned) ...[
                       const SizedBox(width: 8),
                       Icon(

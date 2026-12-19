@@ -52,6 +52,11 @@ fox/
 │   │   ├── note_links.dart         # Link launch policy: confirm non-web schemes, report failures
 │   │   ├── deep_links.dart         # fox:// route parser and the action a link resolves to
 │   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
+│   │   ├── reminder_policy.dart    # Pure 14-day window, ordering and pending cap
+│   │   ├── reminder_platform.dart  # OS notification operations behind an interface
+│   │   ├── reminder_scheduler.dart # Scheduler seam, status and disabled fallback
+│   │   ├── local_reminder_scheduler.dart # Re-arms pending reminders, permission flow, taps
+│   │   ├── flutter_local_notifications_platform.dart # flutter_local_notifications adapter
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   └── app_theme.dart
@@ -71,6 +76,7 @@ fox/
 │       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
 │       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
 │       ├── note_share_dialog.dart  # Format picker for sharing a note as a file
+│       ├── reminder_dialog.dart    # Date/time pickers and clear reminder
 │       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
 │       ├── data_transfer_section.dart # Storage usage, export and import on the settings screen
 │       └── settings/               # Settings screen sections, one per task
@@ -79,6 +85,7 @@ fox/
 │           ├── view_settings_section.dart  # Tags, previews, rows, FAB
 │           ├── sort_settings_section.dart  # Sort order
 │           ├── language_settings_section.dart # Language override
+│           ├── reminders_settings_section.dart # Notification and exact-alarm status
 │           └── about_settings_section.dart # App identity and licences
 ├── test/                   # Unit and widget tests (~25 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
@@ -127,7 +134,8 @@ with no sync, no accounts and no cloud dependency.
 **Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
 `package_info_plus` (runtime version), `url_launcher` (opens the repository and
 store links in the system browser), `app_links` (receives `fox://` links),
-image_picker, path_provider, uuid
+`flutter_local_notifications` (local note reminders), `flutter_timezone` and
+`timezone` (local wall-clock scheduling), image_picker, path_provider, uuid
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
@@ -145,7 +153,7 @@ no `*.g.dart` files. Note content is stored as Quill Delta JSON.
 **Storage boxes:**
 
 - `notes_db`: Note objects (UUID key, Quill Delta content, pinned, tags, folderId,
-  colour, timestamps, `deletedAt`)
+  colour, timestamps, `deletedAt`, nullable `remindAt`)
 - `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (theme, locale, view preferences, sort,
   accent colour)
@@ -217,6 +225,31 @@ images for the 30-day retention window.
 
 **Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
 
+### 3.7 Local reminders
+
+**Description:** A note can carry one nullable `remindAt` local date and time.
+The editor bell opens date and time pickers plus clear reminder; the note list
+shows a bell badge with the reminder time. `ReminderScheduler` sits behind an
+interface and composes the pure `ReminderPolicy` with
+`flutter_local_notifications`, `flutter_timezone` and the `timezone` database.
+
+`ReminderPolicy` schedules a rolling 14-day window, soonest first, within the
+platform pending cap (64 on iOS; overflow stays stored and is armed by a later
+sync as earlier reminders pass). Every sync cancels pending notifications and
+re-arms from the live notes, so clearing a reminder or deleting a note cancels
+it, and app open, resume, timezone change and DST are handled by re-arming with
+the current timezone. Android uses exact alarms when the user grants
+`SCHEDULE_EXACT_ALARM` and falls back to inexact alarms with a visible
+explanation when not. `POST_NOTIFICATIONS` is requested only when the user
+first sets a reminder; a denial leaves the reminder saved and is explained in
+the editor and in the Settings reminders section, which links back to system
+settings. Notification taps carry `fox://note/<id>` into the same deep-link
+handler as `app_links`. Android declares boot and notification receivers and
+`RECEIVE_BOOT_COMPLETED`; no network permission is added.
+
+**Technologies:** flutter_local_notifications ^22.3.3, timezone ^0.11.2,
+flutter_timezone ^5.1.1
+
 ### 3.6. Export and Import
 
 **Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
@@ -271,10 +304,12 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 3. v2 added folder `icon` and `color`; v3 added note
-`deletedAt` for the trash. Both steps are no-ops because the adapters read the
-older shapes, and the version is recorded so a later build knows the data
-predates the field.
+Current version is 4. v2 added folder `icon` and `color`; v3 added note
+`deletedAt` for the trash; v4 added note `remindAt` for local reminders. The
+steps are no-ops because the adapters read the older shapes tolerantly, and the
+version is recorded so a later build knows the data predates the field. A
+committed v3 fixture proves a version-3 library keeps every note, trashed note,
+folder and setting while gaining a null `remindAt`.
 
 Rules for a stored model:
 
@@ -322,6 +357,15 @@ without depending on Flutter widgets, so it is unit tested directly. A link
 names local data only; nothing is fetched, and an unknown or missing target
 opens nothing or reports that the note is not found.
 
+**Local notifications (`flutter_local_notifications`).** `services/`
+`local_reminder_scheduler.dart` schedules per-note reminders with the device's
+own notification scheduler. The payload is a local `fox://note/<id>` path, so a
+tap reuses the incoming-link handler and opens the note without any request.
+The Android manifest adds the plugin's scheduled-notification and boot
+receivers plus notification permissions, still with no network permission; iOS
+uses the local notification APIs only. Timezone changes and DST re-arm from
+Dart on the next sync (app open, resume or notification tap).
+
 `image_picker` opens the platform photo picker and camera; the app copies the
 chosen file locally and reads nothing back from the picker's temporary path.
 `path_provider` supplies the documents directory. There are no network
@@ -350,11 +394,12 @@ requests, no analytics and no telemetry at runtime.
   manifests add it for the Flutter tool.
 - **iOS privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares the
   required-reason APIs in use (file timestamp, user defaults), no
-  tracking and no collected data.
+  tracking and no collected data. Local notifications need no network or
+  tracking declaration.
 
 ## 9. Development and Testing
 
-- **Testing:** `flutter_test` for unit and widget tests (25 test files). Store screenshots are generated by `tool/store_screenshots_test.dart`, a screenshot tool that is not part of the test gate. Integration smoke tests.
+- **Testing:** `flutter_test` for unit and widget tests, including reminder policy, scheduler fake-clock/fake-platform, migration fixture, editor dialog and settings widget tests. Store screenshots are generated by `tool/store_screenshots_test.dart`, a screenshot tool that is not part of the test gate. Integration smoke tests.
 - **Linting:** `very_good_analysis` + `dart_code_linter`
 - **Localization:** ARB-based (`l10n.yaml`, 31 ARB files, 31 supported locales)
 - **CI Script:** `tool/ci_test.sh` runs `flutter test`
@@ -390,7 +435,7 @@ The measurements are a container baseline, not a mid-range device baseline, so t
 **License:** MIT for the code; the Fox name and brand assets are proprietary
 and not covered by that license.
 
-**Date of Last Update:** 2026-12-11
+**Date of Last Update:** 2026-12-20
 
 ## 12. Glossary
 

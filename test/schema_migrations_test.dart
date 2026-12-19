@@ -10,9 +10,9 @@ import 'package:fox/services/schema_migrations.dart';
 import 'package:fox/services/storage_service.dart';
 import 'package:hive_ce/hive.dart';
 
-Future<Directory> _copyFixture() async {
-  final dir = await Directory.systemTemp.createTemp('fox_schema_v1');
-  final source = Directory('test/fixtures/v1');
+Future<Directory> _copyFixture([String version = 'v1']) async {
+  final dir = await Directory.systemTemp.createTemp('fox_schema_$version');
+  final source = Directory('test/fixtures/$version');
   for (final file in source.listSync().whereType<File>()) {
     await file.copy('${dir.path}/${file.uri.pathSegments.last}');
   }
@@ -113,6 +113,70 @@ void main() {
       );
       expect(Hive.box<Note>(BoxNames.notes).get('note-1')!.tags,
           ['work', 'important']);
+    });
+  });
+
+  group('v3 fixture', () {
+    late Directory dir;
+
+    setUp(() async {
+      dir = await _copyFixture('v3');
+      Hive.init(dir.path);
+    });
+
+    tearDown(() async {
+      await Hive.close();
+      await Hive.deleteFromDisk();
+      await dir.delete(recursive: true);
+    });
+
+    test('migrates to v4 preserving every note, folder and setting', () async {
+      await StorageService.openBoxes();
+
+      expect(
+        Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
+        currentSchemaVersion,
+      );
+      expect(currentSchemaVersion, 4);
+      final notes = Hive.box<Note>(BoxNames.notes);
+      expect(notes.length, 3);
+      final first = notes.get('note-1');
+      expect(first, isNotNull);
+      expect(first!.title, 'First note');
+      expect(first.tags, ['work', 'important']);
+      expect(first.folderId, 'folder-1');
+      expect(first.color, '#FF5252');
+      expect(first.deletedAt, isNull);
+      expect(first.remindAt, isNull);
+      final trashed = notes.get('note-3');
+      expect(trashed, isNotNull);
+      expect(
+        trashed!.deletedAt?.millisecondsSinceEpoch,
+        DateTime.utc(2026, 11, 1, 9, 15).millisecondsSinceEpoch,
+      );
+      expect(trashed.remindAt, isNull);
+
+      final folder = Hive.box<Folder>(BoxNames.folders).get('folder-1');
+      expect(folder, isNotNull);
+      expect(folder!.name, 'Work');
+      final settings =
+          Hive.box<Settings>(BoxNames.settings).get('app_settings');
+      expect(settings, isNotNull);
+      expect(settings!.themeMode, 'dark');
+      expect(settings.locale, 'fr');
+      expect(settings.sortBy, 'titleAsc');
+    });
+
+    test('runs the v3 to v4 reminder migration step', () async {
+      var ran = false;
+      await StorageService.openBoxes(
+        migrations: {
+          ...schemaMigrations,
+          3: (boxes) async => ran = true,
+        },
+      );
+
+      expect(ran, isTrue);
     });
   });
 

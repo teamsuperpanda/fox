@@ -26,6 +26,7 @@ class Note {
     this.folderId,
     this.color,
     this.deletedAt,
+    this.remindAt,
   });
   final String id;
   final String title;
@@ -37,6 +38,10 @@ class Note {
   final String? color; // Hex string e.g. '#FF5252'
 
   final DateTime? deletedAt;
+
+  /// Local date and time to remind the user about this note, or null when it
+  /// has no reminder.
+  final DateTime? remindAt;
 
   static const Duration trashRetention = Duration(days: 30);
 
@@ -55,6 +60,7 @@ class Note {
     'folderId',
     'color',
     'deletedAt',
+    'remindAt',
   ];
 
   /// Sentinel for a nullable field that was not passed to [copyWith].
@@ -214,6 +220,7 @@ class Note {
     Object? folderId = _unset,
     Object? color = _unset,
     Object? deletedAt = _unset,
+    Object? remindAt = _unset,
   }) {
     return Note(
       id: id ?? this.id,
@@ -228,6 +235,8 @@ class Note {
       deletedAt: identical(deletedAt, _unset)
           ? this.deletedAt
           : deletedAt as DateTime?,
+      remindAt:
+          identical(remindAt, _unset) ? this.remindAt : remindAt as DateTime?,
     );
   }
 
@@ -248,6 +257,9 @@ class Note {
       deletedAt: map['deletedAt'] is int
           ? DateTime.fromMillisecondsSinceEpoch(map['deletedAt']! as int)
           : null,
+      remindAt: map['remindAt'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(map['remindAt']! as int)
+          : null,
     );
   }
 
@@ -262,6 +274,7 @@ class Note {
       'folderId': folderId,
       'color': color,
       'deletedAt': deletedAt?.millisecondsSinceEpoch,
+      'remindAt': remindAt?.millisecondsSinceEpoch,
     };
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/editor/note_editor_session.dart';
@@ -10,6 +12,7 @@ import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/note_export.dart';
 import 'package:fox/services/note_links.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/reminder_scheduler.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/link_dialog.dart';
 import 'package:fox/widgets/note_action_bar.dart';
@@ -19,6 +22,7 @@ import 'package:fox/widgets/note_editor_app_bar.dart';
 import 'package:fox/widgets/note_editor_form.dart';
 import 'package:fox/widgets/note_folder_picker_dialog.dart';
 import 'package:fox/widgets/note_share_dialog.dart';
+import 'package:fox/widgets/reminder_dialog.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -170,6 +174,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         tags: _session.tags,
         folderId: _session.folderId,
         color: _session.color,
+        remindAt: _session.remindAt,
       );
 
   Future<void> _showShareOptions() async {
@@ -214,6 +219,99 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       case NoteDeleteOutcome.failed:
         _showMessage(l10n.errorDeletingNote(result.error.toString()),
             error: true);
+    }
+  }
+
+  Future<void> _showReminderDialog() async {
+    final existing = _session.remindAt;
+    final result = await showDialog<ReminderDialogResult>(
+      context: context,
+      builder: (_) => ReminderDialog(initial: existing),
+    );
+    if (result == null || !mounted) return;
+    switch (result) {
+      case ClearReminderResult():
+        _session.setRemindAt(null);
+        _showMessage(AppLocalizations.of(context).reminderCleared);
+      case SetReminderResult(:final at):
+        _session.setRemindAt(at);
+        await _handleReminderSet(hadReminder: existing != null);
+    }
+  }
+
+  Future<void> _handleReminderSet({required bool hadReminder}) async {
+    final ReminderSetupResult result;
+    try {
+      result = await widget.controller.reminders.prepareReminder();
+    } catch (e) {
+      debugPrint('NoteDetailPage: reminder permission check failed: $e');
+      return;
+    }
+    if (!mounted) return;
+    unawaited(widget.controller.resyncReminders());
+    _reportReminderSetup(result.status, hadReminder: hadReminder);
+  }
+
+  void _reportReminderSetup(
+    ReminderStatus status, {
+    required bool hadReminder,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    if (!status.supported) {
+      if (!hadReminder) _showMessage(l10n.reminderSet);
+      return;
+    }
+    if (!status.notificationsEnabled) {
+      _showSnackBarWithAction(
+        l10n.notificationsOffExplanation,
+        actionLabel: l10n.openSettings,
+        onAction: _openNotificationSettings,
+      );
+    } else if (status.exactAlarmsUnavailable) {
+      _showSnackBarWithAction(
+        l10n.exactAlarmsExplanation,
+        actionLabel: l10n.openSettings,
+        onAction: _openExactAlarmSettings,
+      );
+    } else if (!hadReminder) {
+      _showMessage(l10n.reminderSet);
+    }
+  }
+
+  void _showSnackBarWithAction(
+    String message, {
+    required String actionLabel,
+    required Future<void> Function() onAction,
+  }) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: _snackBarDuration,
+          action: SnackBarAction(
+            label: actionLabel,
+            onPressed: () => unawaited(onAction()),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _openNotificationSettings() async {
+    try {
+      await widget.controller.reminders.openNotificationSettings();
+    } catch (e) {
+      debugPrint('NoteDetailPage: could not open notification settings: $e');
+    }
+  }
+
+  Future<void> _openExactAlarmSettings() async {
+    try {
+      await widget.controller.reminders.openExactAlarmSettings();
+    } catch (e) {
+      debugPrint('NoteDetailPage: could not open exact alarm settings: $e');
     }
   }
 
@@ -332,6 +430,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               onPickImage: _pickImage,
               onEditLink: _editLink,
               onLaunchUrl: _launchLink,
+              remindAt: _session.remindAt,
+              onReminder: _showReminderDialog,
               contentStyles: noteEditorStyles(context),
             ),
           ),

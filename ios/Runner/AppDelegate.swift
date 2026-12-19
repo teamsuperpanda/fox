@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -12,6 +13,8 @@ import UIKit
     // Hive's Documents directory and Application Support are otherwise part of
     // iCloud/iTunes device backups.
     AppDelegate.excludeFoxDataFromBackup()
+    UNUserNotificationCenter.current().delegate =
+      self as? UNUserNotificationCenterDelegate
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

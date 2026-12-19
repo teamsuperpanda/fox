@@ -22,6 +22,7 @@ Object? _fieldValue(Note note, String field) {
     'folderId' => note.folderId,
     'color' => note.color,
     'deletedAt' => note.deletedAt,
+    'remindAt' => note.remindAt,
     _ => throw ArgumentError('Unknown Note field "$field"'),
   };
 }
@@ -31,7 +32,7 @@ void _expectSameFields(Note expected, Note actual, {String? reason}) {
   for (final field in Note.fieldNames) {
     final expectedValue = _fieldValue(expected, field);
     final actualValue = _fieldValue(actual, field);
-    if (field == 'updatedAt' || field == 'deletedAt') {
+    if (field == 'updatedAt' || field == 'deletedAt' || field == 'remindAt') {
       // Stored as epoch millis, so the UTC flag is not part of the value.
       expect(
         (actualValue as DateTime?)?.millisecondsSinceEpoch,
@@ -59,6 +60,7 @@ Note _fullNote() {
     folderId: 'folder-1',
     color: '#AB47BC',
     deletedAt: DateTime.utc(2024, 6, 7, 8, 9, 10),
+    remindAt: DateTime.utc(2024, 7, 8, 9, 10, 11),
   );
 }
 
@@ -120,6 +122,10 @@ void main() {
       final clearedColor = note.copyWith(color: null);
       expect(clearedColor.color, isNull);
       expect(clearedColor.folderId, note.folderId);
+
+      final clearedReminder = note.copyWith(remindAt: null);
+      expect(clearedReminder.remindAt, isNull);
+      expect(clearedReminder.deletedAt, note.deletedAt);
     });
   });
 
