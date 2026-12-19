@@ -192,6 +192,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _isSearching = false;
   }
 
+  /// Filters the list to pinned notes and closes search, so an old query cannot
+  /// hide the pinned notes the shortcut asks for.
+  void _showPinned() {
+    _clearSearch();
+    controller.setFilters(controller.filters.copyWith(pinnedOnly: true));
+    setState(() => _isSearching = false);
+  }
+
   /// Notes with an editor already on the stack, so a second push for the same
   /// id cannot overwrite the open editor's text on autosave.
   final _openNoteIds = <String>{};
@@ -228,6 +236,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           unawaited(_addNote());
         case OpenSearchAction():
           setState(() => _isSearching = true);
+        case OpenPinnedAction():
+          _showPinned();
         case OpenNoteAction(:final note):
           unawaited(_openNote(note));
         case NoteNotFoundAction():
