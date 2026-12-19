@@ -12,9 +12,6 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  FLUTTER_VERSION: '3.47.6'
-
 jobs:
   validate_tag:
     name: Validate tag
@@ -27,7 +24,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
@@ -36,9 +33,59 @@ jobs:
       - name: Validate tag and pubspec version
         run: dart tool/release_notes.dart --tag "$GITHUB_REF_NAME"
 
+  # Re-runs the main CI checks on the tagged commit, so a red commit cannot
+  # publish even if CI was skipped, cancelled or never ran for the tag.
+  checks:
+    name: Release gate
+    needs: validate_tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Cache Pub
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localization
+        run: flutter gen-l10n
+
+      - name: Check localization key parity
+        run: dart run tool/check_l10n.dart
+
+      - name: Format generated localization
+        run: dart format lib/l10n
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Run flutter analyze
+        run: flutter analyze
+
+      - name: dart_code_linter ratchet
+        run: dart run tool/dcl_ratchet.dart
+
+      - name: Run tests
+        run: flutter test
+
   android:
     name: Android release
-    needs: validate_tag
+    needs: [validate_tag, checks]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -60,7 +107,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
@@ -97,7 +144,7 @@ jobs:
 
   ios:
     name: iOS release (TestFlight)
-    needs: validate_tag
+    needs: [validate_tag, checks]
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -113,7 +160,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
@@ -149,7 +196,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
+          flutter-version-file: .fvmrc
           channel: stable
           cache: true
 
