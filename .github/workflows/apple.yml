@@ -1,0 +1,113 @@
+name: Apple
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Upload to App Store Connect (false builds and signs only)'
+        type: boolean
+        default: false
+      destination:
+        description: 'App Store Connect destination'
+        type: choice
+        options:
+          - testflight
+          - app-store
+        default: testflight
+  workflow_call:
+    inputs:
+      upload:
+        description: 'Upload to App Store Connect (false builds and signs only)'
+        required: false
+        type: boolean
+        default: false
+      destination:
+        description: 'App Store Connect destination (testflight or app-store)'
+        required: false
+        type: string
+        default: testflight
+
+permissions:
+  contents: read
+
+jobs:
+  apple:
+    name: iOS
+    runs-on: macos-latest
+    timeout-minutes: 60
+    # Environment secrets and required reviewers for publishing.
+    environment: release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Cache Pub
+        uses: actions/cache@v6
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-pub-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pub-
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-pods-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile') }}
+          restore-keys: |
+            ${{ runner.os }}-pods-
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Use CocoaPods, not Swift Package Manager
+        run: flutter config --no-enable-swift-package-manager
+
+      - name: Generate localization
+        run: flutter gen-l10n
+
+      - name: Generate store changelogs
+        run: dart tool/release_notes.dart
+
+      # ios/Pods is gitignored and not checked in, so a fresh runner needs
+      # CocoaPods installed before fastlane builds the workspace.
+      - name: Install CocoaPods dependencies
+        run: cd ios && pod install
+
+      - name: Build, sign with match and optionally upload
+        env:
+          UPLOAD: ${{ inputs.upload }}
+          DESTINATION: ${{ inputs.destination }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_KEYCHAIN_PASSWORD: ${{ secrets.MATCH_KEYCHAIN_PASSWORD }}
+          MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD: ${{ secrets.FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD }}
+        run: |
+          case "$DESTINATION" in
+            testflight) lane=beta ;;
+            app-store) lane=release ;;
+            *)
+              echo "::error::destination must be testflight or app-store, got: $DESTINATION"
+              exit 1
+              ;;
+          esac
+          cd ios && bundle exec fastlane "$lane"
