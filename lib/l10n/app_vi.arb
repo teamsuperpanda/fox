@@ -314,6 +314,11 @@
   "emptyTrashConfirm": "Tất cả ghi chú trong thùng rác sẽ bị xóa vĩnh viễn. Không thể hoàn tác.",
   "errorRestoringNote": "Lỗi khi khôi phục ghi chú: {error}",
   "errorDeletingForever": "Lỗi khi xóa ghi chú: {error}",
-  "errorEmptyingTrash": "Lỗi khi dọn sạch thùng rác: {error}"
-
+  "errorEmptyingTrash": "Lỗi khi dọn sạch thùng rác: {error}",
+  "widgetQuickCapture": "Quick capture",
+  "widgetNewNote": "New note",
+  "widgetRecentNotes": "Recent notes",
+  "widgetNoNotes": "No notes yet",
+  "widgetUntitledNote": "Untitled note",
+  "widgetHiddenTitles": "Titles hidden"
 }

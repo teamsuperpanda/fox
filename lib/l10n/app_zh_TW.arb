@@ -314,6 +314,11 @@
   "emptyTrashConfirm": "回收筒中的所有筆記將被永久刪除，無法復原。",
   "errorRestoringNote": "還原筆記時發生錯誤：{error}",
   "errorDeletingForever": "刪除筆記時發生錯誤：{error}",
-  "errorEmptyingTrash": "清空回收筒時發生錯誤：{error}"
-
+  "errorEmptyingTrash": "清空回收筒時發生錯誤：{error}",
+  "widgetQuickCapture": "Quick capture",
+  "widgetNewNote": "New note",
+  "widgetRecentNotes": "Recent notes",
+  "widgetNoNotes": "No notes yet",
+  "widgetUntitledNote": "Untitled note",
+  "widgetHiddenTitles": "Titles hidden"
 }

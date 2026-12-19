@@ -314,6 +314,11 @@
   "emptyTrashConfirm": "Çöp kutusundaki tüm notlar kalıcı olarak silinecek. Bu işlem geri alınamaz.",
   "errorRestoringNote": "Not geri yüklenirken hata: {error}",
   "errorDeletingForever": "Not silinirken hata: {error}",
-  "errorEmptyingTrash": "Çöp kutusu boşaltılırken hata: {error}"
-
+  "errorEmptyingTrash": "Çöp kutusu boşaltılırken hata: {error}",
+  "widgetQuickCapture": "Quick capture",
+  "widgetNewNote": "New note",
+  "widgetRecentNotes": "Recent notes",
+  "widgetNoNotes": "No notes yet",
+  "widgetUntitledNote": "Untitled note",
+  "widgetHiddenTitles": "Titles hidden"
 }

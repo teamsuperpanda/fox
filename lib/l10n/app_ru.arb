@@ -314,6 +314,11 @@
   "emptyTrashConfirm": "Все заметки в корзине будут удалены навсегда. Это нельзя отменить.",
   "errorRestoringNote": "Ошибка восстановления заметки: {error}",
   "errorDeletingForever": "Ошибка удаления заметки: {error}",
-  "errorEmptyingTrash": "Ошибка очистки корзины: {error}"
-
+  "errorEmptyingTrash": "Ошибка очистки корзины: {error}",
+  "widgetQuickCapture": "Quick capture",
+  "widgetNewNote": "New note",
+  "widgetRecentNotes": "Recent notes",
+  "widgetNoNotes": "No notes yet",
+  "widgetUntitledNote": "Untitled note",
+  "widgetHiddenTitles": "Titles hidden"
 }

@@ -314,6 +314,11 @@
   "emptyTrashConfirm": "Wszystkie notatki w koszu zostaną trwale usunięte. Nie można tego cofnąć.",
   "errorRestoringNote": "Błąd podczas przywracania notatki: {error}",
   "errorDeletingForever": "Błąd podczas usuwania notatki: {error}",
-  "errorEmptyingTrash": "Błąd podczas opróżniania kosza: {error}"
-
+  "errorEmptyingTrash": "Błąd podczas opróżniania kosza: {error}",
+  "widgetQuickCapture": "Quick capture",
+  "widgetNewNote": "New note",
+  "widgetRecentNotes": "Recent notes",
+  "widgetNoNotes": "No notes yet",
+  "widgetUntitledNote": "Untitled note",
+  "widgetHiddenTitles": "Titles hidden"
 }

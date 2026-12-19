@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/models/note_colors.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/deep_link_source.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/widget_sync.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
@@ -16,12 +20,22 @@ class FoxApp extends StatelessWidget {
     required this.notesController,
     required this.themeProvider,
     required this.localeProvider,
+    this.widgetHost,
+    this.redactWidgetTitles = false,
     super.key,
   });
 
   final NotesController notesController;
   final ThemeProvider themeProvider;
   final LocaleProvider localeProvider;
+
+  /// Receives the home-screen widget snapshot. Defaults to the platform
+  /// method channel; tests inject a fake.
+  final WidgetHost? widgetHost;
+
+  /// Hides titles and previews on home-screen widgets. Wired to the app lock
+  /// when that feature lands; no lock exists in this build yet.
+  final bool redactWidgetTitles;
 
   @override
   Widget build(BuildContext context) {
@@ -31,15 +45,61 @@ class FoxApp extends StatelessWidget {
         ChangeNotifierProvider.value(value: localeProvider),
         ChangeNotifierProvider.value(value: notesController),
       ],
-      child: MyApp(notesController: notesController),
+      child: MyApp(
+        notesController: notesController,
+        widgetHost: widgetHost,
+        redactWidgetTitles: redactWidgetTitles,
+      ),
     );
   }
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({required this.notesController, super.key});
+class MyApp extends StatefulWidget {
+  const MyApp({
+    required this.notesController,
+    this.widgetHost,
+    this.redactWidgetTitles = false,
+    super.key,
+  });
 
   final NotesController notesController;
+  final WidgetHost? widgetHost;
+  final bool redactWidgetTitles;
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  late final WidgetSyncService _widgetSync;
+
+  @override
+  void initState() {
+    super.initState();
+    final themeProvider = context.read<ThemeProvider>();
+    final localeProvider = context.read<LocaleProvider>();
+    _widgetSync = WidgetSyncService(
+      controller: widget.notesController,
+      host: widget.widgetHost ?? const MethodChannelWidgetHost(),
+      localizations: () {
+        final requested = localeProvider.locale ??
+            WidgetsBinding.instance.platformDispatcher.locale;
+        final resolved =
+            resolveAppLocale(requested, AppLocalizations.supportedLocales);
+        return lookupAppLocalizations(resolved);
+      },
+      accentColor: () => colorToHex(themeProvider.accentColor),
+      redactTitles: () => widget.redactWidgetTitles,
+      extraListenables: Listenable.merge([themeProvider, localeProvider]),
+    );
+    unawaited(_widgetSync.start());
+  }
+
+  @override
+  void dispose() {
+    _widgetSync.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +120,7 @@ class MyApp extends StatelessWidget {
       theme: AppTheme.light(themeProvider.accentColor),
       darkTheme: AppTheme.dark(themeProvider.accentColor),
       home: HomePage(
-        controller: notesController,
+        controller: widget.notesController,
         incomingLinks: foxIncomingLinks(),
       ),
     );

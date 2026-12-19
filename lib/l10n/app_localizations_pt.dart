@@ -754,6 +754,24 @@ class AppLocalizationsPt extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get widgetQuickCapture => 'Quick capture';
+
+  @override
+  String get widgetNewNote => 'New note';
+
+  @override
+  String get widgetRecentNotes => 'Recent notes';
+
+  @override
+  String get widgetNoNotes => 'No notes yet';
+
+  @override
+  String get widgetUntitledNote => 'Untitled note';
+
+  @override
+  String get widgetHiddenTitles => 'Titles hidden';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
@@ -1505,6 +1523,24 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get widgetQuickCapture => 'Quick capture';
+
+  @override
+  String get widgetNewNote => 'New note';
+
+  @override
+  String get widgetRecentNotes => 'Recent notes';
+
+  @override
+  String get widgetNoNotes => 'No notes yet';
+
+  @override
+  String get widgetUntitledNote => 'Untitled note';
+
+  @override
+  String get widgetHiddenTitles => 'Titles hidden';
 }
 
 /// The translations for Portuguese, as used in Portugal (`pt_PT`).
@@ -2257,4 +2293,22 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String errorEmptyingTrash(String error) {
     return 'Erro ao esvaziar a lixeira: $error';
   }
+
+  @override
+  String get widgetQuickCapture => 'Quick capture';
+
+  @override
+  String get widgetNewNote => 'New note';
+
+  @override
+  String get widgetRecentNotes => 'Recent notes';
+
+  @override
+  String get widgetNoNotes => 'No notes yet';
+
+  @override
+  String get widgetUntitledNote => 'Untitled note';
+
+  @override
+  String get widgetHiddenTitles => 'Titles hidden';
 }

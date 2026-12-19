@@ -314,6 +314,11 @@
   "emptyTrashConfirm": "כל הפתקים באשפה יימחקו לצמיתות. לא ניתן לבטל פעולה זו.",
   "errorRestoringNote": "שגיאה בשחזור הפתק: {error}",
   "errorDeletingForever": "שגיאה במחיקת הפתק: {error}",
-  "errorEmptyingTrash": "שגיאה בריקון האשפה: {error}"
-
+  "errorEmptyingTrash": "שגיאה בריקון האשפה: {error}",
+  "widgetQuickCapture": "Quick capture",
+  "widgetNewNote": "New note",
+  "widgetRecentNotes": "Recent notes",
+  "widgetNoNotes": "No notes yet",
+  "widgetUntitledNote": "Untitled note",
+  "widgetHiddenTitles": "Titles hidden"
 }

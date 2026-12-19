@@ -104,7 +104,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -112,7 +113,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1458,6 +1461,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error emptying trash: {error}'**
   String errorEmptyingTrash(String error);
+
+  /// No description provided for @widgetQuickCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick capture'**
+  String get widgetQuickCapture;
+
+  /// No description provided for @widgetNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get widgetNewNote;
+
+  /// No description provided for @widgetRecentNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent notes'**
+  String get widgetRecentNotes;
+
+  /// No description provided for @widgetNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get widgetNoNotes;
+
+  /// No description provided for @widgetUntitledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled note'**
+  String get widgetUntitledNote;
+
+  /// No description provided for @widgetHiddenTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Titles hidden'**
+  String get widgetHiddenTitles;
 }
 
 class _AppLocalizationsDelegate
