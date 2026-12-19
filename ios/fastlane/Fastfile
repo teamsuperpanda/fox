@@ -53,12 +53,20 @@ platform :ios do
       targets: ["Runner"]
     )
 
+    # Archive unsigned, then let -exportArchive create the App Store profile
+    # through cloud signing with the API key. Signing during archive picks a
+    # development profile on a runner with no devices.
     build_app(
       scheme: "Runner",
       workspace: "Runner.xcworkspace",
       configuration: "Release",
+      skip_codesigning: true,
       export_method: "app-store-connect",
-      xcargs: signing_xcargs,
+      export_options: {
+        teamID: team_id,
+        signingStyle: "automatic",
+        manageAppVersionAndBuildNumber: false
+      },
       export_xcargs: signing_xcargs
     )
 
