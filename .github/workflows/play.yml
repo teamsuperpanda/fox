@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Environment secrets and required reviewers for publishing.
-    environment: release
+    environment: Release
     steps:
       - name: Checkout
         uses: actions/checkout@v7
