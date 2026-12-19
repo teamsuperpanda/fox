@@ -74,7 +74,8 @@ void main() {
     });
 
     test('builds plain store copy from the newest changelog entry', () {
-      const changelog = '''# Changelog
+      const changelog = '''
+# Changelog
 
 ## [3.1.0](https://example.com/compare/v3.0.0...v3.1.0) (2026-12-20)
 
