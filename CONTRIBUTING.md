@@ -4,7 +4,7 @@ Contributions are welcome! Please follow these guidelines.
 
 ## Prerequisites
 
-- Flutter SDK (stable channel)
+- Flutter SDK (stable channel, version pinned in `.fvmrc`)
 - Dart (included with Flutter SDK)
 
 ## Setup
@@ -122,7 +122,9 @@ This app supports 31 locales via ARB files in `lib/l10n/`.
 ## Releasing
 
 Releases are tag driven: a `vMAJOR.MINOR.PATCH` tag matching the `pubspec.yaml`
-version runs `.github/workflows/release.yml`, which publishes to the Play
+version, with no build number (for example `v3.0.0`; the build number stays in
+`pubspec.yaml`), runs `.github/workflows/release.yml`, which validates the tag,
+re-runs the CI checks on the tagged commit, and only then publishes to the Play
 internal track and TestFlight. It needs the upload keystore configured in
 android/key.properties (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`)
 or the matching `KEYSTORE_PATH`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and

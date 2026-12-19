@@ -25,6 +25,17 @@ void main() {
       );
     });
 
+    test('rejects a prerelease or suffixed tag', () {
+      expect(
+        () => validateTag('v2.1.1-rc1', (version: '2.1.1', build: 20)),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => validateTag('v2.1.1.1', (version: '2.1.1', build: 20)),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('rejects a tag that disagrees with pubspec', () {
       expect(
         () => validateTag('v2.1.0', (version: '2.1.1', build: 20)),

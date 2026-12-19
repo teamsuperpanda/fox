@@ -6,7 +6,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Dart-3.6+-blue?logo=dart" alt="Dart">
-  <img src="https://img.shields.io/badge/Flutter-3.27+-blue?logo=flutter" alt="Flutter">
+  <img src="https://img.shields.io/badge/Flutter-stable-blue?logo=flutter" alt="Flutter">
   <img src="https://img.shields.io/github/last-commit/teamsuperpanda/fox" alt="Last commit">
 </p>
 
@@ -63,7 +63,7 @@ No backend. No sync. No analytics. No app data leaves your device.
 
 ## Run it
 
-Requirements: Flutter 3.27 or newer with Dart 3.6.
+Requirements: Flutter stable, pinned in `.fvmrc`, with Dart 3.6.
 
 ```bash
 git clone https://github.com/teamsuperpanda/fox.git

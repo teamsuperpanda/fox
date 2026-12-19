@@ -95,6 +95,7 @@ fox/
 │   └── images/             # Icons, launch screen branding, GitHub banner
 ├── android/                # Android platform files (Gradle, Fastlane, res)
 ├── ios/                    # iOS platform files (Xcode, Fastlane, Runner)
+├── .fvmrc                  # Pinned Flutter SDK version
 ├── pubspec.yaml            # Project manifest
 ├── analysis_options.yaml   # very_good_analysis + dart_code_linter
 ├── l10n.yaml               # Localization config
@@ -329,7 +330,7 @@ requests, no analytics and no telemetry at runtime.
 
 ## 7. Deployment and Infrastructure
 
-- **CI:** GitHub Actions, `.github/workflows/ci.yml` (format check, analyze, tests)
+- **CI:** GitHub Actions, `.github/workflows/ci.yml` (format check, analyze, tests), `.github/workflows/release.yml` (tag validation, release gate, store upload), `.github/workflows/flutter_stable.yml` (weekly Flutter pin bump); Flutter version pinned in `.fvmrc`
 - **Platforms:** Android, iOS
 - **Code generation:** localization only (`flutter gen-l10n`). Hive adapters are
   handwritten.
