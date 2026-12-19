@@ -137,16 +137,15 @@ on `Google Play` (`.github/workflows/play.yml`) or `Apple`
 - Google Play `track`: `internal` (default) or `production`.
 - Apple `destination`: `testflight` (default) or `app-store`.
 
-Put the publishing secrets in a protected `release` environment (Settings ->
+Put the publishing secrets in a protected `Release` environment (Settings ->
 Environments) so required reviewers apply to both workflows. Secret names:
 
 - Android: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`,
   and `PLAY_SERVICE_ACCOUNT_KEY` (only needed when `upload` is true).
-- iOS signing: `TEAM_ID`, `MATCH_GIT_URL`, `MATCH_PASSWORD`,
-  `MATCH_KEYCHAIN_PASSWORD`, `MATCH_GIT_BASIC_AUTHORIZATION`.
-- Apple auth: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_CONTENT` (the `.p8`
-  contents, raw or base64-encoded) preferred; otherwise `APPLE_ID` and
-  `FASTLANE_APPLE_APPLICATION_SPECIFIC_PASSWORD`.
+- iOS signing and upload: `TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`,
+  `ASC_KEY_CONTENT` (the App Store Connect API key `.p8`, raw or base64). The
+  iOS lane uses Xcode automatic signing with the API key; no `match` repo is
+  needed.
 
 Locally, the upload keystore is configured in android/key.properties (`storeFile`,
 `storePassword`, `keyAlias`, `keyPassword`) or the matching `KEYSTORE_PATH`,
