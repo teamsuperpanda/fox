@@ -2,31 +2,69 @@ default_platform(:ios)
 
 platform :ios do
   lane :beta do
-    setup_ci if ENV["CI"]
-    match(type: "appstore")
-    build_app(
-      scheme: "Runner",
-      workspace: "Runner.xcworkspace",
-      export_method: "app-store"
-    )
-    testflight_options = { skip_waiting_for_build_processing: true }
-    changelog_path = "fastlane/metadata/en-US/release_notes.txt"
-    if File.exist?(changelog_path)
-      testflight_options[:changelog] = File.read(changelog_path)
-    end
-    upload_to_testflight(**testflight_options)
+    build_and_upload(destination: "testflight")
   end
 
   lane :release do
+    build_and_upload(destination: "app-store")
+  end
+
+  private_lane :build_and_upload do |options|
+    upload = ENV.fetch("UPLOAD", "true") != "false"
     setup_ci if ENV["CI"]
-    match(type: "appstore")
+
+    # Prefer an App Store Connect API key when all three parts are set, and
+    # fall back to Apple ID + app-specific password (Matchfile/Appfile).
+    api_key = nil
+    key_id = ENV["ASC_KEY_ID"].to_s
+    issuer_id = ENV["ASC_ISSUER_ID"].to_s
+    key_content = ENV["ASC_KEY_CONTENT"].to_s
+    if !key_id.empty? && !issuer_id.empty? && !key_content.empty?
+      api_key = app_store_connect_api_key(
+        key_id: key_id,
+        issuer_id: issuer_id,
+        key_content: key_content,
+        is_key_content_base64: !key_content.lstrip.start_with?("-----BEGIN")
+      )
+    end
+
+    match_options = { type: "appstore" }
+    match_options[:api_key] = api_key if api_key
+    match(**match_options)
+
+    # project.pbxproj has CODE_SIGN_STYLE = Automatic and no DEVELOPMENT_TEAM.
+    # Pin manual signing to the match profile so CI does not need an Xcode account.
+    team_id = ENV["TEAM_ID"].to_s
+    unless team_id.empty?
+      update_code_signing_settings(
+        path: "Runner.xcodeproj",
+        use_automatic_signing: false,
+        team_id: team_id,
+        bundle_identifier: "com.teamsuperpanda.fox",
+        code_sign_identity: "Apple Distribution",
+        profile_name: "match AppStore com.teamsuperpanda.fox",
+        targets: ["Runner"]
+      )
+    end
+
     build_app(
       scheme: "Runner",
       workspace: "Runner.xcworkspace",
       export_method: "app-store"
     )
-    upload_to_app_store(
-      skip_waiting_for_build_processing: true
-    )
+
+    if upload
+      upload_options = { skip_waiting_for_build_processing: true }
+      upload_options[:api_key] = api_key if api_key
+      if options[:destination] == "testflight"
+        changelog_path = "fastlane/metadata/en-US/release_notes.txt"
+        if File.exist?(changelog_path)
+          upload_options[:changelog] = File.read(changelog_path)
+        end
+        upload_to_testflight(**upload_options)
+      else
+        upload_to_app_store(**upload_options)
+      end
+    end
   end
 end
