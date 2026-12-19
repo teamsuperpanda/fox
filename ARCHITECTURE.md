@@ -52,6 +52,8 @@ fox/
 │   │   ├── note_links.dart         # Link launch policy: confirm non-web schemes, report failures
 │   │   ├── deep_links.dart         # fox:// route parser and the action a link resolves to
 │   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
+│   │   ├── share_capture.dart      # Share-sheet payload parser and prefilled note draft
+│   │   ├── share_source.dart       # Share-sheet payloads from the Android activity and iOS app
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   └── app_theme.dart
@@ -71,6 +73,7 @@ fox/
 │       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
 │       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
 │       ├── note_share_dialog.dart  # Format picker for sharing a note as a file
+│       ├── note_picker_dialog.dart # Picker for appending a shared capture to a note
 │       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
 │       ├── data_transfer_section.dart # Storage usage, export and import on the settings screen
 │       └── settings/               # Settings screen sections, one per task
@@ -94,7 +97,7 @@ fox/
 │   ├── fonts/              # Inter font family (4 weights)
 │   └── images/             # Icons, launch screen branding, GitHub banner
 ├── android/                # Android platform files (Gradle, Fastlane, res)
-├── ios/                    # iOS platform files (Xcode, Fastlane, Runner)
+├── ios/                    # iOS platform files (Xcode, Fastlane, Runner, Share Extension)
 ├── pubspec.yaml            # Project manifest
 ├── analysis_options.yaml   # very_good_analysis + dart_code_linter
 ├── l10n.yaml               # Localization config
@@ -127,7 +130,9 @@ with no sync, no accounts and no cloud dependency.
 **Technologies:** Flutter, Dart 3.6+, Provider, hive_ce, Flutter Quill,
 `package_info_plus` (runtime version), `url_launcher` (opens the repository and
 store links in the system browser), `app_links` (receives `fox://` links),
-image_picker, path_provider, uuid
+image_picker, path_provider, uuid. Share-sheet capture uses a small method
+channel implemented in `MainActivity.kt` and `ShareBridge.swift` plus an iOS
+Share Extension, with no new package dependency.
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
@@ -322,6 +327,20 @@ without depending on Flutter widgets, so it is unit tested directly. A link
 names local data only; nothing is fetched, and an unknown or missing target
 opens nothing or reports that the note is not found.
 
+**Incoming share-sheet captures (Android `ACTION_SEND`, iOS Share Extension).**
+Android declares `ACTION_SEND` and `ACTION_SEND_MULTIPLE` for `text/plain` and
+reads the intent in `MainActivity`; iOS adds a Share Extension target that
+writes the shared text and URLs to `Library/Caches/pending-share.json` in the
+App Group `group.com.teamsuperpanda.fox` and opens `fox://share`. Both sides
+hand payloads to Dart through the `fox/share` method channel, queued until the
+app listens so a cold start and a warm start behave the same.
+`services/share_capture.dart` parses the payload without Flutter widgets and
+builds the prefilled title and body (one shared item per line, the first line
+as the title), and `HomePage` opens the note editor without saving anything.
+The editor offers "Add to existing note", which drops the draft and opens the
+chosen note with the shared text appended, still unsaved until the user
+confirms. Nothing in the flow touches the network.
+
 `image_picker` opens the platform photo picker and camera; the app copies the
 chosen file locally and reads nothing back from the picker's temporary path.
 `path_provider` supplies the documents directory. There are no network
@@ -351,6 +370,10 @@ requests, no analytics and no telemetry at runtime.
 - **iOS privacy manifest:** `ios/Runner/PrivacyInfo.xcprivacy` declares the
   required-reason APIs in use (file timestamp, user defaults), no
   tracking and no collected data.
+- **Share-sheet handoff:** Android passes the share intent through the activity
+  and memory only. The iOS Share Extension writes a pending payload to the App
+  Group container's `Library/Caches` (excluded from backups) and the app removes
+  it as soon as it reads it. Neither path stores a note before the user saves.
 
 ## 9. Development and Testing
 
@@ -390,7 +413,7 @@ The measurements are a container baseline, not a mid-range device baseline, so t
 **License:** MIT for the code; the Fox name and brand assets are proprietary
 and not covered by that license.
 
-**Date of Last Update:** 2026-12-11
+**Date of Last Update:** 2026-12-20
 
 ## 12. Glossary
 

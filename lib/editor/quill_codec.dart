@@ -25,6 +25,27 @@ class NoteContentCodec {
         plainText: _plainText(document),
       );
 
+  /// Builds content from plain text, used to prefill a note from a share.
+  NoteContent fromPlainText(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return const NoteContent.empty();
+    return fromDocument(Document.fromJson([
+      {'insert': '$trimmed\n'},
+    ]));
+  }
+
+  /// Appends [text] as a new paragraph at the end of [deltaJson], keeping the
+  /// existing formatting. Empty or unparseable content starts fresh.
+  NoteContent appendText(String deltaJson, String text) {
+    final trimmed = text.trim();
+    final document = toDocument(deltaJson);
+    if (trimmed.isEmpty) return fromDocument(document);
+    if (document.isEmpty()) return fromPlainText(trimmed);
+    final separator = document.toPlainText().trim().isEmpty ? '' : '\n\n';
+    document.insert(document.length - 1, '$separator$trimmed');
+    return fromDocument(document);
+  }
+
   /// Drops the box glyph Quill emits for an embed into preview and search text.
   static String _plainText(Document document) =>
       document.toPlainText().replaceAll(_embedPlaceholder, '');

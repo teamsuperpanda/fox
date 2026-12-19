@@ -9,6 +9,7 @@ import 'package:fox/services/constants.dart';
 import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/share_capture.dart';
 import 'package:fox/settings_page.dart';
 import 'package:fox/trash_page.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
@@ -26,6 +27,7 @@ class HomePage extends StatefulWidget {
   const HomePage({
     required this.controller,
     this.incomingLinks = const Stream.empty(),
+    this.incomingShares = const Stream.empty(),
     super.key,
   });
   final NotesController controller;
@@ -33,6 +35,10 @@ class HomePage extends StatefulWidget {
   /// `fox://` links from the OS. Empty by default, so a page that has no link
   /// source never touches the platform channel.
   final Stream<String> incomingLinks;
+
+  /// Share-sheet payloads from the OS. Empty by default, so a page that has no
+  /// share source never touches the platform channel.
+  final Stream<SharePayload> incomingShares;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -55,12 +61,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
+  StreamSubscription<SharePayload>? _shares;
 
   @override
   void initState() {
     super.initState();
     controller.addListener(_onChanged);
     _links = widget.incomingLinks.listen(_onIncomingLink);
+    _shares = widget.incomingShares.listen(_onIncomingShare);
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -103,6 +111,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void dispose() {
     _searchDebounce?.cancel();
     unawaited(_links?.cancel());
+    unawaited(_shares?.cancel());
     controller.removeListener(_onChanged);
     _animationController.dispose();
     _fabController.dispose();
@@ -161,7 +170,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     }
   }
 
-  Future<void> _addNote() async {
+  Future<void> _addNote({String? initialTitle, String? initialBody}) async {
     // Start the new note in the folder the list is currently filtered to, so
     // it does not vanish from view as soon as it is saved.
     final selected = controller.selectedFolderId;
@@ -171,10 +180,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           controller: controller,
           initialFolderId:
               selected == AppConstants.unfiledFolderId ? null : selected,
+          initialTitle: initialTitle,
+          initialBody: initialBody,
         ),
       ),
     );
     if (!mounted) return;
+    final openNote = result?.openNote;
+    if (openNote != null) {
+      await _openNote(openNote);
+      return;
+    }
     if (result != null && result.changed) {
       if (result.deleted) {
         showUndoDeleteSnackBar(context, controller);
@@ -238,6 +254,21 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     });
     // Flutter does not schedule a frame for a post-frame callback, so an idle
     // page would keep the link waiting until some other interaction drew one.
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Opens the editor prefilled from a share-sheet payload. Deferred to the
+  /// next frame for the same reason as a link: a cold-start share arrives
+  /// before this page has a Navigator.
+  void _onIncomingShare(SharePayload payload) {
+    final draft = shareDraftFromPayload(payload);
+    if (draft == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_addNote(initialTitle: draft.title, initialBody: draft.body));
+    });
+    // Flutter does not schedule a frame for a post-frame callback, so an idle
+    // page would keep the share waiting until some other interaction drew one.
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 

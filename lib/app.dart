@@ -7,6 +7,7 @@ import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/deep_link_source.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/share_source.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 
@@ -62,6 +63,7 @@ class MyApp extends StatelessWidget {
       home: HomePage(
         controller: notesController,
         incomingLinks: foxIncomingLinks(),
+        incomingShares: foxIncomingShares(),
       ),
     );
   }

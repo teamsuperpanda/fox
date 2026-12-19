@@ -55,6 +55,8 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     required NotesController controller,
     Note? existing,
     String? initialFolderId,
+    String? initialTitle,
+    String? initialBody,
     bool showToolbar = true,
     ImagePicker? imagePicker,
   })  : _controller = controller,
@@ -66,14 +68,28 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
         _tags = List.of(existing?.tags ?? const <String>[]),
         _folderId = existing?.folderId ?? initialFolderId,
         _color = existing?.color {
-    titleController = TextEditingController(text: existing?.title ?? '');
+    titleController =
+        TextEditingController(text: existing?.title ?? initialTitle ?? '');
+    final initialContent = existing?.content ??
+        (initialBody == null
+            ? ''
+            : _codec.fromPlainText(initialBody).deltaJson);
     contentController = QuillController(
-      document: _codec.toDocument(existing?.content ?? ''),
+      document: _codec.toDocument(initialContent),
       selection: const TextSelection.collapsed(offset: 0),
     );
     _lastSavedSignature = _signature();
-    titleController.addListener(_onEdited);
-    contentController.addListener(_onEdited);
+    // Quill notifies on selection changes too, so only a real change of what
+    // gets stored counts as an edit worth autosaving. The signature covers the
+    // Delta, not the plain text: ticking a checkbox only changes attributes,
+    // and that must autosave.
+    void onEdited() {
+      if (_signature() == _lastSavedSignature) return;
+      _markDirty();
+    }
+
+    titleController.addListener(onEdited);
+    contentController.addListener(onEdited);
     WidgetsBinding.instance.addObserver(this);
   }
 
@@ -253,15 +269,6 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     super.dispose();
   }
 
-  void _onEdited() {
-    // Quill notifies on selection changes too, so only a real change of what
-    // gets stored counts as an edit worth autosaving. The signature covers the
-    // Delta, not the plain text: ticking a checkbox only changes attributes,
-    // and that must autosave.
-    if (_signature() == _lastSavedSignature) return;
-    _markDirty();
-  }
-
   void _markDirty() {
     _dirty = true;
     if (_savedQuietly) {
@@ -337,5 +344,19 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       _autoSaving = false;
       if (identical(_inFlightWrite, write)) _inFlightWrite = null;
     }
+  }
+}
+
+/// Drops a new draft without saving it, including a copy the autosave may
+/// already have written. An existing note is never removed.
+Future<void> discardNewDraft(NoteEditorSession session) async {
+  if (session._existing != null) return;
+  session._autosaveTimer?.cancel();
+  await session._waitForInFlightWrite();
+  if (session._disposed) return;
+  try {
+    await session._controller.mutations.deleteNow(session._noteId);
+  } catch (e) {
+    debugPrint('Fox: could not discard the shared draft: $e');
   }
 }

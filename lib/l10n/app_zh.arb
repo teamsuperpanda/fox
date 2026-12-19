@@ -300,6 +300,7 @@
   "linkOpenFailed": "Could not open the link",
   "versionUnknown": "Version unavailable",
   "shareNote": "Share note",
+  "addToExistingNote": "Add to existing note",
   "shareAsMarkdown": "Markdown (.md)",
   "shareAsPlainText": "Plain text (.txt)",
   "shareAsHtml": "HTML (.html)",

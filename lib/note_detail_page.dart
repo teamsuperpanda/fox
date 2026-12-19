@@ -18,14 +18,23 @@ import 'package:fox/widgets/note_color_picker_dialog.dart';
 import 'package:fox/widgets/note_editor_app_bar.dart';
 import 'package:fox/widgets/note_editor_form.dart';
 import 'package:fox/widgets/note_folder_picker_dialog.dart';
+import 'package:fox/widgets/note_picker_dialog.dart';
 import 'package:fox/widgets/note_share_dialog.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:image_picker/image_picker.dart';
 
 class NoteDetailResult {
-  const NoteDetailResult({this.changed = false, this.deleted = false});
+  const NoteDetailResult({
+    this.changed = false,
+    this.deleted = false,
+    this.openNote,
+  });
   final bool changed;
   final bool deleted;
+
+  /// Set when a shared draft chose "Add to existing note". The draft was not
+  /// saved, and the owner should open this note with the shared text appended.
+  final Note? openNote;
 }
 
 class NoteDetailPage extends StatefulWidget {
@@ -34,6 +43,8 @@ class NoteDetailPage extends StatefulWidget {
     super.key,
     this.existing,
     this.initialFolderId,
+    this.initialTitle,
+    this.initialBody,
     this.showToolbar = true,
     this.imagePicker,
     this.linkLauncher,
@@ -43,6 +54,12 @@ class NoteDetailPage extends StatefulWidget {
   /// Folder for a new note, e.g. the active folder filter. Ignored when
   /// [existing] is set.
   final String? initialFolderId;
+
+  /// Prefilled title for a new note, used by share-sheet capture.
+  final String? initialTitle;
+
+  /// Prefilled plain-text body for a new note, used by share-sheet capture.
+  final String? initialBody;
   final NotesController controller;
   final bool showToolbar;
 
@@ -63,6 +80,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     controller: widget.controller,
     existing: widget.existing,
     initialFolderId: widget.initialFolderId,
+    initialTitle: widget.initialTitle,
+    initialBody: widget.initialBody,
     showToolbar: widget.showToolbar,
     imagePicker: widget.imagePicker,
   );
@@ -134,6 +153,34 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         rawUrl: url,
         launcher: widget.linkLauncher,
       );
+
+  /// Picks an existing note to append the shared draft to. The draft is
+  /// dropped without saving and the owner opens the target note instead.
+  Future<void> _chooseExistingNote() async {
+    final candidates = widget.controller.allNotes
+        .where((note) => note.contentStatus != NoteContentStatus.unparseable)
+        .toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final target = await showDialog<Note>(
+      context: context,
+      builder: (_) => NotePickerDialog(notes: candidates),
+    );
+    if (target == null || !mounted) return;
+
+    const codec = NoteContentCodec();
+    final body = codec
+        .fromDocument(_session.contentController.document)
+        .plainText
+        .trim();
+    if (body.isEmpty) return;
+
+    final appended = codec.appendText(target.content, body);
+    final updated = target.copyWith(content: appended.deltaJson);
+    final navigator = Navigator.of(context);
+    await discardNewDraft(_session);
+    if (!mounted) return;
+    _popOnce(navigator, NoteDetailResult(openNote: updated));
+  }
 
   Future<void> _showColorPicker() async {
     await showDialog<void>(
@@ -322,17 +369,41 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                 : const Duration(milliseconds: 250),
             curve: Curves.easeInOut,
             color: noteEditorTint(context, _session.color),
-            child: NoteEditorForm(
-              titleController: _session.titleController,
-              contentController: _session.contentController,
-              showToolbar: _session.showToolbar,
-              autofocusTitle: widget.existing?.title.isEmpty ?? true,
-              autofocusContent: widget.existing?.title.isNotEmpty ?? false,
-              imageStore: widget.controller.imageStore,
-              onPickImage: _pickImage,
-              onEditLink: _editLink,
-              onLaunchUrl: _launchLink,
-              contentStyles: noteEditorStyles(context),
+            child: Column(
+              children: [
+                if (widget.initialBody != null && widget.existing == null)
+                  Material(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withValues(alpha: 0.5),
+                    child: ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.playlist_add),
+                      title: Text(
+                        AppLocalizations.of(context).addToExistingNote,
+                      ),
+                      enabled: !_session.isSaving,
+                      onTap: _chooseExistingNote,
+                    ),
+                  ),
+                Expanded(
+                  child: NoteEditorForm(
+                    titleController: _session.titleController,
+                    contentController: _session.contentController,
+                    showToolbar: _session.showToolbar,
+                    autofocusTitle: widget.existing?.title.isEmpty ??
+                        _session.titleController.text.isEmpty,
+                    autofocusContent: widget.existing?.title.isNotEmpty ??
+                        _session.titleController.text.isNotEmpty,
+                    imageStore: widget.controller.imageStore,
+                    onPickImage: _pickImage,
+                    onEditLink: _editLink,
+                    onLaunchUrl: _launchLink,
+                    contentStyles: noteEditorStyles(context),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

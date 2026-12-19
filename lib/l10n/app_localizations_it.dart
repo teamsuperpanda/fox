@@ -698,6 +698,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get shareNote => 'Share note';
 
   @override
+  String get addToExistingNote => 'Add to existing note';
+
+  @override
   String get shareAsMarkdown => 'Markdown (.md)';
 
   @override
