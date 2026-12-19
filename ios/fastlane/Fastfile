@@ -50,7 +50,6 @@ platform :ios do
       path: "Runner.xcodeproj",
       use_automatic_signing: true,
       team_id: team_id,
-      code_sign_identity: "Apple Distribution",
       targets: ["Runner"]
     )
 
