@@ -11,7 +11,8 @@ import 'package:fox/services/box_source.dart';
 class SettingsService {
   SettingsService({BoxSource boxes = const HiveBoxSource()}) : _boxes = boxes;
 
-  static const _key = 'app_settings';
+  /// Key of the single Settings record in the settings box.
+  static const key = 'app_settings';
 
   final BoxSource _boxes;
 
@@ -23,7 +24,7 @@ class SettingsService {
 
   Settings get settings {
     try {
-      return _pending ?? _boxes.settings?.get(_key) ?? _memory;
+      return _pending ?? _boxes.settings?.get(key) ?? _memory;
     } catch (e) {
       // A corrupt settings record must not block startup: fall back to the
       // in-memory defaults.
@@ -37,7 +38,7 @@ class SettingsService {
     final box = _boxes.settings;
     try {
       if (box != null) {
-        await box.put(_key, settings);
+        await box.put(key, settings);
       } else {
         _memory = settings;
       }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_note"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_note"
+        android:shortcutShortLabel="@string/shortcut_new_note"
+        android:shortcutLongLabel="@string/shortcut_new_note_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="fox://new"
+            android:targetPackage="com.teamsuperpanda.fox"
+            android:targetClass="com.teamsuperpanda.fox.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_search"
+        android:shortcutShortLabel="@string/shortcut_search"
+        android:shortcutLongLabel="@string/shortcut_search_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="fox://search"
+            android:targetPackage="com.teamsuperpanda.fox"
+            android:targetClass="com.teamsuperpanda.fox.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="pinned"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_pinned"
+        android:shortcutShortLabel="@string/shortcut_pinned"
+        android:shortcutLongLabel="@string/shortcut_pinned_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="fox://pinned"
+            android:targetPackage="com.teamsuperpanda.fox"
+            android:targetClass="com.teamsuperpanda.fox.MainActivity" />
+    </shortcut>
+</shortcuts>

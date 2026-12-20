@@ -7,6 +7,7 @@ import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_names.dart';
 import 'package:fox/services/schema_migrations.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/storage_service.dart';
 import 'package:hive_ce/hive.dart';
 
@@ -130,14 +131,14 @@ void main() {
       await dir.delete(recursive: true);
     });
 
-    test('migrates to v4 preserving every note, folder and setting', () async {
+    test('migrates to current version preserving every record', () async {
       await StorageService.openBoxes();
 
       expect(
         Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
         currentSchemaVersion,
       );
-      expect(currentSchemaVersion, 4);
+      expect(currentSchemaVersion, 8);
       final notes = Hive.box<Note>(BoxNames.notes);
       expect(notes.length, 3);
       final first = notes.get('note-1');
@@ -147,6 +148,7 @@ void main() {
       expect(first.folderId, 'folder-1');
       expect(first.color, '#FF5252');
       expect(first.deletedAt, isNull);
+      expect(first.archivedAt, isNull);
       expect(first.remindAt, isNull);
       final trashed = notes.get('note-3');
       expect(trashed, isNotNull);
@@ -167,12 +169,12 @@ void main() {
       expect(settings.sortBy, 'titleAsc');
     });
 
-    test('runs the v3 to v4 reminder migration step', () async {
+    test('runs the reminder migration step on a v3 library', () async {
       var ran = false;
       await StorageService.openBoxes(
         migrations: {
           ...schemaMigrations,
-          3: (boxes) async => ran = true,
+          7: (boxes) async => ran = true,
         },
       );
 
@@ -216,14 +218,61 @@ void main() {
       final order = <int>[];
       await runSchemaMigrations(
         from: 1,
-        to: 3,
+        to: 4,
         boxes: boxes,
         migrations: {
           1: (_) async => order.add(1),
           2: (_) async => order.add(2),
+          3: (_) async => order.add(3),
         },
       );
-      expect(order, [1, 2]);
+      expect(order, [1, 2, 3]);
+    });
+
+    test('the archive migration is idempotent and keeps an archived flag',
+        () async {
+      final boxes = await _boxes();
+      await boxes.notes.put(
+        'live',
+        Note(
+          id: 'live',
+          title: 'Live',
+          content: '{}',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await boxes.notes.put(
+        'kept',
+        Note(
+          id: 'kept',
+          title: 'Kept',
+          content: '{}',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+          archivedAt: DateTime.utc(2026, 2),
+        ),
+      );
+      final step = schemaMigrations[5]!;
+
+      await runSchemaMigrations(
+        from: 5,
+        to: 6,
+        boxes: boxes,
+        migrations: {5: step},
+      );
+      await runSchemaMigrations(
+        from: 5,
+        to: 6,
+        boxes: boxes,
+        migrations: {5: step},
+      );
+
+      expect(boxes.notes.get('live')!.archivedAt, isNull);
+      expect(
+        boxes.notes.get('kept')!.archivedAt?.millisecondsSinceEpoch,
+        DateTime.utc(2026, 2).millisecondsSinceEpoch,
+      );
     });
 
     test('a fresh install records the version without replaying legacy steps',
@@ -242,6 +291,93 @@ void main() {
         Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
         currentSchemaVersion + 1,
       );
+    });
+
+    test('an upgrade from v3 marks a library with notes as onboarded',
+        () async {
+      StorageService.registerAdapters();
+      final schema = await Hive.openBox<int>(BoxNames.schema);
+      final notes = await Hive.openBox<Note>(BoxNames.notes);
+      await notes.put(
+        'note-1',
+        Note(
+          id: 'note-1',
+          title: 'Existing note',
+          content: '',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      await schema.put(schemaVersionKey, 6);
+
+      await StorageService.openBoxes();
+
+      final saved =
+          Hive.box<Settings>(BoxNames.settings).get(SettingsService.key);
+      expect(saved, isNotNull);
+      expect(saved!.onboardingComplete, isTrue);
+      expect(saved.swipeHintShown, isTrue);
+      expect(saved.themeMode, 'system');
+    });
+
+    test('an upgrade writes the flags to the app settings record', () async {
+      StorageService.registerAdapters();
+      final schema = await Hive.openBox<int>(BoxNames.schema);
+      final notes = await Hive.openBox<Note>(BoxNames.notes);
+      final settings = await Hive.openBox<Settings>(BoxNames.settings);
+      await notes.put(
+        'note-1',
+        Note(
+          id: 'note-1',
+          title: 'Existing note',
+          content: '',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+      // A stale record under another key must not receive the flags.
+      await settings.put('legacy', Settings(themeMode: 'dark'));
+      await schema.put(schemaVersionKey, 6);
+
+      await StorageService.openBoxes();
+
+      final saved = Hive.box<Settings>(BoxNames.settings);
+      expect(saved.get(SettingsService.key)?.onboardingComplete, isTrue);
+      expect(saved.get(SettingsService.key)?.themeMode, 'system');
+      expect(saved.get('legacy')?.onboardingComplete ?? false, isFalse);
+    });
+
+    test('an upgrade with no notes keeps the first-run welcome', () async {
+      StorageService.registerAdapters();
+      final schema = await Hive.openBox<int>(BoxNames.schema);
+      await schema.put(schemaVersionKey, 6);
+
+      await StorageService.openBoxes();
+
+      final saved =
+          Hive.box<Settings>(BoxNames.settings).get(SettingsService.key);
+      expect(saved?.onboardingComplete ?? false, isFalse);
+    });
+
+    test('a pre-versioning library with notes is marked onboarded', () async {
+      StorageService.registerAdapters();
+      final notes = await Hive.openBox<Note>(BoxNames.notes);
+      await notes.put(
+        'note-1',
+        Note(
+          id: 'note-1',
+          title: 'Existing note',
+          content: '',
+          pinned: false,
+          updatedAt: DateTime.utc(2026),
+        ),
+      );
+
+      await StorageService.openBoxes();
+
+      final saved =
+          Hive.box<Settings>(BoxNames.settings).get(SettingsService.key);
+      expect(saved?.onboardingComplete, isTrue);
     });
   });
 

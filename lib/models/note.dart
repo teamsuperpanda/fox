@@ -26,6 +26,7 @@ class Note {
     this.folderId,
     this.color,
     this.deletedAt,
+    this.archivedAt,
     this.remindAt,
   });
   final String id;
@@ -38,6 +39,9 @@ class Note {
   final String? color; // Hex string e.g. '#FF5252'
 
   final DateTime? deletedAt;
+
+  /// When set, the note is archived: hidden from the main list and search.
+  final DateTime? archivedAt;
 
   /// Local date and time to remind the user about this note, or null when it
   /// has no reminder.
@@ -60,6 +64,7 @@ class Note {
     'folderId',
     'color',
     'deletedAt',
+    'archivedAt',
     'remindAt',
   ];
 
@@ -220,6 +225,7 @@ class Note {
     Object? folderId = _unset,
     Object? color = _unset,
     Object? deletedAt = _unset,
+    Object? archivedAt = _unset,
     Object? remindAt = _unset,
   }) {
     return Note(
@@ -235,6 +241,9 @@ class Note {
       deletedAt: identical(deletedAt, _unset)
           ? this.deletedAt
           : deletedAt as DateTime?,
+      archivedAt: identical(archivedAt, _unset)
+          ? this.archivedAt
+          : archivedAt as DateTime?,
       remindAt:
           identical(remindAt, _unset) ? this.remindAt : remindAt as DateTime?,
     );
@@ -257,6 +266,10 @@ class Note {
       deletedAt: map['deletedAt'] is int
           ? DateTime.fromMillisecondsSinceEpoch(map['deletedAt']! as int)
           : null,
+      archivedAt: switch (map['archivedAt']) {
+        final int value => DateTime.fromMillisecondsSinceEpoch(value),
+        _ => null,
+      },
       remindAt: map['remindAt'] is int
           ? DateTime.fromMillisecondsSinceEpoch(map['remindAt']! as int)
           : null,
@@ -274,6 +287,7 @@ class Note {
       'folderId': folderId,
       'color': color,
       'deletedAt': deletedAt?.millisecondsSinceEpoch,
+      'archivedAt': archivedAt?.millisecondsSinceEpoch,
       'remindAt': remindAt?.millisecondsSinceEpoch,
     };
   }

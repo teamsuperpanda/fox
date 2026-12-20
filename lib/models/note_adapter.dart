@@ -9,7 +9,7 @@ class NoteAdapter extends TypeAdapter<Note> {
   final int typeId = 3; // Different from Settings (typeId: 2)
 
   /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 10;
+  static const int fieldCount = 11;
 
   @override
   Note read(BinaryReader reader) {
@@ -29,7 +29,8 @@ class NoteAdapter extends TypeAdapter<Note> {
       folderId: readString(fields[6]),
       color: readString(fields[7]),
       deletedAt: readDate(fields[8]),
-      remindAt: readDate(fields[9]),
+      archivedAt: readDate(fields[9]),
+      remindAt: readDate(fields[10]),
     );
   }
 
@@ -55,6 +56,8 @@ class NoteAdapter extends TypeAdapter<Note> {
     writer.writeByte(8);
     writer.write(obj.deletedAt?.millisecondsSinceEpoch);
     writer.writeByte(9);
+    writer.write(obj.archivedAt?.millisecondsSinceEpoch);
+    writer.writeByte(10);
     writer.write(obj.remindAt?.millisecondsSinceEpoch);
   }
 
