@@ -240,6 +240,7 @@ void main() {
         showContent: false,
         alternatingColors: true,
         fabAnimation: false,
+        hapticsEnabled: false,
         sortBy: 'titleDesc',
         searchScope: 'folder',
         selectedFolderId: 'folder-1',
@@ -252,6 +253,7 @@ void main() {
       expect(copy.showContent, s.showContent);
       expect(copy.alternatingColors, s.alternatingColors);
       expect(copy.fabAnimation, s.fabAnimation);
+      expect(copy.hapticsEnabled, s.hapticsEnabled);
       expect(copy.sortBy, s.sortBy);
       expect(copy.searchScope, s.searchScope);
       expect(copy.selectedFolderId, 'folder-1');

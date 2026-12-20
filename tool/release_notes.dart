@@ -17,8 +17,20 @@ Future<void> main(List<String> args) async {
   final root = _arg(args, '--root') ?? '.';
   final pubspecPath = _arg(args, '--pubspec') ?? '$root/pubspec.yaml';
   final notesPath = _arg(args, '--notes') ?? '$root/release_notes.json';
+  final changelogPath = _arg(args, '--changelog') ?? '$root/CHANGELOG.md';
   final version = parsePubspecVersion(File(pubspecPath).readAsStringSync());
   final notes = loadReleaseNotes(File(notesPath).readAsStringSync());
+  // release_notes.json is the localized override; en-US defaults to the
+  // latest CHANGELOG.md entry written by release-please.
+  if (!notes.containsKey('en-US')) {
+    final changelog = File(changelogPath);
+    if (changelog.existsSync()) {
+      final generated = latestChangelogEntry(changelog.readAsStringSync());
+      if (generated.isNotEmpty) {
+        notes['en-US'] = truncateStoreNote(generated);
+      }
+    }
+  }
 
   final tag = _arg(args, '--tag');
   if (tag != null) {
@@ -115,6 +127,45 @@ Map<String, String> loadReleaseNotes(String json) {
     notes[language] = text;
   }
   return notes;
+}
+
+/// Extracts the newest `## [version]` section of a release-please CHANGELOG
+/// as plain store copy.
+String latestChangelogEntry(String changelog) {
+  final lines = changelog.split('\n');
+  final start = lines.indexWhere((line) => line.startsWith('## '));
+  if (start < 0) return '';
+  var end = lines.indexWhere((line) => line.startsWith('## '), start + 1);
+  if (end < 0) end = lines.length;
+  final buffer = StringBuffer();
+  for (var i = start + 1; i < end; i++) {
+    var line = lines[i].trimRight();
+    if (line.trim().isEmpty) continue;
+    if (line.startsWith('### ')) {
+      if (buffer.isNotEmpty) buffer.writeln();
+      buffer.writeln('${line.substring(4).trim()}:');
+      continue;
+    }
+    line = line.replaceAllMapped(
+      RegExp(r'\[([^\]]+)\]\([^)]+\)'),
+      (match) => match.group(1)!,
+    );
+    if (line.startsWith('* ')) {
+      line = '• ${line.substring(2)}';
+    }
+    buffer.writeln(line);
+  }
+  return buffer.toString().trim();
+}
+
+/// Truncates generated store copy to the 500 character Play limit.
+String truncateStoreNote(String text, {int maxLength = 500}) {
+  if (text.length <= maxLength) return text;
+  final cut = text.lastIndexOf('\n', maxLength - 1);
+  final trimmed =
+      (cut > 0 ? text.substring(0, cut) : text.substring(0, maxLength - 1))
+          .trimRight();
+  return '$trimmed…';
 }
 
 /// iOS metadata uses a few region-qualified locale codes.

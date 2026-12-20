@@ -1,5 +1,5 @@
 app_identifier "com.teamsuperpanda.fox"
 
 # Apple Developer Portal credentials -- set as CI secrets
-apple_id ENV["APPLE_ID"]
-team_id ENV["TEAM_ID"]
+apple_id ENV["APPLE_ID"] unless ENV["APPLE_ID"].to_s.empty?
+team_id ENV["TEAM_ID"] unless ENV["TEAM_ID"].to_s.empty?

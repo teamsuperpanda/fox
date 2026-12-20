@@ -1,0 +1,119 @@
+name: Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: 'Upload to Google Play (false builds and signs only)'
+        type: boolean
+        default: false
+      track:
+        description: 'Play track to upload to'
+        type: choice
+        options:
+          - internal
+          - production
+        default: internal
+  workflow_call:
+    inputs:
+      upload:
+        description: 'Upload to Google Play (false builds and signs only)'
+        required: false
+        type: boolean
+        default: false
+      track:
+        description: 'Play track to upload to (internal or production)'
+        required: false
+        type: string
+        default: internal
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    name: Google Play
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Environment secrets and required reviewers for publishing.
+    environment: Release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          flutter pub get
+          flutter gen-l10n
+
+      - name: Generate store changelogs
+        run: dart tool/release_notes.dart
+
+      - name: Restore upload keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 is not set. Release builds require the upload keystore."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/upload-keystore.jks
+          cat > android/key.properties <<PROPS
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=../upload-keystore.jks
+          PROPS
+
+      # Only needed when uploading; a dry run builds and signs with the keystore.
+      - name: Write Play service account key
+        if: ${{ inputs.upload }}
+        env:
+          PLAY_SERVICE_ACCOUNT_KEY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_KEY }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_KEY_JSON" ]; then
+            echo "::error::PLAY_SERVICE_ACCOUNT_KEY is not set. Uploads require the Play service account key."
+            exit 1
+          fi
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_KEY_JSON" > play-service-account.json
+
+      - name: Build and optionally upload to Google Play
+        env:
+          UPLOAD: ${{ inputs.upload }}
+          TRACK: ${{ inputs.track }}
+          PLAY_SERVICE_ACCOUNT_KEY_PATH: ${{ github.workspace }}/play-service-account.json
+        run: |
+          case "$TRACK" in
+            internal) lane=beta ;;
+            production) lane=release ;;
+            *)
+              echo "::error::track must be internal or production, got: $TRACK"
+              exit 1
+              ;;
+          esac
+          if [ "$UPLOAD" = "true" ]; then
+            export PLAY_SERVICE_ACCOUNT_KEY="$PLAY_SERVICE_ACCOUNT_KEY_PATH"
+          fi
+          cd android && bundle exec fastlane "$lane"

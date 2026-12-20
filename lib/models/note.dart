@@ -26,6 +26,7 @@ class Note {
     this.folderId,
     this.color,
     this.deletedAt,
+    this.archivedAt,
   });
   final String id;
   final String title;
@@ -37,6 +38,9 @@ class Note {
   final String? color; // Hex string e.g. '#FF5252'
 
   final DateTime? deletedAt;
+
+  /// When set, the note is archived: hidden from the main list and search.
+  final DateTime? archivedAt;
 
   static const Duration trashRetention = Duration(days: 30);
 
@@ -55,6 +59,7 @@ class Note {
     'folderId',
     'color',
     'deletedAt',
+    'archivedAt',
   ];
 
   /// Sentinel for a nullable field that was not passed to [copyWith].
@@ -214,6 +219,7 @@ class Note {
     Object? folderId = _unset,
     Object? color = _unset,
     Object? deletedAt = _unset,
+    Object? archivedAt = _unset,
   }) {
     return Note(
       id: id ?? this.id,
@@ -228,6 +234,9 @@ class Note {
       deletedAt: identical(deletedAt, _unset)
           ? this.deletedAt
           : deletedAt as DateTime?,
+      archivedAt: identical(archivedAt, _unset)
+          ? this.archivedAt
+          : archivedAt as DateTime?,
     );
   }
 
@@ -248,6 +257,10 @@ class Note {
       deletedAt: map['deletedAt'] is int
           ? DateTime.fromMillisecondsSinceEpoch(map['deletedAt']! as int)
           : null,
+      archivedAt: switch (map['archivedAt']) {
+        final int value => DateTime.fromMillisecondsSinceEpoch(value),
+        _ => null,
+      },
     );
   }
 
@@ -262,6 +275,7 @@ class Note {
       'folderId': folderId,
       'color': color,
       'deletedAt': deletedAt?.millisecondsSinceEpoch,
+      'archivedAt': archivedAt?.millisecondsSinceEpoch,
     };
   }
 }

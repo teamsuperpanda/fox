@@ -2,20 +2,21 @@ default_platform(:android)
 
 platform :android do
   lane :beta do
-    sh("flutter", "build", "appbundle", "--release")
-    upload_to_play_store(
-      track: "internal",
-      release_status: "completed",
-      aab: "../build/app/outputs/bundle/release/app-release.aab"
-    )
+    build_and_upload(track: "internal")
   end
 
   lane :release do
+    build_and_upload(track: "production")
+  end
+
+  private_lane :build_and_upload do |options|
     sh("flutter", "build", "appbundle", "--release")
-    upload_to_play_store(
-      track: "production",
-      release_status: "completed",
-      aab: "../build/app/outputs/bundle/release/app-release.aab"
-    )
+    if ENV.fetch("UPLOAD", "true") != "false"
+      upload_to_play_store(
+        track: options[:track],
+        release_status: "completed",
+        aab: "../build/app/outputs/bundle/release/app-release.aab"
+      )
+    end
   end
 end

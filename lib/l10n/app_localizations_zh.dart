@@ -33,6 +33,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noNotesMatchSearch => '没有匹配搜索的笔记。';
 
   @override
+  String get selectNoteToEdit => '选择要编辑的笔记';
+
+  @override
   String get noteNotFound => '未找到笔记';
 
   @override
@@ -745,6 +748,114 @@ class AppLocalizationsZh extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return '清空回收站时出错：$error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '宽松';
+
+  @override
+  String get densityCompact => '紧凑';
+
+  @override
+  String get hapticsEnabled => '触感反馈';
+
+  @override
+  String get onboardingTitle1 => 'Welcome to Fox';
+
+  @override
+  String get onboardingBody1 =>
+      'A free, private notes app. No account and no cloud.';
+
+  @override
+  String get onboardingTitle2 => 'Your notes stay on this device';
+
+  @override
+  String get onboardingBody2 =>
+      'Everything is stored locally. Export a backup whenever you want.';
+
+  @override
+  String get onboardingTitle3 => 'Find things fast';
+
+  @override
+  String get onboardingBody3 =>
+      'Organise with folders and tags. Swipe a note right to pin it.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStart => 'Start writing';
+
+  @override
+  String get onboardingSample => 'Add a sample note';
+
+  @override
+  String get sampleNoteTitle => 'Welcome to Fox';
+
+  @override
+  String get sampleNoteBody =>
+      'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.';
+
+  @override
+  String get sampleNoteAdded => 'Sample note added';
+
+  @override
+  String get removeSampleNote => 'Remove sample note';
+
+  @override
+  String get swipeHint => 'Swipe a note right to pin it, left to delete it.';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get folderEmpty => 'This folder has no notes yet.';
+
+  @override
+  String get showAllNotes => 'Show all notes';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -774,6 +885,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get noNotesMatchSearch => '沒有符合搜尋的筆記。';
+
+  @override
+  String get selectNoteToEdit => '選擇要編輯的筆記';
 
   @override
   String get noteNotFound => '找不到筆記';
@@ -1488,4 +1602,112 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String errorEmptyingTrash(String error) {
     return '清空回收筒時發生錯誤：$error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => '更多操作';
+
+  @override
+  String get listDensity => '列表密度';
+
+  @override
+  String get densityComfortable => '寬鬆';
+
+  @override
+  String get densityCompact => '緊湊';
+
+  @override
+  String get hapticsEnabled => '觸覺回饋';
+
+  @override
+  String get onboardingTitle1 => 'Welcome to Fox';
+
+  @override
+  String get onboardingBody1 =>
+      'A free, private notes app. No account and no cloud.';
+
+  @override
+  String get onboardingTitle2 => 'Your notes stay on this device';
+
+  @override
+  String get onboardingBody2 =>
+      'Everything is stored locally. Export a backup whenever you want.';
+
+  @override
+  String get onboardingTitle3 => 'Find things fast';
+
+  @override
+  String get onboardingBody3 =>
+      'Organise with folders and tags. Swipe a note right to pin it.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStart => 'Start writing';
+
+  @override
+  String get onboardingSample => 'Add a sample note';
+
+  @override
+  String get sampleNoteTitle => 'Welcome to Fox';
+
+  @override
+  String get sampleNoteBody =>
+      'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.';
+
+  @override
+  String get sampleNoteAdded => 'Sample note added';
+
+  @override
+  String get removeSampleNote => 'Remove sample note';
+
+  @override
+  String get swipeHint => 'Swipe a note right to pin it, left to delete it.';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get folderEmpty => 'This folder has no notes yet.';
+
+  @override
+  String get showAllNotes => 'Show all notes';
 }

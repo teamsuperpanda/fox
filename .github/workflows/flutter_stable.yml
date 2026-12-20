@@ -1,0 +1,93 @@
+name: Flutter stable bump
+
+on:
+  schedule:
+    # Weekly, Monday 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: flutter-stable-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Bump Flutter pin
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Find latest stable Flutter
+        id: latest
+        run: |
+          version="$(python3 - <<'PY'
+          import json
+          import urllib.request
+
+          url = "https://storage.googleapis.com/flutter_infra_release/releases/releases_linux.json"
+          with urllib.request.urlopen(url, timeout=30) as response:
+              data = json.load(response)
+          stable_hash = data["current_release"]["stable"]
+          version = next(
+              release["version"]
+              for release in data["releases"]
+              if release["hash"] == stable_hash
+          )
+          print(version)
+          PY
+          )"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Update .fvmrc
+        id: update
+        env:
+          LATEST: ${{ steps.latest.outputs.version }}
+        run: |
+          current="$(python3 -c 'import json; print(json.load(open(".fvmrc"))["flutter"])')"
+          if [ "$current" = "$LATEST" ]; then
+            echo "Already pinned to Flutter $LATEST."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - "$LATEST" <<'PY'
+          import json
+          import sys
+
+          with open(".fvmrc") as handle:
+              config = json.load(handle)
+          config["flutter"] = sys.argv[1]
+          with open(".fvmrc", "w") as handle:
+              json.dump(config, handle, indent=2)
+              handle.write("\n")
+          PY
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update pull request
+        if: steps.update.outputs.changed == 'true'
+        env:
+          # A PAT in FLUTTER_BUMP_TOKEN lets the bump PR trigger CI; the
+          # default token still opens the PR but GitHub suppresses workflows.
+          GH_TOKEN: ${{ secrets.FLUTTER_BUMP_TOKEN || github.token }}
+          LATEST: ${{ steps.latest.outputs.version }}
+        run: |
+          branch="chore/flutter-stable"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add .fvmrc
+          git commit -m "chore: bump Flutter to $LATEST"
+          git push --force origin "$branch"
+          title="chore: bump Flutter to $LATEST"
+          body="Bumps the Flutter SDK pinned in .fvmrc to the latest stable release, $LATEST."
+          existing="$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title "$title" --body "$body"
+          else
+            gh pr create --base main --head "$branch" --title "$title" --body "$body"
+          fi
