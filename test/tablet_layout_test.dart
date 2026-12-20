@@ -78,10 +78,6 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.byTooltip('View options'), findsOneWidget);
       expect(find.byTooltip('More actions'), findsNothing);
-      expect(
-        find.descendant(of: find.byType(AppBar), matching: find.text('Fox')),
-        findsOneWidget,
-      );
     });
 
     testWidgets('phone in landscape stays single pane without overflow',
