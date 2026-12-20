@@ -336,7 +336,7 @@ void main() {
     );
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Import a Fox backup'));
+      await tester.tap(find.text('Import a Fox List backup'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
@@ -366,7 +366,7 @@ void main() {
     );
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Import a Fox backup'));
+      await tester.tap(find.text('Import a Fox List backup'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();
@@ -492,7 +492,7 @@ void main() {
     );
 
     await tester.runAsync(() async {
-      await tester.tap(find.text('Import a Fox backup'));
+      await tester.tap(find.text('Import a Fox List backup'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
     await tester.pumpAndSettle();

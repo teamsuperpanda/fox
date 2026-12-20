@@ -106,7 +106,7 @@ Future<void> runSchemaMigrations({
   if (to < from) {
     throw SchemaMigrationException(
       'Database schema v$from is newer than this app supports (v$to). '
-      'Update Fox to open your notes.',
+      'Update Fox List to open your notes.',
     );
   }
   final registry = migrations ?? schemaMigrations;

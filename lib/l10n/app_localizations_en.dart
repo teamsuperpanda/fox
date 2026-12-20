@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Fox';
+  String get appTitle => 'Fox List';
 
   @override
   String get settingsTitle => 'Settings';
@@ -237,7 +237,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brokenNoteMessage =>
-      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.';
 
   @override
   String get copyRawContent => 'Copy raw content';
@@ -250,7 +250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repairNotesMessage =>
-      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+      'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.';
 
   @override
   String get noBrokenNotes => 'No notes need repair';
@@ -422,7 +422,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String startupError(String error) {
-    return 'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: $error';
+    return 'Something went wrong starting Fox List.\n\nPlease try clearing app data or reinstalling.\n\nError: $error';
   }
 
   @override
@@ -635,11 +635,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importBackup => 'Import a Fox backup';
+  String get importBackup => 'Import a Fox List backup';
 
   @override
   String get importBackupSubtitle =>
-      'Merge notes from a Fox backup, plain or encrypted';
+      'Merge notes from a Fox List backup, plain or encrypted';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -720,7 +720,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get openSourceLine => 'Fox is free and open source.';
+  String get openSourceLine => 'Fox List is free and open source.';
 
   @override
   String get repository => 'Source code';
@@ -877,7 +877,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hapticsEnabled => 'Haptic feedback';
 
   @override
-  String get onboardingTitle1 => 'Welcome to Fox';
+  String get onboardingTitle1 => 'Welcome to Fox List';
 
   @override
   String get onboardingBody1 =>
@@ -910,7 +910,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSample => 'Add a sample note';
 
   @override
-  String get sampleNoteTitle => 'Welcome to Fox';
+  String get sampleNoteTitle => 'Welcome to Fox List';
 
   @override
   String get sampleNoteBody =>

@@ -1,6 +1,6 @@
 # Architecture Overview
 
-A map of the Fox codebase, kept in step with the tree. If a change adds, removes
+A map of the Fox List codebase, kept in step with the tree. If a change adds, removes
 or moves a module, a box, a dependency or a documented command, update this file
 in the same pull request.
 
@@ -141,7 +141,7 @@ with no sync, no accounts and no cloud dependency.
 
 ### 3.1. Flutter App
 
-**Name:** Fox
+**Name:** Fox List
 
 **Description:** A simple, local-first notes app with rich text editing. Supports folders, search, dark mode and 31 locales. Zero cloud dependency.
 
@@ -267,7 +267,7 @@ instead of popping a route that was never pushed.
 
 ### 3.8. Export and Import
 
-**Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
+**Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox List installed.
 
 With "Encrypt export" on, the same zip is sealed into `fox-export-YYYYMMDD-HHMM.foxenc`: one JSON container with PBKDF2-HMAC-SHA256 (per-file iteration count in the header) and AES-256-GCM. The passphrase is never stored. The zip and the key derivation run on a worker isolate, and the file is written to a temporary name and renamed, so a cancelled run leaves nothing behind. The at-rest encryption decision is recorded in `docs/adr/0001-at-rest-encryption.md`.
 
@@ -502,13 +502,13 @@ The measurements are a container baseline, not a mid-range device baseline, so t
 
 ## 11. Project Identification
 
-**Project Name:** Fox
+**Project Name:** Fox List
 
 **Version:** 3.0.0 (build 21)
 
 **Repository URL:** https://github.com/teamsuperpanda/fox
 
-**License:** MIT for the code; the Fox name and brand assets are proprietary
+**License:** MIT for the code; the Fox List name and brand assets are proprietary
 and not covered by that license.
 
 **Date of Last Update:** 2026-12-20

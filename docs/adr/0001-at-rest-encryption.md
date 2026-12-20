@@ -7,7 +7,7 @@
 ## Context
 
 The Hive boxes are unencrypted (`lib/services/storage_service.dart`, documented in
-`ARCHITECTURE.md` section 8). Fox is positioned on privacy, so a plain `.zip` backup of
+`ARCHITECTURE.md` section 8). Fox List is positioned on privacy, so a plain `.zip` backup of
 Markdown and JSON is the most likely leak: it is the artefact users copy to cloud
 storage, email or a chat.
 

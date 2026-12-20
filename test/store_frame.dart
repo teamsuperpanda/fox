@@ -69,7 +69,7 @@ class StoreFrame extends StatelessWidget {
                           fit: BoxFit.contain),
                       const SizedBox(width: 12),
                       Text(
-                        'Fox',
+                        'Fox List',
                         style: TextStyle(
                           fontFamily: 'Roboto',
                           fontSize: titleSize,

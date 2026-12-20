@@ -9,7 +9,7 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
-  String get appTitle => 'Fox';
+  String get appTitle => 'Fox List';
 
   @override
   String get settingsTitle => '설정';
@@ -236,7 +236,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get brokenNoteMessage =>
-      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.';
 
   @override
   String get copyRawContent => 'Copy raw content';
@@ -249,7 +249,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get repairNotesMessage =>
-      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+      'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.';
 
   @override
   String get noBrokenNotes => 'No notes need repair';
@@ -421,7 +421,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String startupError(String error) {
-    return 'Fox 시작 중 문제가 발생했습니다.\n\n앱 데이터를 지우거나 다시 설치해 보세요.\n\n오류: $error';
+    return 'Fox List 시작 중 문제가 발생했습니다.\n\n앱 데이터를 지우거나 다시 설치해 보세요.\n\n오류: $error';
   }
 
   @override
@@ -634,10 +634,10 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get importBackup => 'Import a Fox backup';
+  String get importBackup => 'Import a Fox List backup';
 
   @override
-  String get importBackupSubtitle => 'Fox 백업의 노트 병합(암호화 여부 무관)';
+  String get importBackupSubtitle => 'Fox List 백업의 노트 병합(암호화 여부 무관)';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -718,7 +718,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get openSourceLine => 'Fox is free and open source.';
+  String get openSourceLine => 'Fox List is free and open source.';
 
   @override
   String get repository => 'Source code';
@@ -872,7 +872,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get hapticsEnabled => '햅틱 피드백';
 
   @override
-  String get onboardingTitle1 => 'Welcome to Fox';
+  String get onboardingTitle1 => 'Welcome to Fox List';
 
   @override
   String get onboardingBody1 =>
@@ -905,7 +905,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get onboardingSample => 'Add a sample note';
 
   @override
-  String get sampleNoteTitle => 'Welcome to Fox';
+  String get sampleNoteTitle => 'Welcome to Fox List';
 
   @override
   String get sampleNoteBody =>

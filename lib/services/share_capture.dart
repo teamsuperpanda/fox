@@ -1,7 +1,7 @@
 import 'package:characters/characters.dart';
 import 'package:fox/services/constants.dart';
 
-/// Text items handed to Fox by an OS share sheet.
+/// Text items handed to Fox List by an OS share sheet.
 class SharePayload {
   const SharePayload({required this.items});
 

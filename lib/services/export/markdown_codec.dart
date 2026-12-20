@@ -4,7 +4,7 @@ import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
 
 /// Converts between a [Note] and the Markdown representation used by exports.
-/// The output opens in Obsidian, Finder or any editor with no Fox installed.
+/// The output opens in Obsidian, Finder or any editor with no Fox List installed.
 class MarkdownCodec {
   MarkdownCodec._();
 

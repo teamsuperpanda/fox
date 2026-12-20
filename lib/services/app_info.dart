@@ -8,7 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 class AppInfo {
   const AppInfo._();
 
-  static const name = 'Fox';
+  static const name = 'Fox List';
   static const repositoryUrl = 'https://github.com/teamsuperpanda/fox';
   static const playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.teamsuperpanda.fox';

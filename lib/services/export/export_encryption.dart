@@ -120,10 +120,12 @@ class ExportEncryption {
     try {
       decoded = jsonDecode(utf8.decode(container));
     } on FormatException {
-      throw const ExportDecryptionException('This file is not a Fox backup.');
+      throw const ExportDecryptionException(
+          'This file is not a Fox List backup.');
     }
     if (decoded is! Map<String, dynamic> || decoded['format'] != formatId) {
-      throw const ExportDecryptionException('This file is not a Fox backup.');
+      throw const ExportDecryptionException(
+          'This file is not a Fox List backup.');
     }
     return decoded;
   }

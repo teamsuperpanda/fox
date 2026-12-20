@@ -266,8 +266,8 @@ class FoxExporter {
     required int folders,
   }) {
     return '''
-Fox export
-==========
+Fox List export
+===============
 Created: ${now.toUtc().toIso8601String()}
 Notes: $notes
 Folders: $folders
@@ -285,10 +285,10 @@ markdown/
   no folder). Each file starts with YAML front matter: id, title, updatedAt,
   pinned, optional tags, color and folder. The body is rendered from the
   note's rich text. These files open in Obsidian, Finder or any editor
-  without Fox.
+  without Fox List.
 
 Your data is yours: this export is a copy. The app's own data is untouched.
-Import fox-backup.json from Settings > Data to merge this backup into Fox.
+Import fox-backup.json from Settings > Data to merge this backup into Fox List.
 ''';
   }
 }

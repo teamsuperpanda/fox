@@ -242,13 +242,13 @@ void main() {
           isA<ExportFormatException>().having(
             (e) => e.message,
             'message',
-            contains('Update Fox'),
+            contains('Update Fox List'),
           ),
         ),
       );
     });
 
-    test('rejects files that are not a Fox backup', () {
+    test('rejects files that are not a Fox List backup', () {
       expect(
         () => FoxExportArchive.decode('{"notes": []}'),
         throwsA(isA<ExportFormatException>()),

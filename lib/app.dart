@@ -114,7 +114,7 @@ class _MyAppState extends State<MyApp> {
     final localeProvider = context.watch<LocaleProvider>();
 
     return MaterialApp(
-      title: 'Fox Notes',
+      title: 'Fox List',
       debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         ...AppLocalizations.localizationsDelegates,

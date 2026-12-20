@@ -71,12 +71,12 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.text('Welcome to Fox'), findsOneWidget);
+      expect(find.text('Welcome to Fox List'), findsOneWidget);
 
       await tester.tap(find.text('Skip'));
       await _settle(tester);
 
-      expect(find.text('Welcome to Fox'), findsNothing);
+      expect(find.text('Welcome to Fox List'), findsNothing);
       expect(controller.onboardingComplete, isTrue);
 
       // A placeholder unmounts the gate, so the second one really runs its
@@ -87,7 +87,7 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.text('Welcome to Fox'), findsNothing);
+      expect(find.text('Welcome to Fox List'), findsNothing);
     });
 
     testWidgets('sample note is added and removed, real notes kept',
@@ -107,7 +107,7 @@ void main() {
 
       expect(
         controller.notes.map((note) => note.title),
-        contains('Welcome to Fox'),
+        contains('Welcome to Fox List'),
       );
       expect(controller.onboardingComplete, isTrue);
 
@@ -136,7 +136,7 @@ void main() {
       // The list is filtered to Work, so a sample left unfiled would be missing
       // here even though the snackbar claims it was added.
       final sample = controller.notes.singleWhere(
-        (note) => note.title == 'Welcome to Fox',
+        (note) => note.title == 'Welcome to Fox List',
       );
       expect(sample.folderId, work.id);
     });
@@ -158,7 +158,7 @@ void main() {
       await _settle(tester);
 
       expect(
-        repo.notes.where((note) => note.title == 'Welcome to Fox'),
+        repo.notes.where((note) => note.title == 'Welcome to Fox List'),
         hasLength(1),
       );
     });
@@ -178,7 +178,7 @@ void main() {
 
       expect(find.text('Add a sample note'), findsNothing);
       expect(
-        failing.notes.where((note) => note.title == 'Welcome to Fox'),
+        failing.notes.where((note) => note.title == 'Welcome to Fox List'),
         hasLength(1),
       );
       expect(failing.onboardingComplete, isFalse);
@@ -200,7 +200,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
         failing.notes.map((note) => note.title),
-        contains('Welcome to Fox'),
+        contains('Welcome to Fox List'),
       );
       expect(failing.trash, isEmpty);
     });
@@ -275,7 +275,7 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.text('Welcome to Fox'), findsNothing);
+      expect(find.text('Welcome to Fox List'), findsNothing);
       expect(find.text('Imported'), findsOneWidget);
     });
 
@@ -286,12 +286,12 @@ void main() {
       );
       await _settle(tester);
 
-      expect(find.text('Welcome to Fox'), findsOneWidget);
+      expect(find.text('Welcome to Fox List'), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await _settle(tester);
 
-      expect(find.text('Welcome to Fox'), findsNothing);
+      expect(find.text('Welcome to Fox List'), findsNothing);
       expect(controller.onboardingComplete, isTrue);
     });
   });

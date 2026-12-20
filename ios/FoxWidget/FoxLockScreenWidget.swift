@@ -10,7 +10,7 @@ struct FoxLockScreenWidget: Widget {
     ) { entry in
       FoxLockScreenQuickAddView(entry: entry)
     }
-    .configurationDisplayName("Fox")
+    .configurationDisplayName("Fox List")
     .supportedFamilies([.accessoryCircular, .accessoryRectangular])
   }
 }
@@ -21,7 +21,7 @@ private struct FoxLockScreenQuickAddView: View {
   let entry: FoxWidgetEntry
 
   private var label: String {
-    guard let snapshot = entry.snapshot else { return "Fox" }
+    guard let snapshot = entry.snapshot else { return "Fox List" }
     return snapshot.quickAddLabel
   }
 

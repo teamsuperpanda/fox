@@ -1,7 +1,7 @@
 import UIKit
 
 /// Saves shared text and URLs into the shared App Group container, then asks
-/// Fox to open. If opening the app is refused, the next launch imports it.
+/// Fox List to open. If opening the app is refused, the next launch imports it.
 final class ShareViewController: UIViewController {
   private static let appGroup = "group.com.teamsuperpanda.fox"
   private static let pendingFileName = "pending-share.json"
@@ -130,7 +130,7 @@ final class ShareViewController: UIViewController {
     openContainingApp()
   }
 
-  /// Items left by an earlier share that Fox has not drained yet. A missing or
+  /// Items left by an earlier share that Fox List has not drained yet. A missing or
   /// unreadable file counts as empty so one bad write cannot block a new share.
   private static func pendingItems(at url: URL) -> [String] {
     guard
