@@ -23,15 +23,24 @@ import 'package:fox/widgets/note_color_picker_dialog.dart';
 import 'package:fox/widgets/note_editor_app_bar.dart';
 import 'package:fox/widgets/note_editor_form.dart';
 import 'package:fox/widgets/note_folder_picker_dialog.dart';
+import 'package:fox/widgets/note_picker_dialog.dart';
 import 'package:fox/widgets/note_share_dialog.dart';
 import 'package:fox/widgets/reminder_dialog.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:image_picker/image_picker.dart';
 
 class NoteDetailResult {
-  const NoteDetailResult({this.changed = false, this.deleted = false});
+  const NoteDetailResult({
+    this.changed = false,
+    this.deleted = false,
+    this.openNote,
+  });
   final bool changed;
   final bool deleted;
+
+  /// Set when a shared draft chose "Add to existing note". The draft was not
+  /// saved, and the owner should open this note with the shared text appended.
+  final Note? openNote;
 }
 
 class NoteDetailPage extends StatefulWidget {
@@ -40,6 +49,9 @@ class NoteDetailPage extends StatefulWidget {
     super.key,
     this.existing,
     this.initialFolderId,
+    this.initialTitle,
+    this.initialBody,
+    this.draftChanges = false,
     this.showToolbar = true,
     this.imagePicker,
     this.linkLauncher,
@@ -50,6 +62,16 @@ class NoteDetailPage extends StatefulWidget {
   /// Folder for a new note, e.g. the active folder filter. Ignored when
   /// [existing] is set.
   final String? initialFolderId;
+
+  /// Prefilled title for a new note, used by share-sheet capture.
+  final String? initialTitle;
+
+  /// Prefilled plain-text body for a new note, used by share-sheet capture.
+  final String? initialBody;
+
+  /// Marks an existing note opened with unsaved appended share text as dirty,
+  /// so the first explicit save writes it.
+  final bool draftChanges;
   final NotesController controller;
   final bool showToolbar;
 
@@ -74,6 +96,9 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     controller: widget.controller,
     existing: widget.existing,
     initialFolderId: widget.initialFolderId,
+    initialTitle: widget.initialTitle,
+    initialBody: widget.initialBody,
+    draftChanges: widget.draftChanges,
     showToolbar: widget.showToolbar,
     imagePicker: widget.imagePicker,
   );
@@ -524,19 +549,48 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             duration: Motion.duration(context, Motion.medium),
             curve: Motion.decelerate,
             color: noteEditorTint(context, _session.color),
-            child: NoteEditorForm(
-              titleController: _session.titleController,
-              contentController: _session.contentController,
-              showToolbar: _session.showToolbar,
-              autofocusTitle: widget.existing?.title.isEmpty ?? true,
-              autofocusContent: widget.existing?.title.isNotEmpty ?? false,
-              imageStore: widget.controller.imageStore,
-              onPickImage: _pickImage,
-              onEditLink: _editLink,
-              onLaunchUrl: _launchLink,
-              remindAt: _session.remindAt,
-              onReminder: _showReminderDialog,
-              contentStyles: noteEditorStyles(context),
+            child: Column(
+              children: [
+                if (widget.initialBody != null && widget.existing == null)
+                  Material(
+                    color: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerHighest
+                        .withValues(alpha: 0.5),
+                    child: ListTile(
+                      dense: true,
+                      leading: const Icon(Icons.playlist_add),
+                      title: Text(
+                        AppLocalizations.of(context).addToExistingNote,
+                      ),
+                      enabled: !_session.isSaving,
+                      onTap: () => _appendSharedDraftToNote(
+                        context: context,
+                        controller: widget.controller,
+                        session: _session,
+                        popOnce: _popOnce,
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: NoteEditorForm(
+                    titleController: _session.titleController,
+                    contentController: _session.contentController,
+                    showToolbar: _session.showToolbar,
+                    autofocusTitle: widget.existing?.title.isEmpty ??
+                        _session.titleController.text.isEmpty,
+                    autofocusContent: widget.existing?.title.isNotEmpty ??
+                        _session.titleController.text.isNotEmpty,
+                    imageStore: widget.controller.imageStore,
+                    onPickImage: _pickImage,
+                    onEditLink: _editLink,
+                    onLaunchUrl: _launchLink,
+                    remindAt: _session.remindAt,
+                    onReminder: _showReminderDialog,
+                    contentStyles: noteEditorStyles(context),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -545,12 +599,75 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   }
 }
 
+/// Picks an existing note to append the shared draft to. The draft is dropped
+/// without saving and the owner opens the target note instead.
+Future<void> _appendSharedDraftToNote({
+  required BuildContext context,
+  required NotesController controller,
+  required NoteEditorSession session,
+  required void Function(NavigatorState, NoteDetailResult) popOnce,
+}) async {
+  final candidates = controller.allNotes
+      .where((note) =>
+          note.id != session.noteId &&
+          note.contentStatus != NoteContentStatus.unparseable)
+      .toList()
+    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  final target = await showDialog<Note>(
+    context: context,
+    builder: (_) => NotePickerDialog(notes: candidates),
+  );
+  if (target == null || !context.mounted) return;
+
+  final body = const NoteContentCodec()
+      .fromDocument(session.contentController.document)
+      .plainText
+      .trim();
+  if (body.isEmpty) return;
+
+  await _applySharedAppend(
+    context: context,
+    controller: controller,
+    draft: session,
+    target: target,
+    body: body,
+    popOnce: popOnce,
+  );
+}
+
+/// Appends [body] to [target]'s live editor when one is open, otherwise opens
+/// a fresh draft built from the stored note.
+Future<void> _applySharedAppend({
+  required BuildContext context,
+  required NotesController controller,
+  required NoteEditorSession draft,
+  required Note target,
+  required String body,
+  required void Function(NavigatorState, NoteDetailResult) popOnce,
+}) async {
+  final navigator = Navigator.of(context);
+  final live = findOpenNoteSession(controller, target.id);
+  Note? updated;
+  if (live != null) {
+    await persistPendingEdits(live);
+    live.appendSharedText(body);
+  } else {
+    final appended = const NoteContentCodec().appendText(target.content, body);
+    updated = target.copyWith(content: appended.deltaJson);
+  }
+  await discardNewDraft(draft);
+  if (!context.mounted) return;
+  popOnce(navigator, NoteDetailResult(openNote: updated));
+}
+
 /// The tablet detail pane: the editor for [note], or a hint when none is open.
 class NoteDetailPane extends StatelessWidget {
   const NoteDetailPane({
     required this.controller,
     required this.note,
     required this.onClosed,
+    this.draft,
+    this.revision = 0,
     super.key,
   });
 
@@ -558,6 +675,13 @@ class NoteDetailPane extends StatelessWidget {
 
   /// The note the user picked, kept only for its id.
   final Note? note;
+
+  /// One-shot content opened in place of the stored note, used when a shared
+  /// text was appended but not yet saved.
+  final Note? draft;
+
+  /// Changes when [draft] reopens the same note, forcing a fresh editor.
+  final int revision;
   final ValueChanged<NoteDetailResult> onClosed;
 
   @override
@@ -566,11 +690,13 @@ class NoteDetailPane extends StatelessWidget {
     // from scratch when the window crosses the breakpoint, and the snapshot
     // taken at tap time would lose every autosaved edit.
     final live = controller.findNote(note?.id);
-    if (live != null) {
+    final shown = draft ?? live;
+    if (shown != null) {
       return NoteDetailPage(
-        key: ValueKey(live.id),
+        key: ValueKey('${shown.id}:$revision'),
         controller: controller,
-        existing: live,
+        existing: shown,
+        draftChanges: draft != null,
         onClosed: onClosed,
       );
     }

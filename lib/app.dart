@@ -9,6 +9,8 @@ import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/deep_link_source.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/share_capture.dart';
+import 'package:fox/services/share_source.dart';
 import 'package:fox/services/widget_sync.dart';
 import 'package:fox/theme/app_theme.dart';
 import 'package:fox/welcome_gate.dart';
@@ -74,6 +76,7 @@ class _MyAppState extends State<MyApp> {
   /// Created once: each build used to open a new OS link stream that nothing
   /// ever cancelled, while the page subscribes to a single one.
   late final Stream<String> _incomingLinks = foxIncomingLinks();
+  late final Stream<SharePayload> _incomingShares = foxIncomingShares();
 
   late final WidgetSyncService _widgetSync;
 
@@ -127,6 +130,7 @@ class _MyAppState extends State<MyApp> {
       home: WelcomeGate(
         controller: widget.notesController,
         incomingLinks: _incomingLinks,
+        incomingShares: _incomingShares,
         notificationLinks: widget.notesController.reminders.links,
       ),
     );

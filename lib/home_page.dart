@@ -10,6 +10,7 @@ import 'package:fox/services/constants.dart';
 import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/share_capture.dart';
 import 'package:fox/settings_page.dart';
 import 'package:fox/trash_page.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
@@ -28,6 +29,7 @@ class HomePage extends StatefulWidget {
   const HomePage({
     required this.controller,
     this.incomingLinks = const Stream.empty(),
+    this.incomingShares = const Stream.empty(),
     this.notificationLinks = const Stream.empty(),
     super.key,
   });
@@ -36,6 +38,10 @@ class HomePage extends StatefulWidget {
   /// `fox://` links from the OS. Empty by default, so a page that has no link
   /// source never touches the platform channel.
   final Stream<String> incomingLinks;
+
+  /// Share-sheet payloads from the OS. Empty by default, so a page that has no
+  /// share source never touches the platform channel.
+  final Stream<SharePayload> incomingShares;
 
   /// `fox://note/<id>` payloads from reminder notification taps, handled by
   /// the same deep-link path as incoming OS links.
@@ -70,9 +76,18 @@ class _HomePageState extends State<HomePage>
 
   /// The note open in the tablet detail pane, or null when nothing is open.
   Note? _paneNote;
+
+  /// One-shot content for the pane, used when "Add to existing note" opens a
+  /// note with an unsaved appended body.
+  Note? _paneDraft;
+
+  /// Bumped when an appended share reopens the pane note, so the editor is
+  /// rebuilt with the new body instead of keeping the old session content.
+  int _paneRevision = 0;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
+  StreamSubscription<SharePayload>? _shares;
   StreamSubscription<String>? _notificationLinks;
 
   @override
@@ -81,6 +96,7 @@ class _HomePageState extends State<HomePage>
     WidgetsBinding.instance.addObserver(this);
     controller.addListener(_onChanged);
     _links = widget.incomingLinks.listen(_onIncomingLink);
+    _shares = widget.incomingShares.listen(_onIncomingShare);
     _notificationLinks = widget.notificationLinks.listen(_onIncomingLink);
     _initAnimations();
     _initSearch();
@@ -140,6 +156,7 @@ class _HomePageState extends State<HomePage>
   void dispose() {
     _searchDebounce?.cancel();
     unawaited(_links?.cancel());
+    unawaited(_shares?.cancel());
     unawaited(_notificationLinks?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     controller.removeListener(_onChanged);
@@ -166,7 +183,10 @@ class _HomePageState extends State<HomePage>
     // deleted from the list the editor must not keep writing to it.
     final pane = _paneNote;
     if (pane != null && controller.findNote(pane.id) == null) {
-      setState(() => _paneNote = null);
+      setState(() {
+        _paneNote = null;
+        _paneDraft = null;
+      });
     }
   }
 
@@ -216,7 +236,7 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  Future<void> _addNote() async {
+  Future<void> _addNote({String? initialTitle, String? initialBody}) async {
     // Start the new note in the folder the list is currently filtered to, so
     // it does not vanish from view as soon as it is saved.
     final selected = controller.selectedFolderId;
@@ -226,10 +246,17 @@ class _HomePageState extends State<HomePage>
           controller: controller,
           initialFolderId:
               selected == AppConstants.unfiledFolderId ? null : selected,
+          initialTitle: initialTitle,
+          initialBody: initialBody,
         ),
       ),
     );
     if (!mounted) return;
+    final openNote = result?.openNote;
+    if (openNote != null) {
+      await _openNote(openNote, pendingDraft: true);
+      return;
+    }
     if (result != null && result.changed) {
       if (result.deleted) {
         showUndoDeleteSnackBar(context, controller);
@@ -294,35 +321,65 @@ class _HomePageState extends State<HomePage>
   /// id cannot overwrite the open editor's text on autosave.
   final _openNoteIds = <String>{};
 
-  Future<void> _openNote(Note note) async {
+  /// The pushed editor route for each open note, so an appended share can
+  /// replace the stale editor with one showing the new content.
+  final _openNoteRoutes = <String, Route<NoteDetailResult>>{};
+
+  Future<void> _openNote(Note note, {bool pendingDraft = false}) async {
     // A tablet sized window in both directions gets the two pane layout; a
     // landscape phone keeps the pushed editor.
     if (MediaQuery.sizeOf(context).shortestSide >=
         AppConstants.twoPaneBreakWidth) {
-      setState(() => _paneNote = note);
+      _openNoteInPane(note, pendingDraft: pendingDraft);
       return;
     }
-    if (!_openNoteIds.add(note.id)) return;
+    final openRoute = _openNoteRoutes[note.id];
+    if (_openNoteIds.contains(note.id)) {
+      if (!pendingDraft) return;
+      if (openRoute != null) Navigator.of(context).removeRoute(openRoute);
+    }
+    _openNoteIds.add(note.id);
+    final route = MaterialPageRoute<NoteDetailResult>(
+      builder: (_) => NoteDetailPage(
+        existing: note,
+        controller: controller,
+        draftChanges: pendingDraft,
+      ),
+    );
+    _openNoteRoutes[note.id] = route;
     try {
-      final result = await Navigator.of(context).push<NoteDetailResult>(
-        MaterialPageRoute(
-          builder: (_) => NoteDetailPage(
-            existing: note,
-            controller: controller,
-          ),
-        ),
-      );
+      final result = await Navigator.of(context).push<NoteDetailResult>(route);
       if (!mounted) return;
       if (result != null && result.deleted) {
         showUndoDeleteSnackBar(context, controller);
       }
     } finally {
-      _openNoteIds.remove(note.id);
+      if (identical(_openNoteRoutes[note.id], route)) {
+        _openNoteRoutes.remove(note.id);
+        _openNoteIds.remove(note.id);
+      }
     }
   }
 
+  void _openNoteInPane(Note note, {bool pendingDraft = false}) {
+    setState(() {
+      _paneNote = note;
+      if (pendingDraft) {
+        _paneDraft = note;
+        _paneRevision++;
+      }
+    });
+    if (!pendingDraft) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _paneDraft = null);
+    });
+  }
+
   void _closePane(NoteDetailResult result) {
-    setState(() => _paneNote = null);
+    setState(() {
+      _paneNote = null;
+      _paneDraft = null;
+    });
     if (result.deleted) showUndoDeleteSnackBar(context, controller);
   }
 
@@ -350,6 +407,21 @@ class _HomePageState extends State<HomePage>
     });
     // Flutter does not schedule a frame for a post-frame callback, so an idle
     // page would keep the link waiting until some other interaction drew one.
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Opens the editor prefilled from a share-sheet payload. Deferred to the
+  /// next frame for the same reason as a link: a cold-start share arrives
+  /// before this page has a Navigator.
+  void _onIncomingShare(SharePayload payload) {
+    final draft = shareDraftFromPayload(payload);
+    if (draft == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_addNote(initialTitle: draft.title, initialBody: draft.body));
+    });
+    // Flutter does not schedule a frame for a post-frame callback, so an idle
+    // page would keep the share waiting until some other interaction drew one.
     WidgetsBinding.instance.ensureVisualUpdate();
   }
 
@@ -429,15 +501,19 @@ class _HomePageState extends State<HomePage>
               ? l10n.showAllNotes
               : l10n.addNote,
       onAction: searching
-          ? () => setState(() {
-                _clearSearch();
-                if (filtered) controller.clearFilters();
-              })
+          ? () => _onEmptyStateAction(filtered)
           : filtered
               ? controller.clearFilters
               : _addNote,
       onViewArchive: () => unawaited(_showArchive()),
     );
+  }
+
+  void _onEmptyStateAction(bool filtered) {
+    setState(() {
+      _clearSearch();
+      if (filtered) controller.clearFilters();
+    });
   }
 
   Future<void> _showArchive() async {
@@ -713,6 +789,8 @@ class _HomePageState extends State<HomePage>
                 child: NoteDetailPane(
                   controller: controller,
                   note: _paneNote,
+                  draft: _paneDraft,
+                  revision: _paneRevision,
                   onClosed: _closePane,
                 ),
               ),

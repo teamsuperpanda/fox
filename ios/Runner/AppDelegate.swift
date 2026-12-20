@@ -4,6 +4,8 @@ import UserNotifications
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  private let shareBridge = ShareBridge()
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -28,6 +30,7 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "FoxWidgetPlugin") {
       FoxWidgetPlugin.register(with: registrar)
     }
+    shareBridge.register(with: engineBridge.applicationRegistrar.messenger())
     FoxShortcutBridge.shared.configure(
       messenger: engineBridge.applicationRegistrar.messenger()
     )

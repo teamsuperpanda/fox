@@ -765,6 +765,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shareNote => 'Share note';
 
   @override
+  String get addToExistingNote => 'Add to existing note';
+
+  @override
   String get shareAsMarkdown => 'Markdown (.md)';
 
   @override
@@ -1703,6 +1706,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get shareNote => 'Share note';
+
+  @override
+  String get addToExistingNote => 'Add to existing note';
 
   @override
   String get shareAsMarkdown => 'Markdown (.md)';

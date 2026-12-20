@@ -89,6 +89,16 @@ committed.
 
 ---
 
+## Share sheet
+
+Fox appears in the Android and iOS share sheets for text and links. Sharing
+opens the note editor prefilled: the shared text becomes the body, each shared
+item goes on its own line, and the first line becomes the title. Nothing is
+saved until you press save. The editor also offers "Add to existing note" to
+append the shared text to a note you already have.
+
+---
+
 ## Deep links
 
 Fox registers the `fox://` URL scheme on Android and iOS, so Shortcuts, Tasker,

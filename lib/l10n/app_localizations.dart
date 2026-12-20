@@ -1501,6 +1501,12 @@ abstract class AppLocalizations {
   /// **'Share note'**
   String get shareNote;
 
+  /// No description provided for @addToExistingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to existing note'**
+  String get addToExistingNote;
+
   /// No description provided for @shareAsMarkdown.
   ///
   /// In en, this message translates to:

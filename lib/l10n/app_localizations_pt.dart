@@ -771,6 +771,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get shareNote => 'Share note';
 
   @override
+  String get addToExistingNote => 'Add to existing note';
+
+  @override
   String get shareAsMarkdown => 'Markdown (.md)';
 
   @override
@@ -1717,6 +1720,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get shareNote => 'Share note';
+
+  @override
+  String get addToExistingNote => 'Add to existing note';
 
   @override
   String get shareAsMarkdown => 'Markdown (.md)';
@@ -2666,6 +2672,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get shareNote => 'Share note';
+
+  @override
+  String get addToExistingNote => 'Add to existing note';
 
   @override
   String get shareAsMarkdown => 'Markdown (.md)';

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/share_capture.dart';
 import 'package:fox/widgets/onboarding_welcome.dart';
 
 /// Shows the home page and opens the first-run welcome once, when the stored
@@ -11,6 +12,7 @@ class WelcomeGate extends StatefulWidget {
   const WelcomeGate({
     required this.controller,
     this.incomingLinks = const Stream.empty(),
+    this.incomingShares = const Stream.empty(),
     this.notificationLinks = const Stream.empty(),
     super.key,
   });
@@ -19,6 +21,9 @@ class WelcomeGate extends StatefulWidget {
 
   /// Forwarded to [HomePage] so first-run users still get deep links.
   final Stream<String> incomingLinks;
+
+  /// Forwarded to [HomePage] so first-run users still get share captures.
+  final Stream<SharePayload> incomingShares;
 
   /// Reminder notification taps, forwarded to [HomePage].
   final Stream<String> notificationLinks;
@@ -52,6 +57,7 @@ class _WelcomeGateState extends State<WelcomeGate> {
   Widget build(BuildContext context) => HomePage(
         controller: widget.controller,
         incomingLinks: widget.incomingLinks,
+        incomingShares: widget.incomingShares,
         notificationLinks: widget.notificationLinks,
       );
 }

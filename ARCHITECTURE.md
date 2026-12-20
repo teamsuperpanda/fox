@@ -56,6 +56,8 @@ fox/
 │   │   ├── note_links.dart         # Link launch policy: confirm non-web schemes, report failures
 │   │   ├── deep_links.dart         # fox:// route parser, shortcut ids and the resolved action
 │   │   ├── deep_link_source.dart    # OS links (intents, iOS shortcuts) as one stream
+│   │   ├── share_capture.dart      # Share-sheet payload parser and prefilled note draft
+│   │   ├── share_source.dart       # Share-sheet payloads from the Android activity and iOS app
 │   │   ├── widget_snapshot.dart    # Home-screen widget snapshot model and builder
 │   │   ├── widget_sync.dart        # Debounced snapshot sync to Android and iOS widgets
 │   │   ├── reminder_policy.dart    # Pure 14-day window, ordering and pending cap
@@ -86,6 +88,7 @@ fox/
 │       ├── note_editor_form.dart   # Title field, Quill toolbar, image menu and editor
 │       ├── note_folder_picker_dialog.dart # Move-to-folder picker, with folder paths
 │       ├── note_share_dialog.dart  # Format picker for sharing a note as a file
+│       ├── note_picker_dialog.dart # Picker for appending a shared capture to a note
 │       ├── reminder_dialog.dart    # Date/time pickers and clear reminder
 │       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
 │       ├── data_transfer_section.dart # Storage usage, export and import on the settings screen
@@ -111,7 +114,7 @@ fox/
 │   ├── fonts/              # Inter font family (4 weights)
 │   └── images/             # Icons, launch screen branding, GitHub banner
 ├── android/                # Android platform files (Gradle, Fastlane, res)
-├── ios/                    # iOS platform files (Xcode, Fastlane, Runner)
+├── ios/                    # iOS platform files (Xcode, Fastlane, Runner, Share Extension)
 ├── .fvmrc                  # Pinned Flutter SDK version
 ├── pubspec.yaml            # Project manifest
 ├── analysis_options.yaml   # very_good_analysis + dart_code_linter
@@ -146,7 +149,10 @@ with no sync, no accounts and no cloud dependency.
 `package_info_plus` (runtime version), `url_launcher` (opens the repository and
 store links in the system browser), `app_links` (receives `fox://` links),
 `flutter_local_notifications` (local note reminders), `flutter_timezone` and
-`timezone` (local wall-clock scheduling), image_picker, path_provider, uuid
+`timezone` (local wall-clock scheduling), image_picker, path_provider, uuid.
+Share-sheet capture uses a small method channel implemented in `MainActivity.kt`
+and `ShareBridge.swift` plus an iOS Share Extension, with no new package
+dependency.
 
 **Platforms and distribution:** Android and iOS, through Google Play and the App
 Store. Release builds are produced by CI and the platform toolchains.
@@ -409,6 +415,20 @@ shortcut and a deep link always take the same route.
 
 **Home-screen widgets (`FoxWidgetProvider`, `FoxWidgetService`, `FoxWidget`).** The app writes one small JSON snapshot (note ids, truncated titles and previews, colours, the accent, localized labels) over the private `fox/home_widgets` method channel; there is no plugin dependency and no network access. Android keeps the snapshot in private app preferences (`android/app/src/main/kotlin/com/teamsuperpanda/fox/FoxWidgetStore.kt`) and refreshes the collection widget through `FoxWidgetService`; the widget only reads the snapshot and never opens Hive. iOS stores the snapshot in the `group.com.teamsuperpanda.fox` App Group defaults (`ios/Runner/FoxWidgetPlugin.swift`) and reloads WidgetKit timelines for the extension in `ios/FoxWidget/` (small quick add, medium recent notes and Lock Screen quick add). Widget taps open `fox://new` or `fox://note/<id>`, reusing the deep-link handler. When `redactWidgetTitles` is set (ready for an app lock), titles and previews are emptied before the snapshot leaves the app, and the widgets show only the hidden-titles label.
 
+**Incoming share-sheet captures (Android `ACTION_SEND`, iOS Share Extension).**
+Android declares `ACTION_SEND` and `ACTION_SEND_MULTIPLE` for `text/plain` and
+reads the intent in `MainActivity`; iOS adds a Share Extension target that
+writes the shared text and URLs to `Library/Caches/pending-share.json` in the
+App Group `group.com.teamsuperpanda.fox` and opens `fox://share`. Both sides
+hand payloads to Dart through the `fox/share` method channel, queued until the
+app listens so a cold start and a warm start behave the same.
+`services/share_capture.dart` parses the payload without Flutter widgets and
+builds the prefilled title and body (one shared item per line, the first line
+as the title), and `HomePage` opens the note editor without saving anything.
+The editor offers "Add to existing note", which drops the draft and opens the
+chosen note with the shared text appended, still unsaved until the user
+confirms. Nothing in the flow touches the network.
+
 **Local notifications (`flutter_local_notifications`).** `services/`
 `local_reminder_scheduler.dart` schedules per-note reminders with the device's
 own notification scheduler. The payload is a local `fox://note/<id>` path, so a
@@ -448,6 +468,10 @@ requests, no analytics and no telemetry at runtime.
   required-reason APIs in use (file timestamp, user defaults), no
   tracking and no collected data. Local notifications need no network or
   tracking declaration.
+- **Share-sheet handoff:** Android passes the share intent through the activity
+  and memory only. The iOS Share Extension writes a pending payload to the App
+  Group container's `Library/Caches` (excluded from backups) and the app removes
+  it as soon as it reads it. Neither path stores a note before the user saves.
 
 ## 9. Development and Testing
 
