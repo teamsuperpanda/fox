@@ -25,7 +25,8 @@ class NoteContentCodec {
         plainText: _plainText(document),
       );
 
-  /// Builds content from plain text, used to prefill a note from a share.
+  /// Builds content from plain text, used for generated notes such as the
+  /// welcome sample and to prefill a note from a share.
   NoteContent fromPlainText(String text) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return const NoteContent.empty();

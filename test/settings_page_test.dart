@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/note_colors.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/providers/locale_provider.dart';
 import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -20,7 +21,9 @@ import 'package:provider/provider.dart';
 
 import 'test_helpers.dart';
 
-Widget _scaffold(Widget child) => buildTestApp(Scaffold(body: child));
+Widget _scaffold(Widget child) => buildTestApp(
+      Scaffold(body: SingleChildScrollView(child: child)),
+    );
 
 /// Settings service whose writes stay pending until [finish] completes, so a
 /// test can dispose the section in the middle of a write.
@@ -83,6 +86,23 @@ void main() {
 
       await tester.scrollUntilVisible(find.byType(AboutSettingsSection), 200);
       expect(find.byType(AboutSettingsSection), findsOneWidget);
+    });
+
+    testWidgets('selecting compact density persists it', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(SettingsPage(controller: controller)),
+      );
+
+      await tester.scrollUntilVisible(find.text('Compact'), 200);
+      expect(find.text('List density'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Compact'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Compact'));
+      await tester.pumpAndSettle();
+
+      expect(controller.listDensity, Settings.compact);
+      expect(controller.settings.density, Settings.compact);
     });
   });
 
@@ -211,8 +231,7 @@ void main() {
           NotesController(MemoryRepo(), settingsRepository: settings);
       await controller.load();
       await tester.pumpWidget(
-        buildTestApp(
-            Scaffold(body: ViewSettingsSection(controller: controller))),
+        _scaffold(ViewSettingsSection(controller: controller)),
       );
       await tester.pumpAndSettle();
 
@@ -261,8 +280,7 @@ void main() {
       );
       await controller.load();
       await tester.pumpWidget(
-        buildTestApp(
-            Scaffold(body: ViewSettingsSection(controller: controller))),
+        _scaffold(ViewSettingsSection(controller: controller)),
       );
 
       await tester.tap(find.text('Show Tags'));

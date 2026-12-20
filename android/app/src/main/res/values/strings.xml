@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App-icon shortcuts. Add translated values in values-<locale>/strings.xml. -->
+    <string name="shortcut_new_note">New note</string>
+    <string name="shortcut_new_note_long">New note</string>
+    <string name="shortcut_search">Search</string>
+    <string name="shortcut_search_long">Search notes</string>
+    <string name="shortcut_pinned">Pinned</string>
+    <string name="shortcut_pinned_long">Pinned notes</string>
+</resources>

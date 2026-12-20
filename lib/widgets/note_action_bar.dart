@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 
-/// Centered save button, with a delete button when editing an existing note.
+/// Centered save button, with a delete and an archive button when editing an
+/// existing note.
 ///
 /// [heroTagPrefix] separates the FAB hero tags, so two bars in one route do not
 /// throw "multiple heroes share the same tag".
@@ -11,6 +12,9 @@ class NoteActionBar extends StatelessWidget {
     required this.saving,
     required this.onDelete,
     required this.onSave,
+    this.showArchive = false,
+    this.archived = false,
+    this.onArchive,
     this.heroTagPrefix = 'note',
     super.key,
   });
@@ -19,19 +23,36 @@ class NoteActionBar extends StatelessWidget {
   final bool saving;
   final VoidCallback onDelete;
   final VoidCallback onSave;
+  final bool showArchive;
+  final bool archived;
+  final VoidCallback? onArchive;
   final String heroTagPrefix;
 
   @override
   Widget build(BuildContext context) {
+    final spread = showDelete || showArchive;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment:
-            showDelete ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
+            spread ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end,
         children: [
           if (showDelete) _deleteButton(context),
+          if (showArchive) _archiveButton(context),
           _saveButton(context),
         ],
+      ),
+    );
+  }
+
+  Widget _archiveButton(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return FloatingActionButton(
+      heroTag: '$heroTagPrefix-archive',
+      tooltip: archived ? l10n.unarchive : l10n.archive,
+      onPressed: onArchive,
+      child: Icon(
+        archived ? Icons.unarchive_outlined : Icons.archive_outlined,
       ),
     );
   }

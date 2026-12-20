@@ -10,11 +10,13 @@ in the same pull request.
 fox/
 ├── lib/                    # Application source
 │   ├── main.dart           # Entry point, DI wiring, splash and app shell
-│   ├── home_page.dart      # Note list with search, FAB and folder filter
+│   ├── home_page.dart      # Note list with search, FAB and folder filter, plus the tablet two pane layout
 │   ├── note_detail_page.dart # Note editor page: composes the widgets below
 │   ├── about_page.dart     # About screen: version, licence, links, licence registry
 │   ├── settings_page.dart   # Full-screen settings, composed from task sections
 │   ├── trash_page.dart      # Trash: restore, permanent delete, empty, 30-day note
+│   ├── archive_page.dart    # Archived notes: restore or open to edit
+│   ├── welcome_gate.dart    # Shows the home page and the first-run welcome once
 │   ├── data/
 │   │   └── locale_display_names.dart # Native language names for the locale picker
 │   ├── editor/             # Editor state and Quill-facing helpers
@@ -35,7 +37,9 @@ fox/
 │   │   ├── notes_controller.dart   # Note list state, composes query, mutations and preferences
 │   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
 │   │   ├── notes_mutations.dart    # Note writes, undo stacks, attachment ref counts
+│   │   ├── archive_mutations.dart  # Archive and restore writes
 │   │   ├── folder_mutations.dart   # Folder writes, nesting and the folder delete undo
+│   │   ├── haptics.dart            # Light haptic tap behind the haptics setting
 │   │   ├── view_preferences.dart   # View preferences and the selected folder and tag
 │   │   ├── repository_hive.dart    # Hive implementation of NoteAndFolderRepository
 │   │   ├── storage_service.dart    # Hive init, adapter registration, box opening
@@ -50,23 +54,27 @@ fox/
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   ├── note_links.dart         # Link launch policy: confirm non-web schemes, report failures
-│   │   ├── deep_links.dart         # fox:// route parser and the action a link resolves to
-│   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
+│   │   ├── deep_links.dart         # fox:// route parser, shortcut ids and the resolved action
+│   │   ├── deep_link_source.dart    # OS links (intents, iOS shortcuts) as one stream
 │   │   ├── share_capture.dart      # Share-sheet payload parser and prefilled note draft
 │   │   ├── share_source.dart       # Share-sheet payloads from the Android activity and iOS app
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
-│   │   └── app_theme.dart
+│   │   ├── app_theme.dart    # Builds light and dark ThemeData from the tokens and route transitions
+│   │   ├── design_tokens.dart # Spacing, type, radius and elevation tokens
+│   │   ├── motion.dart      # Motion tokens: three durations, two curves, reduce-motion helper
+│   │   └── fade_through_page_transitions.dart # Page transition builders that honour reduce motion
 │   └── widgets/             # Reusable UI widgets
 │       ├── note_list.dart          # Dismissible note list with search highlighting
 │       ├── dialogs.dart            # Delete confirmation, undo snackbar
 │       ├── empty_state.dart        # Empty state widget
+│       ├── onboarding_welcome.dart # First-run welcome dialog
 │       ├── folders_dialog.dart     # Folder management dialog
 │       ├── language_picker_dialog.dart # Language selector with search
 │       ├── app_version_text.dart   # "Version x (y)" from package_info_plus, with fallback
 │       ├── link_dialog.dart        # Add, edit, remove or visit a link
 │       ├── local_image_embed.dart  # Quill embed builder for stored image files
-│       ├── note_action_bar.dart    # Save and delete FABs for the note editor
+│       ├── note_action_bar.dart    # Save, delete and archive FABs for the note editor
 │       ├── note_broken_view.dart   # Read-only fallback for unparseable note content
 │       ├── note_color_picker_dialog.dart # Per-note highlight colour picker
 │       ├── note_editor_app_bar.dart # Note editor app bar: back, folder, tags, pin
@@ -98,6 +106,7 @@ fox/
 │   └── images/             # Icons, launch screen branding, GitHub banner
 ├── android/                # Android platform files (Gradle, Fastlane, res)
 ├── ios/                    # iOS platform files (Xcode, Fastlane, Runner, Share Extension)
+├── .fvmrc                  # Pinned Flutter SDK version
 ├── pubspec.yaml            # Project manifest
 ├── analysis_options.yaml   # very_good_analysis + dart_code_linter
 ├── l10n.yaml               # Localization config
@@ -150,15 +159,17 @@ no `*.g.dart` files. Note content is stored as Quill Delta JSON.
 **Storage boxes:**
 
 - `notes_db`: Note objects (UUID key, Quill Delta content, pinned, tags, folderId,
-  colour, timestamps, `deletedAt`)
+  colour, timestamps, `deletedAt`, `archivedAt`)
 - `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (theme, locale, view preferences, sort,
-  accent colour)
+  accent colour, note list density)
 - `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
 
 **Trash:** deleting a note sets its `deletedAt` instead of removing the record, so the note leaves every list but stays in `notes_db`. `NotesMutations` keeps those notes in a trash list, oldest purge first, and restores one to its folder and sort position by clearing `deletedAt`. A bounded in-memory undo stack (20 ids per session) restores deletes in order. On every `load()`, trashed notes older than `Note.trashRetention` (30 days) are deleted permanently, and the startup image sweep then removes any attachment they alone referenced. Restore, permanent delete and empty trash are the only paths that free a trashed note's images.
+
+**Archive:** setting `archivedAt` takes a note out of the main list and search without deleting it. `ArchiveMutations` owns the archived list; restore clears `archivedAt` and returns the note to its folder and sort position. The include-archived setting puts them back in the main list and search. The editor flushes pending edits before archiving, so no late autosave can clear the flag.
 
 ### 3.3. Rich Text Editor
 
@@ -196,7 +207,10 @@ an error instead of failing silently.
 
 **Description:** Material 3 light and dark themes with a dynamic accent colour.
 A single `AppTheme` class exposes `light(Color)` and `dark(Color)`. Ten accent
-colours are defined in `models/note_colors.dart`.
+colours are defined in `models/note_colors.dart`. Spacing, type sizes, corner
+radii and elevation come from `lib/theme/design_tokens.dart` (`DesignTokens`),
+which the theme, the empty state, the settings sections and the note list row
+read instead of hardcoded numbers.
 
 **Technologies:** Material 3, `ThemeData`, the bundled Inter font family. There
 is no `google_fonts` dependency and no runtime font download.
@@ -222,7 +236,25 @@ images for the 30-day retention window.
 
 **Technologies:** image_picker ^1.2.0, path_provider ^2.1.6, path ^1.9.1
 
-### 3.6. Export and Import
+### 3.7. Responsive Layout
+
+**Name:** Home layout breakpoint
+
+**Description:** `defaultStartup` sets the orientation mask from the screen's
+shortest side through `supportedOrientationsFor`: a phone keeps portrait and
+both landscape sides, a tablet may also be upside down. `Info.plist` carries the
+same mask, which iOS intersects with it.
+
+`HomePage` shows a single pane below `AppConstants.twoPaneBreakWidth` (600 dp)
+measured on the shortest side, so a landscape phone keeps the phone layout. From
+that width it shows the note list on the left and the editor or a placeholder on
+the right. A selected note lives in `_HomePageState`, so rotating or resizing
+across the breakpoint keeps it, and `NoteDetailPage.onClosed` reports back
+instead of popping a route that was never pushed.
+
+**Technologies:** Flutter `MediaQuery`, `SystemChrome.setPreferredOrientations`
+
+### 3.8. Export and Import
 
 **Description:** `FoxExporter` writes a `fox-export-YYYYMMDD-HHMM.zip` containing `fox-backup.json`, a `markdown/<folder>/<title>.md` tree and a `README.txt`. The JSON envelope is versioned (`format: fox-backup`, `schemaVersion: 1`) and carries notes, folders and settings plus a manifest of counts, so a partial archive is detectable. Markdown files start with YAML front matter and open without Fox installed.
 
@@ -276,10 +308,14 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 3. v2 added folder `icon` and `color`; v3 added note
-`deletedAt` for the trash. Both steps are no-ops because the adapters read the
-older shapes, and the version is recorded so a later build knows the data
-predates the field.
+Current version is 7. v2 added folder `icon` and `color`; v3 added note
+`deletedAt` for the trash; v4 added the settings note list `density`; v5 added
+the settings `hapticsEnabled` flag; v6 added note `archivedAt` and the settings
+`includeArchived` flag. Those steps are no-ops because the adapters read the older
+shapes with a default, and the version is recorded so a later build knows the
+data predates the field. v7 added the settings onboarding flags, and its step
+marks `onboardingComplete` on a library that already holds notes, so an existing
+user does not get the first-run welcome after the update.
 
 Rules for a stored model:
 
@@ -320,12 +356,23 @@ back beyond "opened" or "not opened".
 
 **Incoming `fox://` links (`app_links`).** The app also receives links,
 registered by the Android manifest intent filter and the iOS `CFBundleURLTypes`
-entry: `fox://new`, `fox://note/<id>` and `fox://search`. The plugin replays the
-launch link on one stream (`services/deep_link_source.dart`), and `HomePage`
-runs the single handler. `services/deep_links.dart` parses and resolves a link
-without depending on Flutter widgets, so it is unit tested directly. A link
-names local data only; nothing is fetched, and an unknown or missing target
-opens nothing or reports that the note is not found.
+entry: `fox://new`, `fox://note/<id>`, `fox://search` and `fox://pinned`. The
+plugin replays the launch link on one stream (`services/deep_link_source.dart`),
+and `HomePage` runs the single handler. `services/deep_links.dart` parses and
+resolves a link without depending on Flutter widgets, so it is unit tested
+directly. A link names local data only; nothing is fetched, and an unknown or
+missing target opens nothing or reports that the note is not found.
+
+**App-icon shortcuts.** Long-pressing the app icon offers New note, Search and
+Pinned. Android declares them as static shortcuts in
+`android/app/src/main/res/xml/shortcuts.xml`; each sends the matching `fox://`
+VIEW intent through the same intent filter to `MainActivity`, so it reaches the
+deep-link stream unchanged. iOS declares the same items in
+`Info.plist` (`UIApplicationShortcutItems`); `AppDelegate` and `SceneDelegate`
+forward the selected shortcut through the `com.teamsuperpanda.fox/shortcuts`
+channel, queueing a cold-start item until Dart listens. Dart maps the shortcut
+id to a `fox://` link (`foxShortcutLink`) before the shared parser, so a
+shortcut and a deep link always take the same route.
 
 **Incoming share-sheet captures (Android `ACTION_SEND`, iOS Share Extension).**
 Android declares `ACTION_SEND` and `ACTION_SEND_MULTIPLE` for `text/plain` and
@@ -348,7 +395,7 @@ requests, no analytics and no telemetry at runtime.
 
 ## 7. Deployment and Infrastructure
 
-- **CI:** GitHub Actions, `.github/workflows/ci.yml` (format check, analyze, tests)
+- **CI:** GitHub Actions, `.github/workflows/ci.yml` (format check, analyze, tests), `.github/workflows/release.yml` (tag validation, release gate, store upload via reusable `.github/workflows/play.yml` and `.github/workflows/apple.yml`), `.github/workflows/flutter_stable.yml` (weekly Flutter pin bump); Flutter version pinned in `.fvmrc`
 - **Platforms:** Android, iOS
 - **Code generation:** localization only (`flutter gen-l10n`). Hive adapters are
   handwritten.

@@ -24,7 +24,12 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Deep links: fox://new, fox://note/<id>, fox://search. -->
+            <!-- App-icon shortcuts: New note, Search, Pinned. Each shortcut
+                 sends a fox:// VIEW intent through the filter below. -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+            <!-- Deep links: fox://new, fox://note/<id>, fox://search, fox://pinned. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>

@@ -12,7 +12,8 @@ the app, from About > Open source licences (Flutter's licence registry).
 
 The Fox application source is licensed under the MIT License. See `LICENSE` for
 the full text. Fox was relicensed from PolyForm Noncommercial 1.0.0 to MIT in
-December 2026.
+December 2026. `REUSE.toml` is authoritative for which licence applies to which
+path; run `reuse lint` (https://reuse.software) to check that mapping.
 
 ## Bundled software
 
@@ -51,6 +52,11 @@ screen images in `assets/images/launchscreen/`, and the logos and branding are
 copyright 2026 teamsuperpanda. They are proprietary and are not covered by the
 MIT License that covers the source code. They may be used only as part of the
 Fox application.
+
+The platform copies of those assets (the Android launcher icons and splash
+images under `android/app/src/main/res/`, and the iOS icon, branding and launch
+image sets under `ios/Runner/Assets.xcassets/`) are generated from the same
+artwork and carry the same terms.
 
 The Inter font family in `assets/fonts/` is by Rasmus Andersson and is
 licensed under the SIL Open Font License, Version 1.1.

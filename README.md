@@ -6,7 +6,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
   <img src="https://img.shields.io/badge/Dart-3.6+-blue?logo=dart" alt="Dart">
-  <img src="https://img.shields.io/badge/Flutter-3.27+-blue?logo=flutter" alt="Flutter">
+  <img src="https://img.shields.io/badge/Flutter-stable-blue?logo=flutter" alt="Flutter">
   <img src="https://img.shields.io/github/last-commit/teamsuperpanda/fox" alt="Last commit">
 </p>
 
@@ -63,7 +63,7 @@ No backend. No sync. No analytics. No app data leaves your device.
 
 ## Run it
 
-Requirements: Flutter 3.27 or newer with Dart 3.6.
+Requirements: Flutter stable, pinned in `.fvmrc`, with Dart 3.6.
 
 ```bash
 git clone https://github.com/teamsuperpanda/fox.git
@@ -108,6 +108,13 @@ widgets and any other app that can open a URL can drive it.
 | `fox://new` | A new note in the editor |
 | `fox://note/<id>` | The note with that id, or a "Note not found" message when it is gone |
 | `fox://search` | The note list with the search field open |
+| `fox://pinned` | The note list filtered to pinned notes |
+
+Long-pressing the Fox app icon also offers New note, Search and Pinned. Those
+shortcuts use the same routes, so they open the same screens from a cold start
+or while the app is running. Android labels are resource strings in
+`android/app/src/main/res/values/strings.xml`; iOS shortcut titles are in
+`Info.plist` and can be localized with `InfoPlist.strings`.
 
 The id is the note's internal UUID: the one in `fox-backup.json` inside an
 export, so a backup carries the ids that `fox://note/<id>` expects. Anything
@@ -131,6 +138,8 @@ modify it and redistribute it, including commercially, as long as the copyright
 notice is kept.
 
 The Fox name, logo and brand assets are proprietary and are not covered by the
-code license: they may only be used as part of the Fox application.
+code license: they may only be used as part of the Fox application. That
+includes the platform copies of the icons and launch images under `android/`
+and `ios/`.
 
 Fox was relicensed from PolyForm Noncommercial 1.0.0 to MIT in 2026.

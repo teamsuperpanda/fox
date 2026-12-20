@@ -248,6 +248,10 @@ void main() {
     tearDown(() => shares.close());
 
     Future<void> pumpHome(WidgetTester tester) async {
+      // Phone surface: the default 800x600 hits main's 600 dp two pane layout.
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await controller.setFabAnimation(false);
       await tester.pumpWidget(
         buildTestApp(

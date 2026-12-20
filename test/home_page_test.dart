@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/about_page.dart';
+import 'package:fox/archive_page.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/models/search_filters.dart';
 import 'package:fox/note_detail_page.dart';
@@ -16,6 +18,12 @@ import 'test_helpers.dart';
 Widget _buildHome({required NotesController controller}) {
   return HomePage(controller: controller);
 }
+
+/// The app bar overflow button, distinct from the per-row note menu.
+final Finder _appBarMenu = find.descendant(
+  of: find.byType(AppBar),
+  matching: find.byIcon(Icons.more_vert),
+);
 
 /// Rotation applied to the FAB, in radians, read from its [Transform].
 double _fabAngle(WidgetTester tester) {
@@ -68,6 +76,85 @@ void main() {
       expect(find.byType(NoteDetailPage), findsOneWidget);
     });
 
+    testWidgets('the Unfiled view does not say the folder is empty',
+        (tester) async {
+      await controller.load();
+      await controller.mutations.folderWrites.addFolder('Work');
+      await controller.setSelectedFolder(AppConstants.unfiledFolderId);
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('This folder has no notes yet.'), findsNothing);
+      expect(find.text('No notes yet...'), findsOneWidget);
+    });
+
+    testWidgets('the swipe hint appears when onboarding completes',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+      expect(
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
+        findsNothing,
+      );
+
+      await controller.completeOnboarding();
+      await tester.pump();
+
+      expect(
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
+        findsOneWidget,
+      );
+      expect(controller.swipeHintShown, isTrue);
+    });
+
+    testWidgets('the swipe hint waits for the top route to close',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+      final context = tester.element(find.byType(HomePage));
+
+      // Models a pushed editor (or the welcome) sitting above the list.
+      unawaited(
+        showDialog<void>(
+          context: context,
+          builder: (_) => const AlertDialog(title: Text('Editor')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await controller.completeOnboarding();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        find.text(
+            'Swipe a note to pin it, or swipe the other way to delete it.'),
+        findsNothing,
+      );
+      expect(controller.swipeHintShown, isFalse);
+
+      Navigator.of(context).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(controller.swipeHintShown, isTrue);
+    });
+
     testWidgets('Search icon toggles search bar when notes exist',
         (tester) async {
       await controller.load();
@@ -94,11 +181,132 @@ void main() {
       expect(find.text('Folders'), findsOneWidget);
     });
 
-    testWidgets('Tune icon is present on home page', (tester) async {
+    testWidgets('overflow menu holds the view options', (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.setFabAnimation(false);
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
-      expect(find.byIcon(Icons.tune), findsOneWidget);
+      expect(find.byIcon(Icons.tune), findsNothing);
+      await tester.tap(_appBarMenu);
+      await tester.pumpAndSettle();
+
+      expect(find.text('View options'), findsOneWidget);
+    });
+
+    testWidgets('app bar actions fit a 360 dp phone without overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(_appBarMenu, findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final field = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(TextField),
+      );
+      expect(field, findsOneWidget);
+      expect(tester.getSize(field).width, greaterThan(0));
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.byIcon(Icons.folder_outlined),
+        ),
+        findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the app bar keeps the search field at 420 dp', (tester) async {
+      tester.view.physicalSize = const Size(420, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(_appBarMenu, findsOneWidget);
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final field = find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(TextField),
+      );
+      expect(field, findsOneWidget);
+      expect(tester.getSize(field).width, greaterThan(0));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the action row tracks notes added after the first build',
+        (tester) async {
+      await controller.load();
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      IconButton search() => tester.widget<IconButton>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.widgetWithIcon(IconButton, Icons.search),
+            ),
+          );
+      expect(search().onPressed, isNull);
+
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await tester.pump();
+
+      expect(search().onPressed, isNotNull);
+    });
+
+    testWidgets('an all-archived library points at the archive',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Shelved', content: noteContent());
+      await controller.mutations.archiveWrites.archive(
+        controller.notes.single.id,
+      );
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('No notes yet...'), findsNothing);
+      expect(find.text('All notes are archived'), findsOneWidget);
+
+      await tester.tap(find.text('View archive'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ArchivePage), findsOneWidget);
     });
     testWidgets('creating a note clears an active search', (tester) async {
       await controller.load();
@@ -137,6 +345,103 @@ void main() {
       expect(find.byType(TextField), findsNothing); // search bar closed
       expect(find.text('Groceries'), findsOneWidget);
       expect(find.text('Tax return'), findsOneWidget);
+    });
+
+    testWidgets('collapses eight app bar actions into one menu at 320 dp',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(_appBarMenu, findsOneWidget);
+      expect(find.byIcon(Icons.tune), findsNothing);
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Repair notes'), findsOneWidget);
+      expect(find.text('Folders'), findsOneWidget);
+      expect(find.text('Archived notes'), findsOneWidget);
+      expect(find.text('View options'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsOneWidget);
+    });
+
+    testWidgets('overflow menu tracks notes added after the first build',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Repair notes'), findsNothing);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+      await tester.pump();
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Repair notes'), findsOneWidget);
+    });
+
+    testWidgets('collapses the app bar actions at 320 dp and 200% text scale',
+        (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await controller.load();
+      await mockRepo.upsert(
+        makeNote(id: 'broken', title: 'Garbled', content: '{"broken":'),
+      );
+      await controller.load();
+
+      await tester.pumpWidget(
+        buildTestApp(
+          _buildHome(controller: controller),
+          textScaler: const TextScaler.linear(2),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(_appBarMenu, findsOneWidget);
+
+      await tester.tap(_appBarMenu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Repair notes'), findsOneWidget);
+      expect(find.text('Folders'), findsOneWidget);
+      expect(find.text('Archived notes'), findsOneWidget);
+      expect(find.text('View options'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsOneWidget);
     });
 
     testWidgets('repair action lists unparseable notes', (tester) async {
@@ -318,6 +623,33 @@ void main() {
       expect(find.text('No results'), findsOneWidget);
     });
 
+    testWidgets('clearing the search also clears an active filter',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Unpinned', content: noteContent());
+      controller.setFilters(const SearchFilters(pinnedOnly: true));
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byIcon(Icons.search));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField).first, 'nothing matches');
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('No notes match your search.'), findsOneWidget);
+
+      // The label says clear search, so it must clear the filter too or the
+      // list stays empty for the same filter.
+      await tester.tap(find.text('Clear search'));
+      await tester.pump();
+
+      expect(controller.searchTerm, isEmpty);
+      expect(controller.filters.isActive, isFalse);
+      expect(find.text('Unpinned'), findsOneWidget);
+    });
+
     testWidgets('a failed filter write keeps the folder name and the filter',
         (tester) async {
       final settings = ArmableSettingsService();
@@ -397,7 +729,7 @@ void main() {
         buildNumber: '1',
         buildSignature: '',
       );
-      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.physicalSize = const Size(360, 1400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await controller.setFabAnimation(false);
@@ -405,10 +737,14 @@ void main() {
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.tune));
+      await tester.tap(_appBarMenu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('View options'));
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(find.text('About'), 300);
+      await tester.ensureVisible(find.text('About'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
 

@@ -16,6 +16,11 @@ final class FoxSearchRoute extends FoxRoute {
   const FoxSearchRoute();
 }
 
+/// `fox://pinned`: open the note list filtered to pinned notes.
+final class FoxPinnedRoute extends FoxRoute {
+  const FoxPinnedRoute();
+}
+
 /// `fox://note/<id>`: open the note with [id].
 final class FoxNoteRoute extends FoxRoute {
   const FoxNoteRoute(this.id);
@@ -34,6 +39,10 @@ final class OpenNewNoteAction extends FoxLinkAction {
 
 final class OpenSearchAction extends FoxLinkAction {
   const OpenSearchAction();
+}
+
+final class OpenPinnedAction extends FoxLinkAction {
+  const OpenPinnedAction();
 }
 
 final class OpenNoteAction extends FoxLinkAction {
@@ -66,6 +75,7 @@ FoxRoute? parseFoxLink(String? link) {
     return switch (segments.single) {
       'new' => const FoxNewNoteRoute(),
       'search' => const FoxSearchRoute(),
+      'pinned' => const FoxPinnedRoute(),
       _ => null,
     };
   }
@@ -85,11 +95,25 @@ FoxLinkAction resolveFoxAction(FoxRoute route, NotesController controller) {
       return const OpenNewNoteAction();
     case FoxSearchRoute():
       return const OpenSearchAction();
+    case FoxPinnedRoute():
+      return const OpenPinnedAction();
     case FoxNoteRoute(:final id):
       final note = controller.find(id);
       return note == null ? NoteNotFoundAction(id) : OpenNoteAction(note);
   }
 }
+
+/// Maps an app-icon shortcut id (Android `shortcuts.xml` and iOS
+/// `UIApplicationShortcutItem`) to the `fox://` link it opens.
+///
+/// Keeping the mapping here means shortcuts and deep links share one parser
+/// and one handler. Null means the id is not one this app defines.
+String? foxShortcutLink(String? shortcutId) => switch (shortcutId) {
+      'new_note' => 'fox://new',
+      'search' => 'fox://search',
+      'pinned' => 'fox://pinned',
+      _ => null,
+    };
 
 /// Note ids are UUIDs, so a decoded segment with whitespace cannot be one.
 bool _isNoteId(String id) => !id.contains(RegExp(r'\s'));

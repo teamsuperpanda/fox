@@ -154,6 +154,7 @@ Note makeNote({
   String? folderId,
   String? color,
   DateTime? deletedAt,
+  DateTime? archivedAt,
 }) {
   return Note(
     id: id,
@@ -165,6 +166,7 @@ Note makeNote({
     folderId: folderId,
     color: color,
     deletedAt: deletedAt,
+    archivedAt: archivedAt,
   );
 }
 
