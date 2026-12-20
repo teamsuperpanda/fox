@@ -80,6 +80,10 @@ class _HomePageState extends State<HomePage>
   /// One-shot content for the pane, used when "Add to existing note" opens a
   /// note with an unsaved appended body.
   Note? _paneDraft;
+
+  /// Bumped when an appended share reopens the pane note, so the editor is
+  /// rebuilt with the new body instead of keeping the old session content.
+  int _paneRevision = 0;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
@@ -317,6 +321,10 @@ class _HomePageState extends State<HomePage>
   /// id cannot overwrite the open editor's text on autosave.
   final _openNoteIds = <String>{};
 
+  /// The pushed editor route for each open note, so an appended share can
+  /// replace the stale editor with one showing the new content.
+  final _openNoteRoutes = <String, Route<NoteDetailResult>>{};
+
   Future<void> _openNote(Note note, {bool pendingDraft = false}) async {
     // A tablet sized window in both directions gets the two pane layout; a
     // landscape phone keeps the pushed editor.
@@ -325,30 +333,41 @@ class _HomePageState extends State<HomePage>
       _openNoteInPane(note, pendingDraft: pendingDraft);
       return;
     }
-    if (!_openNoteIds.add(note.id)) return;
+    final openRoute = _openNoteRoutes[note.id];
+    if (_openNoteIds.contains(note.id)) {
+      if (!pendingDraft) return;
+      if (openRoute != null) Navigator.of(context).removeRoute(openRoute);
+    }
+    _openNoteIds.add(note.id);
+    final route = MaterialPageRoute<NoteDetailResult>(
+      builder: (_) => NoteDetailPage(
+        existing: note,
+        controller: controller,
+        draftChanges: pendingDraft,
+      ),
+    );
+    _openNoteRoutes[note.id] = route;
     try {
-      final result = await Navigator.of(context).push<NoteDetailResult>(
-        MaterialPageRoute(
-          builder: (_) => NoteDetailPage(
-            existing: note,
-            controller: controller,
-            draftChanges: pendingDraft,
-          ),
-        ),
-      );
+      final result = await Navigator.of(context).push<NoteDetailResult>(route);
       if (!mounted) return;
       if (result != null && result.deleted) {
         showUndoDeleteSnackBar(context, controller);
       }
     } finally {
-      _openNoteIds.remove(note.id);
+      if (identical(_openNoteRoutes[note.id], route)) {
+        _openNoteRoutes.remove(note.id);
+        _openNoteIds.remove(note.id);
+      }
     }
   }
 
   void _openNoteInPane(Note note, {bool pendingDraft = false}) {
     setState(() {
       _paneNote = note;
-      if (pendingDraft) _paneDraft = note;
+      if (pendingDraft) {
+        _paneDraft = note;
+        _paneRevision++;
+      }
     });
     if (!pendingDraft) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -771,6 +790,7 @@ class _HomePageState extends State<HomePage>
                   controller: controller,
                   note: _paneNote,
                   draft: _paneDraft,
+                  revision: _paneRevision,
                   onClosed: _closePane,
                 ),
               ),

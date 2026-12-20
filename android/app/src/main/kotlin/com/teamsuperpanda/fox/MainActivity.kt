@@ -41,6 +41,23 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            FoxWidgetStore.CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "sync") {
+                val json = call.arguments as? String
+                if (json == null) {
+                    result.error("bad_args", "Expected a snapshot JSON string", null)
+                    return@setMethodCallHandler
+                }
+                FoxWidgetStore.save(this, json)
+                FoxWidgetProvider.updateAllWidgets(this)
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
     }
 
     // App-icon shortcuts (res/xml/shortcuts.xml) launch this activity with a

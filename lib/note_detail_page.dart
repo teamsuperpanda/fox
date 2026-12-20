@@ -639,6 +639,7 @@ class NoteDetailPane extends StatelessWidget {
     required this.note,
     required this.onClosed,
     this.draft,
+    this.revision = 0,
     super.key,
   });
 
@@ -650,6 +651,9 @@ class NoteDetailPane extends StatelessWidget {
   /// One-shot content opened in place of the stored note, used when a shared
   /// text was appended but not yet saved.
   final Note? draft;
+
+  /// Changes when [draft] reopens the same note, forcing a fresh editor.
+  final int revision;
   final ValueChanged<NoteDetailResult> onClosed;
 
   @override
@@ -661,7 +665,7 @@ class NoteDetailPane extends StatelessWidget {
     final shown = draft ?? live;
     if (shown != null) {
       return NoteDetailPage(
-        key: ValueKey(shown.id),
+        key: ValueKey('${shown.id}:$revision'),
         controller: controller,
         existing: shown,
         draftChanges: draft != null,

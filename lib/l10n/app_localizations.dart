@@ -1794,6 +1794,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show all notes'**
   String get showAllNotes;
+
+  /// No description provided for @widgetQuickCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick capture'**
+  String get widgetQuickCapture;
+
+  /// No description provided for @widgetNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get widgetNewNote;
+
+  /// No description provided for @widgetRecentNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent notes'**
+  String get widgetRecentNotes;
+
+  /// No description provided for @widgetNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get widgetNoNotes;
+
+  /// No description provided for @widgetUntitledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled note'**
+  String get widgetUntitledNote;
+
+  /// No description provided for @widgetHiddenTitles.
+  ///
+  /// In en, this message translates to:
+  /// **'Titles hidden'**
+  String get widgetHiddenTitles;
 }
 
 class _AppLocalizationsDelegate

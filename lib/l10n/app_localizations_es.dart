@@ -936,6 +936,24 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get showAllNotes => 'Show all notes';
+
+  @override
+  String get widgetQuickCapture => 'Quick capture';
+
+  @override
+  String get widgetNewNote => 'New note';
+
+  @override
+  String get widgetRecentNotes => 'Recent notes';
+
+  @override
+  String get widgetNoNotes => 'No notes yet';
+
+  @override
+  String get widgetUntitledNote => 'Untitled note';
+
+  @override
+  String get widgetHiddenTitles => 'Titles hidden';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).
@@ -1871,4 +1889,22 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get showAllNotes => 'Show all notes';
+
+  @override
+  String get widgetQuickCapture => 'Quick capture';
+
+  @override
+  String get widgetNewNote => 'New note';
+
+  @override
+  String get widgetRecentNotes => 'Recent notes';
+
+  @override
+  String get widgetNoNotes => 'No notes yet';
+
+  @override
+  String get widgetUntitledNote => 'Untitled note';
+
+  @override
+  String get widgetHiddenTitles => 'Titles hidden';
 }
