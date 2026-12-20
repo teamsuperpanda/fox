@@ -126,7 +126,7 @@ void main() {
       await _disposeEditor(tester);
     });
 
-    testWidgets('two-pane detail pane narrows the app bar actions',
+    testWidgets('two-pane detail pane keeps the full action row at 360 dp',
         (tester) async {
       tester.view.physicalSize = const Size(600, 900);
       tester.view.devicePixelRatio = 1;
@@ -149,9 +149,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(NoteDetailPage), findsOneWidget);
-      expect(find.byTooltip('More actions'), findsOneWidget);
-      expect(find.byTooltip('Folder'), findsNothing);
-      expect(find.byTooltip('Tags'), findsNothing);
+      expect(find.byTooltip('More actions'), findsNothing);
+      expect(find.byTooltip('Folder'), findsOneWidget);
+      expect(find.byTooltip('Tags'), findsOneWidget);
+      expect(find.byTooltip('Share note'), findsOneWidget);
       await _disposeEditor(tester);
     });
   });
@@ -182,7 +183,8 @@ void main() {
         await _disposeEditor(tester);
       });
 
-      testWidgets('wrapped title keeps the bell on the first line at ${scale}x',
+      testWidgets(
+          'long title stays single line with the bell centred at ${scale}x',
           (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -203,10 +205,9 @@ void main() {
         final style = Theme.of(tester.element(title)).textTheme.headlineSmall;
         final lineHeight =
             scale * (style?.fontSize ?? 24) * (style?.height ?? 1.2);
-        final firstLineCentre = titleRect.top + lineHeight / 2;
-        expect((bellRect.center.dy - firstLineCentre).abs(),
+        expect(titleRect.height, lessThan(lineHeight * 1.5));
+        expect((titleRect.center.dy - bellRect.center.dy).abs(),
             lessThanOrEqualTo(1.5));
-        expect(titleRect.height, greaterThan(lineHeight * 1.5));
         await _disposeEditor(tester);
       });
     }
@@ -244,7 +245,7 @@ void main() {
       expect(linkSize.height, greaterThanOrEqualTo(48));
 
       final more = find.ancestor(
-        of: find.byIcon(Icons.more_horiz),
+        of: find.byIcon(Icons.more_vert),
         matching: find.byWidgetPredicate((widget) => widget is PopupMenuButton),
       );
       final moreSize = tester.getSize(more);

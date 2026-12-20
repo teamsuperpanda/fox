@@ -870,11 +870,13 @@ void main() {
         [Attribute.header, Attribute.h1, Attribute.h2, Attribute.h3],
       );
 
+      expect(find.byType(QuillToolbarSearchButton), findsOneWidget);
+
       // Rare formats live in the More menu instead of extra toolbar rows.
       await tester.tap(find.byTooltip('More formatting'));
       await tester.pumpAndSettle();
+      expect(find.text('Strike through'), findsNothing);
       for (final label in const [
-        'Strike through',
         'Subscript',
         'Superscript',
         'Quote',

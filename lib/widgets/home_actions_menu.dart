@@ -8,12 +8,14 @@ class HomeAction {
     required this.label,
     required this.onSelected,
     this.enabled = true,
+    this.iconColor,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onSelected;
   final bool enabled;
+  final Color? iconColor;
 }
 
 /// The home page app bar actions as a single overflow menu.
@@ -45,7 +47,7 @@ class HomeActionsMenu extends StatelessWidget {
             enabled: action.enabled,
             child: Row(
               children: [
-                Icon(action.icon),
+                Icon(action.icon, color: action.iconColor),
                 const SizedBox(width: DesignTokens.spaceLg),
                 Flexible(
                   child: Text(

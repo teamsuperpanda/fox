@@ -166,7 +166,6 @@ class _FoldersDialogState extends State<FoldersDialog> {
         const FeedbackService().error(
           context,
           l10n.errorDeletingFolder(e.toString()),
-          duration: Duration(seconds: 4),
         );
         return;
       }

@@ -167,7 +167,7 @@ void main() {
       expect(settings.sortBy, 'titleAsc');
     });
 
-    test('runs the theme-mode retirement step on a v3 library', () async {
+    test('runs the standalone-tags migration step on a v3 library', () async {
       var ran = false;
       await StorageService.openBoxes(
         migrations: {

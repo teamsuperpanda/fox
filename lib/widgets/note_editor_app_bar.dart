@@ -3,8 +3,8 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/widgets/home_actions_menu.dart';
 
-/// App bar for the note editor: back, saved indicator, folder, tags, colour,
-/// toolbar, pin and share.
+/// App bar for the note editor: back, folder, tags, colour, toolbar, pin and
+/// share.
 ///
 /// A phone-width bar cannot fit every action as a row, so below
 /// [_actionsBreakWidth] the metadata and formatting actions move into one
@@ -37,8 +37,9 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onTogglePin;
   final VoidCallback onShare;
 
-  /// Same phone breakpoint as the home app bar.
-  static const double _actionsBreakWidth = 472;
+  /// Leading back button plus the six 48 dp actions need 344 dp; below that
+  /// the metadata and formatting actions fold into the overflow menu.
+  static const double _actionsBreakWidth = 344;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -82,6 +83,7 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         HomeAction(
           icon: color != null ? Icons.circle : Icons.palette_outlined,
+          iconColor: parseHexColor(color),
           label: l10n.noteColour,
           onSelected: onColor,
         ),

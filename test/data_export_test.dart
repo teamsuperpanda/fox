@@ -78,7 +78,7 @@ void main() {
         folders.cast<Map<String, dynamic>>().map((f) => f['name']),
         containsAll(['Work', 'Clients']),
       );
-      expect(settings.containsKey('themeMode'), isFalse);
+      expect(settings['themeMode'], 'system');
       expect(settings['density'], Settings.comfortable);
     });
 

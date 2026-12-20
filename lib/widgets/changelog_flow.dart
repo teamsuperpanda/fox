@@ -14,9 +14,6 @@ class ChangelogFlow {
     }
     if (!context.mounted) return;
     final entries = version == null ? changelogEntries : entriesUpTo(version);
-    await showChangelog(
-      context,
-      entries.isEmpty ? changelogEntries : entries,
-    );
+    await showChangelog(context, entries);
   }
 }

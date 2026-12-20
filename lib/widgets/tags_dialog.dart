@@ -27,7 +27,7 @@ class _TagsDialogState extends State<TagsDialog> {
     super.dispose();
   }
 
-  void _addTag() {
+  Future<void> _addTag() async {
     final l10n = AppLocalizations.of(context);
     final tag = normalizeTag(_tagCtrl.text);
     if (tag.isEmpty) return;
@@ -42,7 +42,8 @@ class _TagsDialogState extends State<TagsDialog> {
       const FeedbackService().message(context, l10n.tagAlreadyExists);
       return;
     }
-    if (!controller.mutations.addTag(tag)) return;
+    if (!await controller.mutations.addTag(tag)) return;
+    if (!mounted) return;
     setState(_tagCtrl.clear);
   }
 

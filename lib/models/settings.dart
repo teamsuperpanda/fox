@@ -15,6 +15,7 @@ class Settings {
     this.includeArchived = false,
     this.onboardingComplete = false,
     this.swipeHintShown = false,
+    this.standaloneTags = const <String>[],
   });
 
   /// Note list row density values.
@@ -51,6 +52,9 @@ class Settings {
   /// Whether the swipe-to-pin/delete hint has been shown once.
   final bool swipeHintShown;
 
+  /// Tags added in the tag manager that no note carries yet.
+  final List<String> standaloneTags;
+
   /// Sentinel used to explicitly clear the nullable [locale] field via
   /// [copyWith].  Pass `clearLocale: true` to set locale to `null`.
   Settings copyWith({
@@ -72,6 +76,7 @@ class Settings {
     bool? includeArchived,
     bool? onboardingComplete,
     bool? swipeHintShown,
+    List<String>? standaloneTags,
   }) {
     return Settings(
       locale: clearLocale ? null : (locale ?? this.locale),
@@ -91,6 +96,7 @@ class Settings {
       includeArchived: includeArchived ?? this.includeArchived,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       swipeHintShown: swipeHintShown ?? this.swipeHintShown,
+      standaloneTags: standaloneTags ?? this.standaloneTags,
     );
   }
 }

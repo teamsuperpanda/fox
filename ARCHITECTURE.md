@@ -27,6 +27,7 @@ fox/
 │   ├── models/
 │   │   ├── note.dart       # Note model, Quill Delta JSON content
 │   │   ├── folder.dart     # Folder model
+│   │   ├── changelog_entry.dart # Changelog entry and group model
 │   │   ├── settings.dart   # Settings model
 │   │   ├── note_colors.dart # 9 pre-defined note highlight colors
 │   │   └── *_adapter.dart  # Handwritten Hive TypeAdapters (note, folder, settings)
@@ -37,6 +38,9 @@ fox/
 │   │   ├── notes_controller.dart   # Note list state, composes query, mutations and preferences
 │   │   ├── notes_query.dart        # Pure query layer: folder filter, search, pinned-first, sort order
 │   │   ├── notes_mutations.dart    # Note writes, undo stacks, attachment ref counts
+│   │   ├── standalone_tags.dart    # Tags added in the manager that no note carries yet
+│   │   ├── changelog.dart          # Changelog version ordering and lookup helpers
+│   │   ├── changelog_data.dart     # Generated changelog data (do not edit by hand)
 │   │   ├── archive_mutations.dart  # Archive and restore writes
 │   │   ├── folder_mutations.dart   # Folder writes, nesting and the folder delete undo
 │   │   ├── haptics.dart            # Light haptic tap behind the haptics setting
@@ -91,6 +95,8 @@ fox/
 │       ├── note_picker_dialog.dart # Picker for appending a shared capture to a note
 │       ├── reminder_dialog.dart    # Date/time pickers and clear reminder
 │       ├── tags_dialog.dart        # Tag manager and the per-note tag editor
+│       ├── changelog_dialog.dart   # Responsive What's new page or tablet dialog
+│       ├── changelog_flow.dart     # Menu-only changelog opener
 │       ├── data_transfer_section.dart # Storage usage, export and import on the settings screen
 │       └── settings/               # Settings screen sections, one per task
 │           ├── settings_common.dart # Titled card, switch row, radio row
@@ -100,11 +106,12 @@ fox/
 │           ├── language_settings_section.dart # Language override
 │           ├── reminders_settings_section.dart # Notification and exact-alarm status
 │           └── about_settings_section.dart # App identity and licences
-├── test/                   # Unit and widget tests (~27 test files)
+├── test/                   # Unit and widget tests (81 test files)
 │   ├── store_frame.dart            # Store listing screenshot frame widget
 │   ├── test_helpers.dart           # MemoryRepo, MockRepository
 │   └── fixtures/<version>/         # committed Hive boxes, copied to temp dirs by tests
 ├── tool/                   # Development tools
+│   ├── build_changelog.dart # Generates changelog data from CHANGELOG.md and checks it
 │   ├── ci_test.sh          # CI test script
 │   └── store_screenshots_test.dart # Store screenshot generator (not run by flutter test)
 ├── flutter_test_config.dart # Font preloading, tolerant golden comparator
@@ -119,7 +126,7 @@ fox/
 ├── pubspec.yaml            # Project manifest
 ├── analysis_options.yaml   # very_good_analysis + dart_code_linter
 ├── l10n.yaml               # Localization config
-└── README.md, CONTRIBUTING.md, ARCHITECTURE.md
+└── README.md, CONTRIBUTING.md, ARCHITECTURE.md, CHANGELOG.md
 ```
 
 There is no `web/` directory in the repository. `.gitignore` ignores `web/`
@@ -173,8 +180,9 @@ no `*.g.dart` files. Note content is stored as Quill Delta JSON.
   colour, timestamps, `deletedAt`, `archivedAt`, nullable `remindAt`)
 - `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (locale, view preferences, sort,
-  accent colour, note list density). The light/dark mode is session-only and
-  never stored.
+  accent colour, note list density, standalone tags). The light/dark mode is
+  session-only and never stored; field 0 is still written as `system` so older
+  builds can read the record.
 - `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
@@ -264,10 +272,10 @@ same mask, which iOS intersects with it.
 `HomePage` shows a single pane below `AppConstants.twoPaneBreakWidth` (600 dp)
 measured on the shortest side, so a landscape phone keeps the phone layout. From
 that width it shows the note list on the left and the editor or a placeholder on
-the right. At or below the 472 dp app-bar breakpoint the home bar pins Search
-(or Clear while searching) and the theme toggle as icons beside one overflow
-menu holding the remaining actions; above it the full row of action icons
-renders directly. A selected note lives in `_HomePageState`, so rotating or resizing
+the right. At or below the app-bar action breakpoint (472 dp, or 520 dp when
+the Repair notes action is present) the home bar pins Search (or Clear while
+searching) and the theme toggle as icons beside one overflow menu holding the
+remaining actions; above it the full row of action icons renders directly. A selected note lives in `_HomePageState`, so rotating or resizing
 across the breakpoint keeps it, and `NoteDetailPage.onClosed` reports back
 instead of popping a route that was never pushed.
 
@@ -352,13 +360,13 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 8. v2 added folder `icon` and `color`; v3 added note
+Current version is 9. v2 added folder `icon` and `color`; v3 added note
 `deletedAt` for the trash; v4 added the settings note list `density`; v5 added
 the settings `hapticsEnabled` flag; v6 added note `archivedAt` and the settings
 `includeArchived` flag; v7 added the settings onboarding flags, and its step
 marks `onboardingComplete` on a library that already holds notes, so an existing
 user does not get the first-run welcome after the update; v8 added note
-`remindAt` for local reminders. The field steps are no-ops because the adapters
+`remindAt` for local reminders; v9 added the settings `standaloneTags` list. The field steps are no-ops because the adapters
 read the older shapes with a default, and the version is recorded so a later
 build knows the data predates the field. A committed v3 fixture proves a
 version-3 library keeps every note, trashed note, folder and setting while
@@ -483,7 +491,7 @@ requests, no analytics and no telemetry at runtime.
 
 ## 9. Development and Testing
 
-- **Testing:** `flutter_test` for unit and widget tests (27 test files), including reminder policy, scheduler fake-clock/fake-platform, migration fixture, editor dialog and settings widget tests. Store screenshots are generated by `tool/store_screenshots_test.dart`, a screenshot tool that is not part of the test gate. Integration smoke tests.
+- **Testing:** `flutter_test` for unit and widget tests (81 test files), including reminder policy, scheduler fake-clock/fake-platform, migration fixture, editor dialog and settings widget tests. Store screenshots are generated by `tool/store_screenshots_test.dart`, a screenshot tool that is not part of the test gate. Integration smoke tests.
 - **Linting:** `very_good_analysis` + `dart_code_linter`
 - **Localization:** ARB-based (`l10n.yaml`, 31 ARB files, 31 supported locales)
 - **CI Script:** `tool/ci_test.sh` runs `flutter test`

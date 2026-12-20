@@ -59,7 +59,8 @@ class FeedbackService {
     );
   }
 
-  /// A message with one labelled action that runs and then dismisses the bar.
+  /// A message with one labelled action that dismisses the bar before running
+  /// it, so any new snackbar the action shows stays visible.
   void action(
     BuildContext context, {
     required String message,
@@ -227,6 +228,7 @@ class _FeedbackSnackBarContent extends StatelessWidget {
         final fits = _fitsOnOneRow(
           constraints.maxWidth,
           scaler,
+          Directionality.of(context),
           message: message,
           messageStyle: defaultStyle,
           actionLabel: actionLabel,
@@ -239,7 +241,8 @@ class _FeedbackSnackBarContent extends StatelessWidget {
 
   bool _fitsOnOneRow(
     double maxWidth,
-    TextScaler scaler, {
+    TextScaler scaler,
+    TextDirection direction, {
     required String message,
     required TextStyle messageStyle,
     required String actionLabel,
@@ -247,8 +250,9 @@ class _FeedbackSnackBarContent extends StatelessWidget {
   }) {
     final available = maxWidth - 32;
     if (available <= 0) return false;
-    final textWidth = _measure(message, messageStyle, scaler);
-    final actionWidth = _measure(actionLabel, actionStyle, scaler) + 24;
+    final textWidth = _measure(message, messageStyle, scaler, direction);
+    final actionWidth =
+        _measure(actionLabel, actionStyle, scaler, direction) + 24;
     return textWidth + _gap + actionWidth <= available;
   }
 
@@ -267,7 +271,7 @@ class _FeedbackSnackBarContent extends StatelessWidget {
 
   Widget _stacked(Widget text, Widget action) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 8, 6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,11 +284,16 @@ class _FeedbackSnackBarContent extends StatelessWidget {
     );
   }
 
-  double _measure(String value, TextStyle style, TextScaler scaler) {
+  double _measure(
+    String value,
+    TextStyle style,
+    TextScaler scaler,
+    TextDirection direction,
+  ) {
     final painter = TextPainter(
       text: TextSpan(text: value, style: style),
       maxLines: 1,
-      textDirection: TextDirection.ltr,
+      textDirection: direction,
       textScaler: scaler,
     )..layout();
     final width = painter.width;
@@ -293,7 +302,7 @@ class _FeedbackSnackBarContent extends StatelessWidget {
   }
 }
 
-class _ActionButton extends StatelessWidget {
+class _ActionButton extends StatefulWidget {
   const _ActionButton({
     required this.label,
     required this.style,
@@ -307,22 +316,35 @@ class _ActionButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
+  State<_ActionButton> createState() => _ActionButtonState();
+}
+
+class _ActionButtonState extends State<_ActionButton> {
+  bool _pressed = false;
+
+  void _handlePressed() {
+    if (_pressed) return;
+    setState(() => _pressed = true);
+    widget.onPressed();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final actionColor = color ??
+    final actionColor = widget.color ??
         Theme.of(context).snackBarTheme.actionTextColor ??
         colorScheme.inversePrimary;
     return TextButton(
-      onPressed: onPressed,
+      onPressed: _pressed ? null : _handlePressed,
       style: TextButton.styleFrom(
         foregroundColor: actionColor,
-        textStyle: style.copyWith(fontWeight: FontWeight.w600),
+        textStyle: widget.style.copyWith(fontWeight: FontWeight.w600),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         minimumSize: const Size(0, 40),
         tapTargetSize: MaterialTapTargetSize.padded,
         visualDensity: VisualDensity.compact,
       ),
-      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      child: Text(widget.label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
 }

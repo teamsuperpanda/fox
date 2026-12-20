@@ -53,6 +53,7 @@ class NotesController extends ChangeNotifier {
   late final NotesMutations _mutations = NotesMutations(
     _repo,
     preferences: _preferences,
+    settingsRepository: _settingsRepository,
     imageStore: imageStore,
     onChanged: () {
       _updateView();
@@ -242,6 +243,12 @@ class NotesController extends ChangeNotifier {
       });
     return {for (final entry in entries) entry.key: entry.value};
   }
+
+  /// Tags to show in the home filter chip row: only tags carried by at least
+  /// one note, so a standalone tag added in the manager never offers a filter
+  /// that matches nothing.
+  Map<String, int> get filterTagCounts =>
+      Map<String, int>.of(tagCounts)..removeWhere((_, count) => count == 0);
 
   List<String> get allTags => tagCounts.keys.toList(growable: false);
 

@@ -221,8 +221,8 @@ void main() {
 
       expect(decoded.settings.locale, 'pt_BR');
       expect(
-        FoxExportArchive.settingsToJson(decoded.settings),
-        isNot(contains('themeMode')),
+        FoxExportArchive.settingsToJson(decoded.settings)['themeMode'],
+        'system',
       );
     });
 

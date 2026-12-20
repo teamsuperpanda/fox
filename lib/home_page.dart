@@ -63,9 +63,13 @@ class _HomePageState extends State<HomePage>
 
   /// At or below this width the app bar pins Search/Clear and Theme as icons
   /// beside a single overflow menu. Above it the full action row renders as
-  /// icons; eight 48 dp icons plus the 56 dp leading control need that much
-  /// width, so phone-sized panes use the compact layout.
-  static const _actionsBreakWidth = 472.0;
+  /// icons; each 48 dp action plus the 56 dp leading control and 32 dp slack
+  /// needs 48 dp more, so the threshold follows the visible action count.
+  static const double _leadingAndSlack = 88;
+  static const double _actionWidth = 48;
+
+  double _actionsBreakWidth(bool hasBrokenNotes) =>
+      _leadingAndSlack + (hasBrokenNotes ? 9 : 8) * _actionWidth;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -477,8 +481,9 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  /// The empty list state, always carrying the action that clears the reason
-  /// the list is empty and, when every note is archived, the archive itself.
+  /// The empty list state. Search and filter empties carry the action that
+  /// clears them; a plain empty dashboard leaves the FAB as the only add
+  /// affordance, and an all-archived list offers the archive itself.
   Widget _emptyState(AppLocalizations l10n) {
     final searching = _isSearching || controller.searchTerm.isNotEmpty;
     final filtered = controller.filters.isActive;
@@ -539,11 +544,7 @@ class _HomePageState extends State<HomePage>
 
   /// The actions that live in the overflow menu on a narrow bar. Search/Clear
   /// and Theme are pinned as buttons there, so they are excluded here.
-  List<HomeAction> _menuActions(
-    AppLocalizations l10n,
-    IconData themeIcon,
-  ) =>
-      [
+  List<HomeAction> _menuActions(AppLocalizations l10n) => [
         if (controller.brokenNotes.isNotEmpty)
           _action(Icons.report_outlined, l10n.repairNotes, _showBrokenNotes),
         _action(Icons.label_outline, l10n.manageTags, _showTagsDialog),
@@ -565,7 +566,7 @@ class _HomePageState extends State<HomePage>
   ) =>
       [
         _searchAction(l10n),
-        ..._menuActions(l10n, themeIcon),
+        ..._menuActions(l10n),
         _themeAction(l10n, themeIcon),
       ];
 
@@ -574,7 +575,7 @@ class _HomePageState extends State<HomePage>
   }
 
   /// The app bar actions: pinned Search/Clear and Theme icons plus an overflow
-  /// menu on a narrow bar, or the full icon row above [_actionsBreakWidth], so
+  /// menu on a narrow bar, or the full icon row above the action threshold, so
   /// both layouts offer the same actions.
   ///
   /// Rebuilt on every controller change so a note imported or broken after
@@ -589,9 +590,10 @@ class _HomePageState extends State<HomePage>
     return [
       AnimatedBuilder(
         animation: controller,
-        builder: (context, _) => width <= _actionsBreakWidth
-            ? _narrowActions(l10n, themeIcon)
-            : _wideIconRow(l10n, themeIcon),
+        builder: (context, _) =>
+            width <= _actionsBreakWidth(controller.brokenNotes.isNotEmpty)
+                ? _narrowActions(l10n, themeIcon)
+                : _wideIconRow(l10n, themeIcon),
       ),
     ];
   }
@@ -612,7 +614,7 @@ class _HomePageState extends State<HomePage>
           onPressed: _toggleTheme,
         ),
         HomeActionsMenu(
-          actions: () => _menuActions(l10n, themeIcon),
+          actions: () => _menuActions(l10n),
           tooltip: l10n.moreActions,
         ),
       ],
@@ -721,7 +723,7 @@ class _HomePageState extends State<HomePage>
                     onMove: _moveNote,
                   ),
                   // Tag filter chip row
-                  if (controller.tagCounts.isNotEmpty)
+                  if (controller.filterTagCounts.isNotEmpty)
                     Semantics(
                       label: l10n.tagFilter,
                       child: SizedBox(
@@ -730,7 +732,8 @@ class _HomePageState extends State<HomePage>
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           children: [
-                            for (final entry in controller.tagCounts.entries)
+                            for (final entry
+                                in controller.filterTagCounts.entries)
                               Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: FilterChip(

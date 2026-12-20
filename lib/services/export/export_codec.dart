@@ -197,6 +197,8 @@ class FoxExportArchive {
 
   static Map<String, Object?> settingsToJson(Settings settings) {
     return {
+      // Legacy key kept at `system` so older builds read the backup unchanged.
+      'themeMode': 'system',
       'locale': settings.locale,
       'showTags': settings.showTags,
       'showContent': settings.showContent,
@@ -208,6 +210,7 @@ class FoxExportArchive {
       'searchScope': settings.searchScope,
       'density': settings.density,
       'includeArchived': settings.includeArchived,
+      'standaloneTags': settings.standaloneTags,
     };
   }
 
@@ -289,6 +292,7 @@ class FoxExportArchive {
           ? Settings.compact
           : Settings.comfortable,
       includeArchived: value['includeArchived'] == true,
+      standaloneTags: _stringList(value['standaloneTags']),
     );
   }
 

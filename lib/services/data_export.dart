@@ -69,6 +69,8 @@ class DataExport {
       return null;
     }
     return {
+      // Legacy key kept at `system` so older builds read the backup unchanged.
+      'themeMode': 'system',
       'locale': settings.locale,
       'showTags': settings.showTags,
       'showContent': settings.showContent,
@@ -78,6 +80,7 @@ class DataExport {
       'sortBy': settings.sortBy,
       'accentColor': settings.accentColor,
       'density': settings.density,
+      'standaloneTags': settings.standaloneTags,
     };
   }
 }

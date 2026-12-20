@@ -184,10 +184,9 @@ class _TitleField extends StatelessWidget {
     );
   }
 
-  /// Keeps the bell centred on the first title line: reserve a 48 dp hit
-  /// target, and offset whichever of the text line or the button is shorter
-  /// so both centres coincide. A wrapped title grows downward from that first
-  /// line, so the bell stays on line one at any text scale.
+  /// Keeps the bell centred on the title line: reserve a 48 dp hit target,
+  /// and offset whichever of the text line or the button is shorter so both
+  /// centres coincide at any text scale.
   ({double title, double bell}) _verticalOffsets(BuildContext context) {
     final style = Theme.of(context).textTheme.headlineSmall;
     final lineHeight =
@@ -211,7 +210,6 @@ class _TitleField extends StatelessWidget {
       ),
       style: Theme.of(context).textTheme.headlineSmall,
       autofocus: autofocus,
-      maxLines: null,
       maxLength: AppConstants.maxTitleLength,
       maxLengthEnforcement: MaxLengthEnforcement.none,
       buildCounter: inputCounter,
@@ -263,18 +261,22 @@ class _EditorToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final base = _baseOptions(context);
-    return SizedBox(
-      height: _rowHeight,
-      child: Row(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: _scrollButtons(context, l10n, base)),
+    return ColoredBox(
+      color: Theme.of(context).appBarTheme.backgroundColor ??
+          Theme.of(context).colorScheme.surface,
+      child: SizedBox(
+        height: _rowHeight,
+        child: Row(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(children: _scrollButtons(context, l10n, base)),
+              ),
             ),
-          ),
-          _moreMenu(context, l10n),
-        ],
+            _moreMenu(context, l10n),
+          ],
+        ),
       ),
     );
   }
@@ -338,6 +340,10 @@ class _EditorToolbar extends StatelessWidget {
         isUndo: false,
         baseOptions: base,
       )),
+      _compact(QuillToolbarSearchButton(
+        controller: controller,
+        baseOptions: base,
+      )),
       if (onEditLink != null) _compact(_linkButton(l10n)),
       if (imageStore.isSupported && imageStore.isReady)
         _compact(_imageMenu(context, l10n)),
@@ -353,7 +359,7 @@ class _EditorToolbar extends StatelessWidget {
 
   Widget _linkButton(AppLocalizations l10n) => IconButton(
         tooltip: l10n.linkTooltip,
-        icon: const Icon(Icons.link, size: 20),
+        icon: const Icon(Icons.link),
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints.tightFor(
           width: _buttonSize,
@@ -373,7 +379,6 @@ class _EditorToolbar extends StatelessWidget {
   QuillToolbarBaseButtonOptions _baseOptions(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     return QuillToolbarBaseButtonOptions(
-      iconSize: 20,
       iconButtonFactor: 1,
       iconTheme: QuillIconTheme(
         iconButtonSelectedData: IconButtonData(
@@ -383,7 +388,7 @@ class _EditorToolbar extends StatelessWidget {
             minHeight: _buttonSize,
           ),
           style: IconButton.styleFrom(
-            backgroundColor: primary.withValues(alpha: 0.12),
+            backgroundColor: primary.withValues(alpha: 0.1),
             // IconButton.filled defaults to onPrimary (white in light mode),
             // which disappears against the pale selected background.
             foregroundColor: primary,
@@ -424,7 +429,7 @@ class _EditorToolbar extends StatelessWidget {
       child: const SizedBox(
         width: _buttonSize,
         height: _buttonSize,
-        child: Icon(Icons.image_outlined, size: 20),
+        child: Icon(Icons.image_outlined),
       ),
     );
   }
@@ -439,7 +444,7 @@ class _EditorToolbar extends StatelessWidget {
       child: const SizedBox(
         width: _buttonSize,
         height: _buttonSize,
-        child: Icon(Icons.more_horiz, size: 22),
+        child: Icon(Icons.more_vert),
       ),
     );
   }
@@ -448,11 +453,6 @@ class _EditorToolbar extends StatelessWidget {
     FlutterQuillLocalizations? quill,
   ) {
     return [
-      _moreItem(
-        _MoreAction.strikeThrough,
-        Icons.format_strikethrough,
-        quill?.strikeThrough ?? 'Strikethrough',
-      ),
       _moreItem(
         _MoreAction.subscript,
         Icons.subscript,
@@ -496,8 +496,6 @@ class _EditorToolbar extends StatelessWidget {
 
   void _applyMore(_MoreAction action) {
     switch (action) {
-      case _MoreAction.strikeThrough:
-        _toggle(Attribute.strikeThrough);
       case _MoreAction.subscript:
         _toggle(Attribute.subscript);
       case _MoreAction.superscript:
@@ -533,7 +531,6 @@ class _EditorToolbar extends StatelessWidget {
 }
 
 enum _MoreAction {
-  strikeThrough,
   subscript,
   superscript,
   quote,

@@ -142,6 +142,7 @@ void main() {
         searchScope: 'folder',
         density: Settings.compact,
         includeArchived: true,
+        standaloneTags: const ['idea', 'someday'],
       );
 
       await box.put('app_settings', original);
@@ -160,6 +161,7 @@ void main() {
       expect(restored.searchScope, 'folder');
       expect(restored.density, Settings.compact);
       expect(restored.includeArchived, isTrue);
+      expect(restored.standaloneTags, ['idea', 'someday']);
       await reopened.close();
     });
 

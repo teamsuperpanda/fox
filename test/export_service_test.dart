@@ -87,7 +87,7 @@ void main() {
           archive.findFile(FoxExportArchive.jsonFileName)!.content,
         ),
       ) as Map<String, dynamic>)['settings'],
-      isNot(contains('themeMode')),
+      containsPair('themeMode', 'system'),
     );
 
     final markdown = utf8.decode(

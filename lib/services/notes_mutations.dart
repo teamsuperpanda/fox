@@ -31,12 +31,16 @@ class NotesMutations {
   NotesMutations(
     this._repo, {
     ViewPreferences? preferences,
+    SettingsService? settingsRepository,
     ImageStore? imageStore,
     this.onChanged,
   })  : preferences = preferences ?? ViewPreferences(SettingsService()),
+        _settingsRepository = settingsRepository ?? SettingsService(),
         imageStore = imageStore ?? ImageStore();
 
   final NoteAndFolderRepository _repo;
+
+  final SettingsService _settingsRepository;
 
   /// View state a mutation has to keep in step: the selected folder, its sort
   /// override and the selected tag.
@@ -138,6 +142,9 @@ class NotesMutations {
       ..sort((a, b) => (b.deletedAt?.millisecondsSinceEpoch ?? 0)
           .compareTo(a.deletedAt?.millisecondsSinceEpoch ?? 0));
     await folderWrites.load();
+    _standaloneTags.replace(
+      _settingsRepository.settings.standaloneTags.toSet(),
+    );
     _imageRefCounts.clear();
     _notes.forEach(_index);
     _trashedNotes.forEach(_index);
@@ -356,9 +363,9 @@ class NotesMutations {
   }
 
   /// Adds a standalone tag that no note carries yet, so it is available for
-  /// future notes. Returns false when it is empty, already exists or exceeds
-  /// the tag length limit.
-  bool addTag(String tag) {
+  /// future notes. Returns false when it is empty or already exists. Throws
+  /// [ArgumentError] when [tag] exceeds the tag length limit.
+  Future<bool> addTag(String tag) async {
     final target = normalizeTag(tag);
     if (target.isEmpty) return false;
     _checkLength(target, AppConstants.maxTagLength, 'Tag');
@@ -367,7 +374,18 @@ class NotesMutations {
             .any((note) => note.tags.contains(target))) {
       return false;
     }
+    final rename = _lastTagRename;
+    final addedToRename =
+        rename != null && !rename.previousStandalone.contains(target);
     _standaloneTags.add(target);
+    if (addedToRename) rename.previousStandalone.add(target);
+    try {
+      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+    } catch (e) {
+      _standaloneTags.remove(target);
+      if (addedToRename) rename.previousStandalone.remove(target);
+      rethrow;
+    }
     onChanged?.call();
     return true;
   }
@@ -399,11 +417,22 @@ class NotesMutations {
     }
     if (updated.isEmpty && !standaloneRenamed) return false;
 
+    // A target tag that a note now carries needs no standalone entry; keeping
+    // one would leave a phantom zero-count tag once the note drops it.
+    if (updatedStandalone.contains(target) &&
+        (updated.isNotEmpty ||
+            live.any((note) => note.tags.contains(target)))) {
+      updatedStandalone.remove(target);
+    }
+
     if (updated.isNotEmpty) {
       await _repo.upsertAll(updated);
       _replaceNotes(_withNotesReplaced(live, updated));
     }
     _standaloneTags.replace(updatedStandalone);
+    if (!setEquals(previousStandalone, updatedStandalone)) {
+      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+    }
     _lastTagRename = _TagRename(
       previous: previous,
       previousSelectedTag: preferences.selectedTag,
@@ -426,6 +455,7 @@ class NotesMutations {
       );
     }
     _standaloneTags.replace(rename.previousStandalone);
+    await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
     preferences.selectTag(rename.previousSelectedTag);
     if (identical(_lastTagRename, rename)) _lastTagRename = null;
     onChanged?.call();
@@ -447,6 +477,9 @@ class NotesMutations {
     if (updated.isEmpty && !standaloneRemoved) return;
 
     if (updated.isNotEmpty) await _repo.upsertAll(updated);
+    if (standaloneRemoved) {
+      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+    }
     _lastTagRename = null;
     if (updated.isNotEmpty) {
       _replaceNotes(_withNotesReplaced(live, updated));
@@ -455,6 +488,15 @@ class NotesMutations {
     onChanged?.call();
   }
 }
+
+/// Replaces the persisted standalone tags list in one settings write.
+Future<void> _saveStandaloneTags(
+  SettingsService settings,
+  Iterable<String> tags,
+) =>
+    settings.save(
+      settings.settings.copyWith(standaloneTags: tags.toList()..sort()),
+    );
 
 /// Purges trash older than [Note.trashRetention] before images are indexed.
 Future<void> _purgeExpired(NoteAndFolderRepository repo, List<Note> all) async {
