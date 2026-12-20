@@ -133,6 +133,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         onChanged: _session.setTags,
         suggest: (query, exclude) =>
             widget.controller.suggestTags(query, exclude: exclude),
+        allTags: () => widget.controller.allTags,
       ),
     );
   }

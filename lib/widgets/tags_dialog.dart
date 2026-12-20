@@ -255,12 +255,17 @@ class NoteTagsDialog extends StatefulWidget {
     required this.tags,
     required this.onChanged,
     this.suggest,
+    this.allTags,
     super.key,
   });
 
   final List<String> tags;
   final ValueChanged<List<String>> onChanged;
   final List<String> Function(String query, List<String> exclude)? suggest;
+
+  /// Every known tag, shown as suggestions while the input is empty so a tag
+  /// added in the tag manager can be picked without typing.
+  final List<String> Function()? allTags;
 
   @override
   State<NoteTagsDialog> createState() => _NoteTagsDialogState();
@@ -277,8 +282,13 @@ class _NoteTagsDialogState extends State<NoteTagsDialog> {
     super.dispose();
   }
 
-  List<String> get _suggestions =>
-      widget.suggest?.call(_query, _tags) ?? const [];
+  List<String> get _suggestions {
+    if (_query.trim().isEmpty) {
+      final all = widget.allTags?.call() ?? const <String>[];
+      return all.where((tag) => !_tags.contains(tag)).toList(growable: false);
+    }
+    return widget.suggest?.call(_query, _tags) ?? const [];
+  }
 
   String? _normalizeTag(String raw) {
     final normalized = normalizeTag(raw);

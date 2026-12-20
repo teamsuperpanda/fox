@@ -734,6 +734,35 @@ void main() {
       expect(find.text('1 note'), findsOneWidget);
     });
 
+    testWidgets('note dialog lists a standalone tag added in the manager',
+        (tester) async {
+      final repo = MockRepository();
+      final controller = NotesController(repo);
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Existing',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      expect(await controller.mutations.addTag('idea'), isTrue);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          NoteDetailPage(controller: controller, showToolbar: false),
+        ),
+      );
+
+      await tester.tap(find.byIcon(Icons.label_outline));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(ActionChip, 'idea'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'work'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(ActionChip, 'idea'));
+      await tester.pump();
+      expect(find.widgetWithText(Chip, 'idea'), findsOneWidget);
+    });
+
     testWidgets('note dialog suggests existing tags after two characters',
         (tester) async {
       final repo = MockRepository();
