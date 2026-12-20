@@ -85,6 +85,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     controller.addListener(_onChanged);
     _links = widget.incomingLinks.listen(_onIncomingLink);
     _shares = widget.incomingShares.listen(_onIncomingShare);
+    _initAnimations();
+    _searchController.addListener(() {
+      _searchDebounce?.cancel();
+      _searchDebounce = Timer(const Duration(milliseconds: 150), () {
+        controller.setSearchTerm(_searchController.text);
+      });
+    });
+    // Kick off the FAB wiggle after the first frame so it doesn't block
+    // pumpAndSettle in tests (a repeating animation never "settles").
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _fabWiggleStarted = true;
+      _syncFabAnimation();
+      _maybeShowSwipeHint();
+    });
+  }
+
+  void _initAnimations() {
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
@@ -100,21 +118,6 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // Rest upright. The tween spans -0.05 to 0.05 rad, so 0 rad is 0.5. Without
     // this the FAB stays tilted at -0.05 rad when the animation is disabled.
     _fabController.value = 0.5;
-
-    _searchController.addListener(() {
-      _searchDebounce?.cancel();
-      _searchDebounce = Timer(const Duration(milliseconds: 150), () {
-        controller.setSearchTerm(_searchController.text);
-      });
-    });
-    // Kick off the FAB wiggle after the first frame so it doesn't block
-    // pumpAndSettle in tests (a repeating animation never "settles").
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _fabWiggleStarted = true;
-      _syncFabAnimation();
-      _maybeShowSwipeHint();
-    });
   }
 
   @override
@@ -297,15 +300,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     // landscape phone keeps the pushed editor.
     if (MediaQuery.sizeOf(context).shortestSide >=
         AppConstants.twoPaneBreakWidth) {
-      setState(() {
-        _paneNote = note;
-        if (pendingDraft) _paneDraft = note;
-      });
-      if (pendingDraft) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) setState(() => _paneDraft = null);
-        });
-      }
+      _openNoteInPane(note, pendingDraft: pendingDraft);
       return;
     }
     if (!_openNoteIds.add(note.id)) return;
@@ -326,6 +321,17 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     } finally {
       _openNoteIds.remove(note.id);
     }
+  }
+
+  void _openNoteInPane(Note note, {bool pendingDraft = false}) {
+    setState(() {
+      _paneNote = note;
+      if (pendingDraft) _paneDraft = note;
+    });
+    if (!pendingDraft) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _paneDraft = null);
+    });
   }
 
   void _closePane(NoteDetailResult result) {
@@ -454,15 +460,19 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ? l10n.showAllNotes
               : l10n.addNote,
       onAction: searching
-          ? () => setState(() {
-                _clearSearch();
-                if (filtered) controller.clearFilters();
-              })
+          ? () => _onEmptyStateAction(filtered)
           : filtered
               ? controller.clearFilters
               : _addNote,
       onViewArchive: () => unawaited(_showArchive()),
     );
+  }
+
+  void _onEmptyStateAction(bool filtered) {
+    setState(() {
+      _clearSearch();
+      if (filtered) controller.clearFilters();
+    });
   }
 
   Future<void> _showArchive() async {

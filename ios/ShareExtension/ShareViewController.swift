@@ -92,7 +92,8 @@ final class ShareViewController: UIViewController {
     case let value as URL:
       return value.absoluteString
     case let value as NSURL:
-      return value.absoluteString as String
+      guard let absolute = value.absoluteString else { return nil }
+      return absolute
     default:
       return nil
     }

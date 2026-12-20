@@ -43,6 +43,10 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    // App-icon shortcuts (res/xml/shortcuts.xml) launch this activity with a
+    // fox:// VIEW intent, the same intent a deep link sends. FlutterActivity
+    // hands both the launch intent and onNewIntent to the app_links plugin, so
+    // shortcuts feed the single Dart deep-link handler like any other link.
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -85,14 +89,5 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val SHARE_CHANNEL = "fox/share"
-    }
-
-    // App-icon shortcuts (res/xml/shortcuts.xml) launch this activity with a
-    // fox:// VIEW intent, the same intent a deep link sends. FlutterActivity
-    // hands both the launch intent and onNewIntent to the app_links plugin, so
-    // shortcuts feed the single Dart deep-link handler like any other link.
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
     }
 }
