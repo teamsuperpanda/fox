@@ -497,5 +497,11 @@
   "swipeHint": "Swipe a note to pin it, or swipe the other way to delete it.",
   "gotIt": "Got it",
   "folderEmpty": "This folder has no notes yet.",
-  "showAllNotes": "Show all notes"
+  "showAllNotes": "Show all notes",
+  "widgetQuickCapture": "Quick capture",
+  "widgetNewNote": "New note",
+  "widgetRecentNotes": "Recent notes",
+  "widgetNoNotes": "No notes yet",
+  "widgetUntitledNote": "Untitled note",
+  "widgetHiddenTitles": "Titles hidden"
 }

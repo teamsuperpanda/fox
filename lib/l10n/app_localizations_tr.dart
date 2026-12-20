@@ -931,4 +931,22 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get showAllNotes => 'Show all notes';
+
+  @override
+  String get widgetQuickCapture => 'Quick capture';
+
+  @override
+  String get widgetNewNote => 'New note';
+
+  @override
+  String get widgetRecentNotes => 'Recent notes';
+
+  @override
+  String get widgetNoNotes => 'No notes yet';
+
+  @override
+  String get widgetUntitledNote => 'Untitled note';
+
+  @override
+  String get widgetHiddenTitles => 'Titles hidden';
 }

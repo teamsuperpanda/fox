@@ -115,6 +115,17 @@ to verify against.
 
 ---
 
+## Home-screen widgets
+
+Fox ships a home-screen widget on Android and iOS with a quick-capture button
+and a short list of pinned or recent notes. Quick capture opens a new note in
+the editor through `fox://new`; tapping a note opens it through
+`fox://note/<id>`. Widgets read a small snapshot the app writes when notes,
+pinned state, theme or language change; they never touch the Hive database, and
+they add no network access.
+
+---
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md), then look for
