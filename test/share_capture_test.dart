@@ -461,6 +461,142 @@ void main() {
       expect(saved.plainText, contains('Shared body'));
     });
 
+    testWidgets('add to existing keeps unsaved edits in a pushed editor',
+        (tester) async {
+      repo.notes.add(
+        makeNote(
+          id: 'existing',
+          title: 'Existing note',
+          content: noteContent('Old body').deltaJson,
+        ),
+      );
+      await controller.load();
+      await pumpHome(tester);
+
+      await tester.tap(find.text('Existing note'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoteDetailPage), findsOneWidget);
+
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(NoteDetailPage),
+              matching: find.byType(TextField),
+            )
+            .first,
+        'Edited title',
+      );
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      editor.controller.replaceText(
+        editor.controller.document.length - 1,
+        0,
+        ' unsaved edit',
+        null,
+      );
+      await tester.pump();
+
+      await sendShare(
+        tester,
+        const SharePayload(items: ['Fresh title', 'Shared body']),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage).last),
+      );
+
+      await tester.tap(find.text(l10n.addToExistingNote));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NotePickerDialog),
+          matching: find.text('Existing note'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsOneWidget);
+      expect(titleText(tester), 'Edited title');
+      expect(bodyText(tester), contains('Old body'));
+      expect(bodyText(tester), contains('unsaved edit'));
+      expect(bodyText(tester), contains('Shared body'));
+      expect(controller.find('existing')!.plainText, isNot(contains('Shared')));
+
+      await tester.tap(find.byIcon(Icons.save));
+      await tester.pumpAndSettle();
+
+      final saved = controller.find('existing')!;
+      expect(saved.title, 'Edited title');
+      expect(saved.plainText, contains('unsaved edit'));
+      expect(saved.plainText, contains('Shared body'));
+    });
+
+    testWidgets('add to existing keeps unsaved edits in a tablet pane',
+        (tester) async {
+      repo.notes.add(
+        makeNote(
+          id: 'existing',
+          title: 'Existing note',
+          content: noteContent('Old body').deltaJson,
+        ),
+      );
+      await controller.load();
+      await pumpHome(tester, size: const Size(1024, 1366));
+
+      await tester.tap(find.text('Existing note'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoteDetailPage), findsOneWidget);
+
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(NoteDetailPage),
+              matching: find.byType(TextField),
+            )
+            .first,
+        'Edited title',
+      );
+      final editor = tester.widget<QuillEditor>(find.byType(QuillEditor));
+      editor.controller.replaceText(
+        editor.controller.document.length - 1,
+        0,
+        ' unsaved edit',
+        null,
+      );
+      await tester.pump();
+
+      await sendShare(
+        tester,
+        const SharePayload(items: ['Fresh title', 'Shared body']),
+      );
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage).last),
+      );
+
+      await tester.tap(find.text(l10n.addToExistingNote));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NotePickerDialog),
+          matching: find.text('Existing note'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsOneWidget);
+      expect(titleText(tester), 'Edited title');
+      expect(bodyText(tester), contains('Old body'));
+      expect(bodyText(tester), contains('unsaved edit'));
+      expect(bodyText(tester), contains('Shared body'));
+      expect(controller.find('existing')!.plainText, isNot(contains('Shared')));
+
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await tester.pumpAndSettle();
+
+      final saved = controller.find('existing')!;
+      expect(saved.title, 'Edited title');
+      expect(saved.plainText, contains('unsaved edit'));
+      expect(saved.plainText, contains('Shared body'));
+    });
+
     testWidgets('add to existing refreshes a tablet pane already open',
         (tester) async {
       repo.notes.add(

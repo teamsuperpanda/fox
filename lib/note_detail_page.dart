@@ -619,15 +619,43 @@ Future<void> _appendSharedDraftToNote({
   );
   if (target == null || !context.mounted) return;
 
-  const codec = NoteContentCodec();
-  final body =
-      codec.fromDocument(session.contentController.document).plainText.trim();
+  final body = const NoteContentCodec()
+      .fromDocument(session.contentController.document)
+      .plainText
+      .trim();
   if (body.isEmpty) return;
 
-  final appended = codec.appendText(target.content, body);
-  final updated = target.copyWith(content: appended.deltaJson);
+  await _applySharedAppend(
+    context: context,
+    controller: controller,
+    draft: session,
+    target: target,
+    body: body,
+    popOnce: popOnce,
+  );
+}
+
+/// Appends [body] to [target]'s live editor when one is open, otherwise opens
+/// a fresh draft built from the stored note.
+Future<void> _applySharedAppend({
+  required BuildContext context,
+  required NotesController controller,
+  required NoteEditorSession draft,
+  required Note target,
+  required String body,
+  required void Function(NavigatorState, NoteDetailResult) popOnce,
+}) async {
   final navigator = Navigator.of(context);
-  await discardNewDraft(session);
+  final live = findOpenNoteSession(controller, target.id);
+  Note? updated;
+  if (live != null) {
+    await persistPendingEdits(live);
+    live.appendSharedText(body);
+  } else {
+    final appended = const NoteContentCodec().appendText(target.content, body);
+    updated = target.copyWith(content: appended.deltaJson);
+  }
+  await discardNewDraft(draft);
   if (!context.mounted) return;
   popOnce(navigator, NoteDetailResult(openNote: updated));
 }

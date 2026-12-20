@@ -15,8 +15,29 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
-        // A restored activity already carries the share it was launched with.
-        if (savedInstanceState == null) handleShareIntent(intent)
+        if (savedInstanceState == null) {
+            handleShareIntent(intent)
+        } else {
+            restorePendingShares(savedInstanceState)
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(KEY_PENDING_COUNT, pendingShares.size)
+        pendingShares.forEachIndexed { index, payload ->
+            val items = (payload["items"] as? List<*>)?.filterIsInstance<String>()
+                ?: emptyList()
+            outState.putStringArrayList("$KEY_PENDING_ITEMS_PREFIX$index", ArrayList(items))
+        }
+    }
+
+    private fun restorePendingShares(state: Bundle) {
+        val count = state.getInt(KEY_PENDING_COUNT, 0)
+        for (index in 0 until count) {
+            val items = state.getStringArrayList("$KEY_PENDING_ITEMS_PREFIX$index")
+            if (!items.isNullOrEmpty()) pendingShares.add(mapOf("items" to items))
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -106,5 +127,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val SHARE_CHANNEL = "fox/share"
+        private const val KEY_PENDING_COUNT = "pending_share_count"
+        private const val KEY_PENDING_ITEMS_PREFIX = "pending_share_items_"
     }
 }

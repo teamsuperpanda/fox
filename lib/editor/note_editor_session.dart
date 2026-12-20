@@ -80,7 +80,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       document: _codec.toDocument(initialContent),
       selection: const TextSelection.collapsed(offset: 0),
     );
-    _lastSavedSignature = _signature();
+    _lastSavedSignature = _signature(this);
     // A prefilled share draft, or an unsaved appended body opened on an
     // existing note, is not dirty: nothing autosaves it before the user
     // confirms. The explicit save still writes it.
@@ -92,18 +92,24 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     // Delta, not the plain text: ticking a checkbox only changes attributes,
     // and that must autosave.
     void onEdited() {
-      if (_signature() == _lastSavedSignature) return;
+      if (_appendingSharedText) return;
+      if (_signature(this) == _lastSavedSignature) return;
       _markDirty();
     }
 
     titleController.addListener(onEdited);
     contentController.addListener(onEdited);
     WidgetsBinding.instance.addObserver(this);
+    if (existing != null) {
+      (_openSessions[_controller] ??= {})[noteId] = this;
+    }
   }
 
   static const _autosaveDebounce = Duration(milliseconds: 600);
   static const NoteContentCodec _codec = NoteContentCodec();
   static const Uuid _uuid = Uuid();
+  static final Expando<Map<String, NoteEditorSession>> _openSessions =
+      Expando();
 
   final NotesController _controller;
   final Note? _existing;
@@ -132,6 +138,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   bool _saving = false;
   bool _disposed = false;
   bool _deleted = false;
+  bool _appendingSharedText = false;
 
   bool get pinned => _pinned;
   bool get showToolbar => _showToolbar;
@@ -293,8 +300,33 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  /// Appends shared [text] as a new draft body without marking the session
+  /// dirty, so it still waits for the user to confirm a save.
+  void appendSharedText(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    final appended = _codec.appendText(
+      _codec.fromDocument(contentController.document).deltaJson,
+      trimmed,
+    );
+    _appendingSharedText = true;
+    try {
+      contentController.document = _codec.toDocument(appended.deltaJson);
+    } finally {
+      _appendingSharedText = false;
+    }
+    _writeOnSave = true;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
+    if (_existing != null) {
+      final sessions = _openSessions[_controller];
+      if (sessions != null && identical(sessions[noteId], this)) {
+        sessions.remove(noteId);
+      }
+    }
     _autosaveTimer?.cancel();
     // The pane switches notes or crosses the breakpoint by disposing this
     // state, so a pending debounce would drop the last keystrokes. Errors are
@@ -320,22 +352,10 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     _autosaveTimer = Timer(_autosaveDebounce, _autosave);
   }
 
-  /// Everything [_persistNote] writes, so a metadata edit during an in-flight
-  /// write still leaves the draft dirty.
-  String _signature() => jsonEncode({
-        'title': titleController.text.trim(),
-        'content': contentController.document.toDelta().toJson(),
-        'pinned': _pinned,
-        'tags': _tags,
-        'folderId': _folderId,
-        'color': _color,
-        'remindAt': remindAt?.millisecondsSinceEpoch,
-      });
-
   Future<bool> _persistNote() async {
     final title = titleController.text.trim();
     final content = _codec.fromDocument(contentController.document);
-    final signature = _signature();
+    final signature = _signature(this);
     if (title.isEmpty && !content.hasContent) return false;
     // A note trashed from the list is no longer active: writing it here would
     // re-create it as a second, active copy.
@@ -357,7 +377,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     _writeOnSave = false;
     // Only clear if nothing changed while the write was in flight, and skip the
     // read once the controllers are torn down.
-    if (!_disposed && _signature() == signature) _dirty = false;
+    if (!_disposed && _signature(this) == signature) _dirty = false;
     return true;
   }
 
@@ -386,6 +406,39 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 }
+
+/// The live editor for [noteId], when one is open on [controller].
+NoteEditorSession? findOpenNoteSession(
+  NotesController controller,
+  String noteId,
+) =>
+    NoteEditorSession._openSessions[controller]?[noteId];
+
+/// Persists the session's unsaved edits now, without closing the editor, so a
+/// caller can build on the latest text without racing the pending autosave.
+Future<void> persistPendingEdits(NoteEditorSession session) async {
+  if (!session._dirty) return;
+  session._autosaveTimer?.cancel();
+  await _waitForInFlight(session._inFlightWrite);
+  if (session._disposed || !session._dirty) return;
+  try {
+    await session._persistNote();
+  } catch (_) {
+    // The editor keeps the text; the explicit save reports write errors.
+  }
+}
+
+/// Everything `_persistNote` writes, so a metadata edit during an in-flight
+/// write still leaves the draft dirty.
+String _signature(NoteEditorSession session) => jsonEncode({
+      'title': session.titleController.text.trim(),
+      'content': session.contentController.document.toDelta().toJson(),
+      'pinned': session._pinned,
+      'tags': session._tags,
+      'folderId': session._folderId,
+      'color': session._color,
+      'remindAt': session.remindAt?.millisecondsSinceEpoch,
+    });
 
 /// Drops a new draft without saving it, including a copy the autosave may
 /// already have written. An existing note is never removed.
