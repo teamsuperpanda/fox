@@ -15,7 +15,6 @@ class Settings {
     this.includeArchived = false,
     this.onboardingComplete = false,
     this.swipeHintShown = false,
-    this.lastSeenVersion,
   });
 
   /// Note list row density values.
@@ -52,9 +51,6 @@ class Settings {
   /// Whether the swipe-to-pin/delete hint has been shown once.
   final bool swipeHintShown;
 
-  /// App version whose changelog was last shown, so updates show what is new.
-  final String? lastSeenVersion;
-
   /// Sentinel used to explicitly clear the nullable [locale] field via
   /// [copyWith].  Pass `clearLocale: true` to set locale to `null`.
   Settings copyWith({
@@ -76,7 +72,6 @@ class Settings {
     bool? includeArchived,
     bool? onboardingComplete,
     bool? swipeHintShown,
-    String? lastSeenVersion,
   }) {
     return Settings(
       locale: clearLocale ? null : (locale ?? this.locale),
@@ -96,7 +91,6 @@ class Settings {
       includeArchived: includeArchived ?? this.includeArchived,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       swipeHintShown: swipeHintShown ?? this.swipeHintShown,
-      lastSeenVersion: lastSeenVersion ?? this.lastSeenVersion,
     );
   }
 }

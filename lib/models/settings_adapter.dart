@@ -10,8 +10,8 @@ class SettingsAdapter extends TypeAdapter<Settings> {
 
   /// Number of fields written by this version. Field 0 stored the old theme
   /// mode and is retired: reads still accept it on old records, but writes
-  /// omit it. Append new fields at index 17 next.
-  static const int fieldCount = 16;
+  /// omit it. Append new fields at index 16 next.
+  static const int fieldCount = 15;
 
   /// Reads the per-folder sort map without trusting its runtime type.
   Map<String, String> _readFolderSorts(Object? value) {
@@ -48,7 +48,6 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       includeArchived: readBool(fields[13]) ?? false,
       onboardingComplete: readBool(fields[14]) ?? false,
       swipeHintShown: readBool(fields[15]) ?? false,
-      lastSeenVersion: readString(fields[16]),
     );
   }
 
@@ -85,8 +84,6 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.write(obj.onboardingComplete);
     writer.writeByte(15);
     writer.write(obj.swipeHintShown);
-    writer.writeByte(16);
-    writer.write(obj.lastSeenVersion);
   }
 
   @override

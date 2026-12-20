@@ -368,12 +368,6 @@ class NotesController extends ChangeNotifier {
     }
   }
 
-  /// Version whose changelog was last shown to the user.
-  String? get lastSeenVersion => _settingsRepository.getLastSeenVersion();
-
-  Future<void> setLastSeenVersion(String version) =>
-      _settingsRepository.setLastSeenVersion(version);
-
   bool get onboardingComplete =>
       _settingsRepository.settings.onboardingComplete;
 

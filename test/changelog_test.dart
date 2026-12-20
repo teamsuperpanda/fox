@@ -15,17 +15,11 @@ void main() {
       expect(latestEntryFor('9.9.9').version, changelogEntries.first.version);
     });
 
-    test('entriesSince with no last version returns only the current entry',
+    test('entriesUpTo includes entries up to the current version newest first',
         () {
-      final entries = entriesSince(null, '3.0.0');
-      expect(entries.map((entry) => entry.version), ['3.0.0']);
-    });
-
-    test('entriesSince skips versions already seen and future ones', () {
-      expect(entriesSince('3.0.0', '3.0.0'), isEmpty);
-      expect(entriesSince('2.1.1', '3.0.0').map((e) => e.version), ['3.0.0']);
-      expect(entriesSince('2.1.1', '2.1.1'), isEmpty);
-      expect(entriesSince('2.0.0', '2.1.1'), isEmpty);
+      expect(entriesUpTo('3.0.0').map((entry) => entry.version), ['3.0.0']);
+      expect(entriesUpTo('2.1.1'), isEmpty);
+      expect(entriesUpTo('9.9.9').map((entry) => entry.version), ['3.0.0']);
     });
   });
 }

@@ -137,7 +137,7 @@ void main() {
         Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
         currentSchemaVersion,
       );
-      expect(currentSchemaVersion, 10);
+      expect(currentSchemaVersion, 9);
       final notes = Hive.box<Note>(BoxNames.notes);
       expect(notes.length, 3);
       final first = notes.get('note-1');

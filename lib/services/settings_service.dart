@@ -80,11 +80,6 @@ class SettingsService {
             : settings.copyWith(accentColor: value),
       );
 
-  String? getLastSeenVersion() => settings.lastSeenVersion;
-
-  Future<void> setLastSeenVersion(String version) =>
-      save(settings.copyWith(lastSeenVersion: version));
-
   String? getLocale() => settings.locale;
 
   Future<void> setLocale(String? value) => save(

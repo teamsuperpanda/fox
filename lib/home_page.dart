@@ -110,7 +110,6 @@ class _HomePageState extends State<HomePage>
       _fabWiggleStarted = true;
       _syncFabAnimation();
       _maybeShowSwipeHint();
-      unawaited(_changelogFlow.maybeShow(context, controller));
     });
   }
 
@@ -183,7 +182,6 @@ class _HomePageState extends State<HomePage>
     // The onboarding flag flips while the welcome is open, and the first frame
     // ran before it did, so the hint has to be tried again here.
     _maybeShowSwipeHint();
-    unawaited(_changelogFlow.maybeShow(context, controller));
     // The pane only ever shows a live note: once the note is trashed or
     // deleted from the list the editor must not keep writing to it.
     final pane = _paneNote;
@@ -556,7 +554,7 @@ class _HomePageState extends State<HomePage>
         _action(
           Icons.campaign_outlined,
           l10n.whatsNew,
-          () => unawaited(_changelogFlow.show(context, controller)),
+          () => unawaited(_changelogFlow.show(context)),
         ),
       ];
 

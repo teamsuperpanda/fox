@@ -33,17 +33,13 @@ ChangelogEntry latestEntryFor(String version) {
   return changelogEntries.first;
 }
 
-/// Entries newer than [lastSeenVersion] up to and including [currentVersion],
-/// newest first. With no previous version only the current entry is returned.
-List<ChangelogEntry> entriesSince(
-    String? lastSeenVersion, String currentVersion) {
+/// Entries up to and including [currentVersion], newest first.
+List<ChangelogEntry> entriesUpTo(String currentVersion) {
   final current = _versionParts(currentVersion);
-  return changelogEntries.where((entry) {
-    final parts = _versionParts(entry.version);
-    if (_compareParts(parts, current) > 0) return false;
-    if (lastSeenVersion == null) return entry.version == currentVersion;
-    return compareVersions(entry.version, lastSeenVersion) > 0;
-  }).toList();
+  return changelogEntries
+      .where(
+          (entry) => _compareParts(_versionParts(entry.version), current) <= 0)
+      .toList();
 }
 
 int _compareParts(List<int> a, List<int> b) {
