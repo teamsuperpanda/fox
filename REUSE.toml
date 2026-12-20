@@ -1,6 +1,6 @@
 version = 1
 
-SPDX-PackageName = "Fox"
+SPDX-PackageName = "Fox List"
 SPDX-PackageSupplier = "Organization: Team Super Panda (https://github.com/teamsuperpanda)"
 SPDX-PackageDownloadLocation = "https://github.com/teamsuperpanda/fox"
 
@@ -11,7 +11,7 @@ precedence = "override"
 SPDX-FileCopyrightText = "2026 Team Super Panda"
 SPDX-License-Identifier = "MIT"
 
-# Brand assets stay proprietary and are licensed for use only inside Fox.
+# Brand assets stay proprietary and are licensed for use only inside Fox List.
 [[annotations]]
 path = "assets/images/**"
 precedence = "override"

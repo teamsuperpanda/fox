@@ -154,7 +154,7 @@ void main() {
 
   test('writes the installed app version into the envelope', () async {
     PackageInfo.setMockInitialValues(
-      appName: 'Fox',
+      appName: 'Fox List',
       packageName: 'dev.teamsuperpanda.fox',
       version: '4.1.2',
       buildNumber: '34',

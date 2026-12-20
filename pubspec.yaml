@@ -1,5 +1,5 @@
 name: fox
-display_name: "Fox"
+display_name: "Fox List"
 description: "A simple, local-first notes application."
 
 publish_to: 'none'

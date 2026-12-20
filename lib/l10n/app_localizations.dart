@@ -104,7 +104,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -112,7 +113,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -154,7 +157,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Fox'**
+  /// **'Fox List'**
   String get appTitle;
 
   /// No description provided for @settingsTitle.
@@ -592,7 +595,7 @@ abstract class AppLocalizations {
   /// No description provided for @brokenNoteMessage.
   ///
   /// In en, this message translates to:
-  /// **'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.'**
+  /// **'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.'**
   String get brokenNoteMessage;
 
   /// No description provided for @copyRawContent.
@@ -616,7 +619,7 @@ abstract class AppLocalizations {
   /// No description provided for @repairNotesMessage.
   ///
   /// In en, this message translates to:
-  /// **'These notes contain content Fox cannot read. Copy the raw data out before deleting them.'**
+  /// **'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.'**
   String get repairNotesMessage;
 
   /// No description provided for @noBrokenNotes.
@@ -904,7 +907,7 @@ abstract class AppLocalizations {
   /// No description provided for @startupError.
   ///
   /// In en, this message translates to:
-  /// **'Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
+  /// **'Something went wrong starting Fox List.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}'**
   String startupError(String error);
 
   /// No description provided for @copyBackup.
@@ -1282,13 +1285,13 @@ abstract class AppLocalizations {
   /// No description provided for @importBackup.
   ///
   /// In en, this message translates to:
-  /// **'Import a Fox backup'**
+  /// **'Import a Fox List backup'**
   String get importBackup;
 
   /// No description provided for @importBackupSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Merge notes from a Fox backup, plain or encrypted'**
+  /// **'Merge notes from a Fox List backup, plain or encrypted'**
   String get importBackupSubtitle;
 
   /// No description provided for @importInProgress.
@@ -1414,7 +1417,7 @@ abstract class AppLocalizations {
   /// No description provided for @openSourceLine.
   ///
   /// In en, this message translates to:
-  /// **'Fox is free and open source.'**
+  /// **'Fox List is free and open source.'**
   String get openSourceLine;
 
   /// No description provided for @repository.
@@ -1690,7 +1693,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTitle1.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Fox'**
+  /// **'Welcome to Fox List'**
   String get onboardingTitle1;
 
   /// No description provided for @onboardingBody1.
@@ -1750,7 +1753,7 @@ abstract class AppLocalizations {
   /// No description provided for @sampleNoteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Fox'**
+  /// **'Welcome to Fox List'**
   String get sampleNoteTitle;
 
   /// No description provided for @sampleNoteBody.

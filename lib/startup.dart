@@ -131,7 +131,7 @@ class _FoxRootState extends State<FoxRoot> with WidgetsBindingObserver {
     }
 
     return MaterialApp(
-      title: 'Fox Notes',
+      title: 'Fox List',
       debugShowCheckedModeBanner: false,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

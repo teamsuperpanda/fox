@@ -9,7 +9,7 @@ struct FoxRecentNotesWidget: Widget {
     ) { entry in
       FoxRecentNotesView(entry: entry)
     }
-    .configurationDisplayName("Fox")
+    .configurationDisplayName("Fox List")
     .supportedFamilies([.systemMedium])
   }
 }
@@ -27,11 +27,11 @@ private struct FoxRecentNotesView: View {
 
   private var recentTitle: String {
     let text = labels?.recentNotes ?? ""
-    return text.isEmpty ? "Fox" : text
+    return text.isEmpty ? "Fox List" : text
   }
 
   private var quickAddLabel: String {
-    guard let snapshot = entry.snapshot else { return "Fox" }
+    guard let snapshot = entry.snapshot else { return "Fox List" }
     return snapshot.quickAddLabel
   }
 

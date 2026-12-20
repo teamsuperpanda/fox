@@ -9,7 +9,7 @@ struct FoxQuickAddWidget: Widget {
     ) { entry in
       FoxQuickAddView(entry: entry)
     }
-    .configurationDisplayName("Fox")
+    .configurationDisplayName("Fox List")
     .supportedFamilies([.systemSmall])
   }
 }
@@ -29,7 +29,7 @@ private struct FoxQuickAddView: View {
   }
 
   private var accessibilityLabel: String {
-    label.isEmpty ? "Fox" : label
+    label.isEmpty ? "Fox List" : label
   }
 
   var body: some View {

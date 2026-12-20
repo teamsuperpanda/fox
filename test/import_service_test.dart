@@ -274,7 +274,7 @@ void main() {
         isA<ExportFormatException>().having(
           (e) => e.message,
           'message',
-          contains('Update Fox'),
+          contains('Update Fox List'),
         ),
       ),
     );

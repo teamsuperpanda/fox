@@ -26,7 +26,7 @@ import 'test_helpers.dart';
 void mockPackageInfo() {
   final version = pubspecVersion();
   PackageInfo.setMockInitialValues(
-    appName: 'Fox',
+    appName: 'Fox List',
     packageName: 'fox',
     version: version.version,
     buildNumber: version.build,
@@ -100,7 +100,7 @@ void main() {
       await tester.pump();
 
       final version = pubspecVersion();
-      expect(find.text('Fox'), findsOneWidget);
+      expect(find.text('Fox List'), findsOneWidget);
       expect(
         find.text('Version ${version.version} (${version.build})'),
         findsOneWidget,
@@ -225,7 +225,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       PackageInfo.setMockInitialValues(
-        appName: 'Fox',
+        appName: 'Fox List',
         packageName: 'fox',
         version: '',
         buildNumber: '',
@@ -263,7 +263,7 @@ void main() {
     testWidgets('falls back to a readable label when no version is reported',
         (tester) async {
       PackageInfo.setMockInitialValues(
-        appName: 'Fox',
+        appName: 'Fox List',
         packageName: 'fox',
         version: '',
         buildNumber: '',

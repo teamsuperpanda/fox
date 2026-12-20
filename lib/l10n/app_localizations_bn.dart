@@ -9,7 +9,7 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
-  String get appTitle => 'Fox';
+  String get appTitle => 'Fox List';
 
   @override
   String get settingsTitle => 'সেটিংস';
@@ -237,7 +237,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get brokenNoteMessage =>
-      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.';
 
   @override
   String get copyRawContent => 'Copy raw content';
@@ -250,7 +250,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get repairNotesMessage =>
-      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+      'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.';
 
   @override
   String get noBrokenNotes => 'No notes need repair';
@@ -423,7 +423,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String startupError(String error) {
-    return 'Fox শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: $error';
+    return 'Fox List শুরু করতে সমস্যা হয়েছে।\n\nঅনুগ্রহ করে অ্যাপ ডেটা মুছে আবার চেষ্টা করুন বা পুনরায় ইনস্টল করুন।\n\nত্রুটি: $error';
   }
 
   @override
@@ -636,11 +636,11 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get importBackup => 'Import a Fox backup';
+  String get importBackup => 'Import a Fox List backup';
 
   @override
   String get importBackupSubtitle =>
-      'Fox ব্যাকআপ থেকে নোট একত্র করুন, এনক্রিপ্টেড হোক বা না হোক';
+      'Fox List ব্যাকআপ থেকে নোট একত্র করুন, এনক্রিপ্টেড হোক বা না হোক';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -721,7 +721,7 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String get openSourceLine => 'Fox is free and open source.';
+  String get openSourceLine => 'Fox List is free and open source.';
 
   @override
   String get repository => 'Source code';
@@ -878,7 +878,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get hapticsEnabled => 'স্পর্শ প্রতিক্রিয়া';
 
   @override
-  String get onboardingTitle1 => 'Welcome to Fox';
+  String get onboardingTitle1 => 'Welcome to Fox List';
 
   @override
   String get onboardingBody1 =>
@@ -911,7 +911,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get onboardingSample => 'Add a sample note';
 
   @override
-  String get sampleNoteTitle => 'Welcome to Fox';
+  String get sampleNoteTitle => 'Welcome to Fox List';
 
   @override
   String get sampleNoteBody =>

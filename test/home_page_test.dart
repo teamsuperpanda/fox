@@ -573,7 +573,8 @@ void main() {
         findsNothing,
       );
       expect(
-        find.descendant(of: find.byType(AppBar), matching: find.text('Fox')),
+        find.descendant(
+            of: find.byType(AppBar), matching: find.text('Fox List')),
         findsOneWidget,
       );
     });
@@ -723,7 +724,7 @@ void main() {
 
     testWidgets('About in settings opens the About page', (tester) async {
       PackageInfo.setMockInitialValues(
-        appName: 'Fox',
+        appName: 'Fox List',
         packageName: 'fox',
         version: '1.0.0',
         buildNumber: '1',

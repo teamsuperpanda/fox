@@ -96,7 +96,7 @@ class FoxExportArchive {
   static int _schemaVersion(Map<String, dynamic> json) {
     if (json['format'] != formatId) {
       throw const ExportFormatException(
-        'This file is not a Fox backup (missing "format": "fox-backup").',
+        'This file is not a Fox List backup (missing "format": "fox-backup").',
       );
     }
 
@@ -106,8 +106,8 @@ class FoxExportArchive {
     }
     if (version > currentSchemaVersion) {
       throw ExportFormatException(
-        'Backup uses schema version $version but this version of Fox only '
-        'reads up to $currentSchemaVersion. Update Fox and try again.',
+        'Backup uses schema version $version but this version of Fox List only '
+        'reads up to $currentSchemaVersion. Update Fox List and try again.',
       );
     }
     if (version < 1) {

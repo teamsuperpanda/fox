@@ -9,7 +9,7 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
-  String get appTitle => 'Fox';
+  String get appTitle => 'Fox List';
 
   @override
   String get settingsTitle => '设置';
@@ -236,7 +236,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get brokenNoteMessage =>
-      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.';
 
   @override
   String get copyRawContent => 'Copy raw content';
@@ -249,7 +249,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get repairNotesMessage =>
-      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+      'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.';
 
   @override
   String get noBrokenNotes => 'No notes need repair';
@@ -421,7 +421,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String startupError(String error) {
-    return 'Fox 启动时出现问题。\n\n请尝试清除应用数据或重新安装。\n\n错误：$error';
+    return 'Fox List 启动时出现问题。\n\n请尝试清除应用数据或重新安装。\n\n错误：$error';
   }
 
   @override
@@ -634,10 +634,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importBackup => 'Import a Fox backup';
+  String get importBackup => 'Import a Fox List backup';
 
   @override
-  String get importBackupSubtitle => '合并 Fox 备份中的笔记，加密或未加密均可';
+  String get importBackupSubtitle => '合并 Fox List 备份中的笔记，加密或未加密均可';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -717,7 +717,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get openSourceLine => 'Fox is free and open source.';
+  String get openSourceLine => 'Fox List is free and open source.';
 
   @override
   String get repository => 'Source code';
@@ -871,7 +871,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hapticsEnabled => '触感反馈';
 
   @override
-  String get onboardingTitle1 => 'Welcome to Fox';
+  String get onboardingTitle1 => 'Welcome to Fox List';
 
   @override
   String get onboardingBody1 =>
@@ -904,7 +904,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get onboardingSample => 'Add a sample note';
 
   @override
-  String get sampleNoteTitle => 'Welcome to Fox';
+  String get sampleNoteTitle => 'Welcome to Fox List';
 
   @override
   String get sampleNoteBody =>
@@ -952,7 +952,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   AppLocalizationsZhTw() : super('zh_TW');
 
   @override
-  String get appTitle => 'Fox';
+  String get appTitle => 'Fox List';
 
   @override
   String get settingsTitle => '設定';
@@ -1179,7 +1179,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get brokenNoteMessage =>
-      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.';
 
   @override
   String get copyRawContent => 'Copy raw content';
@@ -1192,7 +1192,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get repairNotesMessage =>
-      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+      'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.';
 
   @override
   String get noBrokenNotes => 'No notes need repair';
@@ -1364,7 +1364,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String startupError(String error) {
-    return 'Fox 啟動時出現問題。\n\n請嘗試清除應用程式資料或重新安裝。\n\n錯誤：$error';
+    return 'Fox List 啟動時出現問題。\n\n請嘗試清除應用程式資料或重新安裝。\n\n錯誤：$error';
   }
 
   @override
@@ -1577,10 +1577,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get importBackup => 'Import a Fox backup';
+  String get importBackup => 'Import a Fox List backup';
 
   @override
-  String get importBackupSubtitle => '合併 Fox 備份中的筆記，加密或未加密皆可';
+  String get importBackupSubtitle => '合併 Fox List 備份中的筆記，加密或未加密皆可';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -1660,7 +1660,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String get openSourceLine => 'Fox is free and open source.';
+  String get openSourceLine => 'Fox List is free and open source.';
 
   @override
   String get repository => 'Source code';
@@ -1814,7 +1814,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get hapticsEnabled => '觸覺回饋';
 
   @override
-  String get onboardingTitle1 => 'Welcome to Fox';
+  String get onboardingTitle1 => 'Welcome to Fox List';
 
   @override
   String get onboardingBody1 =>
@@ -1847,7 +1847,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get onboardingSample => 'Add a sample note';
 
   @override
-  String get sampleNoteTitle => 'Welcome to Fox';
+  String get sampleNoteTitle => 'Welcome to Fox List';
 
   @override
   String get sampleNoteBody =>

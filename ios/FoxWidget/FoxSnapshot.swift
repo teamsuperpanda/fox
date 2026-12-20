@@ -78,7 +78,7 @@ extension FoxWidgetSnapshot {
     let quick = labels?.quickCapture ?? ""
     if !quick.isEmpty { return quick }
     let newNote = labels?.newNote ?? ""
-    return newNote.isEmpty ? "Fox" : newNote
+    return newNote.isEmpty ? "Fox List" : newNote
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Fox",
+  "appTitle": "Fox List",
   "settingsTitle": "Settings",
   "search": "Search...",
   "searchNotes": "Search notes",
@@ -87,11 +87,11 @@
   "note": "Note",
   "noteCannotBeEmpty": "Note cannot be empty",
   "brokenNoteTitle": "This note could not be opened",
-  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.",
+  "brokenNoteMessage": "The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.",
   "copyRawContent": "Copy raw content",
   "rawContentCopied": "Raw content copied",
   "repairNotes": "Repair notes",
-  "repairNotesMessage": "These notes contain content Fox cannot read. Copy the raw data out before deleting them.",
+  "repairNotesMessage": "These notes contain content Fox List cannot read. Copy the raw data out before deleting them.",
   "noBrokenNotes": "No notes need repair",
   "savingTitleOnly": "Saving note with title only",
   "linkAddLabel": "Add link",
@@ -212,7 +212,7 @@
   },
   "tagFilter": "Tag filter",
   "saveFailed": "Could not save your changes. Please try again.",
-  "startupError": "Something went wrong starting Fox.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}",
+  "startupError": "Something went wrong starting Fox List.\n\nPlease try clearing app data or reinstalling.\n\nError: {error}",
   "@startupError": {
     "placeholders": {
       "error": {
@@ -296,8 +296,8 @@
   "exportComplete": "{count, plural, =1{Exported 1 note} other{Exported {count} notes}}",
   "exportFailed": "Export failed: {error}",
   "exportShareFailed": "Export saved in the exports folder, but sharing failed: {error}. A new export replaces this file.",
-  "importBackup": "Import a Fox backup",
-  "importBackupSubtitle": "Merge notes from a Fox backup, plain or encrypted",
+  "importBackup": "Import a Fox List backup",
+  "importBackupSubtitle": "Merge notes from a Fox List backup, plain or encrypted",
   "importInProgress": "Importing notes...",
   "importComplete": "{added} added, {updated} updated, {skipped} skipped",
   "importFailed": "Import failed: {error}",
@@ -386,7 +386,7 @@
       }
     }
   },
-  "openSourceLine": "Fox is free and open source.",
+  "openSourceLine": "Fox List is free and open source.",
   "repository": "Source code",
   "licence": "Licence",
   "privacy": "Privacy",
@@ -481,7 +481,7 @@
   "densityComfortable": "Comfortable",
   "densityCompact": "Compact",
   "hapticsEnabled": "Haptic feedback",
-  "onboardingTitle1": "Welcome to Fox",
+  "onboardingTitle1": "Welcome to Fox List",
   "onboardingBody1": "A free, private notes app. No account and no cloud.",
   "onboardingTitle2": "Your notes stay on this device",
   "onboardingBody2": "Everything is stored locally. Export a backup whenever you want.",
@@ -491,7 +491,7 @@
   "onboardingSkip": "Skip",
   "onboardingStart": "Start writing",
   "onboardingSample": "Add a sample note",
-  "sampleNoteTitle": "Welcome to Fox",
+  "sampleNoteTitle": "Welcome to Fox List",
   "sampleNoteBody": "This is a sample note. Swipe it to pin it, or swipe the other way to delete it. Remove it any time and your other notes stay untouched.",
   "sampleNoteAdded": "Sample note added",
   "removeSampleNote": "Remove sample note",

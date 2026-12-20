@@ -9,7 +9,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Fox';
+  String get appTitle => 'Fox List';
 
   @override
   String get settingsTitle => 'Ajustes';
@@ -238,7 +238,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get brokenNoteMessage =>
-      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.';
 
   @override
   String get copyRawContent => 'Copy raw content';
@@ -251,7 +251,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get repairNotesMessage =>
-      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+      'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.';
 
   @override
   String get noBrokenNotes => 'No notes need repair';
@@ -424,7 +424,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String startupError(String error) {
-    return 'Algo salió mal al iniciar Fox.\n\nIntenta borrar los datos de la app o reinstalarla.\n\nError: $error';
+    return 'Algo salió mal al iniciar Fox List.\n\nIntenta borrar los datos de la app o reinstalarla.\n\nError: $error';
   }
 
   @override
@@ -637,11 +637,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get importBackup => 'Import a Fox backup';
+  String get importBackup => 'Import a Fox List backup';
 
   @override
   String get importBackupSubtitle =>
-      'Combina notas de una copia de Fox, cifrada o no';
+      'Combina notas de una copia de Fox List, cifrada o no';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -723,7 +723,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get openSourceLine => 'Fox is free and open source.';
+  String get openSourceLine => 'Fox List is free and open source.';
 
   @override
   String get repository => 'Source code';
@@ -880,7 +880,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hapticsEnabled => 'Respuesta háptica';
 
   @override
-  String get onboardingTitle1 => 'Welcome to Fox';
+  String get onboardingTitle1 => 'Welcome to Fox List';
 
   @override
   String get onboardingBody1 =>
@@ -913,7 +913,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onboardingSample => 'Add a sample note';
 
   @override
-  String get sampleNoteTitle => 'Welcome to Fox';
+  String get sampleNoteTitle => 'Welcome to Fox List';
 
   @override
   String get sampleNoteBody =>
@@ -961,7 +961,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   AppLocalizationsEs419() : super('es_419');
 
   @override
-  String get appTitle => 'Fox';
+  String get appTitle => 'Fox List';
 
   @override
   String get settingsTitle => 'Ajustes';
@@ -1191,7 +1191,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get brokenNoteMessage =>
-      'The saved content is not valid rich text. It is shown exactly as stored below and Fox will not overwrite it.';
+      'The saved content is not valid rich text. It is shown exactly as stored below and Fox List will not overwrite it.';
 
   @override
   String get copyRawContent => 'Copy raw content';
@@ -1204,7 +1204,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get repairNotesMessage =>
-      'These notes contain content Fox cannot read. Copy the raw data out before deleting them.';
+      'These notes contain content Fox List cannot read. Copy the raw data out before deleting them.';
 
   @override
   String get noBrokenNotes => 'No notes need repair';
@@ -1377,7 +1377,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String startupError(String error) {
-    return 'Algo salió mal al iniciar Fox.\n\nIntenta borrar los datos de la app o reinstalarla.\n\nError: $error';
+    return 'Algo salió mal al iniciar Fox List.\n\nIntenta borrar los datos de la app o reinstalarla.\n\nError: $error';
   }
 
   @override
@@ -1590,11 +1590,11 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
-  String get importBackup => 'Import a Fox backup';
+  String get importBackup => 'Import a Fox List backup';
 
   @override
   String get importBackupSubtitle =>
-      'Combina notas de una copia de Fox, cifrada o no';
+      'Combina notas de una copia de Fox List, cifrada o no';
 
   @override
   String get importInProgress => 'Importing notes...';
@@ -1676,7 +1676,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   }
 
   @override
-  String get openSourceLine => 'Fox is free and open source.';
+  String get openSourceLine => 'Fox List is free and open source.';
 
   @override
   String get repository => 'Source code';
@@ -1833,7 +1833,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get hapticsEnabled => 'Respuesta háptica';
 
   @override
-  String get onboardingTitle1 => 'Welcome to Fox';
+  String get onboardingTitle1 => 'Welcome to Fox List';
 
   @override
   String get onboardingBody1 =>
@@ -1866,7 +1866,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get onboardingSample => 'Add a sample note';
 
   @override
-  String get sampleNoteTitle => 'Welcome to Fox';
+  String get sampleNoteTitle => 'Welcome to Fox List';
 
   @override
   String get sampleNoteBody =>
