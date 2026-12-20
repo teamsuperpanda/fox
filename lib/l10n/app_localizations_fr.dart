@@ -343,6 +343,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showTags => 'Afficher les étiquettes';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Afficher les aperçus';
 
   @override

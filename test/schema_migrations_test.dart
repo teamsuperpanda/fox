@@ -137,7 +137,7 @@ void main() {
         Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
         currentSchemaVersion,
       );
-      expect(currentSchemaVersion, 9);
+      expect(currentSchemaVersion, 10);
       final notes = Hive.box<Note>(BoxNames.notes);
       expect(notes.length, 3);
       final first = notes.get('note-1');
@@ -173,6 +173,18 @@ void main() {
         migrations: {
           ...schemaMigrations,
           8: (boxes) async => ran = true,
+        },
+      );
+
+      expect(ran, isTrue);
+    });
+
+    test('runs the tag-filter migration step on a v3 library', () async {
+      var ran = false;
+      await StorageService.openBoxes(
+        migrations: {
+          ...schemaMigrations,
+          9: (boxes) async => ran = true,
         },
       );
 

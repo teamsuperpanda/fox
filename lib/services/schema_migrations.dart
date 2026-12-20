@@ -13,8 +13,9 @@ import 'package:hive_ce/hive.dart';
 /// read with a default by the tolerant adapters. v7 added the settings
 /// onboarding flags; v8 added note `remindAt`, read as null by the tolerant
 /// adapters on older records. v9 added the settings standalone tags list, read
-/// as empty by the tolerant adapters on older records.
-const int currentSchemaVersion = 9;
+/// as empty by the tolerant adapters on older records, and v10 added the tag
+/// filter visibility flag, read as true on older records.
+const int currentSchemaVersion = 10;
 
 /// Pre-versioning releases wrote the 2.1.1 schema, which is version 1.
 const int legacySchemaVersion = 1;
@@ -40,8 +41,8 @@ class SchemaBoxes {
 /// One ordered migration step. Step `n` upgrades schema `n` to `n + 1`.
 typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 
-/// Ordered migrations keyed by the version they upgrade from. Steps 1 to 5, 7
-/// and 8 are no-ops because the adapters read the older shapes; step 6
+/// Ordered migrations keyed by the version they upgrade from. Steps 1 to 5 and
+/// 7 to 9 are no-ops because the adapters read the older shapes; step 6
 /// backfills the onboarding flags.
 const Map<int, SchemaStep> schemaMigrations = {
   1: _addFolderAppearance,
@@ -52,6 +53,7 @@ const Map<int, SchemaStep> schemaMigrations = {
   6: _addOnboardingFlags,
   7: _addNoteRemindAt,
   8: _addStandaloneTags,
+  9: _addShowTagFilter,
 };
 
 /// v2 and v3 are no-ops: their adapters read a missing field as null.
@@ -88,6 +90,10 @@ Future<void> _addNoteRemindAt(SchemaBoxes boxes) => Future<void>.value();
 /// v9 adds the settings standalone tags list, which the tolerant adapter reads
 /// as empty on older records, so no rewrite is needed.
 Future<void> _addStandaloneTags(SchemaBoxes boxes) => Future<void>.value();
+
+/// v10 adds the settings tag filter visibility flag, which the tolerant
+/// adapter reads as true on older records, so no rewrite is needed.
+Future<void> _addShowTagFilter(SchemaBoxes boxes) => Future<void>.value();
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

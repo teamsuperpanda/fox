@@ -341,6 +341,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showTags => 'Mostrar etiquetas';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Mostrar vista previa';
 
   @override
@@ -1305,6 +1308,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get showTags => 'Mostrar etiquetas';
+
+  @override
+  String get showTagFilter => 'Show tag filter';
 
   @override
   String get showNotePreviews => 'Mostrar vista previa';

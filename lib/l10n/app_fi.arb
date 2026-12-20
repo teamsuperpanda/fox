@@ -91,6 +91,7 @@
   "titleAZ": "Otsikko (A-Ö)",
   "titleZA": "Otsikko (Ö-A)",
   "showTags": "Näytä tunnisteet",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "Näytä esikatselut",
   "alternatingRowColors": "Vuorottelevat rivivärit",
   "animateAddButton": "Animoi lisäyspainike",

@@ -340,6 +340,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get showTags => 'ট্যাগ দেখান';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'প্রিভিউ দেখান';
 
   @override

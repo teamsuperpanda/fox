@@ -79,6 +79,7 @@ void main() {
         containsAll(['Work', 'Clients']),
       );
       expect(settings['themeMode'], 'system');
+      expect(settings['showTagFilter'], isTrue);
       expect(settings['density'], Settings.comfortable);
     });
 

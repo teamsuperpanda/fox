@@ -91,6 +91,7 @@
   "titleAZ": "Τίτλος (Α-Ω)",
   "titleZA": "Τίτλος (Ω-Α)",
   "showTags": "Εμφάνιση ετικετών",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "Εμφάνιση προεπισκόπησης",
   "alternatingRowColors": "Εναλλασσόμενα χρώματα γραμμών",
   "animateAddButton": "Κινούμενο κουμπί προσθήκης",

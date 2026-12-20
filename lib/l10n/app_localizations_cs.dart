@@ -341,6 +341,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get showTags => 'Zobrazit štítky';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Zobrazit náhled';
 
   @override

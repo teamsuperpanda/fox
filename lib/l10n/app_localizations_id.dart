@@ -342,6 +342,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get showTags => 'Tampilkan tag';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Tampilkan pratinjau';
 
   @override

@@ -133,6 +133,7 @@ void main() {
       final original = Settings(
         locale: 'fr',
         showTags: false,
+        showTagFilter: false,
         showContent: false,
         alternatingColors: true,
         fabAnimation: false,
@@ -152,6 +153,7 @@ void main() {
 
       expect(restored.locale, 'fr');
       expect(restored.showTags, isFalse);
+      expect(restored.showTagFilter, isFalse);
       expect(restored.showContent, isFalse);
       expect(restored.alternatingColors, isTrue);
       expect(restored.fabAnimation, isFalse);
@@ -202,6 +204,7 @@ void main() {
       final restored = reader.get('app_settings')!;
 
       expect(restored.sortBy, 'titleDesc');
+      expect(restored.showTagFilter, isTrue);
       expect(restored.includeArchived, isFalse);
       expect(restored.density, Settings.comfortable);
       expect(restored.hapticsEnabled, isTrue);

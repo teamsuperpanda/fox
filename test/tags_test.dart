@@ -186,6 +186,21 @@ void main() {
       expect(controller.tagCounts, {'wrk': 2, 'keep': 1});
     });
 
+    test('hiding the tag filter clears an active tag filter', () async {
+      await controller.mutations.addOrUpdate(
+        title: 'Tagged',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      controller.setSelectedTag('work');
+
+      await controller.setShowTagFilter(false);
+
+      expect(controller.showTagFilter, isFalse);
+      expect(controller.selectedTag, isNull);
+      expect(controller.settings.showTagFilter, isFalse);
+    });
+
     test('renameTag moves an active tag filter to the new name', () async {
       await controller.mutations.addOrUpdate(
         title: 'Note',
@@ -692,6 +707,28 @@ void main() {
       expect(controller.selectedTag, 'work');
       expect(find.text('Work note'), findsOneWidget);
       expect(find.text('Home note'), findsNothing);
+    });
+
+    testWidgets('home hides the tag filter row when the setting is off',
+        (tester) async {
+      final repo = MockRepository();
+      final controller = NotesController(repo);
+      await controller.load();
+      await controller.mutations.addOrUpdate(
+        title: 'Work note',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.setShowTagFilter(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller)));
+      await tester.pump();
+
+      expect(find.text('work (1)'), findsNothing);
+
+      await controller.setShowTagFilter(true);
+      await tester.pump();
+      expect(find.text('work (1)'), findsOneWidget);
     });
 
     testWidgets('standalone tag with zero notes is not a home filter chip',

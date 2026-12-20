@@ -201,6 +201,7 @@ class FoxExportArchive {
       'themeMode': 'system',
       'locale': settings.locale,
       'showTags': settings.showTags,
+      'showTagFilter': settings.showTagFilter,
       'showContent': settings.showContent,
       'alternatingColors': settings.alternatingColors,
       'fabAnimation': settings.fabAnimation,
@@ -276,6 +277,7 @@ class FoxExportArchive {
     return Settings(
       locale: value['locale'] is String ? value['locale'] as String : null,
       showTags: value['showTags'] != false,
+      showTagFilter: value['showTagFilter'] != false,
       showContent: value['showContent'] != false,
       alternatingColors: value['alternatingColors'] == true,
       fabAnimation: value['fabAnimation'] != false,

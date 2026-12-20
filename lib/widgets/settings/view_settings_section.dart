@@ -33,6 +33,15 @@ class ViewSettingsSection extends StatelessWidget {
           ),
           settingsDivider(context),
           SettingsSwitchTile(
+            title: l10n.showTagFilter,
+            value: controller.showTagFilter,
+            onChanged: (val) => _persist(
+              context,
+              () => controller.setShowTagFilter(val),
+            ),
+          ),
+          settingsDivider(context),
+          SettingsSwitchTile(
             title: l10n.showNotePreviews,
             value: controller.showContent,
             onChanged: (val) => _persist(

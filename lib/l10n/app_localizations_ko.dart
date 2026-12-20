@@ -339,6 +339,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showTags => '태그 표시';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => '미리보기 표시';
 
   @override

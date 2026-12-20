@@ -254,6 +254,22 @@ void main() {
       expect(settings.getShowTags(), isFalse);
     });
 
+    testWidgets('toggling the tag filter flips the rendered switch',
+        (tester) async {
+      await tester.pumpWidget(
+        _scaffold(ViewSettingsSection(controller: controller)),
+      );
+
+      expect(_switchValue(tester, 'Show tag filter'), isTrue);
+
+      await tester.tap(find.text('Show tag filter'));
+      await tester.pumpAndSettle();
+
+      expect(_switchValue(tester, 'Show tag filter'), isFalse);
+      expect(controller.showTagFilter, isFalse);
+      expect(settings.settings.showTagFilter, isFalse);
+    });
+
     testWidgets('toggling note previews flips the rendered switch',
         (tester) async {
       await tester.pumpWidget(

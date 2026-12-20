@@ -41,6 +41,7 @@ void main() {
           settings: Settings(
             locale: 'pt_BR',
             showTags: false,
+            showTagFilter: false,
             showContent: false,
             alternatingColors: true,
             fabAnimation: false,
@@ -50,6 +51,7 @@ void main() {
             searchScope: 'folder',
             density: Settings.compact,
             includeArchived: true,
+            standaloneTags: const ['idea'],
           ),
         );
 
@@ -202,6 +204,7 @@ void main() {
       expect(settings.locale, 'pt_BR');
       expect(settings.locale, 'pt_BR');
       expect(settings.showTags, isFalse);
+      expect(settings.showTagFilter, isFalse);
       expect(settings.showContent, isFalse);
       expect(settings.alternatingColors, isTrue);
       expect(settings.fabAnimation, isFalse);
@@ -211,6 +214,7 @@ void main() {
       expect(settings.searchScope, 'folder');
       expect(settings.density, Settings.compact);
       expect(settings.includeArchived, isTrue);
+      expect(settings.standaloneTags, ['idea']);
     });
 
     test('ignores a legacy stored theme mode', () {
@@ -224,6 +228,14 @@ void main() {
         FoxExportArchive.settingsToJson(decoded.settings)['themeMode'],
         'system',
       );
+    });
+
+    test('defaults a missing tag filter flag to visible', () {
+      final json = jsonDecode(buildArchive().encode()) as Map<String, dynamic>;
+      (json['settings'] as Map<String, dynamic>).remove('showTagFilter');
+
+      final decoded = FoxExportArchive.decode(jsonEncode(json));
+      expect(decoded.settings.showTagFilter, isTrue);
     });
 
     test('defaults a missing search scope to all', () {

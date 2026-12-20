@@ -342,6 +342,9 @@ class AppLocalizationsEl extends AppLocalizations {
   String get showTags => 'Εμφάνιση ετικετών';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Εμφάνιση προεπισκόπησης';
 
   @override

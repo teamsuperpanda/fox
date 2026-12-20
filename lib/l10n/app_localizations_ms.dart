@@ -340,6 +340,9 @@ class AppLocalizationsMs extends AppLocalizations {
   String get showTags => 'Tunjukkan tag';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Tunjukkan pratonton';
 
   @override

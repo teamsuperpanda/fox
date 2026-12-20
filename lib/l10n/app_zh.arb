@@ -91,6 +91,7 @@
   "titleAZ": "标题 (A-Z)",
   "titleZA": "标题 (Z-A)",
   "showTags": "显示标签",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "显示预览",
   "alternatingRowColors": "交替行颜色",
   "animateAddButton": "添加按钮动画",

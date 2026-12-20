@@ -340,6 +340,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get showTags => 'Показувати теги';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Показувати попередній перегляд';
 
   @override

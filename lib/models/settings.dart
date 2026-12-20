@@ -1,7 +1,12 @@
+/// Resolves a nullable preference that copyWith can also explicitly clear.
+String? _copyNullable(String? value, String? current, bool clear) =>
+    clear ? null : (value ?? current);
+
 class Settings {
   Settings({
     this.locale,
     this.showTags = true,
+    this.showTagFilter = true,
     this.showContent = true,
     this.alternatingColors = false,
     this.fabAnimation = true,
@@ -23,6 +28,9 @@ class Settings {
   static const String compact = 'compact';
   final String? locale;
   final bool showTags;
+
+  /// Whether the home list shows the tag filter chip row.
+  final bool showTagFilter;
   final bool showContent;
   final bool alternatingColors;
   final bool fabAnimation;
@@ -61,6 +69,7 @@ class Settings {
     String? locale,
     bool clearLocale = false,
     bool? showTags,
+    bool? showTagFilter,
     bool? showContent,
     bool? alternatingColors,
     bool? fabAnimation,
@@ -79,18 +88,19 @@ class Settings {
     List<String>? standaloneTags,
   }) {
     return Settings(
-      locale: clearLocale ? null : (locale ?? this.locale),
+      locale: _copyNullable(locale, this.locale, clearLocale),
       showTags: showTags ?? this.showTags,
+      showTagFilter: showTagFilter ?? this.showTagFilter,
       showContent: showContent ?? this.showContent,
       alternatingColors: alternatingColors ?? this.alternatingColors,
       fabAnimation: fabAnimation ?? this.fabAnimation,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       sortBy: sortBy ?? this.sortBy,
-      accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
+      accentColor:
+          _copyNullable(accentColor, this.accentColor, clearAccentColor),
       searchScope: searchScope ?? this.searchScope,
-      selectedFolderId: clearSelectedFolder
-          ? null
-          : (selectedFolderId ?? this.selectedFolderId),
+      selectedFolderId: _copyNullable(
+          selectedFolderId, this.selectedFolderId, clearSelectedFolder),
       folderSorts: folderSorts ?? this.folderSorts,
       density: density ?? this.density,
       includeArchived: includeArchived ?? this.includeArchived,

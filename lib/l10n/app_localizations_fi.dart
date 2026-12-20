@@ -342,6 +342,9 @@ class AppLocalizationsFi extends AppLocalizations {
   String get showTags => 'Näytä tunnisteet';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Näytä esikatselut';
 
   @override

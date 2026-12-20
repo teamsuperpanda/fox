@@ -340,6 +340,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get showTags => 'إظهار الوسوم';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'إظهار المعاينات';
 
   @override

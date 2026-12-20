@@ -91,6 +91,7 @@
   "titleAZ": "العنوان (أ-ي)",
   "titleZA": "العنوان (ي-أ)",
   "showTags": "إظهار الوسوم",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "إظهار المعاينات",
   "alternatingRowColors": "ألوان صفوف متبادلة",
   "animateAddButton": "تحريك زر الإضافة",

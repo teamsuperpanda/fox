@@ -91,6 +91,7 @@
   "titleAZ": "Titre (A-Z)",
   "titleZA": "Titre (Z-A)",
   "showTags": "Afficher les étiquettes",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "Afficher les aperçus",
   "alternatingRowColors": "Couleurs de lignes alternées",
   "animateAddButton": "Animer le bouton d'ajout",

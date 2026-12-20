@@ -91,6 +91,7 @@
   "titleAZ": "タイトル (A-Z)",
   "titleZA": "タイトル (Z-A)",
   "showTags": "タグを表示",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "プレビューを表示",
   "alternatingRowColors": "行の色を交互に表示",
   "animateAddButton": "追加ボタンをアニメーション",

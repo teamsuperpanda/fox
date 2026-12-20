@@ -91,6 +91,7 @@
   "titleAZ": "Заголовок (А-Я)",
   "titleZA": "Заголовок (Я-А)",
   "showTags": "Показать теги",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "Показать предпросмотр",
   "alternatingRowColors": "Чередующиеся цвета строк",
   "animateAddButton": "Анимация кнопки добавления",

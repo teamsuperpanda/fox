@@ -341,6 +341,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get showTags => 'Hiện thẻ';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Hiện xem trước';
 
   @override

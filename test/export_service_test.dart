@@ -56,7 +56,10 @@ void main() {
     final result = await exporter.export(
       notes: notes,
       folders: folders,
-      settings: Settings(),
+      settings: Settings(
+        showTagFilter: false,
+        standaloneTags: const ['idea'],
+      ),
       outputDirectory: tempDir,
     );
 
@@ -81,14 +84,14 @@ void main() {
     );
     expect(envelope.notes, hasLength(2));
     expect(envelope.folders, hasLength(1));
-    expect(
-      (jsonDecode(
-        utf8.decode(
-          archive.findFile(FoxExportArchive.jsonFileName)!.content,
-        ),
-      ) as Map<String, dynamic>)['settings'],
-      containsPair('themeMode', 'system'),
-    );
+    final exportedSettings = (jsonDecode(
+      utf8.decode(
+        archive.findFile(FoxExportArchive.jsonFileName)!.content,
+      ),
+    ) as Map<String, dynamic>)['settings'] as Map<String, dynamic>;
+    expect(exportedSettings, containsPair('themeMode', 'system'));
+    expect(exportedSettings, containsPair('showTagFilter', false));
+    expect(exportedSettings, containsPair('standaloneTags', ['idea']));
 
     final markdown = utf8.decode(
       archive.findFile('markdown/Home/Groceries.md')!.content,

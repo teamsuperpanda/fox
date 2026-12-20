@@ -180,9 +180,9 @@ no `*.g.dart` files. Note content is stored as Quill Delta JSON.
   colour, timestamps, `deletedAt`, `archivedAt`, nullable `remindAt`)
 - `folders_db`: Folder objects (UUID key, name, parentId, timestamps)
 - `settings_db`: a single Settings object (locale, view preferences, sort,
-  accent colour, note list density, standalone tags). The light/dark mode is
-  session-only and never stored; field 0 is still written as `system` so older
-  builds can read the record.
+  accent colour, note list density, standalone tags, tag filter visibility).
+  The light/dark mode is session-only and never stored; field 0 is still
+  written as `system` so older builds can read the record.
 - `schema_db`: the on-disk schema version used to pick the migrations to run
 
 **Startup resilience:** `StorageService.init` opens `notes_db` and `folders_db` before `settings_db`; a settings failure falls back to in-memory defaults. Each record is read individually, so one record stored under the wrong type is skipped and counted (`NotesController.unreadableNotes`) instead of aborting the load. A corrupt frame (CRC mismatch) is truncated by Hive when the box opens, so it never reaches that skip and the record is lost rather than counted. A failed init leaves the service uninitialised, and `FoxRoot` re-runs the whole startup from the failure screen's Retry button.
@@ -360,13 +360,14 @@ versioning existed are treated as version 1. A fresh install has no stored
 version either, so it is detected by its empty data boxes and records the
 current version instead of replaying the legacy migrations.
 
-Current version is 9. v2 added folder `icon` and `color`; v3 added note
+Current version is 10. v2 added folder `icon` and `color`; v3 added note
 `deletedAt` for the trash; v4 added the settings note list `density`; v5 added
 the settings `hapticsEnabled` flag; v6 added note `archivedAt` and the settings
 `includeArchived` flag; v7 added the settings onboarding flags, and its step
 marks `onboardingComplete` on a library that already holds notes, so an existing
 user does not get the first-run welcome after the update; v8 added note
-`remindAt` for local reminders; v9 added the settings `standaloneTags` list. The field steps are no-ops because the adapters
+`remindAt` for local reminders; v9 added the settings `standaloneTags` list;
+v10 added the settings `showTagFilter` flag. The field steps are no-ops because the adapters
 read the older shapes with a default, and the version is recorded so a later
 build knows the data predates the field. A committed v3 fixture proves a
 version-3 library keeps every note, trashed note, folder and setting while

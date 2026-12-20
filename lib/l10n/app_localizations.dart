@@ -769,6 +769,12 @@ abstract class AppLocalizations {
   /// **'Show Tags'**
   String get showTags;
 
+  /// No description provided for @showTagFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tag filter'**
+  String get showTagFilter;
+
   /// No description provided for @showNotePreviews.
   ///
   /// In en, this message translates to:

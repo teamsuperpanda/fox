@@ -342,6 +342,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get showTags => 'Tags anzeigen';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Vorschau anzeigen';
 
   @override

@@ -339,6 +339,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get showTags => 'タグを表示';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'プレビューを表示';
 
   @override

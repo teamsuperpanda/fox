@@ -339,6 +339,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showTags => '显示标签';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => '显示预览';
 
   @override
@@ -1293,6 +1296,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get showTags => '顯示標籤';
+
+  @override
+  String get showTagFilter => 'Show tag filter';
 
   @override
   String get showNotePreviews => '顯示預覽';

@@ -340,6 +340,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get showTags => 'แสดงแท็ก';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'แสดงตัวอย่างบันทึก';
 
   @override

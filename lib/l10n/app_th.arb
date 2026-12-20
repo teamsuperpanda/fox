@@ -91,6 +91,7 @@
   "titleAZ": "ชื่อ (ก-ฮ)",
   "titleZA": "ชื่อ (ฮ-ก)",
   "showTags": "แสดงแท็ก",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "แสดงตัวอย่างบันทึก",
   "alternatingRowColors": "สีแถวสลับ",
   "animateAddButton": "เคลื่อนไหวปุ่มเพิ่ม",

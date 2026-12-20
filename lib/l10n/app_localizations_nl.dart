@@ -342,6 +342,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get showTags => 'Tags tonen';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Voorbeelden tonen';
 
   @override

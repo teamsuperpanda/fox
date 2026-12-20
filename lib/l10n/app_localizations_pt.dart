@@ -341,6 +341,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get showTags => 'Mostrar tags';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Mostrar pré-visualização';
 
   @override
@@ -1306,6 +1309,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get showTags => 'Mostrar tags';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Mostrar pré-visualização';
 
   @override
@@ -2268,6 +2274,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get showTags => 'Mostrar etiquetas';
+
+  @override
+  String get showTagFilter => 'Show tag filter';
 
   @override
   String get showNotePreviews => 'Mostrar pré-visualização';

@@ -723,7 +723,8 @@ class _HomePageState extends State<HomePage>
                     onMove: _moveNote,
                   ),
                   // Tag filter chip row
-                  if (controller.filterTagCounts.isNotEmpty)
+                  if (controller.showTagFilter &&
+                      controller.filterTagCounts.isNotEmpty)
                     Semantics(
                       label: l10n.tagFilter,
                       child: SizedBox(

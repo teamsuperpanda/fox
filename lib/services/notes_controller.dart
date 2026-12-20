@@ -120,6 +120,8 @@ class NotesController extends ChangeNotifier {
 
   bool get showTags => _preferences.showTags;
 
+  bool get showTagFilter => _settingsRepository.settings.showTagFilter;
+
   bool get showContent => _preferences.showContent;
 
   bool get alternatingColors => _preferences.alternatingColors;
@@ -334,6 +336,18 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setShowTags(bool value) =>
       _persistPreference(_preferences.setShowTags(value));
+
+  Future<void> setShowTagFilter(bool value) {
+    if (!value && selectedTag != null) {
+      _preferences.selectTag(null);
+      _updateView();
+    }
+    return _persistPreference(
+      _settingsRepository.save(
+        _settingsRepository.settings.copyWith(showTagFilter: value),
+      ),
+    );
+  }
 
   Future<void> setShowContent(bool value) =>
       _persistPreference(_preferences.setShowContent(value));

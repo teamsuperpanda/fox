@@ -91,6 +91,7 @@
   "titleAZ": "제목 (가-하)",
   "titleZA": "제목 (하-가)",
   "showTags": "태그 표시",
+  "showTagFilter": "Show tag filter",
   "showNotePreviews": "미리보기 표시",
   "alternatingRowColors": "행 색상 교대",
   "animateAddButton": "추가 버튼 애니메이션",

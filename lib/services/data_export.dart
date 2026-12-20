@@ -73,6 +73,7 @@ class DataExport {
       'themeMode': 'system',
       'locale': settings.locale,
       'showTags': settings.showTags,
+      'showTagFilter': settings.showTagFilter,
       'showContent': settings.showContent,
       'alternatingColors': settings.alternatingColors,
       'fabAnimation': settings.fabAnimation,

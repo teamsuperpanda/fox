@@ -10,8 +10,9 @@ class SettingsAdapter extends TypeAdapter<Settings> {
 
   /// Number of fields written by this version. Field 0 is the retired theme
   /// mode: it is written as `system` so older builds can still read the
-  /// record, and ignored on read. Field 16 stores the standalone tags.
-  static const int fieldCount = 17;
+  /// record, and ignored on read. Field 16 stores the standalone tags and
+  /// field 17 the tag filter visibility flag.
+  static const int fieldCount = 18;
 
   /// Reads the per-folder sort map without trusting its runtime type.
   Map<String, String> _readFolderSorts(Object? value) {
@@ -49,6 +50,7 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       onboardingComplete: readBool(fields[14]) ?? false,
       swipeHintShown: readBool(fields[15]) ?? false,
       standaloneTags: readStringList(fields[16]),
+      showTagFilter: readBool(fields[17]) ?? true,
     );
   }
 
@@ -89,6 +91,8 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.write(obj.swipeHintShown);
     writer.writeByte(16);
     writer.write(obj.standaloneTags);
+    writer.writeByte(17);
+    writer.write(obj.showTagFilter);
   }
 
   @override

@@ -340,6 +340,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get showTags => 'Afișează etichetele';
 
   @override
+  String get showTagFilter => 'Show tag filter';
+
+  @override
   String get showNotePreviews => 'Afișează previzualizarea';
 
   @override
