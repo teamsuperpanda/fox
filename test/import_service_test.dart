@@ -41,7 +41,7 @@ FoxExportArchive buildArchive({
             createdAt: DateTime.utc(2026, 1, 2, 3, 4, 5),
           ),
         ],
-    settings: Settings(themeMode: 'system'),
+    settings: Settings(),
   );
 }
 

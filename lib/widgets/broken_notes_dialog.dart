@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 
 /// Lists notes whose stored content cannot be parsed and lets the user copy
@@ -31,9 +32,7 @@ class _BrokenNotesDialogState extends State<_BrokenNotesDialog> {
     await Clipboard.setData(ClipboardData(text: note.content));
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(l10n.rawContentCopied)),
-    );
+    const FeedbackService().message(context, l10n.rawContentCopied);
     setState(() => _notes = widget.controller.brokenNotes);
   }
 

@@ -2,21 +2,48 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/about_page.dart';
 import 'package:fox/archive_page.dart';
 import 'package:fox/home_page.dart';
+import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/search_filters.dart';
 import 'package:fox/note_detail_page.dart';
+import 'package:fox/providers/theme_provider.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:provider/provider.dart';
 
 import 'test_helpers.dart';
 
 Widget _buildHome({required NotesController controller}) {
   return HomePage(controller: controller);
+}
+
+Widget _themedHome(NotesController controller, ThemeProvider themeProvider) {
+  return ChangeNotifierProvider.value(
+    value: themeProvider,
+    child: Consumer<ThemeProvider>(
+      builder: (context, theme, _) => MaterialApp(
+        localizationsDelegates: const [
+          ...AppLocalizations.localizationsDelegates,
+          FlutterQuillLocalizations.delegate,
+        ],
+        supportedLocales: [
+          ...AppLocalizations.supportedLocales,
+          ...FlutterQuillLocalizations.supportedLocales,
+        ],
+        theme: ThemeData.light(),
+        darkTheme: ThemeData.dark(),
+        themeMode: theme.themeMode,
+        home: HomePage(controller: controller),
+      ),
+    ),
+  );
 }
 
 /// The app bar overflow button, distinct from the per-row note menu.
@@ -53,6 +80,19 @@ void main() {
       await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
       await tester.pump();
       expect(find.text('No notes yet...'), findsOneWidget);
+    });
+
+    testWidgets('empty dashboard has no duplicate add-note button',
+        (tester) async {
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.text('No notes yet...'), findsOneWidget);
+      expect(find.text('Add note'), findsNothing);
+      expect(find.byType(FilledButton), findsNothing);
+      // The FAB is the single add affordance, with its tooltip intact.
+      expect(find.byType(FloatingActionButton), findsOneWidget);
+      expect(find.byTooltip('Add note'), findsOneWidget);
     });
 
     testWidgets('shows note in list when note exists', (tester) async {
@@ -181,6 +221,174 @@ void main() {
       expect(find.text('Folders'), findsOneWidget);
     });
 
+    testWidgets('narrow bar pins search and theme and overflow holds the rest',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final search = find.byTooltip('Search...');
+      final theme = find.byTooltip('Toggle theme');
+      expect(search, findsOneWidget);
+      expect(theme, findsOneWidget);
+      expect(_appBarMenu, findsOneWidget);
+      for (final control in [search, theme, _appBarMenu]) {
+        final rect = tester.getRect(control);
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(360));
+      }
+
+      await tester.tap(_appBarMenu);
+      await tester.pumpAndSettle();
+      expect(find.text('Manage Tags'), findsOneWidget);
+      expect(find.text('Folders'), findsOneWidget);
+      expect(find.text('Trash'), findsOneWidget);
+      expect(find.text('Archived notes'), findsOneWidget);
+      expect(find.text('View options'), findsOneWidget);
+      expect(find.text('Repair notes'), findsNothing);
+      expect(find.text('Search...'), findsNothing);
+      expect(find.text('Toggle theme'), findsNothing);
+      expect(find.text('Clear search'), findsNothing);
+
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      expect(find.text('View options'), findsNothing);
+    });
+
+    testWidgets('pinned search toggles search and clear', (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('Search...'));
+      await tester.pump();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.byTooltip('Clear search'), findsOneWidget);
+      expect(find.byTooltip('Search...'), findsNothing);
+
+      await tester.tap(find.byTooltip('Clear search'));
+      await tester.pump();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.byTooltip('Search...'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('pinned search is disabled when there are no notes',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      final button = tester.widget<IconButton>(
+        find.ancestor(
+          of: find.byTooltip('Search...'),
+          matching: find.byType(IconButton),
+        ),
+      );
+      expect(button.onPressed, isNull);
+    });
+
+    testWidgets('pinned theme button toggles the theme', (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      final provider = Provider.of<ThemeProvider>(
+        tester.element(find.byType(HomePage)),
+        listen: false,
+      );
+      final before = provider.themeMode;
+      final beforeIcon = provider.getThemeIcon();
+      expect(find.byTooltip('Toggle theme'), findsOneWidget);
+      expect(find.byIcon(beforeIcon), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Toggle theme'));
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(provider.themeMode, isNot(before));
+      expect(find.byIcon(provider.getThemeIcon()), findsOneWidget);
+    });
+
+    testWidgets('wide app bar keeps every action as a direct icon',
+        (tester) async {
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      expect(find.byTooltip('Search...'), findsOneWidget);
+      expect(find.byTooltip('Manage Tags'), findsOneWidget);
+      expect(find.byTooltip('Folders'), findsOneWidget);
+      expect(find.byTooltip('Trash'), findsOneWidget);
+      expect(find.byTooltip('Archived notes'), findsOneWidget);
+      expect(find.byTooltip('View options'), findsOneWidget);
+      expect(find.byTooltip('Toggle theme'), findsOneWidget);
+      expect(find.byTooltip('More actions'), findsNothing);
+    });
+
+    testWidgets('narrow app bar labels and layout work right to left',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await controller.load();
+      await controller.mutations
+          .addOrUpdate(title: 'Test', content: noteContent());
+      await controller.setFabAnimation(false);
+
+      await tester.pumpWidget(
+        buildTestApp(
+          _buildHome(controller: controller),
+          locale: const Locale('ar'),
+        ),
+      );
+      await tester.pump();
+
+      final context = tester.element(find.byType(HomePage));
+      final l10n = AppLocalizations.of(context);
+      expect(Directionality.of(context), TextDirection.rtl);
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip(l10n.search), findsOneWidget);
+      expect(find.byTooltip(l10n.toggleTheme), findsOneWidget);
+      expect(find.byTooltip(l10n.moreActions), findsOneWidget);
+
+      await tester.tap(find.byTooltip(l10n.search));
+      await tester.pump();
+      expect(find.byTooltip(l10n.clearSearch), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('overflow menu holds the view options', (tester) async {
       tester.view.physicalSize = const Size(360, 740);
       tester.view.devicePixelRatio = 1;
@@ -211,12 +419,11 @@ void main() {
       await tester.pump();
 
       expect(_appBarMenu, findsOneWidget);
+      expect(find.byTooltip('Search...'), findsOneWidget);
+      expect(find.byTooltip('Toggle theme'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(_appBarMenu);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byIcon(Icons.search));
+      await tester.tap(find.byTooltip('Search...'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -249,10 +456,7 @@ void main() {
       await tester.pump();
 
       expect(_appBarMenu, findsOneWidget);
-      await tester.tap(_appBarMenu);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byIcon(Icons.search));
+      await tester.tap(find.byTooltip('Search...'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
@@ -338,7 +542,7 @@ void main() {
             .first,
         'Groceries',
       );
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(controller.searchTerm, isEmpty);
@@ -375,7 +579,9 @@ void main() {
       expect(find.text('Folders'), findsOneWidget);
       expect(find.text('Archived notes'), findsOneWidget);
       expect(find.text('View options'), findsOneWidget);
-      expect(find.text('Toggle theme'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsNothing);
+      expect(find.byTooltip('Search...'), findsOneWidget);
+      expect(find.byTooltip('Toggle theme'), findsOneWidget);
     });
 
     testWidgets('overflow menu tracks notes added after the first build',
@@ -441,7 +647,9 @@ void main() {
       expect(find.text('Folders'), findsOneWidget);
       expect(find.text('Archived notes'), findsOneWidget);
       expect(find.text('View options'), findsOneWidget);
-      expect(find.text('Toggle theme'), findsOneWidget);
+      expect(find.text('Toggle theme'), findsNothing);
+      expect(find.byTooltip('Search...'), findsOneWidget);
+      expect(find.byTooltip('Toggle theme'), findsOneWidget);
     });
 
     testWidgets('repair action lists unparseable notes', (tester) async {
@@ -487,7 +695,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).first, 'Filed note');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(controller.notes.single.title, 'Filed note');
@@ -517,7 +725,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).first, 'Loose note');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(controller.notes.single.folderId, isNull);
@@ -749,6 +957,49 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(AboutPage), findsOneWidget);
+    });
+
+    testWidgets('tapping the theme action flips brightness, icon and text',
+        (tester) async {
+      tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      await controller.setFabAnimation(false);
+      final themeProvider = ThemeProvider(
+        settingsRepository: SettingsService(boxes: const ClosedBoxSource()),
+      );
+      addTearDown(themeProvider.dispose);
+
+      await tester.pumpWidget(_themedHome(controller, themeProvider));
+      await tester.pump();
+
+      expect(
+        Theme.of(tester.element(find.byType(HomePage))).brightness,
+        Brightness.light,
+      );
+      expect(find.byIcon(Icons.wb_sunny_outlined), findsOneWidget);
+      expect(find.byTooltip('Toggle theme'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Toggle theme'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(themeProvider.themeMode, ThemeMode.dark);
+      expect(
+        Theme.of(tester.element(find.byType(HomePage))).brightness,
+        Brightness.dark,
+      );
+      expect(find.byIcon(Icons.nightlight_round), findsOneWidget);
+      expect(find.byIcon(Icons.wb_sunny_outlined), findsNothing);
+
+      await tester.tap(find.byTooltip('Toggle theme'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(
+        Theme.of(tester.element(find.byType(HomePage))).brightness,
+        Brightness.light,
+      );
+      expect(find.byIcon(Icons.wb_sunny_outlined), findsOneWidget);
     });
   });
 }

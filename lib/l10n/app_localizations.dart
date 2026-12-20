@@ -104,7 +104,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -112,7 +113,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    ...GlobalMaterialLocalizations.delegates,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -433,6 +436,12 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
+  /// No description provided for @whatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew;
+
   /// No description provided for @deleteNote.
   ///
   /// In en, this message translates to:
@@ -697,12 +706,6 @@ abstract class AppLocalizations {
   /// **'This device cannot open that link.'**
   String get linkUnavailable;
 
-  /// No description provided for @saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get saved;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -834,6 +837,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A folder with this name already exists'**
   String get folderAlreadyExists;
+
+  /// No description provided for @tagAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A tag with this name already exists'**
+  String get tagAlreadyExists;
 
   /// No description provided for @searchLanguages.
   ///
@@ -1128,6 +1137,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save note'**
   String get saveNote;
+
+  /// No description provided for @moreFormatting.
+  ///
+  /// In en, this message translates to:
+  /// **'More formatting'**
+  String get moreFormatting;
 
   /// No description provided for @noteColourRed.
   ///
@@ -1632,6 +1647,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No archived notes'**
   String get archiveEmpty;
+
+  /// No description provided for @archiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'About archived notes'**
+  String get archiveHelp;
+
+  /// No description provided for @archiveHelpMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived notes are hidden from the main list and search, but they stay on this device. Tap the restore button on a note to put it back in your list.'**
+  String get archiveHelpMessage;
 
   /// No description provided for @noteArchived.
   ///

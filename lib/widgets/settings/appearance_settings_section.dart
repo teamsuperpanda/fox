@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/providers/theme_provider.dart';
+import 'package:fox/theme/design_tokens.dart';
 import 'package:fox/widgets/settings/settings_common.dart';
 import 'package:provider/provider.dart';
+
+/// Minimum square hit area for one accent colour swatch.
+const double _swatchExtent = 48;
+
+/// Cap per row so a wide screen still reads as a compact swatch grid.
+const int _maxSwatchesPerRow = 5;
 
 /// Accent colour picker moved out of the old view options sheet.
 class AppearanceSettingsSection extends StatelessWidget {
@@ -35,64 +42,76 @@ class AppearanceSettingsSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
 
     return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 16,
-        alignment: WrapAlignment.center,
-        children: accentColorOptions.map((color) {
-          final isSelected = color.toARGB32() == currentColor.toARGB32();
-          return Semantics(
-            button: true,
-            selected: isSelected,
-            label: _accentColorLabel(l10n, color),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => themeProvider.setAccentColor(color),
-              child: SizedBox(
-                width: 48,
-                height: 48,
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: isSelected ? 42 : 36,
-                    height: isSelected ? 42 : 36,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: color.withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                spreadRadius: 2,
-                              ),
-                            ]
-                          : null,
-                      border: isSelected
-                          ? Border.all(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              width: 2.5,
-                            )
-                          : null,
-                    ),
-                    child: isSelected
-                        ? Icon(
-                            Icons.check,
-                            size: 20,
-                            color:
-                                ThemeData.estimateBrightnessForColor(color) ==
+      padding: const EdgeInsets.symmetric(
+        horizontal: DesignTokens.spaceLg,
+        vertical: DesignTokens.spaceMd,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Pack as many 48 dp touch targets per row as the card allows, up to
+          // five, so the ten swatches form a compact 5x2 grid on a phone.
+          final columns = (constraints.maxWidth / _swatchExtent)
+              .floor()
+              .clamp(1, _maxSwatchesPerRow);
+          final cellWidth = constraints.maxWidth / columns;
+          return Wrap(
+            children: accentColorOptions.map((color) {
+              final isSelected = color.toARGB32() == currentColor.toARGB32();
+              return Semantics(
+                button: true,
+                selected: isSelected,
+                label: _accentColorLabel(l10n, color),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => themeProvider.setAccentColor(color),
+                  child: SizedBox(
+                    width: cellWidth,
+                    height: _swatchExtent,
+                    child: Center(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: isSelected ? 42 : 36,
+                        height: isSelected ? 42 : 36,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                    color: color.withValues(alpha: 0.4),
+                                    blurRadius: 8,
+                                    spreadRadius: 2,
+                                  ),
+                                ]
+                              : null,
+                          border: isSelected
+                              ? Border.all(
+                                  color:
+                                      Theme.of(context).colorScheme.onSurface,
+                                  width: 2.5,
+                                )
+                              : null,
+                        ),
+                        child: isSelected
+                            ? Icon(
+                                Icons.check,
+                                size: 20,
+                                color: ThemeData.estimateBrightnessForColor(
+                                          color,
+                                        ) ==
                                         Brightness.dark
                                     ? Colors.white
                                     : Colors.black,
-                          )
-                        : null,
+                              )
+                            : null,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }).toList(),
           );
-        }).toList(),
+        },
       ),
     );
   }

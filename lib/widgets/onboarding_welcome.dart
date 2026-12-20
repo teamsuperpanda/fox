@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:fox/editor/quill_codec.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 
 /// Three swipeable cards introducing the app, with Skip and an optional
@@ -57,7 +58,8 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
     if (!mounted) return;
     Navigator.of(context).pop();
     if (!saved) {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+      const FeedbackService()
+          .message(context, l10n.saveFailed, messenger: messenger);
     }
   }
 
@@ -91,10 +93,17 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
     if (!mounted) return;
     Navigator.of(context).pop();
     if (noteId == null || !saved) {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+      const FeedbackService()
+          .message(context, l10n.saveFailed, messenger: messenger);
       return;
     }
-    messenger?.showSnackBar(_sampleNoteSnackBar(l10n, noteId));
+    const FeedbackService().action(
+      context,
+      message: l10n.sampleNoteAdded,
+      actionLabel: l10n.removeSampleNote,
+      onAction: () => unawaited(_removeSampleNote(noteId)),
+      messenger: messenger,
+    );
   }
 
   Future<String?> _writeSampleNote(AppLocalizations l10n) async {
@@ -113,15 +122,6 @@ class _OnboardingWelcomeState extends State<OnboardingWelcome> {
       return null;
     }
   }
-
-  SnackBar _sampleNoteSnackBar(AppLocalizations l10n, String noteId) =>
-      SnackBar(
-        content: Text(l10n.sampleNoteAdded),
-        action: SnackBarAction(
-          label: l10n.removeSampleNote,
-          onPressed: () => unawaited(_removeSampleNote(noteId)),
-        ),
-      );
 
   /// Never rethrows: a failed delete is logged, so the snackbar action cannot
   /// surface as an uncaught async error.

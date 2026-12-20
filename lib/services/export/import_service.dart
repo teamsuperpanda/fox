@@ -65,7 +65,7 @@ class FoxImporter {
     DateTime Function()? clock,
   })  : _repository = repository,
         _backupDirectory = backupDirectory,
-        _settings = settings ?? (() => Settings(themeMode: 'system')),
+        _settings = settings ?? Settings.new,
         _clock = clock ?? DateTime.now;
 
   final NoteAndFolderRepository _repository;

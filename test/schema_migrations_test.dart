@@ -75,8 +75,7 @@ void main() {
       final settings =
           Hive.box<Settings>(BoxNames.settings).get('app_settings');
       expect(settings, isNotNull);
-      expect(settings!.themeMode, 'dark');
-      expect(settings.locale, 'fr');
+      expect(settings!.locale, 'fr');
       expect(settings.sortBy, 'titleAsc');
     });
 
@@ -138,7 +137,7 @@ void main() {
         Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
         currentSchemaVersion,
       );
-      expect(currentSchemaVersion, 8);
+      expect(currentSchemaVersion, 10);
       final notes = Hive.box<Note>(BoxNames.notes);
       expect(notes.length, 3);
       final first = notes.get('note-1');
@@ -164,9 +163,20 @@ void main() {
       final settings =
           Hive.box<Settings>(BoxNames.settings).get('app_settings');
       expect(settings, isNotNull);
-      expect(settings!.themeMode, 'dark');
-      expect(settings.locale, 'fr');
+      expect(settings!.locale, 'fr');
       expect(settings.sortBy, 'titleAsc');
+    });
+
+    test('runs the theme-mode retirement step on a v3 library', () async {
+      var ran = false;
+      await StorageService.openBoxes(
+        migrations: {
+          ...schemaMigrations,
+          8: (boxes) async => ran = true,
+        },
+      );
+
+      expect(ran, isTrue);
     });
 
     test('runs the reminder migration step on a v3 library', () async {
@@ -317,7 +327,6 @@ void main() {
       expect(saved, isNotNull);
       expect(saved!.onboardingComplete, isTrue);
       expect(saved.swipeHintShown, isTrue);
-      expect(saved.themeMode, 'system');
     });
 
     test('an upgrade writes the flags to the app settings record', () async {
@@ -336,14 +345,13 @@ void main() {
         ),
       );
       // A stale record under another key must not receive the flags.
-      await settings.put('legacy', Settings(themeMode: 'dark'));
+      await settings.put('legacy', Settings());
       await schema.put(schemaVersionKey, 6);
 
       await StorageService.openBoxes();
 
       final saved = Hive.box<Settings>(BoxNames.settings);
       expect(saved.get(SettingsService.key)?.onboardingComplete, isTrue);
-      expect(saved.get(SettingsService.key)?.themeMode, 'system');
       expect(saved.get('legacy')?.onboardingComplete ?? false, isFalse);
     });
 

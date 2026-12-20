@@ -88,7 +88,7 @@ class FoxExportArchive {
       folders: folders,
       settings: rawSettings is Map<String, dynamic>
           ? _settingsFromJson(rawSettings)
-          : Settings(themeMode: 'system'),
+          : Settings(),
       schemaVersion: version,
     );
   }
@@ -197,7 +197,6 @@ class FoxExportArchive {
 
   static Map<String, Object?> settingsToJson(Settings settings) {
     return {
-      'themeMode': settings.themeMode,
       'locale': settings.locale,
       'showTags': settings.showTags,
       'showContent': settings.showContent,
@@ -270,9 +269,8 @@ class FoxExportArchive {
   }
 
   static Settings _settingsFromJson(Map<String, dynamic> value) {
-    final themeMode = value['themeMode'];
+    // A legacy `themeMode` key is ignored: the theme is session-only now.
     return Settings(
-      themeMode: themeMode is String ? themeMode : 'system',
       locale: value['locale'] is String ? value['locale'] as String : null,
       showTags: value['showTags'] != false,
       showContent: value['showContent'] != false,

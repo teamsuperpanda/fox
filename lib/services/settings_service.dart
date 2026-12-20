@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/box_source.dart';
 
 /// Single owner of persisted preferences.
 ///
-/// Everything (theme, locale, view flags, sort order) is one [Settings]
+/// Everything (locale, view flags, sort order, accent colour) is one [Settings]
 /// value: read it with [settings], write the whole object with [save]. The
 /// typed helpers are thin wrappers over those two so callers never hold a
 /// second copy of a preference.
@@ -16,7 +16,7 @@ class SettingsService {
 
   final BoxSource _boxes;
 
-  Settings _memory = Settings(themeMode: 'system');
+  Settings _memory = Settings();
 
   /// Latest value passed to [save] before the box write completes, so a
   /// synchronous read straight after a write sees the new value.
@@ -46,11 +46,6 @@ class SettingsService {
       if (identical(_pending, settings)) _pending = null;
     }
   }
-
-  ThemeMode getThemeMode() => settings.theme;
-
-  Future<void> setThemeMode(ThemeMode mode) =>
-      save(settings.copyWith(themeMode: mode.name));
 
   bool getShowTags() => settings.showTags;
 
@@ -84,6 +79,11 @@ class SettingsService {
             ? settings.copyWith(clearAccentColor: true)
             : settings.copyWith(accentColor: value),
       );
+
+  String? getLastSeenVersion() => settings.lastSeenVersion;
+
+  Future<void> setLastSeenVersion(String version) =>
+      save(settings.copyWith(lastSeenVersion: version));
 
   String? getLocale() => settings.locale;
 

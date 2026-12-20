@@ -155,6 +155,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get close => '关闭';
 
   @override
+  String get whatsNew => 'What\'s new';
+
+  @override
   String get deleteNote => '删除笔记？';
 
   @override
@@ -295,9 +298,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get linkUnavailable => 'This device cannot open that link.';
 
   @override
-  String get saved => 'Saved';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -372,6 +372,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
+
+  @override
+  String get tagAlreadyExists => 'A tag with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
@@ -545,6 +548,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get saveNote => 'Save note';
+
+  @override
+  String get moreFormatting => 'More formatting';
 
   @override
   String get noteColourRed => 'Red';
@@ -839,6 +845,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get archiveEmpty => 'No archived notes';
 
   @override
+  String get archiveHelp => 'About archived notes';
+
+  @override
+  String get archiveHelpMessage =>
+      'Archived notes are hidden from the main list and search, but they stay on this device. Tap the restore button on a note to put it back in your list.';
+
+  @override
   String get noteArchived => 'Note archived';
 
   @override
@@ -1098,6 +1111,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get close => '關閉';
 
   @override
+  String get whatsNew => 'What\'s new';
+
+  @override
   String get deleteNote => '刪除筆記？';
 
   @override
@@ -1238,9 +1254,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get linkUnavailable => 'This device cannot open that link.';
 
   @override
-  String get saved => 'Saved';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -1315,6 +1328,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
+
+  @override
+  String get tagAlreadyExists => 'A tag with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
@@ -1488,6 +1504,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get saveNote => 'Save note';
+
+  @override
+  String get moreFormatting => 'More formatting';
 
   @override
   String get noteColourRed => 'Red';
@@ -1780,6 +1799,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get archiveHelp => 'About archived notes';
+
+  @override
+  String get archiveHelpMessage =>
+      'Archived notes are hidden from the main list and search, but they stay on this device. Tap the restore button on a note to put it back in your list.';
 
   @override
   String get noteArchived => 'Note archived';

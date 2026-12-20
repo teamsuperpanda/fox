@@ -101,10 +101,25 @@ class AppTheme {
         backgroundColor: accent,
         foregroundColor: bg,
       ),
+      snackBarTheme: _snackBarTheme,
       textTheme: ThemeData(brightness: brightness).textTheme,
       colorScheme: _colorScheme(brightness, accent, secondary),
     );
   }
+
+  static const SnackBarThemeData _snackBarTheme = SnackBarThemeData(
+    behavior: SnackBarBehavior.floating,
+    elevation: DesignTokens.elevationRaised,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(DesignTokens.radiusMd)),
+    ),
+    insetPadding: EdgeInsets.fromLTRB(
+      DesignTokens.spaceLg,
+      DesignTokens.spaceSm,
+      DesignTokens.spaceLg,
+      DesignTokens.spaceLg,
+    ),
+  );
 
   /// WCAG AA friendly error colours. The Material defaults derived from a
   /// light seed can drop below 4.5:1 on our tinted backgrounds, so error and

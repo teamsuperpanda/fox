@@ -313,7 +313,7 @@ void main() {
       await tester.pump();
       expect(repo.notes, isEmpty);
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(repo.notes.single.title, 'Read later');
@@ -351,7 +351,7 @@ void main() {
       expect(titleText(tester), 'First');
       expect(bodyText(tester), contains('First\nSecond\nThird'));
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(repo.notes.length, 1);
@@ -404,7 +404,7 @@ void main() {
       expect(repo.notes.length, 1);
       expect(controller.find('existing')!.plainText, isNot(contains('Shared')));
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(repo.notes.length, 1);
@@ -453,7 +453,7 @@ void main() {
       expect(bodyText(tester), contains('Shared body'));
       expect(controller.find('existing')!.plainText, isNot(contains('Shared')));
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       final saved = controller.find('existing')!;
@@ -520,7 +520,7 @@ void main() {
       expect(bodyText(tester), contains('Shared body'));
       expect(controller.find('existing')!.plainText, isNot(contains('Shared')));
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       final saved = controller.find('existing')!;

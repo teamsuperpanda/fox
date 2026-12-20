@@ -25,22 +25,6 @@ class FailingSaveRepository extends MockRepository {
   }
 }
 
-class FailingDeleteRepository extends MockRepository {
-  bool failing = false;
-
-  @override
-  Future<void> upsert(Note note) async {
-    if (failing) throw Exception('delete failed');
-    await super.upsert(note);
-  }
-
-  @override
-  Future<void> delete(String id) async {
-    if (failing) throw Exception('delete failed');
-    await super.delete(id);
-  }
-}
-
 class CountingRepository extends MockRepository {
   int upsertCount = 0;
 
@@ -85,21 +69,6 @@ class GatedRepository extends MockRepository {
 
 /// Parks only archive writes, so a test can tap a second action while the
 /// first one is still in flight.
-class ArchiveGateRepository extends MockRepository {
-  final List<Completer<void>> archiveWrites = [];
-  bool gate = false;
-
-  @override
-  Future<void> upsert(Note note) async {
-    if (gate && note.archivedAt != null) {
-      final completer = Completer<void>();
-      archiveWrites.add(completer);
-      await completer.future;
-    }
-    await super.upsert(note);
-  }
-}
-
 class GatedUpsertRepository extends MockRepository {
   final Completer<void> upsertCompleter = Completer<void>();
 
@@ -254,7 +223,7 @@ void main() {
         find.byType(TextField).first,
         'a' * (AppConstants.maxTitleLength + 1),
       );
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(
@@ -280,7 +249,7 @@ void main() {
       expect(find.text(longTitle), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).first, 'Short title');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(controller.find('long')?.title, 'Short title');
@@ -320,7 +289,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).first, 'Edited');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(controller.find('long-tag')?.title, 'Edited');
@@ -340,7 +309,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).first, 'Filed note');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(mockRepo.notes.single.folderId, folderId);
@@ -355,7 +324,7 @@ void main() {
       );
 
       await tester.enterText(find.byType(TextField).first, 'Loose note');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(mockRepo.notes.single.folderId, isNull);
@@ -398,7 +367,7 @@ void main() {
       final titleField = find.byType(TextField).first;
       await tester.enterText(titleField, '');
       await tester.pump();
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pump();
 
       expect(find.textContaining(l10n.noteCannotBeEmpty), findsOneWidget);
@@ -456,7 +425,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       await tester.enterText(find.byType(TextField).first, 'Linked note');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       final stored = jsonDecode(mockRepo.notes.single.content) as List;
@@ -567,7 +536,7 @@ void main() {
       expect(find.byIcon(Icons.check_box), findsOneWidget);
       expect(find.byIcon(Icons.check), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(mockRepo.notes.single.content, contains('"list":"checked"'));
@@ -791,7 +760,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField).first, 'Tagged Note');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(mockRepo.notes.length, 1);
@@ -813,7 +782,7 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Will Fail');
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
@@ -845,7 +814,7 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Still Saving');
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -875,300 +844,12 @@ void main() {
       await tester.enterText(find.byType(TextField).first, 'Delayed Save');
       await tester.pump();
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pump();
 
       expect(find.byType(NoteDetailPage), findsOneWidget);
 
       delayedRepo.upsertCompleter.complete();
-      await tester.pumpAndSettle();
-
-      expect(find.byType(NoteDetailPage), findsNothing);
-    });
-
-    testWidgets('delete failure does not pop detail page', (tester) async {
-      final failingRepo = FailingDeleteRepository();
-      final failingController = NotesController(failingRepo);
-
-      await failingController.load();
-      await failingController.mutations.addOrUpdate(
-        title: 'Delete Me',
-        content: noteContent(),
-      );
-      final existing = failingController.notes.first;
-
-      failingRepo.failing = true;
-
-      await tester.pumpWidget(
-        buildTestApp(
-            NoteDetailPage(existing: existing, controller: failingController)),
-      );
-
-      await tester.tap(find.byIcon(Icons.delete));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pump();
-
-      expect(find.textContaining('Error deleting note'), findsOneWidget);
-      expect(find.byType(NoteDetailPage), findsOneWidget);
-    });
-
-    testWidgets('archive refuses an emptied note and says why', (tester) async {
-      await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Only Title', content: noteContent());
-      final note = controller.notes.single;
-
-      await tester.pumpWidget(
-        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
-      );
-
-      await tester.enterText(find.byType(TextField).first, '');
-      await tester.pump();
-      await tester.tap(find.byIcon(Icons.archive_outlined));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Note cannot be empty'), findsOneWidget);
-      expect(controller.notes, hasLength(1));
-      expect(controller.archivedNotes, isEmpty);
-    });
-
-    testWidgets('archive refuses an over-long title and says why',
-        (tester) async {
-      await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Short', content: noteContent());
-      final note = controller.notes.single;
-
-      await tester.pumpWidget(
-        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
-      );
-
-      await tester.enterText(
-        find.byType(TextField).first,
-        'a' * (AppConstants.maxTitleLength + 1),
-      );
-      await tester.pump();
-      await tester.tap(find.byIcon(Icons.archive_outlined));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text(
-            'Too long: maximum ${AppConstants.maxTitleLength} characters'),
-        findsOneWidget,
-      );
-      expect(controller.archivedNotes, isEmpty);
-    });
-
-    testWidgets('archive reports a failed save instead of doing nothing',
-        (tester) async {
-      final failingRepo = FailingDeleteRepository();
-      final failingController = NotesController(failingRepo);
-      await failingController.load();
-      await failingController.mutations
-          .addOrUpdate(title: 'Fails', content: noteContent());
-      final note = failingController.notes.single;
-      failingRepo.failing = true;
-
-      await tester.pumpWidget(
-        buildTestApp(
-            NoteDetailPage(existing: note, controller: failingController)),
-      );
-
-      await tester.enterText(find.byType(TextField).first, 'Fails edited');
-      await tester.pump();
-      await tester.tap(find.byIcon(Icons.archive_outlined));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Error saving note'), findsOneWidget);
-      expect(failingController.archivedNotes, isEmpty);
-    });
-
-    testWidgets('archive flushes pending edits and keeps the note archived',
-        (tester) async {
-      await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Original', content: noteContent());
-      final note = controller.notes.single;
-
-      await tester.pumpWidget(
-        buildTestApp(NoteDetailPage(existing: note, controller: controller)),
-      );
-
-      await tester.enterText(find.byType(TextField).first, 'Edited');
-      // Inside the autosave debounce, so only the archive flush can save it.
-      await tester.pump(const Duration(milliseconds: 100));
-      await tester.tap(find.byIcon(Icons.archive_outlined));
-      await tester.pumpAndSettle();
-
-      expect(controller.notes, isEmpty);
-      expect(controller.archivedNotes.single.title, 'Edited');
-      final stored = (await mockRepo.getAll()).single;
-      expect(stored.title, 'Edited');
-      expect(stored.archivedAt, isNotNull);
-    });
-
-    testWidgets('archiving from the editor leaves an Undo on the list',
-        (tester) async {
-      await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Shelved', content: noteContent());
-      final note = controller.notes.single;
-
-      await tester.pumpWidget(
-        buildTestApp(
-          Builder(
-            builder: (context) => Scaffold(
-              body: Center(
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).push<void>(
-                    MaterialPageRoute(
-                      builder: (_) => NoteDetailPage(
-                        existing: note,
-                        controller: controller,
-                      ),
-                    ),
-                  ),
-                  child: const Text('open'),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byIcon(Icons.archive_outlined));
-      await tester.pumpAndSettle();
-
-      expect(controller.archivedNotes, hasLength(1));
-      expect(find.text('Note archived'), findsOneWidget);
-      expect(find.text('Undo'), findsOneWidget);
-    });
-
-    testWidgets('a second archive tap while the first is in flight is ignored',
-        (tester) async {
-      final gatedRepo = ArchiveGateRepository();
-      final gatedController = NotesController(gatedRepo);
-      await gatedController.load();
-      await gatedController.mutations
-          .addOrUpdate(title: 'Gated', content: noteContent());
-      final note = gatedController.notes.single;
-      gatedRepo.gate = true;
-
-      await tester.pumpWidget(
-        buildTestApp(
-            NoteDetailPage(existing: note, controller: gatedController)),
-      );
-
-      await tester.tap(find.byIcon(Icons.archive_outlined));
-      await tester.pump();
-      await tester.tap(find.byIcon(Icons.archive_outlined));
-      await tester.pump();
-
-      expect(gatedRepo.archiveWrites, hasLength(1));
-
-      gatedRepo.archiveWrites.single.complete();
-      await tester.pumpAndSettle();
-
-      expect(gatedController.archivedNotes, hasLength(1));
-      expect(gatedRepo.archiveWrites, hasLength(1));
-    });
-
-    testWidgets('an archived note offers unarchive', (tester) async {
-      var haptics = 0;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async {
-          if (call.method == 'HapticFeedback.vibrate') haptics++;
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger
-            .setMockMethodCallHandler(SystemChannels.platform, null),
-      );
-
-      await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Shelved', content: noteContent());
-      final note = controller.notes.single;
-      await controller.mutations.archiveWrites.archive(note.id);
-      final archived = controller.archivedNotes.single;
-
-      await tester.pumpWidget(
-        buildTestApp(
-            NoteDetailPage(existing: archived, controller: controller)),
-      );
-
-      await tester.tap(find.byIcon(Icons.unarchive_outlined));
-      await tester.pumpAndSettle();
-
-      expect(controller.notes.single.id, note.id);
-      expect(controller.archivedNotes, isEmpty);
-      expect(haptics, 1);
-    });
-
-    testWidgets('delete in the pane reports through onClosed, not a pop',
-        (tester) async {
-      final controller = NotesController(MockRepository());
-      await controller.load();
-      await controller.mutations.addOrUpdate(
-        title: 'Pane delete',
-        content: noteContent(),
-      );
-      final existing = controller.notes.first;
-      final results = <NoteDetailResult>[];
-
-      await tester.pumpWidget(
-        buildTestApp(
-          NoteDetailPage(
-            existing: existing,
-            controller: controller,
-            onClosed: results.add,
-          ),
-        ),
-      );
-
-      await tester.tap(find.byIcon(Icons.delete));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-
-      expect(results, hasLength(1));
-      expect(results.single.deleted, isTrue);
-      expect(controller.trash, hasLength(1));
-    });
-
-    testWidgets('delete pops only after awaited delete success',
-        (tester) async {
-      final delayedRepo = DelayedRepository();
-      final delayedController = NotesController(delayedRepo);
-
-      await delayedController.load();
-      delayedRepo.upsertCompleter.complete();
-      await delayedController.mutations.addOrUpdate(
-        title: 'Delayed Delete',
-        content: noteContent(),
-      );
-      final existing = delayedController.notes.first;
-
-      delayedRepo.deferUpsertOnDelete = true;
-
-      await tester.pumpWidget(
-        buildTestApp(
-            NoteDetailPage(existing: existing, controller: delayedController)),
-      );
-
-      await tester.tap(find.byIcon(Icons.delete));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pump();
-
-      expect(find.byType(NoteDetailPage), findsOneWidget);
-
-      delayedRepo.deleteCompleter.complete();
       await tester.pumpAndSettle();
 
       expect(find.byType(NoteDetailPage), findsNothing);
@@ -1189,12 +870,21 @@ void main() {
         [Attribute.header, Attribute.h1, Attribute.h2, Attribute.h3],
       );
 
-      final codeBlockButtons = tester
-          .widgetList<QuillToolbarToggleStyleButton>(
-            find.byType(QuillToolbarToggleStyleButton),
-          )
-          .where((button) => button.attribute == Attribute.codeBlock);
-      expect(codeBlockButtons, hasLength(1));
+      // Rare formats live in the More menu instead of extra toolbar rows.
+      await tester.tap(find.byTooltip('More formatting'));
+      await tester.pumpAndSettle();
+      for (final label in const [
+        'Strike through',
+        'Subscript',
+        'Superscript',
+        'Quote',
+        'Code block',
+        'Clear format',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+      await tester.tap(find.text('Code block'));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('code blocks use a monospace style', (tester) async {
@@ -1224,7 +914,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       final saved = mockRepo.notes.single;
@@ -1271,20 +961,33 @@ void main() {
       );
       expect(find.byType(QuillEditor), findsOneWidget);
 
-      final codeBlockButton = find.byWidgetPredicate(
-        (widget) =>
-            widget is QuillToolbarToggleStyleButton &&
-            widget.attribute == Attribute.codeBlock,
-      );
-      expect(codeBlockButton, findsOneWidget);
+      // Controlled toolbar buttons are pinned inside the 320 px screen. More
+      // stays reachable at the trailing edge and opens its menu.
       for (final action in [
-        find.byType(QuillToolbarSelectHeaderStyleDropdownButton),
-        codeBlockButton,
+        find.byTooltip('More formatting'),
       ]) {
         final rect = tester.getRect(action);
         expect(rect.left, greaterThanOrEqualTo(0));
         expect(rect.right, lessThanOrEqualTo(320));
       }
+      await tester.tap(find.byTooltip('More formatting'));
+      await tester.pumpAndSettle();
+      expect(find.text('Code block'), findsOneWidget);
+      expect(find.text('Clear format'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      // The formatting row scrolls horizontally so its heading control can be
+      // reached even though it starts off-screen at 320 px and 200% text.
+      await tester.drag(
+        find.byType(SingleChildScrollView).first,
+        const Offset(-400, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(QuillToolbarSelectHeaderStyleDropdownButton),
+        findsOneWidget,
+      );
 
       // Pop the page so the editor and its caret blink timer are disposed.
       await tester.tap(find.byIcon(Icons.arrow_back));
@@ -1599,7 +1302,7 @@ void main() {
       expect(find.text(l10n.invalidUrl), findsNothing);
 
       await tester.enterText(find.byType(TextField).first, 'Scheme-less');
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       final stored = jsonDecode(mockRepo.notes.single.content) as List;
@@ -1684,10 +1387,6 @@ void main() {
       await tester.pumpWidget(
         buildTestApp(NoteDetailPage(controller: controller)),
       );
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(NoteDetailPage)),
-      );
-
       await tester.enterText(find.byType(TextField).first, 'Debounced');
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump();
@@ -1695,7 +1394,7 @@ void main() {
       expect(repo.upsertCount, 1);
       expect(repo.notes, hasLength(1));
       expect(repo.notes.single.title, 'Debounced');
-      expect(find.byTooltip(l10n.saved), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_outline), findsNothing);
     });
 
     testWidgets('autosave fires once per debounce window', (tester) async {
@@ -1774,7 +1473,7 @@ void main() {
 
       expect(repo.notes, hasLength(1));
 
-      await tester.tap(find.byIcon(Icons.save));
+      await tapNoteSave(tester);
       await tester.pumpAndSettle();
 
       expect(find.byType(NoteDetailPage), findsNothing);
@@ -1892,15 +1591,11 @@ void main() {
           NoteDetailPage(controller: controller, showToolbar: false),
         ),
       );
-      final l10n = AppLocalizations.of(
-        tester.element(find.byType(NoteDetailPage)),
-      );
-
       await tester.enterText(find.byType(TextField).first, 'Stable');
       await tester.pump(const Duration(milliseconds: 700));
       await tester.pump();
       expect(repo.upsertCount, 1);
-      expect(find.byTooltip(l10n.saved), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle_outline), findsNothing);
 
       // Selection changes notify the controller but are not text edits.
       final quill =
@@ -1913,34 +1608,7 @@ void main() {
       await tester.pump();
 
       expect(repo.upsertCount, 1);
-      expect(find.byTooltip(l10n.saved), findsOneWidget);
-    });
-
-    testWidgets('delete cancels a pending autosave', (tester) async {
-      final repo = CountingRepository();
-      final controller = NotesController(repo);
-
-      await controller.load();
-      await controller.mutations
-          .addOrUpdate(title: 'Doomed', content: noteContent());
-      final existing = controller.notes.first;
-
-      await tester.pumpWidget(
-        buildTestApp(
-          NoteDetailPage(existing: existing, controller: controller),
-        ),
-      );
-
-      await tester.enterText(find.byType(TextField).first, 'Doomed edited');
-      await tester.tap(find.byIcon(Icons.delete));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.pumpAndSettle();
-
-      expect(controller.notes, isEmpty);
-      expect(repo.notes.single.deletedAt, isNotNull);
+      expect(find.byIcon(Icons.check_circle_outline), findsNothing);
     });
 
     testWidgets('discard waits for an in-flight write before removing', (

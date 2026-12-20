@@ -15,7 +15,6 @@ import 'package:fox/services/note_links.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/reminder_scheduler.dart';
 import 'package:fox/theme/motion.dart';
-import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/link_dialog.dart';
 import 'package:fox/widgets/note_action_bar.dart';
 import 'package:fox/widgets/note_broken_view.dart';
@@ -103,7 +102,6 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     imagePicker: widget.imagePicker,
   );
   bool _hasPopped = false;
-  bool _archiving = false;
 
   @override
   void dispose() {
@@ -118,7 +116,12 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       await _session.insertImage(source);
     } catch (e) {
       debugPrint('Fox: image insert failed: $e');
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.imageInsertFailed)));
+      if (!mounted) return;
+      const FeedbackService().message(
+        context,
+        l10n.imageInsertFailed,
+        messenger: messenger,
+      );
     }
   }
 
@@ -240,108 +243,6 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     }
   }
 
-  Future<void> _toggleArchive() async {
-    final id = widget.existing?.id;
-    if (id == null || _archiving || _session.isSaving || _hasPopped) return;
-    _archiving = true;
-    final navigator = Navigator.of(context);
-    final archived = widget.existing?.archivedAt != null;
-
-    try {
-      // Flush open edits first, so a pending autosave cannot land after the
-      // archive write and rewrite archivedAt as unset. A clean draft writes
-      // nothing, so an untouched note keeps its updatedAt and stays in place
-      // on restore.
-      if (!await _flushForArchive()) return;
-
-      final writes = widget.controller.mutations.archiveWrites;
-      await (archived ? writes.unarchive(id) : writes.archive(id));
-      _archiveHaptic();
-      if (!mounted) return;
-      if (!archived) _showArchiveUndo(id);
-      _popOnce(navigator, const NoteDetailResult(changed: true));
-    } catch (e) {
-      if (!mounted) return;
-      final l10n = AppLocalizations.of(context);
-      _showMessage(
-        archived
-            ? l10n.errorUnarchivingNote(e.toString())
-            : l10n.errorArchivingNote(e.toString()),
-        error: true,
-      );
-    } finally {
-      _archiving = false;
-    }
-  }
-
-  /// A light confirmation tap, gated by the user's haptics setting.
-  void _archiveHaptic() =>
-      lightHaptic(enabled: widget.controller.hapticsEnabled);
-
-  /// Undo for a note archived from the editor. The snackbar is shown before
-  /// the pop so it survives on the root messenger.
-  void _showArchiveUndo(String id) {
-    final l10n = AppLocalizations.of(context);
-    const FeedbackService().undo(
-      context,
-      message: l10n.noteArchived,
-      actionLabel: l10n.undo,
-      onUndo: () async {
-        try {
-          await widget.controller.mutations.archiveWrites.unarchive(id);
-          return true;
-        } catch (_) {
-          return false;
-        }
-      },
-    );
-  }
-
-  /// Saves the open edits and reports why they did not save, so an archive
-  /// button press never looks dead. Returns whether the archive may go ahead.
-  Future<bool> _flushForArchive() async {
-    final save = await _session.save();
-    if (!mounted) return false;
-    final l10n = AppLocalizations.of(context);
-    final message = switch (save.outcome) {
-      NoteSaveOutcome.saved => null,
-      NoteSaveOutcome.discarded => l10n.emptyNoteDiscarded,
-      NoteSaveOutcome.empty => l10n.noteCannotBeEmpty,
-      NoteSaveOutcome.tooLong => l10n.tooLong(AppConstants.maxTitleLength),
-      NoteSaveOutcome.failed => l10n.errorSavingNote(save.error.toString()),
-    };
-    if (message == null) return true;
-    _showMessage(
-      message,
-      error: save.outcome != NoteSaveOutcome.discarded,
-    );
-    return false;
-  }
-
-  Future<void> _confirmDelete() async {
-    final confirmed = await showDeleteConfirmDialog(context);
-    if (confirmed != true || !mounted) return;
-
-    final navigator = Navigator.of(context);
-    final l10n = AppLocalizations.of(context);
-
-    final result = await _session.delete();
-    if (!mounted) return;
-    switch (result.outcome) {
-      case NoteDeleteOutcome.deleted:
-        lightHaptic(enabled: widget.controller.hapticsEnabled);
-        _popOnce(
-          navigator,
-          const NoteDetailResult(changed: true, deleted: true),
-        );
-      case NoteDeleteOutcome.cancelled:
-        return;
-      case NoteDeleteOutcome.failed:
-        _showMessage(l10n.errorDeletingNote(result.error.toString()),
-            error: true);
-    }
-  }
-
   Future<void> _showReminderDialog() async {
     final existing = _session.remindAt;
     final result = await showDialog<ReminderDialogResult>(
@@ -403,20 +304,14 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     required String actionLabel,
     required Future<void> Function() onAction,
   }) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..removeCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(message),
-          duration: _snackBarDuration,
-          action: SnackBarAction(
-            label: actionLabel,
-            onPressed: () => unawaited(onAction()),
-          ),
-        ),
-      );
+    const FeedbackService().action(
+      context,
+      message: message,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      duration: _snackBarDuration,
+      replace: true,
+    );
   }
 
   Future<void> _openNotificationSettings() async {
@@ -521,7 +416,6 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             color: _session.color,
             folderId: _session.folderId,
             showToolbar: _session.showToolbar,
-            saved: _session.savedQuietly,
             onBack: _session.isSaving ? null : _saveAndPop,
             onFolder: _showFolderPicker,
             onTags: _showTagsDialog,
@@ -533,15 +427,9 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             },
             onShare: _showShareOptions,
           ),
-          floatingActionButtonLocation:
-              FloatingActionButtonLocation.centerFloat,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           floatingActionButton: NoteActionBar(
-            showDelete: widget.existing != null,
-            showArchive: widget.existing != null,
-            archived: widget.existing?.archivedAt != null,
             saving: _session.isSaving,
-            onArchive: _toggleArchive,
-            onDelete: _confirmDelete,
             onSave: _saveAndPop,
           ),
           body: AnimatedContainer(

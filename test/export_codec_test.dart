@@ -39,7 +39,6 @@ void main() {
             ),
           ],
           settings: Settings(
-            themeMode: 'dark',
             locale: 'pt_BR',
             showTags: false,
             showContent: false,
@@ -116,7 +115,7 @@ void main() {
             parentId: 'parent',
           ),
         ],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
       );
 
       final decoded = FoxExportArchive.decode(archive.encode());
@@ -159,7 +158,7 @@ void main() {
         appVersion: 'test',
         notes: [note],
         folders: const [],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
       );
 
       final decoded = FoxExportArchive.decode(archive.encode()).notes.single;
@@ -200,7 +199,7 @@ void main() {
       final decoded = FoxExportArchive.decode(buildArchive().encode());
 
       final settings = decoded.settings;
-      expect(settings.themeMode, 'dark');
+      expect(settings.locale, 'pt_BR');
       expect(settings.locale, 'pt_BR');
       expect(settings.showTags, isFalse);
       expect(settings.showContent, isFalse);
@@ -212,6 +211,19 @@ void main() {
       expect(settings.searchScope, 'folder');
       expect(settings.density, Settings.compact);
       expect(settings.includeArchived, isTrue);
+    });
+
+    test('ignores a legacy stored theme mode', () {
+      final json = jsonDecode(buildArchive().encode()) as Map<String, dynamic>;
+      (json['settings'] as Map<String, dynamic>)['themeMode'] = 'dark';
+
+      final decoded = FoxExportArchive.decode(jsonEncode(json));
+
+      expect(decoded.settings.locale, 'pt_BR');
+      expect(
+        FoxExportArchive.settingsToJson(decoded.settings),
+        isNot(contains('themeMode')),
+      );
     });
 
     test('defaults a missing search scope to all', () {
@@ -327,13 +339,13 @@ void main() {
         appVersion: 'test',
         notes: const [],
         folders: const [],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
       );
       final decoded = FoxExportArchive.decode(archive.encode());
 
       expect(decoded.notes, isEmpty);
       expect(decoded.folders, isEmpty);
-      expect(decoded.settings.themeMode, 'system');
+      expect(decoded.settings.locale, isNull);
     });
   });
 }

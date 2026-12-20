@@ -220,15 +220,20 @@ class NotesController extends ChangeNotifier {
 
   /// Every tag in use on a live note, active or archived, mapped to the number
   /// of notes carrying it. Archived notes are included so the count and the
-  /// rename and delete sweeps below agree on what they cover. Ordered by
-  /// note count (descending) and then alphabetically, so the chip row and the
-  /// tag manager stay stable between rebuilds.
+  /// rename and delete sweeps below agree on what they cover. Tags added
+  /// directly in the tag manager but not yet used by a note are included with
+  /// a count of zero. Ordered by note count (descending) and then
+  /// alphabetically, so the chip row and the tag manager stay stable between
+  /// rebuilds.
   Map<String, int> get tagCounts {
     final counts = <String, int>{};
     for (final note in [..._unfilteredNotes, ..._mutations.archived]) {
       for (final tag in note.tags) {
         counts[tag] = (counts[tag] ?? 0) + 1;
       }
+    }
+    for (final tag in _mutations.standaloneTags) {
+      counts.putIfAbsent(tag, () => 0);
     }
     final entries = counts.entries.toList()
       ..sort((a, b) {
@@ -362,6 +367,12 @@ class NotesController extends ChangeNotifier {
       rethrow;
     }
   }
+
+  /// Version whose changelog was last shown to the user.
+  String? get lastSeenVersion => _settingsRepository.getLastSeenVersion();
+
+  Future<void> setLastSeenVersion(String version) =>
+      _settingsRepository.setLastSeenVersion(version);
 
   bool get onboardingComplete =>
       _settingsRepository.settings.onboardingComplete;

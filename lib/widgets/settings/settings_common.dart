@@ -17,11 +17,11 @@ class SettingsSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: DesignTokens.spaceXl),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.only(
-              left: DesignTokens.spaceSm,
+            padding: const EdgeInsetsDirectional.only(
+              start: DesignTokens.spaceSm,
               bottom: DesignTokens.spaceSm,
             ),
             child: Text(

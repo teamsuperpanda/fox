@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/input_counter.dart';
 
@@ -16,7 +17,34 @@ class TagsDialog extends StatefulWidget {
 }
 
 class _TagsDialogState extends State<TagsDialog> {
+  final _tagCtrl = TextEditingController();
+
   NotesController get controller => widget.controller;
+
+  @override
+  void dispose() {
+    _tagCtrl.dispose();
+    super.dispose();
+  }
+
+  void _addTag() {
+    final l10n = AppLocalizations.of(context);
+    final tag = normalizeTag(_tagCtrl.text);
+    if (tag.isEmpty) return;
+    if (!isWithinLength(tag, AppConstants.maxTagLength)) {
+      const FeedbackService().message(
+        context,
+        l10n.tooLong(AppConstants.maxTagLength),
+      );
+      return;
+    }
+    if (controller.tagCounts.containsKey(tag)) {
+      const FeedbackService().message(context, l10n.tagAlreadyExists);
+      return;
+    }
+    if (!controller.mutations.addTag(tag)) return;
+    setState(_tagCtrl.clear);
+  }
 
   Future<void> _renameTag(String tag) async {
     final l10n = AppLocalizations.of(context);
@@ -29,8 +57,10 @@ class _TagsDialogState extends State<TagsDialog> {
     if (!mounted) return;
     if (newName == null || newName.trim().isEmpty) return;
     if (!isWithinLength(newName.trim(), AppConstants.maxTagLength)) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.tooLong(AppConstants.maxTagLength))),
+      const FeedbackService().message(
+        context,
+        l10n.tooLong(AppConstants.maxTagLength),
+        messenger: messenger,
       );
       return;
     }
@@ -41,18 +71,16 @@ class _TagsDialogState extends State<TagsDialog> {
     setState(() {});
     // Hide any earlier rename snackbar so its Undo cannot revert this rename.
     messenger?.hideCurrentSnackBar();
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(l10n.tagRenamed(newName.trim().toLowerCase())),
-        action: SnackBarAction(
-          label: l10n.undo,
-          onPressed: () async {
-            await controller.mutations.undoRenameTag();
-            if (!mounted) return;
-            setState(() {});
-          },
-        ),
-      ),
+    const FeedbackService().action(
+      context,
+      message: l10n.tagRenamed(newName.trim().toLowerCase()),
+      actionLabel: l10n.undo,
+      onAction: () async {
+        await controller.mutations.undoRenameTag();
+        if (!mounted) return;
+        setState(() {});
+      },
+      messenger: messenger,
     );
   }
 
@@ -99,6 +127,22 @@ class _TagsDialogState extends State<TagsDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              TextField(
+                controller: _tagCtrl,
+                decoration: InputDecoration(
+                  hintText: l10n.newTag,
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.add),
+                    tooltip: l10n.newTag,
+                    onPressed: _addTag,
+                  ),
+                ),
+                onSubmitted: (_) => _addTag(),
+                maxLength: AppConstants.maxTagLength,
+                maxLengthEnforcement: MaxLengthEnforcement.none,
+                buildCounter: inputCounter,
+              ),
+              const SizedBox(height: 16),
               if (tagCounts.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
@@ -239,12 +283,9 @@ class _NoteTagsDialogState extends State<NoteTagsDialog> {
     final normalized = normalizeTag(raw);
     if (normalized.isEmpty || _tags.contains(normalized)) return null;
     if (!isWithinLength(normalized, AppConstants.maxTagLength)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).tooLong(AppConstants.maxTagLength),
-          ),
-        ),
+      const FeedbackService().message(
+        context,
+        AppLocalizations.of(context).tooLong(AppConstants.maxTagLength),
       );
       return null;
     }

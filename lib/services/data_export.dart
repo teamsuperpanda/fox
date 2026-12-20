@@ -69,7 +69,6 @@ class DataExport {
       return null;
     }
     return {
-      'themeMode': settings.themeMode,
       'locale': settings.locale,
       'showTags': settings.showTags,
       'showContent': settings.showContent,

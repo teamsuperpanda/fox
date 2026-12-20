@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note_colors.dart';
+import 'package:fox/widgets/home_actions_menu.dart';
 
 /// App bar for the note editor: back, saved indicator, folder, tags, colour,
 /// toolbar, pin and share.
+///
+/// A phone-width bar cannot fit every action as a row, so below
+/// [_actionsBreakWidth] the metadata and formatting actions move into one
+/// overflow menu, matching the home page.
 class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
   const NoteEditorAppBar({
     required this.pinned,
     required this.color,
     required this.folderId,
     required this.showToolbar,
-    required this.saved,
     required this.onFolder,
     required this.onTags,
     required this.onColor,
@@ -25,7 +29,6 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? color;
   final String? folderId;
   final bool showToolbar;
-  final bool saved;
   final VoidCallback? onBack;
   final VoidCallback onFolder;
   final VoidCallback onTags;
@@ -34,20 +37,69 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onTogglePin;
   final VoidCallback onShare;
 
+  /// Same phone breakpoint as the home app bar.
+  static const double _actionsBreakWidth = 472;
+
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back),
-        onPressed: onBack,
-        tooltip: l10n.back,
-      ),
-      actions: [
-        if (saved) _SavedIndicator(tooltip: l10n.saved),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final l10n = AppLocalizations.of(context);
+        final narrow = constraints.maxWidth <= _actionsBreakWidth;
+        return AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: onBack,
+            tooltip: l10n.back,
+          ),
+          actions: narrow ? _narrowActions(l10n) : _wideActions(l10n),
+        );
+      },
+    );
+  }
+
+  List<Widget> _narrowActions(AppLocalizations l10n) => [
+        _pinAction(l10n),
+        HomeActionsMenu(
+          tooltip: l10n.moreActions,
+          actions: () => _overflowActions(l10n),
+        ),
+      ];
+
+  List<HomeAction> _overflowActions(AppLocalizations l10n) => [
+        HomeAction(
+          icon: folderId != null ? Icons.folder : Icons.folder_outlined,
+          label: l10n.folder,
+          onSelected: onFolder,
+        ),
+        HomeAction(
+          icon: Icons.label_outline,
+          label: l10n.tags,
+          onSelected: onTags,
+        ),
+        HomeAction(
+          icon: color != null ? Icons.circle : Icons.palette_outlined,
+          label: l10n.noteColour,
+          onSelected: onColor,
+        ),
+        HomeAction(
+          icon: showToolbar ? Icons.text_format : Icons.text_format_outlined,
+          label: showToolbar
+              ? l10n.hideFormattingToolbar
+              : l10n.showFormattingToolbar,
+          onSelected: onToggleToolbar,
+        ),
+        HomeAction(
+          icon: Icons.share_outlined,
+          label: l10n.shareNote,
+          onSelected: onShare,
+        ),
+      ];
+
+  List<Widget> _wideActions(AppLocalizations l10n) => [
         _folderAction(l10n),
         _tagsAction(l10n),
         _colourAction(l10n),
@@ -58,9 +110,7 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
           icon: const Icon(Icons.share_outlined),
           onPressed: onShare,
         ),
-      ],
-    );
-  }
+      ];
 
   Widget _folderAction(AppLocalizations l10n) => IconButton(
         tooltip: l10n.folder,
@@ -97,21 +147,4 @@ class NoteEditorAppBar extends StatelessWidget implements PreferredSizeWidget {
         icon: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
         onPressed: onTogglePin,
       );
-}
-
-class _SavedIndicator extends StatelessWidget {
-  const _SavedIndicator({required this.tooltip});
-
-  final String tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Tooltip(
-        message: tooltip,
-        child: const Icon(Icons.check_circle_outline, size: 20),
-      ),
-    );
-  }
 }

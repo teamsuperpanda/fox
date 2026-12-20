@@ -55,7 +55,7 @@ void main() {
       );
       // A Settings object in the notes box has typeId 2, so reading it as a
       // Note throws exactly like any record stored under the wrong type.
-      await raw.put('bad', Settings(themeMode: 'dark'));
+      await raw.put('bad', Settings());
       await raw.close();
 
       await Hive.openBox<Note>(BoxNames.notes);
@@ -73,7 +73,7 @@ void main() {
         'good',
         Folder(id: 'good', name: 'Work', createdAt: DateTime.utc(2026)),
       );
-      await raw.put('bad', Settings(themeMode: 'dark'));
+      await raw.put('bad', Settings());
       await raw.close();
 
       await Hive.openBox<Note>(BoxNames.notes);
@@ -88,7 +88,7 @@ void main() {
     test('one bad record does not stop the controller loading', () async {
       final raw = await Hive.openBox<dynamic>(BoxNames.notes);
       await raw.put('good', makeNote(id: 'good', title: 'Readable'));
-      await raw.put('bad', Settings(themeMode: 'dark'));
+      await raw.put('bad', Settings());
       await raw.close();
 
       await Hive.openBox<Note>(BoxNames.notes);
@@ -111,7 +111,6 @@ void main() {
       await Hive.openBox<Settings>(BoxNames.settings);
 
       final service = SettingsService();
-      expect(service.getThemeMode(), ThemeMode.system);
       expect(service.getShowTags(), isTrue);
       expect(service.getSortBy(), 'dateDesc');
     });

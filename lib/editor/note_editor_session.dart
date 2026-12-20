@@ -35,17 +35,8 @@ class NoteSaveResult {
   final Object? error;
 }
 
-enum NoteDeleteOutcome { deleted, cancelled, failed }
-
-class NoteDeleteResult {
-  const NoteDeleteResult(this.outcome, {this.error});
-
-  final NoteDeleteOutcome outcome;
-  final Object? error;
-}
-
 /// Editing state for one note: the text controllers, the draft's metadata, the
-/// autosave debounce and the explicit save and delete paths.
+/// autosave debounce and the explicit save path.
 ///
 /// Metadata edits (colour, tags, folder, pin) mark the draft dirty too, so the
 /// autosave that follows a backgrounding persists them exactly like a text
@@ -134,7 +125,6 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   bool _dirty = false;
   bool _writeOnSave = false;
   bool _autoSaving = false;
-  bool _savedQuietly = false;
   bool _saving = false;
   bool _disposed = false;
   bool _deleted = false;
@@ -145,9 +135,6 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   List<String> get tags => _tags;
   String? get folderId => _folderId;
   String? get color => _color;
-
-  /// Whether the last autosave only just landed, so the app bar can say so.
-  bool get savedQuietly => _savedQuietly;
 
   bool get isSaving => _saving;
 
@@ -273,23 +260,6 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  /// Removes the note, waiting out a write already in flight so the delete is
-  /// not resurrected by it.
-  Future<NoteDeleteResult> delete() async {
-    final id = _existing?.id;
-    if (id == null) return const NoteDeleteResult(NoteDeleteOutcome.cancelled);
-    _autosaveTimer?.cancel();
-    await _waitForInFlight(_inFlightWrite);
-    if (_disposed) return const NoteDeleteResult(NoteDeleteOutcome.cancelled);
-    try {
-      await _controller.mutations.remove(id);
-      _deleted = true;
-      return const NoteDeleteResult(NoteDeleteOutcome.deleted);
-    } catch (e) {
-      return NoteDeleteResult(NoteDeleteOutcome.failed, error: e);
-    }
-  }
-
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.inactive ||
@@ -344,10 +314,6 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
 
   void _markDirty() {
     _dirty = true;
-    if (_savedQuietly) {
-      _savedQuietly = false;
-      notifyListeners();
-    }
     _autosaveTimer?.cancel();
     _autosaveTimer = Timer(_autosaveDebounce, _autosave);
   }
@@ -393,11 +359,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     final write = _persistNote();
     _inFlightWrite = write;
     try {
-      final saved = await write;
-      if (saved && !_disposed && !_savedQuietly) {
-        _savedQuietly = true;
-        notifyListeners();
-      }
+      await write;
     } catch (_) {
       // Keep the note dirty. The explicit save button surfaces the error.
     } finally {

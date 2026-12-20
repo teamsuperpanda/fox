@@ -32,8 +32,7 @@ void main() {
 
     test('load reads persisted simple locale', () async {
       final box = Hive.box<Settings>(BoxNames.settings);
-      await box.put(
-          'app_settings', Settings(themeMode: 'system', locale: 'fr'));
+      await box.put('app_settings', Settings(locale: 'fr'));
 
       await provider.load();
       expect(provider.locale, equals(const Locale('fr')));
@@ -41,8 +40,7 @@ void main() {
 
     test('load reads persisted locale with country code', () async {
       final box = Hive.box<Settings>(BoxNames.settings);
-      await box.put(
-          'app_settings', Settings(themeMode: 'system', locale: 'pt_PT'));
+      await box.put('app_settings', Settings(locale: 'pt_PT'));
 
       await provider.load();
       expect(provider.locale, equals(const Locale('pt', 'PT')));
@@ -86,7 +84,7 @@ void main() {
 
     test('load handles empty locale string as null', () async {
       final box = Hive.box<Settings>(BoxNames.settings);
-      await box.put('app_settings', Settings(themeMode: 'system', locale: ''));
+      await box.put('app_settings', Settings(locale: ''));
 
       await provider.load();
       expect(provider.locale, isNull);

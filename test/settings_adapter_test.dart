@@ -21,7 +21,7 @@ class _SettingsV11Adapter extends TypeAdapter<Settings> {
   void write(BinaryWriter writer, Settings obj) {
     writer.writeByte(11);
     writer.writeByte(0);
-    writer.write(obj.themeMode);
+    writer.write('dark');
     writer.writeByte(1);
     writer.write(obj.locale);
     writer.writeByte(2);
@@ -57,7 +57,7 @@ class _SettingsV8Adapter extends TypeAdapter<Settings> {
   void write(BinaryWriter writer, Settings obj) {
     writer.writeByte(8);
     writer.writeByte(0);
-    writer.write(obj.themeMode);
+    writer.write('system');
     writer.writeByte(1);
     writer.write(obj.locale);
     writer.writeByte(2);
@@ -87,7 +87,7 @@ class _SettingsV12Adapter extends TypeAdapter<Settings> {
   void write(BinaryWriter writer, Settings obj) {
     writer.writeByte(12);
     writer.writeByte(0);
-    writer.write(obj.themeMode);
+    writer.write('system');
     writer.writeByte(1);
     writer.write(obj.locale);
     writer.writeByte(2);
@@ -131,7 +131,6 @@ void main() {
       Hive.registerAdapter(SettingsAdapter());
       final box = await Hive.openBox<Settings>(BoxNames.settings);
       final original = Settings(
-        themeMode: 'dark',
         locale: 'fr',
         showTags: false,
         showContent: false,
@@ -150,7 +149,6 @@ void main() {
       final reopened = await Hive.openBox<Settings>(BoxNames.settings);
       final restored = reopened.get('app_settings')!;
 
-      expect(restored.themeMode, 'dark');
       expect(restored.locale, 'fr');
       expect(restored.showTags, isFalse);
       expect(restored.showContent, isFalse);
@@ -172,7 +170,6 @@ void main() {
       await box.put(
         'app_settings',
         Settings(
-          themeMode: 'system',
           onboardingComplete: true,
           swipeHintShown: true,
         ),
@@ -186,13 +183,14 @@ void main() {
       await reopened.close();
     });
 
-    test('an eleven-field record reads back with the new defaults', () async {
+    test('an eleven-field record with a legacy theme mode ignores it',
+        () async {
       Hive.resetAdapters();
       Hive.registerAdapter(_SettingsV11Adapter());
       final writer = await Hive.openBox<Settings>(BoxNames.settings);
       await writer.put(
         'app_settings',
-        Settings(themeMode: 'light', showTags: false, sortBy: 'titleDesc'),
+        Settings(showTags: false, sortBy: 'titleDesc'),
       );
       await writer.close();
 
@@ -201,7 +199,6 @@ void main() {
       final reader = await Hive.openBox<Settings>(BoxNames.settings);
       final restored = reader.get('app_settings')!;
 
-      expect(restored.themeMode, 'light');
       expect(restored.sortBy, 'titleDesc');
       expect(restored.includeArchived, isFalse);
       expect(restored.density, Settings.comfortable);
@@ -217,7 +214,6 @@ void main() {
       await writer.put(
         'app_settings',
         Settings(
-          themeMode: 'light',
           showTags: false,
           density: Settings.compact,
         ),
@@ -229,7 +225,6 @@ void main() {
       final reader = await Hive.openBox<Settings>(BoxNames.settings);
       final restored = reader.get('app_settings')!;
 
-      expect(restored.themeMode, 'light');
       expect(restored.showTags, isFalse);
       expect(restored.density, Settings.compact);
       expect(restored.includeArchived, isFalse);
@@ -243,7 +238,6 @@ void main() {
       await writer.put(
         'app_settings',
         Settings(
-          themeMode: 'light',
           showTags: false,
           sortBy: 'titleDesc',
         ),
@@ -255,7 +249,6 @@ void main() {
       final reader = await Hive.openBox<Settings>(BoxNames.settings);
       final restored = reader.get('app_settings')!;
 
-      expect(restored.themeMode, 'light');
       expect(restored.showTags, isFalse);
       expect(restored.sortBy, 'titleDesc');
       expect(restored.searchScope, 'all');

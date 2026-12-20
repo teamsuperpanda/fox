@@ -78,13 +78,13 @@ void main() {
 
     // Create.
     await tester.tap(find.byIcon(Icons.add));
-    await pumpUntilVisible(tester, find.byIcon(Icons.save),
+    await pumpUntilVisible(tester, find.byTooltip('Save note'),
         reason: 'the note editor');
 
     await tester.enterText(find.byType(TextField).first, title);
     await tester.pump();
 
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byTooltip('Save note'));
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
         reason: 'the home page after saving');
     await pumpFrames(tester);
@@ -101,17 +101,21 @@ void main() {
         reason: 'the pinned state');
     await pumpFrames(tester, count: 3);
 
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byTooltip('Note actions'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Save and close'));
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
         reason: 'the home page after saving the pin');
     await pumpFrames(tester);
 
     // Delete.
     await tester.tap(find.text(title));
-    await pumpUntilVisible(tester, find.byIcon(Icons.delete),
+    await pumpUntilVisible(tester, find.byTooltip('Note actions'),
         reason: 'the reopened note before deleting');
 
-    await tester.tap(find.byIcon(Icons.delete));
+    await tester.tap(find.byTooltip('Note actions'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Delete'));
     await pumpUntilVisible(tester, find.text('Delete'),
         reason: 'the delete confirmation');
 
@@ -135,10 +139,12 @@ void main() {
 
     // Delete again so the device database is left empty for the next run.
     await tester.tap(find.text(title));
-    await pumpUntilVisible(tester, find.byIcon(Icons.delete),
+    await pumpUntilVisible(tester, find.byTooltip('Note actions'),
         reason: 'the reopened note before the final delete');
 
-    await tester.tap(find.byIcon(Icons.delete));
+    await tester.tap(find.byTooltip('Note actions'));
+    await pumpFrames(tester);
+    await tester.tap(find.text('Delete'));
     await pumpUntilVisible(tester, find.text('Delete'),
         reason: 'the final delete confirmation');
 

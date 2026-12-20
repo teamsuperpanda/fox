@@ -310,6 +310,39 @@ void main() {
       expect(controller.notes, isEmpty);
       expect(controller.trash.map((n) => n.id), [id]);
     });
+
+    test('addTag adds a standalone tag with zero notes', () async {
+      expect(controller.mutations.addTag('  Idea '), isTrue);
+
+      expect(controller.tagCounts, {'idea': 0});
+      expect(controller.allTags, ['idea']);
+      expect(controller.suggestTags('id'), ['idea']);
+      expect(controller.mutations.addTag('idea'), isFalse);
+    });
+
+    test('addTag rejects an over-long name', () async {
+      expect(
+        () =>
+            controller.mutations.addTag('a' * (AppConstants.maxTagLength + 1)),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(controller.tagCounts, isEmpty);
+    });
+
+    test('renameTag and deleteTag cover standalone tags', () async {
+      controller.mutations.addTag('idea');
+
+      expect(await controller.mutations.renameTag('idea', 'concept'), isTrue);
+      expect(controller.tagCounts, {'concept': 0});
+
+      await controller.mutations.undoRenameTag();
+      expect(controller.tagCounts, {'idea': 0});
+
+      controller.setSelectedTag('idea');
+      await controller.mutations.deleteTag('idea');
+      expect(controller.tagCounts, isEmpty);
+      expect(controller.selectedTag, isNull);
+    });
   });
 
   group('TagsDialog', () {
@@ -355,6 +388,76 @@ void main() {
 
       final l10n = AppLocalizations.of(tester.element(find.byType(TagsDialog)));
       expect(find.text(l10n.noTags), findsOneWidget);
+    });
+
+    testWidgets('adds a new tag from the empty state', (tester) async {
+      final emptyController = NotesController(MockRepository());
+      await emptyController.load();
+
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: emptyController))),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(tester.element(find.byType(TagsDialog)));
+
+      await tester.enterText(find.byType(TextField), ' Idea ');
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+
+      expect(find.text(l10n.noTags), findsNothing);
+      expect(find.text('idea'), findsOneWidget);
+      expect(find.text(l10n.tagNoteCount(0)), findsOneWidget);
+      expect(emptyController.tagCounts, {'idea': 0});
+    });
+
+    testWidgets('new tag appears in the list', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextField), 'Idea');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pump();
+
+      expect(find.text('idea'), findsOneWidget);
+      expect(controller.tagCounts, {'work': 2, 'home': 1, 'idea': 0});
+    });
+
+    testWidgets('rejects a duplicate tag', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(tester.element(find.byType(TagsDialog)));
+
+      await tester.enterText(find.byType(TextField), 'WORK');
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+
+      expect(find.text(l10n.tagAlreadyExists), findsOneWidget);
+      expect(controller.tagCounts, {'work': 2, 'home': 1});
+    });
+
+    testWidgets('rejects an over-long tag name', (tester) async {
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+      final l10n = AppLocalizations.of(tester.element(find.byType(TagsDialog)));
+
+      await tester.enterText(
+        find.byType(TextField),
+        'a' * (AppConstants.maxTagLength + 1),
+      );
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+
+      expect(
+        find.text(l10n.tooLong(AppConstants.maxTagLength)),
+        findsOneWidget,
+      );
+      expect(controller.tagCounts, {'work': 2, 'home': 1});
     });
 
     testWidgets('tapping a tag applies the filter and closes', (tester) async {
