@@ -98,6 +98,13 @@ widgets and any other app that can open a URL can drive it.
 | `fox://new` | A new note in the editor |
 | `fox://note/<id>` | The note with that id, or a "Note not found" message when it is gone |
 | `fox://search` | The note list with the search field open |
+| `fox://pinned` | The note list filtered to pinned notes |
+
+Long-pressing the Fox app icon also offers New note, Search and Pinned. Those
+shortcuts use the same routes, so they open the same screens from a cold start
+or while the app is running. Android labels are resource strings in
+`android/app/src/main/res/values/strings.xml`; iOS shortcut titles are in
+`Info.plist` and can be localized with `InfoPlist.strings`.
 
 The id is the note's internal UUID: the one in `fox-backup.json` inside an
 export, so a backup carries the ids that `fox://note/<id>` expects. Anything

@@ -39,6 +39,33 @@
 		</array>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
+		<key>UIApplicationShortcutItems</key>
+		<array>
+			<dict>
+				<key>UIApplicationShortcutItemType</key>
+				<string>new_note</string>
+				<key>UIApplicationShortcutItemTitle</key>
+				<string>New note</string>
+				<key>UIApplicationShortcutItemIconType</key>
+				<string>UIApplicationShortcutIconTypeCompose</string>
+			</dict>
+			<dict>
+				<key>UIApplicationShortcutItemType</key>
+				<string>search</string>
+				<key>UIApplicationShortcutItemTitle</key>
+				<string>Search</string>
+				<key>UIApplicationShortcutItemIconType</key>
+				<string>UIApplicationShortcutIconTypeSearch</string>
+			</dict>
+			<dict>
+				<key>UIApplicationShortcutItemType</key>
+				<string>pinned</string>
+				<key>UIApplicationShortcutItemTitle</key>
+				<string>Pinned</string>
+				<key>UIApplicationShortcutItemIconType</key>
+				<string>UIApplicationShortcutIconTypeFavorite</string>
+			</dict>
+		</array>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>

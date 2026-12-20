@@ -54,8 +54,8 @@ fox/
 │   │   ├── box_names.dart          # Hive box name constants
 │   │   ├── app_info.dart           # App identity, store URLs, runtime version via package_info_plus
 │   │   ├── note_links.dart         # Link launch policy: confirm non-web schemes, report failures
-│   │   ├── deep_links.dart         # fox:// route parser and the action a link resolves to
-│   │   ├── deep_link_source.dart    # OS links (intents, Shortcuts) as a stream
+│   │   ├── deep_links.dart         # fox:// route parser, shortcut ids and the resolved action
+│   │   ├── deep_link_source.dart    # OS links (intents, iOS shortcuts) as one stream
 │   │   └── constants.dart          # Locale helpers, app constants
 │   ├── theme/               # Material 3 light/dark theme with dynamic accent
 │   │   ├── app_theme.dart    # Builds light and dark ThemeData from the tokens and route transitions
@@ -351,12 +351,23 @@ back beyond "opened" or "not opened".
 
 **Incoming `fox://` links (`app_links`).** The app also receives links,
 registered by the Android manifest intent filter and the iOS `CFBundleURLTypes`
-entry: `fox://new`, `fox://note/<id>` and `fox://search`. The plugin replays the
-launch link on one stream (`services/deep_link_source.dart`), and `HomePage`
-runs the single handler. `services/deep_links.dart` parses and resolves a link
-without depending on Flutter widgets, so it is unit tested directly. A link
-names local data only; nothing is fetched, and an unknown or missing target
-opens nothing or reports that the note is not found.
+entry: `fox://new`, `fox://note/<id>`, `fox://search` and `fox://pinned`. The
+plugin replays the launch link on one stream (`services/deep_link_source.dart`),
+and `HomePage` runs the single handler. `services/deep_links.dart` parses and
+resolves a link without depending on Flutter widgets, so it is unit tested
+directly. A link names local data only; nothing is fetched, and an unknown or
+missing target opens nothing or reports that the note is not found.
+
+**App-icon shortcuts.** Long-pressing the app icon offers New note, Search and
+Pinned. Android declares them as static shortcuts in
+`android/app/src/main/res/xml/shortcuts.xml`; each sends the matching `fox://`
+VIEW intent through the same intent filter to `MainActivity`, so it reaches the
+deep-link stream unchanged. iOS declares the same items in
+`Info.plist` (`UIApplicationShortcutItems`); `AppDelegate` and `SceneDelegate`
+forward the selected shortcut through the `com.teamsuperpanda.fox/shortcuts`
+channel, queueing a cold-start item until Dart listens. Dart maps the shortcut
+id to a `fox://` link (`foxShortcutLink`) before the shared parser, so a
+shortcut and a deep link always take the same route.
 
 `image_picker` opens the platform photo picker and camera; the app copies the
 chosen file locally and reads nothing back from the picker's temporary path.
