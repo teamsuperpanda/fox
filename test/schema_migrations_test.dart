@@ -11,9 +11,9 @@ import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/storage_service.dart';
 import 'package:hive_ce/hive.dart';
 
-Future<Directory> _copyFixture() async {
-  final dir = await Directory.systemTemp.createTemp('fox_schema_v1');
-  final source = Directory('test/fixtures/v1');
+Future<Directory> _copyFixture([String version = 'v1']) async {
+  final dir = await Directory.systemTemp.createTemp('fox_schema_$version');
+  final source = Directory('test/fixtures/$version');
   for (final file in source.listSync().whereType<File>()) {
     await file.copy('${dir.path}/${file.uri.pathSegments.last}');
   }
@@ -114,6 +114,71 @@ void main() {
       );
       expect(Hive.box<Note>(BoxNames.notes).get('note-1')!.tags,
           ['work', 'important']);
+    });
+  });
+
+  group('v3 fixture', () {
+    late Directory dir;
+
+    setUp(() async {
+      dir = await _copyFixture('v3');
+      Hive.init(dir.path);
+    });
+
+    tearDown(() async {
+      await Hive.close();
+      await Hive.deleteFromDisk();
+      await dir.delete(recursive: true);
+    });
+
+    test('migrates to current version preserving every record', () async {
+      await StorageService.openBoxes();
+
+      expect(
+        Hive.box<int>(BoxNames.schema).get(schemaVersionKey),
+        currentSchemaVersion,
+      );
+      expect(currentSchemaVersion, 8);
+      final notes = Hive.box<Note>(BoxNames.notes);
+      expect(notes.length, 3);
+      final first = notes.get('note-1');
+      expect(first, isNotNull);
+      expect(first!.title, 'First note');
+      expect(first.tags, ['work', 'important']);
+      expect(first.folderId, 'folder-1');
+      expect(first.color, '#FF5252');
+      expect(first.deletedAt, isNull);
+      expect(first.archivedAt, isNull);
+      expect(first.remindAt, isNull);
+      final trashed = notes.get('note-3');
+      expect(trashed, isNotNull);
+      expect(
+        trashed!.deletedAt?.millisecondsSinceEpoch,
+        DateTime.utc(2026, 11, 1, 9, 15).millisecondsSinceEpoch,
+      );
+      expect(trashed.remindAt, isNull);
+
+      final folder = Hive.box<Folder>(BoxNames.folders).get('folder-1');
+      expect(folder, isNotNull);
+      expect(folder!.name, 'Work');
+      final settings =
+          Hive.box<Settings>(BoxNames.settings).get('app_settings');
+      expect(settings, isNotNull);
+      expect(settings!.themeMode, 'dark');
+      expect(settings.locale, 'fr');
+      expect(settings.sortBy, 'titleAsc');
+    });
+
+    test('runs the reminder migration step on a v3 library', () async {
+      var ran = false;
+      await StorageService.openBoxes(
+        migrations: {
+          ...schemaMigrations,
+          7: (boxes) async => ran = true,
+        },
+      );
+
+      expect(ran, isTrue);
     });
   });
 
@@ -243,7 +308,7 @@ void main() {
           updatedAt: DateTime.utc(2026),
         ),
       );
-      await schema.put(schemaVersionKey, currentSchemaVersion - 1);
+      await schema.put(schemaVersionKey, 6);
 
       await StorageService.openBoxes();
 
@@ -272,7 +337,7 @@ void main() {
       );
       // A stale record under another key must not receive the flags.
       await settings.put('legacy', Settings(themeMode: 'dark'));
-      await schema.put(schemaVersionKey, currentSchemaVersion - 1);
+      await schema.put(schemaVersionKey, 6);
 
       await StorageService.openBoxes();
 
@@ -285,7 +350,7 @@ void main() {
     test('an upgrade with no notes keeps the first-run welcome', () async {
       StorageService.registerAdapters();
       final schema = await Hive.openBox<int>(BoxNames.schema);
-      await schema.put(schemaVersionKey, currentSchemaVersion - 1);
+      await schema.put(schemaVersionKey, 6);
 
       await StorageService.openBoxes();
 

@@ -11,6 +11,7 @@ class WelcomeGate extends StatefulWidget {
   const WelcomeGate({
     required this.controller,
     this.incomingLinks = const Stream.empty(),
+    this.notificationLinks = const Stream.empty(),
     super.key,
   });
 
@@ -18,6 +19,9 @@ class WelcomeGate extends StatefulWidget {
 
   /// Forwarded to [HomePage] so first-run users still get deep links.
   final Stream<String> incomingLinks;
+
+  /// Reminder notification taps, forwarded to [HomePage].
+  final Stream<String> notificationLinks;
 
   @override
   State<WelcomeGate> createState() => _WelcomeGateState();
@@ -48,5 +52,6 @@ class _WelcomeGateState extends State<WelcomeGate> {
   Widget build(BuildContext context) => HomePage(
         controller: widget.controller,
         incomingLinks: widget.incomingLinks,
+        notificationLinks: widget.notificationLinks,
       );
 }

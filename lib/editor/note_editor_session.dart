@@ -65,7 +65,8 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
         _showToolbar = showToolbar,
         _tags = List.of(existing?.tags ?? const <String>[]),
         _folderId = existing?.folderId ?? initialFolderId,
-        _color = existing?.color {
+        _color = existing?.color,
+        remindAt = existing?.remindAt {
     titleController = TextEditingController(text: existing?.title ?? '');
     contentController = QuillController(
       document: _codec.toDocument(existing?.content ?? ''),
@@ -94,6 +95,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   List<String> _tags;
   String? _folderId;
   String? _color;
+  DateTime? remindAt;
 
   Timer? _autosaveTimer;
   Future<void>? _inFlightWrite;
@@ -142,6 +144,13 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  void setRemindAt(DateTime? value) {
+    if (remindAt == value) return;
+    remindAt = value;
+    _markDirty();
+    notifyListeners();
+  }
+
   /// Purely presentational, so it does not dirty the draft.
   void toggleToolbar() {
     _showToolbar = !_showToolbar;
@@ -179,7 +188,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   /// write so its warning is on screen while the write is in flight.
   Future<NoteSaveResult> save({VoidCallback? onTitleOnly}) async {
     _autosaveTimer?.cancel();
-    await _waitForInFlightWrite();
+    await _waitForInFlight(_inFlightWrite);
     final title = titleController.text.trim();
     final content = _codec.fromDocument(contentController.document);
 
@@ -187,7 +196,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       if (_existing != null) {
         return const NoteSaveResult(NoteSaveOutcome.empty);
       }
-      await _waitForInFlightWrite();
+      await _waitForInFlight(_inFlightWrite);
       if (_disposed) return const NoteSaveResult(NoteSaveOutcome.discarded);
       try {
         await _controller.mutations.deleteNow(_noteId);
@@ -235,7 +244,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     final id = _existing?.id;
     if (id == null) return const NoteDeleteResult(NoteDeleteOutcome.cancelled);
     _autosaveTimer?.cancel();
-    await _waitForInFlightWrite();
+    await _waitForInFlight(_inFlightWrite);
     if (_disposed) return const NoteDeleteResult(NoteDeleteOutcome.cancelled);
     try {
       await _controller.mutations.remove(id);
@@ -301,17 +310,8 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
         'tags': _tags,
         'folderId': _folderId,
         'color': _color,
+        'remindAt': remindAt?.millisecondsSinceEpoch,
       });
-
-  Future<void> _waitForInFlightWrite() async {
-    final pending = _inFlightWrite;
-    if (pending == null) return;
-    try {
-      await pending;
-    } catch (_) {
-      // The explicit save button surfaces errors; discard just waits it out.
-    }
-  }
 
   Future<bool> _persistNote() async {
     final title = titleController.text.trim();
@@ -332,6 +332,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       tags: _tags,
       folderId: _folderId,
       color: _color,
+      remindAt: remindAt,
     );
     _lastSavedSignature = signature;
     // Only clear if nothing changed while the write was in flight, and skip the
@@ -363,5 +364,16 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       _autoSaving = false;
       if (identical(_inFlightWrite, write)) _inFlightWrite = null;
     }
+  }
+}
+
+/// Waits for an in-flight write without rethrowing; the explicit save button
+/// surfaces its own error.
+Future<void> _waitForInFlight(Future<void>? pending) async {
+  if (pending == null) return;
+  try {
+    await pending;
+  } catch (_) {
+    // Discard just waits the write out.
   }
 }

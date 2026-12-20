@@ -9,6 +9,7 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_mutations.dart';
 import 'package:fox/services/notes_query.dart';
+import 'package:fox/services/reminder_scheduler.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/view_preferences.dart';
@@ -25,11 +26,16 @@ class NotesController extends ChangeNotifier {
     SettingsService? settingsRepository,
     ImageStore? imageStore,
     NotesQuery? query,
+    ReminderScheduler? reminders,
   })  : _settingsRepository = settingsRepository ?? SettingsService(),
         imageStore = imageStore ?? ImageStore(),
-        _query = query ?? const NotesQuery();
+        _query = query ?? const NotesQuery(),
+        reminders = reminders ?? const DisabledReminderScheduler();
 
   final NoteAndFolderRepository _repo;
+
+  /// Local notification scheduler for reminders, injectable for tests.
+  final ReminderScheduler reminders;
 
   /// The backing store, for flows that write directly (import).
   NoteAndFolderRepository get repository => _repo;
@@ -50,6 +56,7 @@ class NotesController extends ChangeNotifier {
     imageStore: imageStore,
     onChanged: () {
       _updateView();
+      unawaited(_syncReminders());
       notifyListeners();
     },
   );
@@ -62,6 +69,38 @@ class NotesController extends ChangeNotifier {
 
   bool _loading = false;
   bool get loading => _loading;
+
+  String? _reminderSignature;
+
+  /// Notes and title/reminder pairs last armed; mutations only reschedule
+  /// when one of those changes, while load/resume always re-arm.
+  String _signatureOfReminders(Iterable<Note> notes) {
+    final entries = <String>[];
+    for (final note in notes) {
+      final at = note.remindAt;
+      if (at == null) continue;
+      entries.add('${note.id}|${at.millisecondsSinceEpoch}|${note.title}');
+    }
+    entries.sort();
+    return entries.join('\n');
+  }
+
+  Future<void> _syncReminders({bool force = false}) async {
+    final signature = _signatureOfReminders(_mutations.notes);
+    if (!force && signature == _reminderSignature) return;
+    final previous = _reminderSignature;
+    _reminderSignature = signature;
+    try {
+      await reminders.sync(_mutations.notes);
+    } catch (e) {
+      _reminderSignature = previous;
+      debugPrint('NotesController: failed to sync reminders: $e');
+    }
+  }
+
+  /// Re-arms every future reminder, e.g. after returning to the app or after a
+  /// permission change in system settings.
+  Future<void> resyncReminders() => _syncReminders(force: true);
 
   int _unreadableNotes = 0;
 
@@ -228,6 +267,7 @@ class NotesController extends ChangeNotifier {
     }
     await _preferences.restoreFolderSelection(_mutations.folders);
     _updateView();
+    await _syncReminders(force: true);
     _loading = false;
     notifyListeners();
   }

@@ -6,6 +6,7 @@ import 'package:fox/widgets/data_transfer_section.dart';
 import 'package:fox/widgets/settings/about_settings_section.dart';
 import 'package:fox/widgets/settings/appearance_settings_section.dart';
 import 'package:fox/widgets/settings/language_settings_section.dart';
+import 'package:fox/widgets/settings/reminders_settings_section.dart';
 import 'package:fox/widgets/settings/sort_settings_section.dart';
 import 'package:fox/widgets/settings/view_settings_section.dart';
 
@@ -39,6 +40,9 @@ class _SettingsPageState extends State<SettingsPage> {
             accentColorOptions: accentColorOptions,
           ),
           ViewSettingsSection(controller: widget.controller),
+          RemindersSettingsSection(
+            scheduler: widget.controller.reminders,
+          ),
           SortSettingsSection(controller: widget.controller),
           const LanguageSettingsSection(),
           Padding(

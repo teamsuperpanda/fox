@@ -72,6 +72,7 @@ class _MyAppState extends State<MyApp> {
       home: WelcomeGate(
         controller: widget.notesController,
         incomingLinks: _incomingLinks,
+        notificationLinks: widget.notesController.reminders.links,
       ),
     );
   }

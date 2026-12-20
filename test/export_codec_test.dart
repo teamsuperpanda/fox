@@ -26,6 +26,7 @@ void main() {
               tags: ['home', 'food'],
               folderId: 'folder-1',
               color: '#FF5252',
+              remindAt: DateTime.utc(2026, 4, 5, 6, 7),
             ),
           ],
           folders: [
@@ -71,6 +72,7 @@ void main() {
       expect(note.tags, ['home', 'food']);
       expect(note.folderId, 'folder-1');
       expect(note.color, '#FF5252');
+      expect(note.remindAt, DateTime.utc(2026, 4, 5, 6, 7));
     });
 
     test('round-trips every folder field including nesting', () {
@@ -149,6 +151,7 @@ void main() {
         folderId: 'folder-1',
         color: '#FF5252',
         deletedAt: DateTime.utc(2026, 1, 2, 3, 4, 5),
+        remindAt: DateTime.utc(2026, 2, 3, 4, 5, 6),
         archivedAt: DateTime.utc(2026, 1, 3, 4, 5, 6),
       );
       final archive = FoxExportArchive(
@@ -170,6 +173,7 @@ void main() {
         'folderId': note.folderId,
         'color': note.color,
         'deletedAt': note.deletedAt,
+        'remindAt': note.remindAt,
         'archivedAt': note.archivedAt,
       };
       final actual = <String, Object?>{
@@ -182,6 +186,7 @@ void main() {
         'folderId': decoded.folderId,
         'color': decoded.color,
         'deletedAt': decoded.deletedAt,
+        'remindAt': decoded.remindAt,
         'archivedAt': decoded.archivedAt,
       };
 

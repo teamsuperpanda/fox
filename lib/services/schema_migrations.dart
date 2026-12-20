@@ -11,8 +11,9 @@ import 'package:hive_ce/hive.dart';
 /// settings list `density`; v5 added the settings `hapticsEnabled` flag; v6
 /// added note `archivedAt` and the settings `includeArchived` flag. All are
 /// read with a default by the tolerant adapters. v7 added the settings
-/// onboarding flags.
-const int currentSchemaVersion = 7;
+/// onboarding flags; v8 added note `remindAt`, read as null by the tolerant
+/// adapters on older records.
+const int currentSchemaVersion = 8;
 
 /// Pre-versioning releases wrote the 2.1.1 schema, which is version 1.
 const int legacySchemaVersion = 1;
@@ -38,9 +39,9 @@ class SchemaBoxes {
 /// One ordered migration step. Step `n` upgrades schema `n` to `n + 1`.
 typedef SchemaStep = Future<void> Function(SchemaBoxes boxes);
 
-/// Ordered migrations keyed by the version they upgrade from. Steps 1 to 5 are
-/// no-ops because the adapters read the older shapes; step 6 backfills the
-/// onboarding flags.
+/// Ordered migrations keyed by the version they upgrade from. Steps 1 to 5 and
+/// 7 are no-ops because the adapters read the older shapes; step 6 backfills
+/// the onboarding flags.
 const Map<int, SchemaStep> schemaMigrations = {
   1: _addFolderAppearance,
   2: _addNoteDeletedAt,
@@ -48,6 +49,7 @@ const Map<int, SchemaStep> schemaMigrations = {
   4: _addHapticsSetting,
   5: _addNoteArchivedAt,
   6: _addOnboardingFlags,
+  7: _addNoteRemindAt,
 };
 
 /// v2 and v3 are no-ops: their adapters read a missing field as null.
@@ -78,6 +80,8 @@ Future<void> _addOnboardingFlags(SchemaBoxes boxes) async {
     current.copyWith(onboardingComplete: true, swipeHintShown: true),
   );
 }
+
+Future<void> _addNoteRemindAt(SchemaBoxes boxes) => Future<void>.value();
 
 /// Raised when the stored schema cannot be brought up to the current version.
 class SchemaMigrationException implements Exception {

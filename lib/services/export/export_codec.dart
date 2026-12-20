@@ -223,22 +223,18 @@ class FoxExportArchive {
     if (id is! String || id.isEmpty) {
       throw ExportFormatException('$path has no id.');
     }
-    final tags = fields['tags'];
-    final folderId = fields['folderId'];
-    final color = fields['color'];
     return Note(
       id: id,
       title: _stringOr(fields['title'], ''),
       content: _stringOr(fields['content'], ''),
       pinned: fields['pinned'] == true,
       updatedAt: _parseDate(fields['updatedAt'], '$path.updatedAt'),
-      tags: tags is List
-          ? tags.whereType<String>().toList(growable: false)
-          : const [],
-      folderId: folderId is String ? folderId : null,
-      color: color is String ? color : null,
+      tags: _stringList(fields['tags']),
+      folderId: _optionalString(fields['folderId']),
+      color: _optionalString(fields['color']),
       deletedAt: _optionalDate(fields['deletedAt'], '$path.deletedAt'),
       archivedAt: _optionalDate(fields['archivedAt'], '$path.archivedAt'),
+      remindAt: _optionalDate(fields['remindAt'], '$path.remindAt'),
     );
   }
 
@@ -313,6 +309,12 @@ class FoxExportArchive {
   }
 }
 
+String? _optionalString(Object? value) => value is String ? value : null;
+
+List<String> _stringList(Object? value) => value is List
+    ? value.whereType<String>().toList(growable: false)
+    : const [];
+
 Object? _noteField(Note note, String field) {
   return switch (field) {
     'id' => note.id,
@@ -325,6 +327,7 @@ Object? _noteField(Note note, String field) {
     'color' => note.color,
     'deletedAt' => note.deletedAt?.toUtc().toIso8601String(),
     'archivedAt' => note.archivedAt?.toUtc().toIso8601String(),
+    'remindAt' => note.remindAt?.toUtc().toIso8601String(),
     _ => throw StateError('Note field "$field" has no export mapping'),
   };
 }
