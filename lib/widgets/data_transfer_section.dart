@@ -15,7 +15,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// "Data" section on the settings screen: storage usage, export the library to
-/// a zip and merge a Fox backup back in.
+/// a zip and merge a Fox List backup back in.
 ///
 /// Dependencies are injectable so the flow can be widget tested.
 class DataTransferSection extends StatefulWidget {

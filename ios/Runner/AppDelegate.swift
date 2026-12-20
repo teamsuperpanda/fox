@@ -11,7 +11,7 @@ import UserNotifications
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     // Runs before the Flutter engine starts, so the flag is set before Hive
-    // opens any box. Fox promises its data never leaves the device, and both
+    // opens any box. Fox List promises its data never leaves the device, and both
     // Hive's Documents directory and Application Support are otherwise part of
     // iCloud/iTunes device backups.
     AppDelegate.excludeFoxDataFromBackup()

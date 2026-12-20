@@ -50,7 +50,7 @@ class ImportResult {
   final File backup;
 }
 
-/// Merges a Fox export into the current library without duplicating notes.
+/// Merges a Fox List export into the current library without duplicating notes.
 ///
 /// An existing id wins unless the imported note has a newer `updatedAt`; when
 /// only the archive state differs, just that flag is applied, since archiving

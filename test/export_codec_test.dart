@@ -248,7 +248,7 @@ void main() {
       );
     });
 
-    test('rejects files that are not a Fox backup', () {
+    test('rejects files that are not a Fox List backup', () {
       expect(
         () => FoxExportArchive.decode('{"notes": []}'),
         throwsA(isA<ExportFormatException>()),
