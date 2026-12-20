@@ -19,6 +19,8 @@ class NoteEditorForm extends StatelessWidget {
     required this.autofocusContent,
     required this.imageStore,
     required this.onPickImage,
+    required this.remindAt,
+    required this.onReminder,
     this.onEditLink,
     this.onLaunchUrl,
     this.contentStyles,
@@ -39,6 +41,10 @@ class NoteEditorForm extends StatelessWidget {
 
   /// Handles a tap on a link in the body, so a scheme can be confirmed first.
   final ValueChanged<String>? onLaunchUrl;
+
+  /// Current note reminder, driving the bell icon in the title row.
+  final DateTime? remindAt;
+  final VoidCallback onReminder;
   final DefaultStyles? contentStyles;
 
   @override
@@ -49,6 +55,8 @@ class NoteEditorForm extends StatelessWidget {
           controller: titleController,
           autofocus: autofocusTitle,
           hintText: AppLocalizations.of(context).noteTitle,
+          remindAt: remindAt,
+          onReminder: onReminder,
         ),
         const Divider(height: 1),
         Expanded(child: _editor(context)),
@@ -114,29 +122,76 @@ class _TitleField extends StatelessWidget {
     required this.controller,
     required this.autofocus,
     required this.hintText,
+    required this.remindAt,
+    required this.onReminder,
   });
 
   final TextEditingController controller;
   final bool autofocus;
   final String hintText;
+  final DateTime? remindAt;
+  final VoidCallback onReminder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final hasReminder = remindAt != null;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 8, 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _titleInput(context)),
+          _ReminderButton(
+            hasReminder: hasReminder,
+            tooltip: hasReminder ? l10n.editReminder : l10n.setReminder,
+            onPressed: onReminder,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _titleInput(BuildContext context) {
+    return TextField(
+      controller: controller,
+      decoration: InputDecoration(
+        hintText: hintText,
+        border: InputBorder.none,
+        isDense: true,
+        contentPadding: EdgeInsets.zero,
+      ),
+      style: Theme.of(context).textTheme.headlineSmall,
+      autofocus: autofocus,
+      maxLength: AppConstants.maxTitleLength,
+      maxLengthEnforcement: MaxLengthEnforcement.none,
+      buildCounter: inputCounter,
+    );
+  }
+}
+
+class _ReminderButton extends StatelessWidget {
+  const _ReminderButton({
+    required this.hasReminder,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final bool hasReminder;
+  final String tooltip;
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-      child: TextField(
-        controller: controller,
-        decoration: InputDecoration(
-          hintText: hintText,
-          border: InputBorder.none,
-          isDense: true,
-          contentPadding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(top: 4),
+      child: IconButton(
+        tooltip: tooltip,
+        icon: Icon(
+          hasReminder ? Icons.notifications_active : Icons.notifications_none,
         ),
-        style: Theme.of(context).textTheme.headlineSmall,
-        autofocus: autofocus,
-        maxLength: AppConstants.maxTitleLength,
-        maxLengthEnforcement: MaxLengthEnforcement.none,
-        buildCounter: inputCounter,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        onPressed: onPressed,
       ),
     );
   }

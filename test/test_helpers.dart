@@ -155,6 +155,7 @@ Note makeNote({
   String? color,
   DateTime? deletedAt,
   DateTime? archivedAt,
+  DateTime? remindAt,
 }) {
   return Note(
     id: id,
@@ -167,6 +168,7 @@ Note makeNote({
     color: color,
     deletedAt: deletedAt,
     archivedAt: archivedAt,
+    remindAt: remindAt,
   );
 }
 

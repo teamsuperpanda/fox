@@ -12,6 +12,14 @@ import 'package:fox/services/settings_service.dart';
 import 'package:fox/services/view_preferences.dart';
 import 'package:uuid/uuid.dart';
 
+/// Sentinel for a nullable argument that was not passed to `addOrUpdate`.
+const Object _keepRemindAt = Object();
+
+DateTime? _resolveRemindAt(Object? remindAt, Note? existing) {
+  if (identical(remindAt, _keepRemindAt)) return existing?.remindAt;
+  return remindAt as DateTime?;
+}
+
 /// Owner of every write to the stored notes, and the entry point to the folder
 /// writes in [FolderMutations].
 ///
@@ -172,6 +180,7 @@ class NotesMutations {
     List<String> tags = const [],
     String? folderId,
     String? color,
+    Object? remindAt = _keepRemindAt,
   }) async {
     final existing = id == null ? null : find(id);
     final trimmedTitle = _validatedTitle(title, content, existing);
@@ -187,20 +196,11 @@ class NotesMutations {
       folderId: folderId,
       color: color,
       archivedAt: existing?.archivedAt,
+      remindAt: _resolveRemindAt(remindAt, existing),
     );
     final previous = existing;
     await _repo.upsert(note);
-    _lastTagRename = null;
-    if (note.archivedAt == null) {
-      _putNote(_notes, _noteIndex, note);
-    } else {
-      archiveWrites.put(note);
-    }
-    if (previous != null) _index(previous, delta: -1);
-    _index(note);
-    // Anything still unreferenced after this save is an orphan.
-    await imageStore.commitPending(referencedImages);
-    onChanged?.call();
+    await _saveIndexed(this, note, previous);
     return note;
   }
 
@@ -535,4 +535,22 @@ List<Note> _withNotesReplaced(List<Note> notes, List<Note> updated) {
     ...notes.where((note) => !updatedIds.contains(note.id)),
     ...updated,
   ];
+}
+
+Future<void> _saveIndexed(
+  NotesMutations mutations,
+  Note note,
+  Note? previous,
+) async {
+  mutations._lastTagRename = null;
+  if (note.archivedAt == null) {
+    _putNote(mutations._notes, mutations._noteIndex, note);
+  } else {
+    mutations.archiveWrites.put(note);
+  }
+  if (previous != null) mutations._index(previous, delta: -1);
+  mutations._index(note);
+  // Anything still unreferenced after this save is an orphan.
+  await mutations.imageStore.commitPending(mutations.referencedImages);
+  mutations.onChanged?.call();
 }

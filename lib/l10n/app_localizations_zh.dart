@@ -39,6 +39,74 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noteNotFound => '未找到笔记';
 
   @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get setReminder => 'Set reminder';
+
+  @override
+  String get editReminder => 'Edit reminder';
+
+  @override
+  String get clearReminder => 'Clear reminder';
+
+  @override
+  String get reminderDate => 'Date';
+
+  @override
+  String get reminderTime => 'Time';
+
+  @override
+  String get reminderInPast => 'Choose a time in the future.';
+
+  @override
+  String get reminderSet => 'Reminder set';
+
+  @override
+  String get reminderCleared => 'Reminder cleared';
+
+  @override
+  String reminderAt(String date) {
+    return 'Reminder: $date';
+  }
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get notificationsOn => 'Notifications are on';
+
+  @override
+  String get notificationsOff => 'Notifications are off';
+
+  @override
+  String get notificationsOffExplanation =>
+      'Reminders are saved but will not appear until you allow notifications in system settings.';
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get exactAlarmsOff => 'Exact alarms are off';
+
+  @override
+  String get exactAlarmsExplanation =>
+      'Reminders may arrive a few minutes late until you allow exact alarms in system settings.';
+
+  @override
+  String get exactAlarmSettings => 'Allow exact alarms';
+
+  @override
+  String get remindersUnsupported =>
+      'Reminders are not available on this device.';
+
+  @override
+  String get remindersUnavailable => 'Could not read reminder settings';
+
+  @override
   String get folders => '文件夹';
 
   @override
@@ -909,6 +977,74 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get noteNotFound => '找不到筆記';
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get setReminder => 'Set reminder';
+
+  @override
+  String get editReminder => 'Edit reminder';
+
+  @override
+  String get clearReminder => 'Clear reminder';
+
+  @override
+  String get reminderDate => 'Date';
+
+  @override
+  String get reminderTime => 'Time';
+
+  @override
+  String get reminderInPast => 'Choose a time in the future.';
+
+  @override
+  String get reminderSet => 'Reminder set';
+
+  @override
+  String get reminderCleared => 'Reminder cleared';
+
+  @override
+  String reminderAt(String date) {
+    return 'Reminder: $date';
+  }
+
+  @override
+  String get reminders => 'Reminders';
+
+  @override
+  String get notificationsOn => 'Notifications are on';
+
+  @override
+  String get notificationsOff => 'Notifications are off';
+
+  @override
+  String get notificationsOffExplanation =>
+      'Reminders are saved but will not appear until you allow notifications in system settings.';
+
+  @override
+  String get notificationSettings => 'Notification settings';
+
+  @override
+  String get openSettings => 'Open settings';
+
+  @override
+  String get exactAlarmsOff => 'Exact alarms are off';
+
+  @override
+  String get exactAlarmsExplanation =>
+      'Reminders may arrive a few minutes late until you allow exact alarms in system settings.';
+
+  @override
+  String get exactAlarmSettings => 'Allow exact alarms';
+
+  @override
+  String get remindersUnsupported =>
+      'Reminders are not available on this device.';
+
+  @override
+  String get remindersUnavailable => 'Could not read reminder settings';
 
   @override
   String get folders => '資料夾';

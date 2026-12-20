@@ -7,6 +7,34 @@
   "noNotesMatchSearch": "Žádné poznámky neodpovídají vašemu hledání.",
   "selectNoteToEdit": "Vyberte poznámku k úpravě",
   "noteNotFound": "Poznámka nenalezena",
+  "reminder": "Reminder",
+  "setReminder": "Set reminder",
+  "editReminder": "Edit reminder",
+  "clearReminder": "Clear reminder",
+  "reminderDate": "Date",
+  "reminderTime": "Time",
+  "reminderInPast": "Choose a time in the future.",
+  "reminderSet": "Reminder set",
+  "reminderCleared": "Reminder cleared",
+  "reminderAt": "Reminder: {date}",
+  "@reminderAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders": "Reminders",
+  "notificationsOn": "Notifications are on",
+  "notificationsOff": "Notifications are off",
+  "notificationsOffExplanation": "Reminders are saved but will not appear until you allow notifications in system settings.",
+  "notificationSettings": "Notification settings",
+  "openSettings": "Open settings",
+  "exactAlarmsOff": "Exact alarms are off",
+  "exactAlarmsExplanation": "Reminders may arrive a few minutes late until you allow exact alarms in system settings.",
+  "exactAlarmSettings": "Allow exact alarms",
+  "remindersUnsupported": "Reminders are not available on this device.",
+  "remindersUnavailable": "Could not read reminder settings",
   "folders": "Složky",
   "viewOptions": "Možnosti zobrazení",
   "toggleTheme": "Přepnout motiv",
