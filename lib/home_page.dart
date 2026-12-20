@@ -30,6 +30,7 @@ class HomePage extends StatefulWidget {
     required this.controller,
     this.incomingLinks = const Stream.empty(),
     this.incomingShares = const Stream.empty(),
+    this.notificationLinks = const Stream.empty(),
     super.key,
   });
   final NotesController controller;
@@ -42,11 +43,16 @@ class HomePage extends StatefulWidget {
   /// share source never touches the platform channel.
   final Stream<SharePayload> incomingShares;
 
+  /// `fox://note/<id>` payloads from reminder notification taps, handled by
+  /// the same deep-link path as incoming OS links.
+  final Stream<String> notificationLinks;
+
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
+class _HomePageState extends State<HomePage>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   static const _searchBreakWidth = 368.0;
 
   /// Wider than [_searchBreakWidth]: a filtered title is a folder name. With a
@@ -78,20 +84,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
   StreamSubscription<SharePayload>? _shares;
+  StreamSubscription<String>? _notificationLinks;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     controller.addListener(_onChanged);
     _links = widget.incomingLinks.listen(_onIncomingLink);
     _shares = widget.incomingShares.listen(_onIncomingShare);
+    _notificationLinks = widget.notificationLinks.listen(_onIncomingLink);
     _initAnimations();
-    _searchController.addListener(() {
-      _searchDebounce?.cancel();
-      _searchDebounce = Timer(const Duration(milliseconds: 150), () {
-        controller.setSearchTerm(_searchController.text);
-      });
-    });
+    _initSearch();
     // Kick off the FAB wiggle after the first frame so it doesn't block
     // pumpAndSettle in tests (a repeating animation never "settles").
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -120,6 +124,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _fabController.value = 0.5;
   }
 
+  void _initSearch() {
+    _searchController.addListener(() {
+      _searchDebounce?.cancel();
+      _searchDebounce = Timer(const Duration(milliseconds: 150), () {
+        controller.setSearchTerm(_searchController.text);
+      });
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -140,11 +153,20 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _searchDebounce?.cancel();
     unawaited(_links?.cancel());
     unawaited(_shares?.cancel());
+    unawaited(_notificationLinks?.cancel());
+    WidgetsBinding.instance.removeObserver(this);
     controller.removeListener(_onChanged);
     _animationController.dispose();
     _fabController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(controller.resyncReminders());
+    }
   }
 
   void _onChanged() {

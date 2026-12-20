@@ -35,6 +35,9 @@ The table lists the direct dependencies `pubspec.yaml` declares.
 | `uuid` (Yulian Kuncheff) | MIT |
 | `flutter_quill` (Flutter Quill project and contributors) | MIT |
 | `flutter_native_splash` (Jon Hanson) | MIT |
+| `flutter_local_notifications` (Michael Bui) | BSD-3-Clause |
+| `flutter_timezone` (tjarvstrand) | Apache-2.0 |
+| `timezone` (Time Zone project authors) | BSD-3-Clause |
 | `image_picker` (The Flutter Authors) | BSD-3-Clause |
 | `path` (Dart project authors) | BSD-3-Clause |
 | `path_provider` (The Flutter Authors) | BSD-3-Clause |

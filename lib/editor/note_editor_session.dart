@@ -63,12 +63,13 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   })  : _controller = controller,
         _existing = existing,
         _imagePicker = imagePicker,
-        _noteId = existing?.id ?? _uuid.v4(),
+        noteId = existing?.id ?? _uuid.v4(),
         _pinned = existing?.pinned ?? false,
         _showToolbar = showToolbar,
         _tags = List.of(existing?.tags ?? const <String>[]),
         _folderId = existing?.folderId ?? initialFolderId,
-        _color = existing?.color {
+        _color = existing?.color,
+        remindAt = existing?.remindAt {
     titleController =
         TextEditingController(text: existing?.title ?? initialTitle ?? '');
     final initialContent = existing?.content ??
@@ -81,10 +82,10 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     );
     _lastSavedSignature = _signature();
     // A prefilled share draft, or an unsaved appended body opened on an
-    // existing note, is content the first explicit save must write even if the
-    // user leaves the text untouched.
+    // existing note, is not dirty: nothing autosaves it before the user
+    // confirms. The explicit save still writes it.
     if (initialTitle != null || initialBody != null || draftChanges) {
-      _dirty = true;
+      _writeOnSave = true;
     }
     // Quill notifies on selection changes too, so only a real change of what
     // gets stored counts as an edit worth autosaving. The signature covers the
@@ -107,7 +108,9 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   final NotesController _controller;
   final Note? _existing;
   final ImagePicker? _imagePicker;
-  final String _noteId;
+
+  /// Id the session writes under; a new draft gets a fresh UUID.
+  final String noteId;
 
   late final TextEditingController titleController;
   late final QuillController contentController;
@@ -117,11 +120,13 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   List<String> _tags;
   String? _folderId;
   String? _color;
+  DateTime? remindAt;
 
   Timer? _autosaveTimer;
   Future<void>? _inFlightWrite;
   String _lastSavedSignature = '';
   bool _dirty = false;
+  bool _writeOnSave = false;
   bool _autoSaving = false;
   bool _savedQuietly = false;
   bool _saving = false;
@@ -165,6 +170,13 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  void setRemindAt(DateTime? value) {
+    if (remindAt == value) return;
+    remindAt = value;
+    _markDirty();
+    notifyListeners();
+  }
+
   /// Purely presentational, so it does not dirty the draft.
   void toggleToolbar() {
     _showToolbar = !_showToolbar;
@@ -202,7 +214,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   /// write so its warning is on screen while the write is in flight.
   Future<NoteSaveResult> save({VoidCallback? onTitleOnly}) async {
     _autosaveTimer?.cancel();
-    await _waitForInFlightWrite();
+    await _waitForInFlight(_inFlightWrite);
     final title = titleController.text.trim();
     final content = _codec.fromDocument(contentController.document);
 
@@ -210,10 +222,10 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       if (_existing != null) {
         return const NoteSaveResult(NoteSaveOutcome.empty);
       }
-      await _waitForInFlightWrite();
+      await _waitForInFlight(_inFlightWrite);
       if (_disposed) return const NoteSaveResult(NoteSaveOutcome.discarded);
       try {
-        await _controller.mutations.deleteNow(_noteId);
+        await _controller.mutations.deleteNow(noteId);
       } catch (e) {
         return NoteSaveResult(NoteSaveOutcome.failed, error: e);
       }
@@ -227,7 +239,9 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     // A clean draft has nothing to write, so leave the stored note (and its
     // updatedAt) alone. This is what lets archive run on an untouched note
     // without sending it to the top of its folder on restore.
-    if (!_dirty) return const NoteSaveResult(NoteSaveOutcome.saved);
+    if (!_dirty && !_writeOnSave) {
+      return const NoteSaveResult(NoteSaveOutcome.saved);
+    }
 
     if (title.isNotEmpty && !content.hasContent) onTitleOnly?.call();
     return await _write();
@@ -258,7 +272,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     final id = _existing?.id;
     if (id == null) return const NoteDeleteResult(NoteDeleteOutcome.cancelled);
     _autosaveTimer?.cancel();
-    await _waitForInFlightWrite();
+    await _waitForInFlight(_inFlightWrite);
     if (_disposed) return const NoteDeleteResult(NoteDeleteOutcome.cancelled);
     try {
       await _controller.mutations.remove(id);
@@ -315,17 +329,8 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
         'tags': _tags,
         'folderId': _folderId,
         'color': _color,
+        'remindAt': remindAt?.millisecondsSinceEpoch,
       });
-
-  Future<void> _waitForInFlightWrite() async {
-    final pending = _inFlightWrite;
-    if (pending == null) return;
-    try {
-      await pending;
-    } catch (_) {
-      // The explicit save button surfaces errors; discard just waits it out.
-    }
-  }
 
   Future<bool> _persistNote() async {
     final title = titleController.text.trim();
@@ -334,20 +339,22 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     if (title.isEmpty && !content.hasContent) return false;
     // A note trashed from the list is no longer active: writing it here would
     // re-create it as a second, active copy.
-    if (_existing != null && _controller.findNote(_noteId) == null) {
+    if (_existing != null && _controller.findNote(noteId) == null) {
       return false;
     }
 
     await _controller.mutations.addOrUpdate(
-      id: _noteId,
+      id: noteId,
       title: title,
       content: content,
       pinned: _pinned,
       tags: _tags,
       folderId: _folderId,
       color: _color,
+      remindAt: remindAt,
     );
     _lastSavedSignature = signature;
+    _writeOnSave = false;
     // Only clear if nothing changed while the write was in flight, and skip the
     // read once the controllers are torn down.
     if (!_disposed && _signature() == signature) _dirty = false;
@@ -385,12 +392,23 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
 Future<void> discardNewDraft(NoteEditorSession session) async {
   if (session._existing != null) return;
   session._autosaveTimer?.cancel();
-  await session._waitForInFlightWrite();
+  await _waitForInFlight(session._inFlightWrite);
   if (session._disposed) return;
   session._deleted = true;
   try {
-    await session._controller.mutations.deleteNow(session._noteId);
+    await session._controller.mutations.deleteNow(session.noteId);
   } catch (e) {
     debugPrint('Fox: could not discard the shared draft: $e');
+  }
+}
+
+/// Waits for an in-flight write without rethrowing; the explicit save button
+/// surfaces its own error.
+Future<void> _waitForInFlight(Future<void>? pending) async {
+  if (pending == null) return;
+  try {
+    await pending;
+  } catch (_) {
+    // Discard just waits the write out.
   }
 }

@@ -13,6 +13,7 @@ class WelcomeGate extends StatefulWidget {
     required this.controller,
     this.incomingLinks = const Stream.empty(),
     this.incomingShares = const Stream.empty(),
+    this.notificationLinks = const Stream.empty(),
     super.key,
   });
 
@@ -23,6 +24,9 @@ class WelcomeGate extends StatefulWidget {
 
   /// Forwarded to [HomePage] so first-run users still get share captures.
   final Stream<SharePayload> incomingShares;
+
+  /// Reminder notification taps, forwarded to [HomePage].
+  final Stream<String> notificationLinks;
 
   @override
   State<WelcomeGate> createState() => _WelcomeGateState();
@@ -54,5 +58,6 @@ class _WelcomeGateState extends State<WelcomeGate> {
         controller: widget.controller,
         incomingLinks: widget.incomingLinks,
         incomingShares: widget.incomingShares,
+        notificationLinks: widget.notificationLinks,
       );
 }

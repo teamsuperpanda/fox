@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:fox/editor/note_editor_session.dart';
@@ -11,6 +13,7 @@ import 'package:fox/services/haptics.dart';
 import 'package:fox/services/note_export.dart';
 import 'package:fox/services/note_links.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/services/reminder_scheduler.dart';
 import 'package:fox/theme/motion.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/link_dialog.dart';
@@ -22,6 +25,7 @@ import 'package:fox/widgets/note_editor_form.dart';
 import 'package:fox/widgets/note_folder_picker_dialog.dart';
 import 'package:fox/widgets/note_picker_dialog.dart';
 import 'package:fox/widgets/note_share_dialog.dart';
+import 'package:fox/widgets/reminder_dialog.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -168,34 +172,6 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         launcher: widget.linkLauncher,
       );
 
-  /// Picks an existing note to append the shared draft to. The draft is
-  /// dropped without saving and the owner opens the target note instead.
-  Future<void> _chooseExistingNote() async {
-    final candidates = widget.controller.allNotes
-        .where((note) => note.contentStatus != NoteContentStatus.unparseable)
-        .toList()
-      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-    final target = await showDialog<Note>(
-      context: context,
-      builder: (_) => NotePickerDialog(notes: candidates),
-    );
-    if (target == null || !mounted) return;
-
-    const codec = NoteContentCodec();
-    final body = codec
-        .fromDocument(_session.contentController.document)
-        .plainText
-        .trim();
-    if (body.isEmpty) return;
-
-    final appended = codec.appendText(target.content, body);
-    final updated = target.copyWith(content: appended.deltaJson);
-    final navigator = Navigator.of(context);
-    await discardNewDraft(_session);
-    if (!mounted) return;
-    _popOnce(navigator, NoteDetailResult(openNote: updated));
-  }
-
   Future<void> _showColorPicker() async {
     await showDialog<void>(
       context: context,
@@ -236,6 +212,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
         tags: _session.tags,
         folderId: _session.folderId,
         color: _session.color,
+        remindAt: _session.remindAt,
       );
 
   Future<void> _showShareOptions() async {
@@ -362,6 +339,99 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       case NoteDeleteOutcome.failed:
         _showMessage(l10n.errorDeletingNote(result.error.toString()),
             error: true);
+    }
+  }
+
+  Future<void> _showReminderDialog() async {
+    final existing = _session.remindAt;
+    final result = await showDialog<ReminderDialogResult>(
+      context: context,
+      builder: (_) => ReminderDialog(initial: existing),
+    );
+    if (result == null || !mounted) return;
+    switch (result) {
+      case ClearReminderResult():
+        _session.setRemindAt(null);
+        _showMessage(AppLocalizations.of(context).reminderCleared);
+      case SetReminderResult(:final at):
+        _session.setRemindAt(at);
+        await _handleReminderSet(hadReminder: existing != null);
+    }
+  }
+
+  Future<void> _handleReminderSet({required bool hadReminder}) async {
+    final ReminderSetupResult result;
+    try {
+      result = await widget.controller.reminders.prepareReminder();
+    } catch (e) {
+      debugPrint('NoteDetailPage: reminder permission check failed: $e');
+      return;
+    }
+    if (!mounted) return;
+    unawaited(widget.controller.resyncReminders());
+    _reportReminderSetup(result.status, hadReminder: hadReminder);
+  }
+
+  void _reportReminderSetup(
+    ReminderStatus status, {
+    required bool hadReminder,
+  }) {
+    final l10n = AppLocalizations.of(context);
+    if (!status.supported) {
+      if (!hadReminder) _showMessage(l10n.reminderSet);
+      return;
+    }
+    if (!status.notificationsEnabled) {
+      _showSnackBarWithAction(
+        l10n.notificationsOffExplanation,
+        actionLabel: l10n.openSettings,
+        onAction: _openNotificationSettings,
+      );
+    } else if (status.exactAlarmsUnavailable) {
+      _showSnackBarWithAction(
+        l10n.exactAlarmsExplanation,
+        actionLabel: l10n.openSettings,
+        onAction: _openExactAlarmSettings,
+      );
+    } else if (!hadReminder) {
+      _showMessage(l10n.reminderSet);
+    }
+  }
+
+  void _showSnackBarWithAction(
+    String message, {
+    required String actionLabel,
+    required Future<void> Function() onAction,
+  }) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          duration: _snackBarDuration,
+          action: SnackBarAction(
+            label: actionLabel,
+            onPressed: () => unawaited(onAction()),
+          ),
+        ),
+      );
+  }
+
+  Future<void> _openNotificationSettings() async {
+    try {
+      await widget.controller.reminders.openNotificationSettings();
+    } catch (e) {
+      debugPrint('NoteDetailPage: could not open notification settings: $e');
+    }
+  }
+
+  Future<void> _openExactAlarmSettings() async {
+    try {
+      await widget.controller.reminders.openExactAlarmSettings();
+    } catch (e) {
+      debugPrint('NoteDetailPage: could not open exact alarm settings: $e');
     }
   }
 
@@ -494,7 +564,12 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                         AppLocalizations.of(context).addToExistingNote,
                       ),
                       enabled: !_session.isSaving,
-                      onTap: _chooseExistingNote,
+                      onTap: () => _appendSharedDraftToNote(
+                        context: context,
+                        controller: widget.controller,
+                        session: _session,
+                        popOnce: _popOnce,
+                      ),
                     ),
                   ),
                 Expanded(
@@ -510,6 +585,8 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
                     onPickImage: _pickImage,
                     onEditLink: _editLink,
                     onLaunchUrl: _launchLink,
+                    remindAt: _session.remindAt,
+                    onReminder: _showReminderDialog,
                     contentStyles: noteEditorStyles(context),
                   ),
                 ),
@@ -520,6 +597,39 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       ),
     );
   }
+}
+
+/// Picks an existing note to append the shared draft to. The draft is dropped
+/// without saving and the owner opens the target note instead.
+Future<void> _appendSharedDraftToNote({
+  required BuildContext context,
+  required NotesController controller,
+  required NoteEditorSession session,
+  required void Function(NavigatorState, NoteDetailResult) popOnce,
+}) async {
+  final candidates = controller.allNotes
+      .where((note) =>
+          note.id != session.noteId &&
+          note.contentStatus != NoteContentStatus.unparseable)
+      .toList()
+    ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  final target = await showDialog<Note>(
+    context: context,
+    builder: (_) => NotePickerDialog(notes: candidates),
+  );
+  if (target == null || !context.mounted) return;
+
+  const codec = NoteContentCodec();
+  final body =
+      codec.fromDocument(session.contentController.document).plainText.trim();
+  if (body.isEmpty) return;
+
+  final appended = codec.appendText(target.content, body);
+  final updated = target.copyWith(content: appended.deltaJson);
+  final navigator = Navigator.of(context);
+  await discardNewDraft(session);
+  if (!context.mounted) return;
+  popOnce(navigator, NoteDetailResult(openNote: updated));
 }
 
 /// The tablet detail pane: the editor for [note], or a hint when none is open.

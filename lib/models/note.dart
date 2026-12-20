@@ -27,6 +27,7 @@ class Note {
     this.color,
     this.deletedAt,
     this.archivedAt,
+    this.remindAt,
   });
   final String id;
   final String title;
@@ -41,6 +42,10 @@ class Note {
 
   /// When set, the note is archived: hidden from the main list and search.
   final DateTime? archivedAt;
+
+  /// Local date and time to remind the user about this note, or null when it
+  /// has no reminder.
+  final DateTime? remindAt;
 
   static const Duration trashRetention = Duration(days: 30);
 
@@ -60,6 +65,7 @@ class Note {
     'color',
     'deletedAt',
     'archivedAt',
+    'remindAt',
   ];
 
   /// Sentinel for a nullable field that was not passed to [copyWith].
@@ -220,6 +226,7 @@ class Note {
     Object? color = _unset,
     Object? deletedAt = _unset,
     Object? archivedAt = _unset,
+    Object? remindAt = _unset,
   }) {
     return Note(
       id: id ?? this.id,
@@ -237,6 +244,8 @@ class Note {
       archivedAt: identical(archivedAt, _unset)
           ? this.archivedAt
           : archivedAt as DateTime?,
+      remindAt:
+          identical(remindAt, _unset) ? this.remindAt : remindAt as DateTime?,
     );
   }
 
@@ -261,6 +270,9 @@ class Note {
         final int value => DateTime.fromMillisecondsSinceEpoch(value),
         _ => null,
       },
+      remindAt: map['remindAt'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(map['remindAt']! as int)
+          : null,
     );
   }
 
@@ -276,6 +288,7 @@ class Note {
       'color': color,
       'deletedAt': deletedAt?.millisecondsSinceEpoch,
       'archivedAt': archivedAt?.millisecondsSinceEpoch,
+      'remindAt': remindAt?.millisecondsSinceEpoch,
     };
   }
 }

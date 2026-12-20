@@ -31,6 +31,7 @@ Fox is what happens when you strip a notes app down to what actually matters: wr
 - **Folders and tags** - pin, tag and file notes, then filter the list by folder.
 - **Search** - find any note in seconds, even with hundreds of them.
 - **Dark mode** - light and dark themes with ten accent colours.
+- **Reminders** - set a local reminder on any note; tapping it opens the note. No server and no network permission.
 - **31 languages** - English plus 30 translations, with a searchable language picker.
 - **Offline-first** - it is a local app that happens to have an editor. Your notes live on your device, always available, no signal required.
 - **No accounts** - download it and start typing. There is no signup screen.

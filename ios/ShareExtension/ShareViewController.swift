@@ -120,13 +120,26 @@ final class ShareViewController: UIViewController {
       return
     }
     do {
-      let data = try JSONSerialization.data(withJSONObject: items, options: [])
+      let pending = Self.pendingItems(at: url) + items
+      let data = try JSONSerialization.data(withJSONObject: pending, options: [])
       try data.write(to: url, options: .atomic)
     } catch {
       cancel()
       return
     }
     openContainingApp()
+  }
+
+  /// Items left by an earlier share that Fox has not drained yet. A missing or
+  /// unreadable file counts as empty so one bad write cannot block a new share.
+  private static func pendingItems(at url: URL) -> [String] {
+    guard
+      let data = try? Data(contentsOf: url),
+      let items = try? JSONDecoder().decode([String].self, from: data)
+    else {
+      return []
+    }
+    return items
   }
 
   private func pendingURL() -> URL? {

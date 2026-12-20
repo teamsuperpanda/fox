@@ -76,6 +76,7 @@ class _MyAppState extends State<MyApp> {
         controller: widget.notesController,
         incomingLinks: _incomingLinks,
         incomingShares: _incomingShares,
+        notificationLinks: widget.notesController.reminders.links,
       ),
     );
   }

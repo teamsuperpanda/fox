@@ -11,6 +11,7 @@ import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/share_capture.dart';
 import 'package:fox/services/share_source.dart';
+import 'package:fox/widgets/note_picker_dialog.dart';
 
 import 'test_helpers.dart';
 
@@ -304,11 +305,34 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       expect(repo.notes, isEmpty);
 
+      // Backgrounding the app must not persist an unconfirmed share either.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(repo.notes, isEmpty);
+
       await tester.tap(find.byIcon(Icons.save));
       await tester.pumpAndSettle();
 
       expect(repo.notes.single.title, 'Read later');
       expect(repo.notes.single.plainText, contains('https://example.com'));
+    });
+
+    testWidgets(
+        'closing an untouched shared draft without saving writes nothing',
+        (tester) async {
+      await controller.load();
+      await pumpHome(tester);
+
+      await sendShare(
+        tester,
+        const SharePayload(items: ['Unconfirmed', 'https://example.com']),
+      );
+      expect(find.byType(NoteDetailPage), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+
+      expect(repo.notes, isEmpty);
     });
 
     testWidgets('multiple shared items become one note with one item per line',
@@ -424,6 +448,51 @@ void main() {
 
       expect(repo.notes.any((note) => note.title == 'Edited draft'), isFalse);
       expect(repo.notes.length, 1);
+    });
+
+    testWidgets('the picker excludes the autosaved shared draft itself',
+        (tester) async {
+      repo.notes.add(
+        makeNote(
+          id: 'existing',
+          title: 'Existing note',
+          content: noteContent().deltaJson,
+        ),
+      );
+      await controller.load();
+      await pumpHome(tester);
+
+      await sendShare(
+        tester,
+        const SharePayload(items: ['Shared title', 'Shared body']),
+      );
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(NoteDetailPage),
+              matching: find.byType(TextField),
+            )
+            .first,
+        'Edited draft',
+      );
+      await tester.pump(const Duration(milliseconds: 700));
+      expect(repo.notes.any((note) => note.title == 'Edited draft'), isTrue);
+
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(NoteDetailPage)),
+      );
+      await tester.tap(find.text(l10n.addToExistingNote));
+      await tester.pumpAndSettle();
+
+      final picker = find.byType(NotePickerDialog);
+      expect(
+        find.descendant(of: picker, matching: find.text('Edited draft')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: picker, matching: find.text('Existing note')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a blank share leaves the page alone', (tester) async {
