@@ -80,6 +80,21 @@ void main() {
       expect(snapshot.notes.first.id, 'note-7');
     });
 
+    test('drops archived notes even when pinned and recent', () {
+      final snapshot = build([
+        makeNote(
+          id: 'archived-pinned',
+          title: 'Archived Pinned',
+          pinned: true,
+          archivedAt: DateTime(2026, 12, 19),
+          updatedAt: DateTime(2026, 12, 20),
+        ),
+        makeNote(id: 'live', title: 'Live', updatedAt: DateTime(2026, 12, 2)),
+      ]);
+
+      expect(snapshot.notes.map((note) => note.id), ['live']);
+    });
+
     test('keeps only a short preview and title', () {
       final longTitle = 'Title ${'x' * 100}';
       final longBody = 'word ' * 60;

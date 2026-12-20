@@ -202,7 +202,9 @@ WidgetSnapshot buildWidgetSnapshot({
 }
 
 List<Note> _orderedLiveNotes(List<Note> notes) {
-  return notes.where((note) => note.deletedAt == null).toList()
+  return notes
+      .where((note) => note.deletedAt == null && note.archivedAt == null)
+      .toList()
     ..sort((a, b) {
       if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
       final byDate = b.updatedAt.compareTo(a.updatedAt);
