@@ -287,10 +287,10 @@ class NotesController extends ChangeNotifier {
   }
 
   void _updateView() {
-    // A selected tag that no longer exists would hide every note with no way
-    // back, so drop the filter once its tag disappears.
+    // A selected tag that has no notes (or is hidden with the filter row)
+    // would hide every note with no visible chip to clear, so drop the filter.
     final tag = _preferences.selectedTag;
-    if (tag != null && !tagCounts.containsKey(tag)) {
+    if (tag != null && (!showTagFilter || (tagCounts[tag] ?? 0) <= 0)) {
       _preferences.selectTag(null);
     }
     final scopeToFolder =
@@ -337,16 +337,26 @@ class NotesController extends ChangeNotifier {
   Future<void> setShowTags(bool value) =>
       _persistPreference(_preferences.setShowTags(value));
 
-  Future<void> setShowTagFilter(bool value) {
-    if (!value && selectedTag != null) {
+  Future<void> setShowTagFilter(bool value) async {
+    final previousTag = selectedTag;
+    final write = _settingsRepository.save(
+      _settingsRepository.settings.copyWith(showTagFilter: value),
+    );
+    if (!value && previousTag != null) {
       _preferences.selectTag(null);
       _updateView();
     }
-    return _persistPreference(
-      _settingsRepository.save(
-        _settingsRepository.settings.copyWith(showTagFilter: value),
-      ),
-    );
+    notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      if (!value && previousTag != null) {
+        _preferences.selectTag(previousTag);
+        _updateView();
+      }
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> setShowContent(bool value) =>

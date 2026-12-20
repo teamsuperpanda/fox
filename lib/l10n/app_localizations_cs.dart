@@ -341,7 +341,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get showTags => 'Zobrazit štítky';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Zobrazit náhled';
@@ -736,6 +736,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';

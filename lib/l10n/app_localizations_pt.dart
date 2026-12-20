@@ -341,7 +341,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get showTags => 'Mostrar tags';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Mostrar pré-visualização';
@@ -736,6 +736,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';
@@ -1309,7 +1312,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get showTags => 'Mostrar tags';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Mostrar pré-visualização';
@@ -1703,6 +1706,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';
@@ -2276,7 +2282,7 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
   String get showTags => 'Mostrar etiquetas';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Mostrar pré-visualização';
@@ -2671,6 +2677,9 @@ class AppLocalizationsPtPt extends AppLocalizationsPt {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';

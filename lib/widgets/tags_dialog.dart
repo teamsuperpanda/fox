@@ -165,10 +165,16 @@ class _TagsDialogState extends State<TagsDialog> {
                       selected: controller.selectedTag == entry.key,
                       contentPadding: EdgeInsets.zero,
                       visualDensity: VisualDensity.compact,
-                      onTap: () {
-                        controller.setSelectedTag(entry.key);
-                        Navigator.of(context).pop();
-                      },
+                      onTap: entry.value == 0
+                          ? null
+                          : () {
+                              controller.setSelectedTag(
+                                controller.selectedTag == entry.key
+                                    ? null
+                                    : entry.key,
+                              );
+                              Navigator.of(context).pop();
+                            },
                       trailing: PopupMenuButton<String>(
                         itemBuilder: (_) => [
                           PopupMenuItem(

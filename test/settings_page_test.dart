@@ -260,12 +260,12 @@ void main() {
         _scaffold(ViewSettingsSection(controller: controller)),
       );
 
-      expect(_switchValue(tester, 'Show tag filter'), isTrue);
+      expect(_switchValue(tester, 'Show Tag Filter'), isTrue);
 
-      await tester.tap(find.text('Show tag filter'));
+      await tester.tap(find.text('Show Tag Filter'));
       await tester.pumpAndSettle();
 
-      expect(_switchValue(tester, 'Show tag filter'), isFalse);
+      expect(_switchValue(tester, 'Show Tag Filter'), isFalse);
       expect(controller.showTagFilter, isFalse);
       expect(settings.settings.showTagFilter, isFalse);
     });

@@ -31,11 +31,9 @@ import 'package:image_picker/image_picker.dart';
 class NoteDetailResult {
   const NoteDetailResult({
     this.changed = false,
-    this.deleted = false,
     this.openNote,
   });
   final bool changed;
-  final bool deleted;
 
   /// Set when a shared draft chose "Add to existing note". The draft was not
   /// saved, and the owner should open this note with the shared text appended.

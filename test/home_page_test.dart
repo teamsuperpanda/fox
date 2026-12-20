@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/about_page.dart';
@@ -11,6 +12,7 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/search_filters.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
+import 'package:fox/services/app_info.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/settings_service.dart';
@@ -403,6 +405,39 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('View options'), findsOneWidget);
+    });
+
+    testWidgets('overflow menu has a GitHub link below What is new',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      String? launched;
+      const channel = MethodChannel('plugins.flutter.io/url_launcher');
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method != 'launch') return null;
+        launched = (call.arguments as Map)['url'] as String;
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+      await controller.setFabAnimation(false);
+      await tester.pumpWidget(buildTestApp(_buildHome(controller: controller)));
+      await tester.pump();
+
+      await tester.tap(_appBarMenu);
+      await tester.pumpAndSettle();
+
+      final whatsNew = tester.getRect(find.text("What's new"));
+      final github = tester.getRect(find.text('GitHub'));
+      expect(github.top, greaterThan(whatsNew.top));
+
+      await tester.tap(find.text('GitHub'));
+      await tester.pumpAndSettle();
+
+      expect(launched, AppInfo.repositoryUrl);
     });
 
     testWidgets('app bar actions fit a 360 dp phone without overflow',

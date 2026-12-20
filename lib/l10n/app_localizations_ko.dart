@@ -339,7 +339,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showTags => '태그 표시';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => '미리보기 표시';
@@ -731,6 +731,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';

@@ -51,7 +51,7 @@ class AppearanceSettingsSection extends StatelessWidget {
           // Pack as many 48 dp touch targets per row as the card allows, up to
           // five, so the ten swatches form a compact 5x2 grid on a phone. The
           // grid stays centred instead of stretching cells on wide screens.
-          final columns = (constraints.maxWidth / _swatchExtent)
+          final columns = ((constraints.maxWidth + 8) / (_swatchExtent + 8))
               .floor()
               .clamp(1, _maxSwatchesPerRow);
           final gridWidth = columns * _swatchExtent + (columns - 1) * 8;

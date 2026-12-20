@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/models/settings.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/notes_controller.dart';
@@ -9,6 +10,16 @@ import 'package:fox/services/settings_service.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 
 import 'test_helpers.dart';
+
+class _FailingWritesSettingsService extends SettingsService {
+  bool failWrites = false;
+
+  @override
+  Future<void> save(Settings settings) {
+    if (failWrites) return Future.error(StateError('write failed'));
+    return super.save(settings);
+  }
+}
 
 Widget _buildHome(NotesController controller) => HomePage(
       controller: controller,
@@ -199,6 +210,88 @@ void main() {
       expect(controller.showTagFilter, isFalse);
       expect(controller.selectedTag, isNull);
       expect(controller.settings.showTagFilter, isFalse);
+    });
+
+    test('a zero-count standalone tag cannot stay selected', () async {
+      await controller.mutations.addTag('idea');
+
+      controller.setSelectedTag('idea');
+
+      expect(controller.selectedTag, isNull);
+    });
+
+    test('a tag cannot be selected while the filter row is hidden', () async {
+      await controller.mutations.addOrUpdate(
+        title: 'Tagged',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      await controller.setShowTagFilter(false);
+
+      controller.setSelectedTag('work');
+
+      expect(controller.selectedTag, isNull);
+    });
+
+    test('failed tag filter toggle restores the selected tag', () async {
+      final settings = _FailingWritesSettingsService();
+      final failingController = NotesController(
+        MemoryRepo(),
+        settingsRepository: settings,
+      );
+      await failingController.load();
+      await failingController.mutations.addOrUpdate(
+        title: 'Tagged',
+        content: noteContent(),
+        tags: ['work'],
+      );
+      failingController.setSelectedTag('work');
+      settings.failWrites = true;
+
+      await expectLater(
+        failingController.setShowTagFilter(false),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(failingController.showTagFilter, isTrue);
+      expect(failingController.selectedTag, 'work');
+    });
+
+    test('renameTag restores standalone tags when the write fails', () async {
+      final settings = _FailingWritesSettingsService();
+      final failingController = NotesController(
+        MemoryRepo(),
+        settingsRepository: settings,
+      );
+      await failingController.load();
+      await failingController.mutations.addTag('idea');
+      settings.failWrites = true;
+
+      await expectLater(
+        failingController.mutations.renameTag('idea', 'thought'),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(failingController.tagCounts, {'idea': 0});
+      expect(failingController.allTags, ['idea']);
+    });
+
+    test('deleteTag keeps a standalone tag when the write fails', () async {
+      final settings = _FailingWritesSettingsService();
+      final failingController = NotesController(
+        MemoryRepo(),
+        settingsRepository: settings,
+      );
+      await failingController.load();
+      await failingController.mutations.addTag('idea');
+      settings.failWrites = true;
+
+      await expectLater(
+        failingController.mutations.deleteTag('idea'),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(failingController.tagCounts, {'idea': 0});
     });
 
     test('renameTag moves an active tag filter to the new name', () async {
@@ -528,6 +621,35 @@ void main() {
 
       expect(controller.selectedTag, 'home');
       expect(find.byType(TagsDialog), findsNothing);
+    });
+
+    testWidgets('tapping the selected tag clears the filter', (tester) async {
+      controller.setSelectedTag('home');
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('home'));
+      await tester.pumpAndSettle();
+
+      expect(controller.selectedTag, isNull);
+      expect(find.byType(TagsDialog), findsNothing);
+    });
+
+    testWidgets('a zero-count standalone tag does not apply a filter',
+        (tester) async {
+      await controller.mutations.addTag('idea');
+      await tester.pumpWidget(
+        buildTestApp(_dialogHost(TagsDialog(controller: controller))),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('idea'));
+      await tester.pumpAndSettle();
+
+      expect(controller.selectedTag, isNull);
+      expect(find.byType(TagsDialog), findsOneWidget);
     });
 
     testWidgets('rename merges duplicates and can be undone', (tester) async {

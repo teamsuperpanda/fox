@@ -340,7 +340,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showTags => 'Show Tags';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Show Note Previews';
@@ -733,6 +733,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';

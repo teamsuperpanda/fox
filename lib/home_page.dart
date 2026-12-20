@@ -6,6 +6,7 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
+import 'package:fox/services/app_info.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
@@ -15,7 +16,6 @@ import 'package:fox/settings_page.dart';
 import 'package:fox/trash_page.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
 import 'package:fox/widgets/changelog_flow.dart';
-import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folder_drop_bar.dart';
 import 'package:fox/widgets/folder_icon.dart';
@@ -25,6 +25,7 @@ import 'package:fox/widgets/note_list.dart';
 import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -265,9 +266,6 @@ class _HomePageState extends State<HomePage>
       return;
     }
     if (result != null && result.changed) {
-      if (result.deleted) {
-        showUndoDeleteSnackBar(context, controller);
-      }
       // A leftover query would hide the note that was just created.
       _clearSearch();
       setState(() {});
@@ -351,11 +349,7 @@ class _HomePageState extends State<HomePage>
     );
     _openNoteRoutes[note.id] = route;
     try {
-      final result = await Navigator.of(context).push<NoteDetailResult>(route);
-      if (!mounted) return;
-      if (result != null && result.deleted) {
-        showUndoDeleteSnackBar(context, controller);
-      }
+      await Navigator.of(context).push<NoteDetailResult>(route);
     } finally {
       if (identical(_openNoteRoutes[note.id], route)) {
         _openNoteRoutes.remove(note.id);
@@ -383,7 +377,6 @@ class _HomePageState extends State<HomePage>
       _paneNote = null;
       _paneDraft = null;
     });
-    if (result.deleted) showUndoDeleteSnackBar(context, controller);
   }
 
   /// Opens the route a `fox://` link asks for. Deferred to the next frame
@@ -557,7 +550,30 @@ class _HomePageState extends State<HomePage>
           l10n.whatsNew,
           () => unawaited(_changelogFlow.show(context)),
         ),
+        _action(
+          Icons.code,
+          l10n.github,
+          () => unawaited(_openRepository()),
+        ),
       ];
+
+  Future<void> _openRepository() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(AppInfo.repositoryUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (error) {
+      debugPrint('HomePage: could not open the repository link: $error');
+    }
+    if (!opened && mounted) {
+      const FeedbackService()
+          .message(context, l10n.linkOpenFailed, messenger: messenger);
+    }
+  }
 
   /// Every action in the wide icon row, in reading order.
   List<HomeAction> _wideActions(

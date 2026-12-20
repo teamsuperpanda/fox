@@ -341,7 +341,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get showTags => 'Hiện thẻ';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Hiện xem trước';
@@ -734,6 +734,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';

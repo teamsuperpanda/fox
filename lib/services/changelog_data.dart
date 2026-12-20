@@ -49,6 +49,7 @@ const List<ChangelogEntry> changelogEntries = [
         items: [
           'Theme follows the system; tap the theme button to flip light/dark for this session.',
           'Hide the tag filter row from Settings.',
+          'A GitHub link in the main menu.',
           'First-run welcome, sample note and helpful empty states.',
           'Refreshed motion, haptics and an About screen with open-source notices.',
         ],

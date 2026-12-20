@@ -429,9 +429,14 @@ class NotesMutations {
       await _repo.upsertAll(updated);
       _replaceNotes(_withNotesReplaced(live, updated));
     }
-    _standaloneTags.replace(updatedStandalone);
     if (!setEquals(previousStandalone, updatedStandalone)) {
-      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+      _standaloneTags.replace(updatedStandalone);
+      try {
+        await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+      } catch (e) {
+        _standaloneTags.replace(previousStandalone);
+        rethrow;
+      }
     }
     _lastTagRename = _TagRename(
       previous: previous,
@@ -454,8 +459,14 @@ class NotesMutations {
             [..._notes, ...archiveWrites.notes], rename.previous),
       );
     }
+    final currentStandalone = _standaloneTags.snapshot();
     _standaloneTags.replace(rename.previousStandalone);
-    await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+    try {
+      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+    } catch (e) {
+      _standaloneTags.replace(currentStandalone);
+      rethrow;
+    }
     preferences.selectTag(rename.previousSelectedTag);
     if (identical(_lastTagRename, rename)) _lastTagRename = null;
     onChanged?.call();
@@ -467,7 +478,7 @@ class NotesMutations {
     final target = normalizeTag(tag);
     if (target.isEmpty) return;
 
-    final standaloneRemoved = _standaloneTags.remove(target);
+    final standaloneRemoved = _standaloneTags.contains(target);
     final live = [..._notes, ...archiveWrites.notes];
     final updated = <Note>[];
     for (final note in live) {
@@ -476,14 +487,20 @@ class NotesMutations {
     }
     if (updated.isEmpty && !standaloneRemoved) return;
 
-    if (updated.isNotEmpty) await _repo.upsertAll(updated);
-    if (standaloneRemoved) {
-      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
-    }
-    _lastTagRename = null;
     if (updated.isNotEmpty) {
+      await _repo.upsertAll(updated);
       _replaceNotes(_withNotesReplaced(live, updated));
     }
+    if (standaloneRemoved) {
+      _standaloneTags.remove(target);
+      try {
+        await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+      } catch (e) {
+        _standaloneTags.add(target);
+        rethrow;
+      }
+    }
+    _lastTagRename = null;
     if (preferences.selectedTag == target) preferences.selectTag(null);
     onChanged?.call();
   }

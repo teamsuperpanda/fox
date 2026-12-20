@@ -340,7 +340,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get showTags => 'Показувати теги';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Показувати попередній перегляд';
@@ -734,6 +734,9 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';

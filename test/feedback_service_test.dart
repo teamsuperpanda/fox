@@ -162,6 +162,32 @@ void main() {
       expect(find.text('Retry'), findsOneWidget);
     });
 
+    testWidgets('an action runs once even when activated twice',
+        (tester) async {
+      var actions = 0;
+      await tester.pumpWidget(
+        _trigger((context) {
+          const FeedbackService().action(
+            context,
+            message: 'Sample note added',
+            actionLabel: 'Remove sample note',
+            onAction: () => actions++,
+          );
+        }),
+      );
+
+      await tester.tap(find.text('Go'));
+      await tester.pumpAndSettle();
+      final button = tester.widget<TextButton>(
+        find.widgetWithText(TextButton, 'Remove sample note'),
+      );
+      button.onPressed!();
+      button.onPressed!();
+      await tester.pumpAndSettle();
+
+      expect(actions, 1);
+    });
+
     testWidgets('message keeps 4s, error keeps 5s unless overridden',
         (tester) async {
       await tester.pumpWidget(
@@ -290,6 +316,53 @@ void main() {
       expect(snackBar.right, lessThanOrEqualTo(320));
 
       await tester.tap(find.text('Remove sample note from this device'));
+      await tester.pumpAndSettle();
+      expect(removed, isTrue);
+    });
+
+    testWidgets('lays out from the right in an RTL locale without overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var removed = false;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => const FeedbackService().action(
+                  context,
+                  message: 'Sample note added',
+                  actionLabel: 'Remove sample note',
+                  onAction: () => removed = true,
+                ),
+                child: const Text('Go'),
+              ),
+            ),
+          ),
+          locale: const Locale('he'),
+          theme: AppTheme.light(const Color(0xFF7A9E7E)),
+        ),
+      );
+
+      await tester.tap(find.text('Go'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final message = tester.getRect(find.text('Sample note added'));
+      final action = tester.getRect(find.text('Remove sample note'));
+      final snackBar = tester.getRect(find.byType(SnackBar));
+      expect(
+        (message.center.dy - action.center.dy).abs(),
+        lessThanOrEqualTo(1.5),
+      );
+      expect(action.right, lessThanOrEqualTo(message.left));
+      expect(snackBar.left, greaterThanOrEqualTo(0));
+      expect(snackBar.right, lessThanOrEqualTo(360));
+
+      await tester.tap(find.text('Remove sample note'));
       await tester.pumpAndSettle();
       expect(removed, isTrue);
     });

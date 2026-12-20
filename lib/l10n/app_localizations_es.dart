@@ -341,7 +341,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showTags => 'Mostrar etiquetas';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Mostrar vista previa';
@@ -736,6 +736,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';
@@ -1310,7 +1313,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get showTags => 'Mostrar etiquetas';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => 'Mostrar vista previa';
@@ -1705,6 +1708,9 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';

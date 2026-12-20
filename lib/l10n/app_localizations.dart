@@ -772,7 +772,7 @@ abstract class AppLocalizations {
   /// No description provided for @showTagFilter.
   ///
   /// In en, this message translates to:
-  /// **'Show tag filter'**
+  /// **'Show Tag Filter'**
   String get showTagFilter;
 
   /// No description provided for @showNotePreviews.
@@ -1440,6 +1440,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Source code'**
   String get repository;
+
+  /// No description provided for @github.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get github;
 
   /// No description provided for @licence.
   ///

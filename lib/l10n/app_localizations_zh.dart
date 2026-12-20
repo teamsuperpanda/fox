@@ -339,7 +339,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showTags => '显示标签';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => '显示预览';
@@ -730,6 +730,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';
@@ -1298,7 +1301,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get showTags => '顯示標籤';
 
   @override
-  String get showTagFilter => 'Show tag filter';
+  String get showTagFilter => 'Show Tag Filter';
 
   @override
   String get showNotePreviews => '顯示預覽';
@@ -1689,6 +1692,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get repository => 'Source code';
+
+  @override
+  String get github => 'GitHub';
 
   @override
   String get licence => 'Licence';
