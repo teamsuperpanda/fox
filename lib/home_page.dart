@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:fox/archive_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/note_detail_page.dart';
@@ -17,6 +18,7 @@ import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folder_drop_bar.dart';
 import 'package:fox/widgets/folder_icon.dart';
 import 'package:fox/widgets/folders_dialog.dart';
+import 'package:fox/widgets/home_actions_menu.dart';
 import 'package:fox/widgets/note_list.dart';
 import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:fox/widgets/tags_dialog.dart';
@@ -39,11 +41,17 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
-  static const _searchBreakWidth = 320.0;
+  static const _searchBreakWidth = 368.0;
 
-  /// Wider than [_searchBreakWidth]: a filtered title is a folder name, and
-  /// below this width the leading control and five actions leave it no room.
+  /// Wider than [_searchBreakWidth]: a filtered title is a folder name. With a
+  /// 56 dp leading control and eight 48 dp actions, a 360 dp phone has no room
+  /// for a centred folder title either.
   static const _filterBreakWidth = 360.0;
+
+  /// At or below this width the app bar actions collapse into one overflow
+  /// menu. Eight 48 dp icons plus the 56 dp leading control leave the centred
+  /// title and the search field no room on a 360 dp to 470 dp phone.
+  static const _actionsBreakWidth = 472.0;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -52,6 +60,10 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   bool _isSearching = false;
   bool _reduceMotion = false;
   bool _fabWiggleStarted = false;
+  bool _swipeHintShown = false;
+
+  /// The note open in the tablet detail pane, or null when nothing is open.
+  Note? _paneNote;
   final _searchController = TextEditingController();
   Timer? _searchDebounce;
   StreamSubscription<String>? _links;
@@ -89,6 +101,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       if (!mounted) return;
       _fabWiggleStarted = true;
       _syncFabAnimation();
+      _maybeShowSwipeHint();
     });
   }
 
@@ -97,6 +110,14 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.disableAnimationsOf(context);
     if (_fabWiggleStarted) _syncFabAnimation();
+    // The hint only shows while this route is current, so a route change (the
+    // welcome closing, an editor popping) is when it can finally appear. The
+    // callback runs after the frame because it shows a snackbar.
+    if (_fabWiggleStarted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _maybeShowSwipeHint();
+      });
+    }
   }
 
   @override
@@ -113,6 +134,15 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   void _onChanged() {
     if (!mounted) return;
     _syncFabAnimation();
+    // The onboarding flag flips while the welcome is open, and the first frame
+    // ran before it did, so the hint has to be tried again here.
+    _maybeShowSwipeHint();
+    // The pane only ever shows a live note: once the note is trashed or
+    // deleted from the list the editor must not keep writing to it.
+    final pane = _paneNote;
+    if (pane != null && controller.findNote(pane.id) == null) {
+      setState(() => _paneNote = null);
+    }
   }
 
   /// The active folder filter as a display name, or null when unfiltered.
@@ -182,6 +212,41 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       // A leftover query would hide the note that was just created.
       _clearSearch();
       setState(() {});
+      _maybeShowSwipeHint();
+    }
+  }
+
+  /// Shows the swipe hint once, after the welcome, when there is a note to
+  /// swipe. Each dismissal is persisted so it never nags again.
+  void _maybeShowSwipeHint() {
+    // Also registers a dependency, so the hint is retried when this route
+    // becomes current again (see [didChangeDependencies]).
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    if (_swipeHintShown || !controller.hasNotes) return;
+    if (!controller.onboardingComplete || controller.swipeHintShown) return;
+    _swipeHintShown = true;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.swipeHint),
+        action: SnackBarAction(
+          label: l10n.gotIt,
+          onPressed: messenger.hideCurrentSnackBar,
+        ),
+      ),
+    );
+    unawaited(_markSwipeHintShown());
+  }
+
+  /// Records the hint as shown. A failed write is caught here rather than
+  /// escaping as an uncaught async error, the same way [_clearFolderFilter]
+  /// handles a failed settings write.
+  Future<void> _markSwipeHintShown() async {
+    try {
+      await controller.markSwipeHintShown();
+    } catch (e) {
+      debugPrint('HomePage: failed to persist the swipe hint: $e');
     }
   }
 
@@ -192,11 +257,26 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _isSearching = false;
   }
 
+  /// Filters the list to pinned notes and closes search, so an old query cannot
+  /// hide the pinned notes the shortcut asks for.
+  void _showPinned() {
+    _clearSearch();
+    controller.setFilters(controller.filters.copyWith(pinnedOnly: true));
+    setState(() => _isSearching = false);
+  }
+
   /// Notes with an editor already on the stack, so a second push for the same
   /// id cannot overwrite the open editor's text on autosave.
   final _openNoteIds = <String>{};
 
   Future<void> _openNote(Note note) async {
+    // A tablet sized window in both directions gets the two pane layout; a
+    // landscape phone keeps the pushed editor.
+    if (MediaQuery.sizeOf(context).shortestSide >=
+        AppConstants.twoPaneBreakWidth) {
+      setState(() => _paneNote = note);
+      return;
+    }
     if (!_openNoteIds.add(note.id)) return;
     try {
       final result = await Navigator.of(context).push<NoteDetailResult>(
@@ -216,6 +296,11 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     }
   }
 
+  void _closePane(NoteDetailResult result) {
+    setState(() => _paneNote = null);
+    if (result.deleted) showUndoDeleteSnackBar(context, controller);
+  }
+
   /// Opens the route a `fox://` link asks for. Deferred to the next frame
   /// because a cold-start link arrives before this page has a Navigator.
   void _onIncomingLink(String link) {
@@ -228,6 +313,8 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           unawaited(_addNote());
         case OpenSearchAction():
           setState(() => _isSearching = true);
+        case OpenPinnedAction():
+          _showPinned();
         case OpenNoteAction(:final note):
           unawaited(_openNote(note));
         case NoteNotFoundAction():
@@ -296,9 +383,121 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
+  /// The empty list state, always carrying the action that clears the reason
+  /// the list is empty and, when every note is archived, the archive itself.
+  Widget _emptyState(AppLocalizations l10n) {
+    final searching = _isSearching || controller.searchTerm.isNotEmpty;
+    final filtered = controller.filters.isActive;
+    return EmptyState(
+      isSearching: searching,
+      hasActiveFilters: filtered,
+      isEmptyFolder: !searching &&
+          !filtered &&
+          controller.selectedFolderId != null &&
+          controller.selectedFolderId != AppConstants.unfiledFolderId,
+      allArchived: !controller.includeArchived &&
+          controller.allNotes.isNotEmpty &&
+          controller.allNotes.every((note) => note.archivedAt != null),
+      actionLabel: searching
+          ? l10n.clearSearch
+          : filtered
+              ? l10n.showAllNotes
+              : l10n.addNote,
+      onAction: searching
+          ? () => setState(() {
+                _clearSearch();
+                if (filtered) controller.clearFilters();
+              })
+          : filtered
+              ? controller.clearFilters
+              : _addNote,
+      onViewArchive: () => unawaited(_showArchive()),
+    );
+  }
+
+  Future<void> _showArchive() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ArchivePage(controller: controller),
+      ),
+    );
+  }
+
+  /// The app bar actions as menu entries, for a screen too narrow for the row.
+  /// Built lazily by the menu, so a note imported or broken after the last
+  /// build still gets the right entry.
+  List<HomeAction> _overflowActions(
+    AppLocalizations l10n,
+    IconData themeIcon,
+  ) =>
+      [
+        if (_isSearching)
+          _action(Icons.clear, l10n.clearSearch, () => setState(_clearSearch))
+        else
+          _action(
+            Icons.search,
+            l10n.search,
+            () => setState(() => _isSearching = true),
+            enabled: controller.hasNotes,
+          ),
+        if (controller.brokenNotes.isNotEmpty)
+          _action(Icons.report_outlined, l10n.repairNotes, _showBrokenNotes),
+        _action(Icons.label_outline, l10n.manageTags, _showTagsDialog),
+        _action(Icons.folder_outlined, l10n.folders, _showFoldersDialog),
+        _action(Icons.delete_outline, l10n.trash, _showTrash),
+        _action(Icons.archive_outlined, l10n.archivedNotes, _showArchive),
+        _action(Icons.tune, l10n.viewOptions, _showViewOptions),
+        _action(themeIcon, l10n.toggleTheme, () => _toggleTheme(l10n)),
+      ];
+
+  Future<void> _toggleTheme(AppLocalizations l10n) async {
+    final saved = await context.read<ThemeProvider>().toggleTheme();
+    if (!saved && mounted) {
+      const FeedbackService().error(context, l10n.saveFailed);
+    }
+  }
+
+  /// The app bar actions: a single overflow menu on a phone, the same actions
+  /// as icon buttons above [_actionsBreakWidth], so both layouts agree.
+  ///
+  /// Rebuilt on every controller change so a note imported or broken after
+  /// the last build updates the enabled Search entry or adds Repair notes.
+  List<Widget> _appBarActions(
+    BuildContext context,
+    AppLocalizations l10n,
+    IconData themeIcon,
+  ) {
+    return [
+      AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) {
+          final actions = _overflowActions(l10n, themeIcon);
+          if (MediaQuery.sizeOf(context).width <= _actionsBreakWidth) {
+            return HomeActionsMenu(
+              actions: () => _overflowActions(l10n, themeIcon),
+              tooltip: l10n.moreActions,
+            );
+          }
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final action in actions)
+                IconButton(
+                  icon: Icon(action.icon),
+                  tooltip: action.label,
+                  onPressed: action.enabled ? action.onSelected : null,
+                ),
+            ],
+          );
+        },
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final themeIcon = context.watch<ThemeProvider>().getThemeIcon();
 
     return Scaffold(
       appBar: AppBar(
@@ -320,7 +519,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   final width = MediaQuery.sizeOf(context).width;
                   final filter = _folderFilterTitle(l10n);
                   // The folder name needs more room than the constant title
-                  // because the leading icon and five actions sit either side.
+                  // because the leading icon and eight actions sit either side.
                   final limit =
                       filter == null ? _searchBreakWidth : _filterBreakWidth;
                   if (width <= limit) return const SizedBox.shrink();
@@ -344,79 +543,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             ),
           ),
         ),
-        actions: [
-          if (_isSearching)
-            IconButton(
-              icon: const Icon(Icons.clear),
-              tooltip: l10n.clearSearch,
-              onPressed: () => setState(_clearSearch),
-            )
-          else
-            AnimatedBuilder(
-              animation: controller,
-              builder: (context, _) => IconButton(
-                icon: const Icon(Icons.search),
-                tooltip: l10n.search,
-                onPressed: !controller.hasNotes
-                    ? null
-                    : () {
-                        setState(() => _isSearching = true);
-                      },
-              ),
-            ),
-          AnimatedBuilder(
-            animation: controller,
-            builder: (context, _) {
-              if (controller.brokenNotes.isEmpty) {
-                return const SizedBox.shrink();
-              }
-              return IconButton(
-                icon: const Icon(Icons.report_outlined),
-                tooltip: l10n.repairNotes,
-                onPressed: _showBrokenNotes,
-              );
-            },
-          ),
-          Semantics(
-            label: l10n.manageTags,
-            child: IconButton(
-              icon: const Icon(Icons.label_outline),
-              onPressed: _showTagsDialog,
-              tooltip: l10n.manageTags,
-            ),
-          ),
-          Semantics(
-            label: l10n.folders,
-            child: IconButton(
-              icon: const Icon(Icons.folder_outlined),
-              onPressed: _showFoldersDialog,
-              tooltip: l10n.folders,
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            onPressed: _showTrash,
-            tooltip: l10n.trash,
-          ),
-          IconButton(
-            icon: const Icon(Icons.tune),
-            onPressed: _showViewOptions,
-            tooltip: l10n.viewOptions,
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 16),
-            child: IconButton(
-              icon: Icon(context.watch<ThemeProvider>().getThemeIcon()),
-              onPressed: () async {
-                final saved = await context.read<ThemeProvider>().toggleTheme();
-                if (!saved && context.mounted) {
-                  const FeedbackService().error(context, l10n.saveFailed);
-                }
-              },
-              tooltip: l10n.toggleTheme,
-            ),
-          ),
-        ],
+        actions: _appBarActions(context, l10n, themeIcon),
       ),
       floatingActionButton: AnimatedBuilder(
         animation: _fabAnimation,
@@ -439,7 +566,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           final notes = controller.notes;
           final selectedFolder =
               controller.findFolder(controller.selectedFolderId);
-          return Column(
+          final list = Column(
             children: [
               FolderDropBar(
                 controller: controller,
@@ -539,11 +666,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                 SearchFiltersBar(controller: controller),
               Expanded(
                 child: notes.isEmpty
-                    ? EmptyState(
-                        isSearching:
-                            _isSearching || controller.searchTerm.isNotEmpty,
-                        hasActiveFilters: controller.filters.isActive,
-                      )
+                    ? _emptyState(l10n)
                     : NoteList(
                         controller: controller,
                         notes: notes,
@@ -552,8 +675,39 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
               ),
             ],
           );
+          if (MediaQuery.sizeOf(context).shortestSide <
+              AppConstants.twoPaneBreakWidth) {
+            return list;
+          }
+          return Row(
+            children: [
+              Expanded(flex: 2, child: list),
+              const VerticalDivider(width: 1),
+              Expanded(
+                flex: 3,
+                child: NoteDetailPane(
+                  controller: controller,
+                  note: _paneNote,
+                  onClosed: _closePane,
+                ),
+              ),
+            ],
+          );
         },
       ),
     );
   }
 }
+
+HomeAction _action(
+  IconData icon,
+  String label,
+  VoidCallback onSelected, {
+  bool enabled = true,
+}) =>
+    HomeAction(
+      icon: icon,
+      label: label,
+      onSelected: onSelected,
+      enabled: enabled,
+    );

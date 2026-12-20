@@ -19,6 +19,14 @@ class NoteContentCodec {
 
   static const String _embedPlaceholder = '\uFFFC';
 
+  /// Content for one paragraph of plain text, for generated notes such as
+  /// the welcome sample.
+  NoteContent fromPlainText(String text) => fromDocument(
+        Document.fromJson([
+          {'insert': '$text\n'},
+        ]),
+      );
+
   /// Converts an editor document into storable content.
   NoteContent fromDocument(Document document) => NoteContent(
         deltaJson: jsonEncode(document.toDelta().toJson()),

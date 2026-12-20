@@ -7,9 +7,11 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/feedback_service.dart';
+import 'package:fox/services/haptics.dart';
 import 'package:fox/services/note_export.dart';
 import 'package:fox/services/note_links.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:fox/theme/motion.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/link_dialog.dart';
 import 'package:fox/widgets/note_action_bar.dart';
@@ -37,6 +39,7 @@ class NoteDetailPage extends StatefulWidget {
     this.showToolbar = true,
     this.imagePicker,
     this.linkLauncher,
+    this.onClosed,
   });
   final Note? existing;
 
@@ -51,6 +54,10 @@ class NoteDetailPage extends StatefulWidget {
 
   /// Overrides how links are opened. Tests inject one to observe the launch.
   final LinkLauncher? linkLauncher;
+
+  /// Replaces the route pop when the editor is embedded, e.g. as the tablet
+  /// detail pane.
+  final void Function(NoteDetailResult result)? onClosed;
 
   @override
   State<NoteDetailPage> createState() => _NoteDetailPageState();
@@ -67,6 +74,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     imagePicker: widget.imagePicker,
   );
   bool _hasPopped = false;
+  bool _archiving = false;
 
   @override
   void dispose() {
@@ -140,7 +148,12 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
       context: context,
       builder: (context) => NoteColorPickerDialog(
         selected: _session.color,
-        onSelected: _session.setColor,
+        onSelected: (hex) {
+          if (hex != _session.color) {
+            lightHaptic(enabled: widget.controller.hapticsEnabled);
+          }
+          _session.setColor(hex);
+        },
       ),
     );
   }
@@ -197,6 +210,84 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     }
   }
 
+  Future<void> _toggleArchive() async {
+    final id = widget.existing?.id;
+    if (id == null || _archiving || _session.isSaving || _hasPopped) return;
+    _archiving = true;
+    final navigator = Navigator.of(context);
+    final archived = widget.existing?.archivedAt != null;
+
+    try {
+      // Flush open edits first, so a pending autosave cannot land after the
+      // archive write and rewrite archivedAt as unset. A clean draft writes
+      // nothing, so an untouched note keeps its updatedAt and stays in place
+      // on restore.
+      if (!await _flushForArchive()) return;
+
+      final writes = widget.controller.mutations.archiveWrites;
+      await (archived ? writes.unarchive(id) : writes.archive(id));
+      _archiveHaptic();
+      if (!mounted) return;
+      if (!archived) _showArchiveUndo(id);
+      _popOnce(navigator, const NoteDetailResult(changed: true));
+    } catch (e) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      _showMessage(
+        archived
+            ? l10n.errorUnarchivingNote(e.toString())
+            : l10n.errorArchivingNote(e.toString()),
+        error: true,
+      );
+    } finally {
+      _archiving = false;
+    }
+  }
+
+  /// A light confirmation tap, gated by the user's haptics setting.
+  void _archiveHaptic() =>
+      lightHaptic(enabled: widget.controller.hapticsEnabled);
+
+  /// Undo for a note archived from the editor. The snackbar is shown before
+  /// the pop so it survives on the root messenger.
+  void _showArchiveUndo(String id) {
+    final l10n = AppLocalizations.of(context);
+    const FeedbackService().undo(
+      context,
+      message: l10n.noteArchived,
+      actionLabel: l10n.undo,
+      onUndo: () async {
+        try {
+          await widget.controller.mutations.archiveWrites.unarchive(id);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+    );
+  }
+
+  /// Saves the open edits and reports why they did not save, so an archive
+  /// button press never looks dead. Returns whether the archive may go ahead.
+  Future<bool> _flushForArchive() async {
+    final save = await _session.save();
+    if (!mounted) return false;
+    final l10n = AppLocalizations.of(context);
+    final message = switch (save.outcome) {
+      NoteSaveOutcome.saved => null,
+      NoteSaveOutcome.discarded => l10n.emptyNoteDiscarded,
+      NoteSaveOutcome.empty => l10n.noteCannotBeEmpty,
+      NoteSaveOutcome.tooLong => l10n.tooLong(AppConstants.maxTitleLength),
+      NoteSaveOutcome.failed => l10n.errorSavingNote(save.error.toString()),
+    };
+    if (message == null) return true;
+    _showMessage(
+      message,
+      error: save.outcome != NoteSaveOutcome.discarded,
+    );
+    return false;
+  }
+
   Future<void> _confirmDelete() async {
     final confirmed = await showDeleteConfirmDialog(context);
     if (confirmed != true || !mounted) return;
@@ -208,7 +299,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (!mounted) return;
     switch (result.outcome) {
       case NoteDeleteOutcome.deleted:
-        navigator.pop(const NoteDetailResult(changed: true, deleted: true));
+        lightHaptic(enabled: widget.controller.hapticsEnabled);
+        _popOnce(
+          navigator,
+          const NoteDetailResult(changed: true, deleted: true),
+        );
       case NoteDeleteOutcome.cancelled:
         return;
       case NoteDeleteOutcome.failed:
@@ -229,6 +324,11 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
   void _popOnce(NavigatorState navigator, NoteDetailResult result) {
     if (_hasPopped) return;
     _hasPopped = true;
+    final onClosed = widget.onClosed;
+    if (onClosed != null) {
+      onClosed(result);
+      return;
+    }
     if (navigator.mounted) navigator.pop(result);
   }
 
@@ -269,7 +369,7 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
     if (widget.existing?.contentStatus == NoteContentStatus.unparseable) {
       return NoteBrokenView(
         rawContent: widget.existing?.content ?? '',
-        onBack: () => Navigator.of(context).pop(const NoteDetailResult()),
+        onBack: () => _popOnce(Navigator.of(context), const NoteDetailResult()),
       );
     }
 
@@ -304,23 +404,27 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
             onTags: _showTagsDialog,
             onColor: _showColorPicker,
             onToggleToolbar: _session.toggleToolbar,
-            onTogglePin: _session.togglePin,
+            onTogglePin: () {
+              lightHaptic(enabled: widget.controller.hapticsEnabled);
+              _session.togglePin();
+            },
             onShare: _showShareOptions,
           ),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerFloat,
           floatingActionButton: NoteActionBar(
             showDelete: widget.existing != null,
+            showArchive: widget.existing != null,
+            archived: widget.existing?.archivedAt != null,
             saving: _session.isSaving,
+            onArchive: _toggleArchive,
             onDelete: _confirmDelete,
             onSave: _saveAndPop,
           ),
           body: AnimatedContainer(
             key: const ValueKey('note-editor-tint'),
-            duration: (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
-                ? Duration.zero
-                : const Duration(milliseconds: 250),
-            curve: Curves.easeInOut,
+            duration: Motion.duration(context, Motion.medium),
+            curve: Motion.decelerate,
             color: noteEditorTint(context, _session.color),
             child: NoteEditorForm(
               titleController: _session.titleController,
@@ -335,6 +439,50 @@ class _NoteDetailPageState extends State<NoteDetailPage> {
               contentStyles: noteEditorStyles(context),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The tablet detail pane: the editor for [note], or a hint when none is open.
+class NoteDetailPane extends StatelessWidget {
+  const NoteDetailPane({
+    required this.controller,
+    required this.note,
+    required this.onClosed,
+    super.key,
+  });
+
+  final NotesController controller;
+
+  /// The note the user picked, kept only for its id.
+  final Note? note;
+  final ValueChanged<NoteDetailResult> onClosed;
+
+  @override
+  Widget build(BuildContext context) {
+    // Re-read by id rather than trusting this snapshot: the pane is rebuilt
+    // from scratch when the window crosses the breakpoint, and the snapshot
+    // taken at tap time would lose every autosaved edit.
+    final live = controller.findNote(note?.id);
+    if (live != null) {
+      return NoteDetailPage(
+        key: ValueKey(live.id),
+        controller: controller,
+        existing: live,
+        onClosed: onClosed,
+      );
+    }
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          AppLocalizations.of(context).selectNoteToEdit,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
         ),
       ),
     );

@@ -34,6 +34,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Notizen stimmen mit deiner Suche überein.';
 
   @override
+  String get selectNoteToEdit => 'Notiz zum Bearbeiten auswählen';
+
+  @override
   String get noteNotFound => 'Notiz nicht gefunden';
 
   @override
@@ -754,6 +757,114 @@ class AppLocalizationsDe extends AppLocalizations {
   String errorEmptyingTrash(String error) {
     return 'Fehler beim Leeren des Papierkorbs: $error';
   }
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Unarchive';
+
+  @override
+  String get archivedNotes => 'Archived notes';
+
+  @override
+  String get allNotesArchived => 'All notes are archived';
+
+  @override
+  String get viewArchive => 'View archive';
+
+  @override
+  String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get noteArchived => 'Note archived';
+
+  @override
+  String get includeArchivedNotes =>
+      'Show archived notes in the list and search';
+
+  @override
+  String errorArchivingNote(String error) {
+    return 'Could not archive note: $error';
+  }
+
+  @override
+  String errorUnarchivingNote(String error) {
+    return 'Could not restore archived note: $error';
+  }
+
+  @override
+  String get moreActions => 'Weitere Aktionen';
+
+  @override
+  String get listDensity => 'Listendichte';
+
+  @override
+  String get densityComfortable => 'Komfortabel';
+
+  @override
+  String get densityCompact => 'Kompakt';
+
+  @override
+  String get hapticsEnabled => 'Haptisches Feedback';
+
+  @override
+  String get onboardingTitle1 => 'Welcome to Fox';
+
+  @override
+  String get onboardingBody1 =>
+      'A free, private notes app. No account and no cloud.';
+
+  @override
+  String get onboardingTitle2 => 'Your notes stay on this device';
+
+  @override
+  String get onboardingBody2 =>
+      'Everything is stored locally. Export a backup whenever you want.';
+
+  @override
+  String get onboardingTitle3 => 'Find things fast';
+
+  @override
+  String get onboardingBody3 =>
+      'Organise with folders and tags. Swipe a note right to pin it.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingStart => 'Start writing';
+
+  @override
+  String get onboardingSample => 'Add a sample note';
+
+  @override
+  String get sampleNoteTitle => 'Welcome to Fox';
+
+  @override
+  String get sampleNoteBody =>
+      'This is a sample note. Swipe it right to pin it, or left to delete it. Remove it any time and your other notes stay untouched.';
+
+  @override
+  String get sampleNoteAdded => 'Sample note added';
+
+  @override
+  String get removeSampleNote => 'Remove sample note';
+
+  @override
+  String get swipeHint => 'Swipe a note right to pin it, left to delete it.';
+
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String get folderEmpty => 'This folder has no notes yet.';
+
+  @override
+  String get showAllNotes => 'Show all notes';
 
   @override
   String get widgetQuickCapture => 'Quick capture';

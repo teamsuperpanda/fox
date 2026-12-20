@@ -104,8 +104,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -113,9 +112,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -201,6 +198,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No notes match your search.'**
   String get noNotesMatchSearch;
+
+  /// No description provided for @selectNoteToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a note to edit'**
+  String get selectNoteToEdit;
 
   /// No description provided for @noteNotFound.
   ///
@@ -1461,6 +1464,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Error emptying trash: {error}'**
   String errorEmptyingTrash(String error);
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unarchive'**
+  String get unarchive;
+
+  /// No description provided for @archivedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived notes'**
+  String get archivedNotes;
+
+  /// No description provided for @allNotesArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'All notes are archived'**
+  String get allNotesArchived;
+
+  /// No description provided for @viewArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'View archive'**
+  String get viewArchive;
+
+  /// No description provided for @archiveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No archived notes'**
+  String get archiveEmpty;
+
+  /// No description provided for @noteArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Note archived'**
+  String get noteArchived;
+
+  /// No description provided for @includeArchivedNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show archived notes in the list and search'**
+  String get includeArchivedNotes;
+
+  /// No description provided for @errorArchivingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not archive note: {error}'**
+  String errorArchivingNote(String error);
+
+  /// No description provided for @errorUnarchivingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not restore archived note: {error}'**
+  String errorUnarchivingNote(String error);
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @listDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'List density'**
+  String get listDensity;
+
+  /// No description provided for @densityComfortable.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfortable'**
+  String get densityComfortable;
+
+  /// No description provided for @densityCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get densityCompact;
+
+  /// No description provided for @hapticsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get hapticsEnabled;
+
+  /// No description provided for @onboardingTitle1.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Fox'**
+  String get onboardingTitle1;
+
+  /// No description provided for @onboardingBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'A free, private notes app. No account and no cloud.'**
+  String get onboardingBody1;
+
+  /// No description provided for @onboardingTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes stay on this device'**
+  String get onboardingTitle2;
+
+  /// No description provided for @onboardingBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is stored locally. Export a backup whenever you want.'**
+  String get onboardingBody2;
+
+  /// No description provided for @onboardingTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Find things fast'**
+  String get onboardingTitle3;
+
+  /// No description provided for @onboardingBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Organise with folders and tags. Swipe a note right to pin it.'**
+  String get onboardingBody3;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start writing'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a sample note'**
+  String get onboardingSample;
+
+  /// No description provided for @sampleNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Fox'**
+  String get sampleNoteTitle;
+
+  /// No description provided for @sampleNoteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a sample note. Swipe it to pin it, or swipe the other way to delete it. Remove it any time and your other notes stay untouched.'**
+  String get sampleNoteBody;
+
+  /// No description provided for @sampleNoteAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample note added'**
+  String get sampleNoteAdded;
+
+  /// No description provided for @removeSampleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample note'**
+  String get removeSampleNote;
+
+  /// No description provided for @swipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe a note to pin it, or swipe the other way to delete it.'**
+  String get swipeHint;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder has no notes yet.'**
+  String get folderEmpty;
+
+  /// No description provided for @showAllNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all notes'**
+  String get showAllNotes;
 
   /// No description provided for @widgetQuickCapture.
   ///

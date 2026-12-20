@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:fox/editor/quill_codec.dart';
-import 'package:fox/home_page.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/providers/locale_provider.dart';
@@ -12,6 +11,7 @@ import 'package:fox/services/deep_link_source.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/services/widget_sync.dart';
 import 'package:fox/theme/app_theme.dart';
+import 'package:fox/welcome_gate.dart';
 import 'package:provider/provider.dart';
 
 /// The running app once startup has succeeded.
@@ -71,6 +71,10 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  /// Created once: each build used to open a new OS link stream that nothing
+  /// ever cancelled, while the page subscribes to a single one.
+  late final Stream<String> _incomingLinks = foxIncomingLinks();
+
   late final WidgetSyncService _widgetSync;
 
   @override
@@ -119,9 +123,10 @@ class _MyAppState extends State<MyApp> {
       themeMode: themeProvider.themeMode,
       theme: AppTheme.light(themeProvider.accentColor),
       darkTheme: AppTheme.dark(themeProvider.accentColor),
-      home: HomePage(
+      builder: AppTheme.applyReducedMotion,
+      home: WelcomeGate(
         controller: widget.notesController,
-        incomingLinks: foxIncomingLinks(),
+        incomingLinks: _incomingLinks,
       ),
     );
   }

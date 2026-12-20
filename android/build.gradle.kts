@@ -15,6 +15,13 @@ subprojects {
 subprojects {
     project.evaluationDependsOn(":app")
 }
+// Release lintVital crashes in some plugin lint tasks (image_picker_android on
+// AGP 9). Release bundles do not need lint; CI runs analyze and tests instead.
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach {
+        enabled = false
+    }
+}
 
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)

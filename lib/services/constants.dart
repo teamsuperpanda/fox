@@ -16,6 +16,10 @@ class AppConstants {
   static const int maxTitleLength = 200;
   static const int maxFolderNameLength = 120;
   static const int maxTagLength = 50;
+
+  /// Width from which the home page shows the note list and the editor side
+  /// by side. The same width separates a phone from a tablet.
+  static const double twoPaneBreakWidth = 600;
 }
 
 /// Canonical form of a tag: trimmed and lowercased, the shape the tag manager,

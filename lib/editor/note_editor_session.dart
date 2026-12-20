@@ -103,6 +103,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   bool _savedQuietly = false;
   bool _saving = false;
   bool _disposed = false;
+  bool _deleted = false;
 
   bool get pinned => _pinned;
   bool get showToolbar => _showToolbar;
@@ -178,6 +179,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   /// write so its warning is on screen while the write is in flight.
   Future<NoteSaveResult> save({VoidCallback? onTitleOnly}) async {
     _autosaveTimer?.cancel();
+    await _waitForInFlightWrite();
     final title = titleController.text.trim();
     final content = _codec.fromDocument(contentController.document);
 
@@ -199,6 +201,11 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       return const NoteSaveResult(NoteSaveOutcome.tooLong);
     }
 
+    // A clean draft has nothing to write, so leave the stored note (and its
+    // updatedAt) alone. This is what lets archive run on an untouched note
+    // without sending it to the top of its folder on restore.
+    if (!_dirty) return const NoteSaveResult(NoteSaveOutcome.saved);
+
     if (title.isNotEmpty && !content.hasContent) onTitleOnly?.call();
     return await _write();
   }
@@ -206,12 +213,17 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
   Future<NoteSaveResult> _write() async {
     _saving = true;
     notifyListeners();
+    // An explicit save is a write like an autosave, so anything that waits on
+    // `_inFlightWrite` (delete, archive flush) sees it and cannot race it.
+    final write = _persistNote();
+    _inFlightWrite = write;
     try {
-      await _persistNote();
+      await write;
       return const NoteSaveResult(NoteSaveOutcome.saved);
     } catch (e) {
       return NoteSaveResult(NoteSaveOutcome.failed, error: e);
     } finally {
+      if (identical(_inFlightWrite, write)) _inFlightWrite = null;
       _saving = false;
       if (!_disposed) notifyListeners();
     }
@@ -227,6 +239,7 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     if (_disposed) return const NoteDeleteResult(NoteDeleteOutcome.cancelled);
     try {
       await _controller.mutations.remove(id);
+      _deleted = true;
       return const NoteDeleteResult(NoteDeleteOutcome.deleted);
     } catch (e) {
       return NoteDeleteResult(NoteDeleteOutcome.failed, error: e);
@@ -245,8 +258,15 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    _disposed = true;
     _autosaveTimer?.cancel();
+    // The pane switches notes or crosses the breakpoint by disposing this
+    // state, so a pending debounce would drop the last keystrokes. Errors are
+    // swallowed: the page is gone, and an invalid draft must not escape as an
+    // uncaught async error.
+    if (_dirty && !_saving && !_deleted) {
+      unawaited(_persistNote().catchError((Object _) => false));
+    }
+    _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
     titleController.dispose();
     contentController.dispose();
@@ -298,6 +318,11 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
     final content = _codec.fromDocument(contentController.document);
     final signature = _signature();
     if (title.isEmpty && !content.hasContent) return false;
+    // A note trashed from the list is no longer active: writing it here would
+    // re-create it as a second, active copy.
+    if (_existing != null && _controller.findNote(_noteId) == null) {
+      return false;
+    }
 
     await _controller.mutations.addOrUpdate(
       id: _noteId,
@@ -309,8 +334,9 @@ class NoteEditorSession extends ChangeNotifier with WidgetsBindingObserver {
       color: _color,
     );
     _lastSavedSignature = signature;
-    // Only clear if nothing changed while the write was in flight.
-    if (_signature() == signature) _dirty = false;
+    // Only clear if nothing changed while the write was in flight, and skip the
+    // read once the controllers are torn down.
+    if (!_disposed && _signature() == signature) _dirty = false;
     return true;
   }
 

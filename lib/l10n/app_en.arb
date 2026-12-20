@@ -8,6 +8,7 @@
   "folderFilter": "Folder filter",
   "noNotesYet": "No notes yet...",
   "noNotesMatchSearch": "No notes match your search.",
+  "selectNoteToEdit": "Select a note to edit",
   "noteNotFound": "Note not found",
   "folders": "Folders",
   "viewOptions": "View options",
@@ -422,6 +423,53 @@
       }
     }
   },
+  "archive": "Archive",
+  "unarchive": "Unarchive",
+  "archivedNotes": "Archived notes",
+  "allNotesArchived": "All notes are archived",
+  "viewArchive": "View archive",
+  "archiveEmpty": "No archived notes",
+  "noteArchived": "Note archived",
+  "includeArchivedNotes": "Show archived notes in the list and search",
+  "errorArchivingNote": "Could not archive note: {error}",
+  "errorUnarchivingNote": "Could not restore archived note: {error}",
+  "@errorArchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "@errorUnarchivingNote": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "More actions",
+  "listDensity": "List density",
+  "densityComfortable": "Comfortable",
+  "densityCompact": "Compact",
+  "hapticsEnabled": "Haptic feedback",
+  "onboardingTitle1": "Welcome to Fox",
+  "onboardingBody1": "A free, private notes app. No account and no cloud.",
+  "onboardingTitle2": "Your notes stay on this device",
+  "onboardingBody2": "Everything is stored locally. Export a backup whenever you want.",
+  "onboardingTitle3": "Find things fast",
+  "onboardingBody3": "Organise with folders and tags. Swipe a note right to pin it.",
+  "onboardingNext": "Next",
+  "onboardingSkip": "Skip",
+  "onboardingStart": "Start writing",
+  "onboardingSample": "Add a sample note",
+  "sampleNoteTitle": "Welcome to Fox",
+  "sampleNoteBody": "This is a sample note. Swipe it to pin it, or swipe the other way to delete it. Remove it any time and your other notes stay untouched.",
+  "sampleNoteAdded": "Sample note added",
+  "removeSampleNote": "Remove sample note",
+  "swipeHint": "Swipe a note to pin it, or swipe the other way to delete it.",
+  "gotIt": "Got it",
+  "folderEmpty": "This folder has no notes yet.",
+  "showAllNotes": "Show all notes",
   "widgetQuickCapture": "Quick capture",
   "widgetNewNote": "New note",
   "widgetRecentNotes": "Recent notes",
