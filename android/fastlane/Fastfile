@@ -16,7 +16,9 @@ platform :android do
         track: options[:track],
         release_status: "completed",
         aab: "../build/app/outputs/bundle/release/app-release.aab",
-        metadata_path: File.expand_path("fastlane/metadata/android")
+        # Fastlane runs lanes from android/fastlane, so expand the metadata
+        # folder relative to it.
+        metadata_path: File.expand_path("metadata/android")
       )
     end
   end
