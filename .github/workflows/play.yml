@@ -120,7 +120,7 @@ jobs:
           service.authorization = credentials
           edit = service.insert_edit(package_name)
           begin
-            languages = service.list_edit_listings(package_name, edit.id).listings.keys
+            languages = service.list_edit_listings(package_name, edit.id).listings.map(&:language)
           ensure
             service.delete_edit(package_name, edit.id) rescue nil
           end
