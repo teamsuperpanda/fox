@@ -14,6 +14,7 @@ platform :ios do
     setup_ci if ENV["CI"]
 
     require "base64"
+    require "fileutils"
     require "shellwords"
 
     team_id = ENV["TEAM_ID"].to_s
@@ -83,10 +84,26 @@ platform :ios do
         end
         upload_to_testflight(**upload_options)
       else
-        # deliver uploads every localized release_notes.txt from this folder.
+        # deliver uploads release_notes.txt for the App Store localizations
+        # that already exist on the app. Drop the other locale folders so
+        # deliver does not create new store localizations.
+        metadata_dir = File.expand_path("metadata")
+        app = Spaceship::ConnectAPI::App.find("com.teamsuperpanda.fox")
+        app_info = app.fetch_edit_app_info
+        locales = app_info.get_app_info_localizations.map(&:locale)
+        Dir.children(metadata_dir).each do |locale|
+          next if locales.include?(locale)
+          FileUtils.rm_rf(File.join(metadata_dir, locale))
+        end
+        UI.message("Uploading App Store metadata for: #{locales.sort.join(', ')}")
         upload_to_app_store(
           api_key: api_key,
-          metadata_path: File.expand_path("metadata")
+          metadata_path: metadata_dir,
+          submit_for_review: true,
+          automatic_release: true,
+          force: true,
+          skip_screenshots: true,
+          run_precheck_before_submit: false
         )
       end
     end
