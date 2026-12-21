@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Generates store changelogs from `release_notes.json` and validates release
-/// tags.
+/// tags and store copy.
 ///
 ///   dart run tool/release_notes.dart                          # write store files
+///   dart run tool/release_notes.dart --check                  # validate copy only
 ///   dart run tool/release_notes.dart --tag v2.1.1             # validate a tag
 ///   dart run tool/release_notes.dart --github-body body.md --prs prs.md
 ///
@@ -21,13 +22,15 @@ Future<void> main(List<String> args) async {
   final version = parsePubspecVersion(File(pubspecPath).readAsStringSync());
   final notes = loadReleaseNotes(File(notesPath).readAsStringSync());
   // release_notes.json is the localized override; en-US defaults to the
-  // latest CHANGELOG.md entry written by release-please.
+  // latest CHANGELOG.md entry when no explicit en-US copy is provided.
   if (!notes.containsKey('en-US')) {
     final changelog = File(changelogPath);
     if (changelog.existsSync()) {
       final generated = latestChangelogEntry(changelog.readAsStringSync());
       if (generated.isNotEmpty) {
-        notes['en-US'] = truncateStoreNote(generated);
+        notes['en-US'] = truncateStoreNote(
+          "What's new in ${version.version}:\n$generated",
+        );
       }
     }
   }
@@ -38,6 +41,27 @@ Future<void> main(List<String> args) async {
     stdout.writeln('Tag $tag matches pubspec version ${version.version}.');
     return;
   }
+
+  if (args.contains('--check')) {
+    validateStoreNotes(
+      notes,
+      version: version.version,
+      androidLocales: _storeLocales(
+        Directory('$root/android/fastlane/metadata/android'),
+      ),
+      iosLocales: _storeLocales(Directory('$root/ios/fastlane/metadata')),
+    );
+    stdout.writeln(
+      'Release notes OK: ${notes.length} locales for '
+      '${version.version}+${version.build}.',
+    );
+    return;
+  }
+
+  validateStoreNotes(
+    notes,
+    version: version.version,
+  );
 
   var written = 0;
   for (final entry in notes.entries) {
@@ -118,6 +142,12 @@ Map<String, String> loadReleaseNotes(String json) {
   for (final entry in decoded.cast<Map<String, dynamic>>()) {
     final language = entry['language'] as String;
     final text = entry['text'] as String;
+    if (notes.containsKey(language)) {
+      throw FormatException('release note for $language is duplicated.');
+    }
+    if (text.trim().isEmpty) {
+      throw FormatException('release note for $language is empty.');
+    }
     if (text.length > 500) {
       throw FormatException(
         'release note for $language is ${text.length} characters; '
@@ -127,6 +157,64 @@ Map<String, String> loadReleaseNotes(String json) {
     notes[language] = text;
   }
   return notes;
+}
+
+/// Checks store copy before it is written or uploaded.
+///
+/// Every note must fit the Play limit and mention [version], so a release that
+/// bumps the app version cannot ship last release's notes. When store locale
+/// folders are present, every one of them must have copy.
+void validateStoreNotes(
+  Map<String, String> notes, {
+  required String version,
+  Iterable<String> androidLocales = const [],
+  Iterable<String> iosLocales = const [],
+}) {
+  if (notes.isEmpty) {
+    throw const FormatException('No store release notes are configured.');
+  }
+  for (final entry in notes.entries) {
+    if (entry.value.length > 500) {
+      throw FormatException(
+        'release note for ${entry.key} is ${entry.value.length} characters; '
+        'Play allows 500.',
+      );
+    }
+    if (!entry.value.contains(version)) {
+      throw FormatException(
+        'release note for ${entry.key} does not mention $version. '
+        'Update release_notes.json for this release.',
+      );
+    }
+  }
+  for (final locale in androidLocales) {
+    if (!notes.containsKey(locale)) {
+      throw FormatException(
+        'Android store locale "$locale" has no release note in '
+        'release_notes.json.',
+      );
+    }
+  }
+  final iosCovered = notes.keys.map(iosLocaleFor).toSet();
+  for (final locale in iosLocales) {
+    if (!iosCovered.contains(locale)) {
+      throw FormatException(
+        'iOS store locale "$locale" has no release note in '
+        'release_notes.json.',
+      );
+    }
+  }
+}
+
+Iterable<String> _storeLocales(Directory root) {
+  if (!root.existsSync()) return const [];
+  final names = root
+      .listSync()
+      .whereType<Directory>()
+      .map((dir) => dir.path.replaceAll(r'\', '/').split('/').last)
+      .toList()
+    ..sort();
+  return names;
 }
 
 /// Extracts the newest `## [version]` section of a release-please CHANGELOG

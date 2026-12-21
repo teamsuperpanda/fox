@@ -1,86 +1,90 @@
 [
   {
     "language": "ar",
-    "text": "الجديد في الإصدار 3.0.0:\n• تحسين سرعة البحث.\n• إصلاح عطل عند حذف المجلدات.\n• تحسين موثوقية بدء التشغيل.\n• إصلاحات أخطاء إضافية وتحسينات في الأداء."
+    "text": "الجديد في Fox List 3.0.0:\n• محرر جديد يدعم قوائم المهام والعناوين وكتل التعليمات البرمجية والروابط والصور والحفظ التلقائي.\n• مجلدات متداخلة ووسوم وتذكيرات وسلة محذوفات وأرشيف وبحث أسرع.\n• تصدير النسخ الاحتياطية واستيرادها مع خيار التشفير.\n• مشاركة الملاحظات وودجات الشاشة الرئيسية ومظهر يتبع نظامك."
   },
   {
     "language": "de-DE",
-    "text": "Neu in Version 3.0.0:\n• Schnellere Suche.\n• Absturz beim Löschen von Ordnern behoben.\n• Verbesserte Startzuverlässigkeit.\n• Weitere Fehlerbehebungen und Leistungsverbesserungen."
+    "text": "Neu in Fox List 3.0.0:\n• Neuer Editor mit Checklisten, Überschriften, Codeblöcken, Links, Bildern und Autospeichern.\n• Verschachtelte Ordner, Tags, Erinnerungen, Papierkorb, Archiv und schnellere Suche.\n• Sicherungen exportieren und importieren, optional verschlüsselt.\n• Notizen teilen, Homescreen-Widgets und ein Design, das dem System folgt."
   },
   {
     "language": "en-GB",
-    "text": "What's new in 3.0.0:\n• Faster search.\n• Fixed a crash when deleting folders.\n• Improved startup reliability.\n• Additional bug fixes and performance improvements."
+    "text": "What's new in Fox List 3.0.0:\n• New editor with checklists, headings, code blocks, links, images and autosave.\n• Nested folders, tags, reminders, trash, archive and faster search.\n• Export and import backups, with optional encryption.\n• Share notes, home-screen widgets and a theme that follows your system."
+  },
+  {
+    "language": "en-US",
+    "text": "What's new in Fox List 3.0.0:\n• New editor with checklists, headings, code blocks, links, images and autosave.\n• Nested folders, tags, reminders, trash, archive and faster search.\n• Export and import backups, with optional encryption.\n• Share notes, home-screen widgets and a theme that follows your system."
   },
   {
     "language": "es-419",
-    "text": "Novedades en la versión 3.0.0:\n• Búsqueda más rápida.\n• Se corrigió un fallo al eliminar carpetas.\n• Mejora en la fiabilidad de inicio.\n• Correcciones de errores adicionales y mejoras de rendimiento."
+    "text": "Novedades de Fox List 3.0.0:\n• Nuevo editor con listas de tareas, encabezados, bloques de código, enlaces, imágenes y guardado automático.\n• Carpetas anidadas, etiquetas, recordatorios, papelera, archivo y búsqueda más rápida.\n• Exporta e importa copias de seguridad, con cifrado opcional.\n• Comparte notas, widgets de inicio y un tema que sigue tu sistema."
   },
   {
     "language": "es-ES",
-    "text": "Novedades en la versión 3.0.0:\n• Búsqueda más rápida.\n• Se corrigió un fallo al eliminar carpetas.\n• Mejora en la fiabilidad de inicio.\n• Correcciones de errores adicionales y mejoras de rendimiento."
+    "text": "Novedades de Fox List 3.0.0:\n• Nuevo editor con listas de tareas, encabezados, bloques de código, enlaces, imágenes y guardado automático.\n• Carpetas anidadas, etiquetas, recordatorios, papelera, archivo y búsqueda más rápida.\n• Exporta e importa copias de seguridad, con cifrado opcional.\n• Comparte notas, widgets de inicio y un tema que sigue tu sistema."
   },
   {
     "language": "fr-FR",
-    "text": "Nouveautés de la version 3.0.0 :\n• Recherche plus rapide.\n• Correction d'un plantage lors de la suppression de dossiers.\n• Fiabilité améliorée au démarrage.\n• Corrections de bugs supplémentaires et améliorations des performances."
+    "text": "Nouveautés de Fox List 3.0.0 :\n• Nouvel éditeur avec listes de tâches, titres, blocs de code, liens, images et enregistrement automatique.\n• Dossiers imbriqués, étiquettes, rappels, corbeille, archives et recherche plus rapide.\n• Exporter et importer des sauvegardes, avec chiffrement en option.\n• Partager des notes, widgets d'écran d'accueil et un thème qui suit votre système."
   },
   {
     "language": "hi-IN",
-    "text": "वर्ज़न 3.0.0 में नया:\n• तेज़ खोज।\n• फ़ोल्डर हटाने पर क्रैश ठीक किया गया।\n• स्टार्टअप विश्वसनीयता में सुधार।\n• अतिरिक्त बग फिक्स और प्रदर्शन में सुधार।"
+    "text": "Fox List 3.0.0 में नया:\n• चेकलिस्ट, हेडिंग, कोड ब्लॉक, लिंक, चित्रों और ऑटोसेव वाला नया एडिटर।\n• नेस्टेड फ़ोल्डर, टैग, रिमाइंडर, ट्रैश, आर्काइव और तेज़ खोज।\n• वैकल्पिक एन्क्रिप्शन के साथ बैकअप निर्यात और आयात करें।\n• नोट साझा करें, होम-स्क्रीन विजेट और सिस्टम का पालन करने वाली थीम।"
   },
   {
     "language": "id",
-    "text": "Yang baru di 3.0.0:\n• Pencarian lebih cepat.\n• Memperbaiki crash saat menghapus folder.\n• Peningkatan keandalan startup.\n• Perbaikan bug tambahan dan peningkatan kinerja."
+    "text": "Yang baru di Fox List 3.0.0:\n• Editor baru dengan daftar centang, judul, blok kode, tautan, gambar, dan simpan otomatis.\n• Folder bertingkat, tag, pengingat, tempat sampah, arsip, dan pencarian lebih cepat.\n• Ekspor dan impor cadangan, dengan enkripsi opsional.\n• Bagikan catatan, widget layar utama, dan tema yang mengikuti sistem."
   },
   {
     "language": "it-IT",
-    "text": "Novità nella versione 3.0.0:\n• Ricerca più veloce.\n• Risolto un crash durante l'eliminazione delle cartelle.\n• Affidabilità di avvio migliorata.\n• Ulteriori correzioni di bug e miglioramenti delle prestazioni."
+    "text": "Novità in Fox List 3.0.0:\n• Nuovo editor con liste di controllo, titoli, blocchi di codice, link, immagini e salvataggio automatico.\n• Cartelle annidate, tag, promemoria, cestino, archivio e ricerca più veloce.\n• Esporta e importa backup, con cifratura opzionale.\n• Condividi note, widget della schermata principale e un tema che segue il sistema."
   },
   {
     "language": "ja-JP",
-    "text": "バージョン3.0.0の新機能：\n• 検索がより高速に。\n• フォルダ削除時のクラッシュを修正。\n• 起動の信頼性を向上。\n• その他のバグ修正とパフォーマンス改善。"
+    "text": "Fox List 3.0.0 の新機能:\n• チェックリスト、見出し、コードブロック、リンク、画像、自動保存に対応した新しいエディター。\n• ネストされたフォルダー、タグ、リマインダー、ゴミ箱、アーカイブ、高速な検索。\n• 任意の暗号化付きでバックアップを書き出し・読み込み。\n• ノートの共有、ホーム画面ウィジェット、システムに合わせたテーマ。"
   },
   {
     "language": "ko-KR",
-    "text": "버전 3.0.0의 변경사항:\n• 더 빠른 검색.\n• 폴더 삭제 시 충돌 문제 해결.\n• 시작 안정성 개선.\n• 추가 버그 수정 및 성능 개선."
+    "text": "Fox List 3.0.0의 새로운 기능:\n• 체크리스트, 제목, 코드 블록, 링크, 이미지, 자동 저장을 지원하는 새 편집기.\n• 중첩 폴더, 태그, 알림, 휴지통, 보관함, 더 빠른 검색.\n• 선택적 암호화와 함께 백업 내보내기 및 가져오기.\n• 노트 공유, 홈 화면 위젯, 시스템을 따르는 테마."
   },
   {
     "language": "nl-NL",
-    "text": "Wat is nieuw in 3.0.0:\n• Sneller zoeken.\n• Crash bij het verwijderen van mappen verholpen.\n• Verbeterde opstartbetrouwbaarheid.\n• Aanvullende bugfixes en prestatieverbeteringen."
+    "text": "Wat is nieuw in Fox List 3.0.0:\n• Nieuwe editor met checklists, koppen, codeblokken, links, afbeeldingen en automatisch opslaan.\n• Geneste mappen, tags, herinneringen, prullenbak, archief en sneller zoeken.\n• Back-ups exporteren en importeren, met optionele versleuteling.\n• Notities delen, widgets op het startscherm en een thema dat je systeem volgt."
   },
   {
     "language": "pl-PL",
-    "text": "Co nowego w wersji 3.0.0:\n• Szybsze wyszukiwanie.\n• Naprawiono awarię podczas usuwania folderów.\n• Poprawiona niezawodność uruchamiania.\n• Dodatkowe poprawki błędów i ulepszenia wydajności."
+    "text": "Co nowego w Fox List 3.0.0:\n• Nowy edytor z listami zadań, nagłówkami, blokami kodu, linkami, obrazami i automatycznym zapisem.\n• Zagnieżdżone foldery, tagi, przypomnienia, kosz, archiwum i szybsze wyszukiwanie.\n• Eksportuj i importuj kopie zapasowe z opcjonalnym szyfrowaniem.\n• Udostępniaj notatki, widżety ekranu głównego i motyw zgodny z systemem."
   },
   {
     "language": "pt-BR",
-    "text": "Novidades na versão 3.0.0:\n• Pesquisa mais rápida.\n• Correção de falha ao excluir pastas.\n• Confiabilidade de inicialização melhorada.\n• Correções de bugs adicionais e melhorias de desempenho."
+    "text": "Novidades no Fox List 3.0.0:\n• Novo editor com listas de tarefas, títulos, blocos de código, links, imagens e salvamento automático.\n• Pastas aninhadas, tags, lembretes, lixeira, arquivo e pesquisa mais rápida.\n• Exporte e importe backups, com criptografia opcional.\n• Compartilhe notas, widgets da tela inicial e um tema que segue o sistema."
   },
   {
     "language": "pt-PT",
-    "text": "Novidades na versão 3.0.0:\n• Pesquisa mais rápida.\n• Correção de falha ao eliminar pastas.\n• Fiabilidade de inicialização melhorada.\n• Correções de erros adicionais e melhorias de desempenho."
+    "text": "Novidades no Fox List 3.0.0:\n• Novo editor com listas de verificação, títulos, blocos de código, links, imagens e gravação automática.\n• Pastas aninhadas, etiquetas, lembretes, lixo, arquivo e pesquisa mais rápida.\n• Exporte e importe cópias de segurança, com encriptação opcional.\n• Partilhe notas, widgets do ecrã principal e um tema que segue o sistema."
   },
   {
     "language": "ru-RU",
-    "text": "Что нового в версии 3.0.0:\n• Более быстрый поиск.\n• Исправлен сбой при удалении папок.\n• Повышена надёжность запуска.\n• Дополнительные исправления ошибок и улучшения производительности."
+    "text": "Что нового в Fox List 3.0.0:\n• Новый редактор с чек-листами, заголовками, блоками кода, ссылками, изображениями и автосохранением.\n• Вложенные папки, теги, напоминания, корзина, архив и более быстрый поиск.\n• Экспорт и импорт резервных копий с дополнительным шифрованием.\n• Общий доступ к заметкам, виджеты главного экрана и тема, следующая системе."
   },
   {
     "language": "sv-SE",
-    "text": "Nyheter i 3.0.0:\n• Snabbare sökning.\n• Åtgärdat en krasch vid borttagning av mappar.\n• Förbättrad starttillförlitlighet.\n• Ytterligare buggfixar och prestandaförbättringar."
+    "text": "Nyheter i Fox List 3.0.0:\n• Ny redigerare med checklistor, rubriker, kodblock, länkar, bilder och automatisk sparning.\n• Kapslade mappar, taggar, påminnelser, papperskorg, arkiv och snabbare sökning.\n• Exportera och importera säkerhetskopior, med valfri kryptering.\n• Dela anteckningar, hemskärmswidgetar och ett tema som följer systemet."
   },
   {
     "language": "tr-TR",
-    "text": "3.0.0 sürümündeki yenilikler:\n• Daha hızlı arama.\n• Klasör silinirken oluşan çökme hatası düzeltildi.\n• Başlangıç güvenilirliği iyileştirildi.\n• Ek hata düzeltmeleri ve performans iyileştirmeleri."
+    "text": "Fox List 3.0.0 sürümündeki yenilikler:\n• Denetim listeleri, başlıklar, kod blokları, bağlantılar, resimler ve otomatik kaydetme özellikli yeni düzenleyici.\n• İç içe klasörler, etiketler, hatırlatıcılar, çöp kutusu, arşiv ve daha hızlı arama.\n• İsteğe bağlı şifrelemeyle yedekleri dışa ve içe aktarın.\n• Notları paylaşın, ana ekran bileşenleri ve sisteminizi izleyen bir tema."
   },
   {
     "language": "vi",
-    "text": "Có gì mới trong 3.0.0:\n• Tìm kiếm nhanh hơn.\n• Sửa lỗi treo khi xóa thư mục.\n• Cải thiện độ tin cậy khi khởi động.\n• Sửa lỗi bổ sung và cải thiện hiệu suất."
+    "text": "Có gì mới trong Fox List 3.0.0:\n• Trình soạn thảo mới với danh sách kiểm, tiêu đề, khối mã, liên kết, hình ảnh và tự động lưu.\n• Thư mục lồng nhau, thẻ, nhắc nhở, thùng rác, lưu trữ và tìm kiếm nhanh hơn.\n• Xuất và nhập bản sao lưu, có thể mã hóa tùy chọn.\n• Chia sẻ ghi chú, tiện ích màn hình chính và giao diện theo hệ thống."
   },
   {
     "language": "zh-CN",
-    "text": "3.0.0 更新内容：\n• 更快的搜索。\n• 修复了删除文件夹时的崩溃问题。\n• 提高了启动可靠性。\n• 其他错误修复和性能改进。"
+    "text": "Fox List 3.0.0 更新内容：\n• 全新编辑器，支持清单、标题、代码块、链接、图片和自动保存。\n• 嵌套文件夹、标签、提醒、回收站、归档和更快搜索。\n• 导出和导入备份，可选加密。\n• 分享笔记、主屏幕小组件，以及跟随系统的主题。"
   },
   {
     "language": "zh-TW",
-    "text": "3.0.0 更新內容：\n• 更快的搜尋。\n• 修復了刪除資料夾時的崩潰問題。\n• 提高了啟動可靠性。\n• 其他錯誤修復和效能改進。"
+    "text": "Fox List 3.0.0 更新內容：\n• 全新編輯器，支援清單、標題、程式碼區塊、連結、圖片與自動儲存。\n• 巢狀資料夾、標籤、提醒、垃圾桶、封存與更快的搜尋。\n• 匯出與匯入備份，可選擇加密。\n• 分享筆記、主畫面小工具，以及跟隨系統的主題。"
   }
 ]

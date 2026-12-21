@@ -1,5 +1,5 @@
-Wat is nieuw in 3.0.0:
-• Sneller zoeken.
-• Crash bij het verwijderen van mappen verholpen.
-• Verbeterde opstartbetrouwbaarheid.
-• Aanvullende bugfixes en prestatieverbeteringen.
+Wat is nieuw in Fox List 3.0.0:
+• Nieuwe editor met checklists, koppen, codeblokken, links, afbeeldingen en automatisch opslaan.
+• Geneste mappen, tags, herinneringen, prullenbak, archief en sneller zoeken.
+• Back-ups exporteren en importeren, met optionele versleuteling.
+• Notities delen, widgets op het startscherm en een thema dat je systeem volgt.

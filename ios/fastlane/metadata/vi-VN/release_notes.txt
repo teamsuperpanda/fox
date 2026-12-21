@@ -1,5 +1,5 @@
-Có gì mới trong 3.0.0:
-• Tìm kiếm nhanh hơn.
-• Sửa lỗi treo khi xóa thư mục.
-• Cải thiện độ tin cậy khi khởi động.
-• Sửa lỗi bổ sung và cải thiện hiệu suất.
+Có gì mới trong Fox List 3.0.0:
+• Trình soạn thảo mới với danh sách kiểm, tiêu đề, khối mã, liên kết, hình ảnh và tự động lưu.
+• Thư mục lồng nhau, thẻ, nhắc nhở, thùng rác, lưu trữ và tìm kiếm nhanh hơn.
+• Xuất và nhập bản sao lưu, có thể mã hóa tùy chọn.
+• Chia sẻ ghi chú, tiện ích màn hình chính và giao diện theo hệ thống.

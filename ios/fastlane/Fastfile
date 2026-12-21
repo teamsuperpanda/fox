@@ -71,16 +71,22 @@ platform :ios do
     )
 
     if upload
-      upload_options = { skip_waiting_for_build_processing: true }
-      upload_options[:api_key] = api_key
       if options[:destination] == "testflight"
+        upload_options = {
+          api_key: api_key,
+          skip_waiting_for_build_processing: true
+        }
         changelog_path = "fastlane/metadata/en-US/release_notes.txt"
         if File.exist?(changelog_path)
           upload_options[:changelog] = File.read(changelog_path)
         end
         upload_to_testflight(**upload_options)
       else
-        upload_to_app_store(**upload_options)
+        # deliver uploads every localized release_notes.txt from this folder.
+        upload_to_app_store(
+          api_key: api_key,
+          metadata_path: File.expand_path("fastlane/metadata")
+        )
       end
     end
   end
