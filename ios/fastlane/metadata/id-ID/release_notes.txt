@@ -1,5 +1,5 @@
-Yang baru di 3.0.0:
-• Pencarian lebih cepat.
-• Memperbaiki crash saat menghapus folder.
-• Peningkatan keandalan startup.
-• Perbaikan bug tambahan dan peningkatan kinerja.
+Yang baru di Fox List 3.0.0:
+• Editor baru dengan daftar centang, judul, blok kode, tautan, gambar, dan simpan otomatis.
+• Folder bertingkat, tag, pengingat, tempat sampah, arsip, dan pencarian lebih cepat.
+• Ekspor dan impor cadangan, dengan enkripsi opsional.
+• Bagikan catatan, widget layar utama, dan tema yang mengikuti sistem.

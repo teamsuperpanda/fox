@@ -73,6 +73,60 @@ void main() {
       );
     });
 
+    test('rejects empty or duplicate release notes', () {
+      expect(
+        () => loadReleaseNotes('[{"language":"en-US","text":"  "}]'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => loadReleaseNotes(
+          '[{"language":"en-US","text":"One"},'
+          '{"language":"en-US","text":"Two"}]',
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
+    test('validates version, Play length and store locale coverage', () {
+      final notes = {
+        'en-US': "What's new in 3.0.0:\n• Note",
+        'ar': 'الجديد في 3.0.0:\n• ملاحظة',
+      };
+      expect(
+        () => validateStoreNotes(
+          notes,
+          version: '3.0.0',
+          androidLocales: ['ar', 'en-US'],
+          iosLocales: ['ar-SA', 'en-US'],
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => validateStoreNotes(notes, version: '3.1.0'),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => validateStoreNotes(
+          notes,
+          version: '3.0.0',
+          androidLocales: ['fr-FR'],
+        ),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => validateStoreNotes(
+          notes,
+          version: '3.0.0',
+          iosLocales: ['id-ID'],
+        ),
+        throwsA(isA<FormatException>()),
+      );
+      expect(
+        () => validateStoreNotes(const {}, version: '3.0.0'),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('builds plain store copy from the newest changelog entry', () {
       const changelog = '''
 # Changelog

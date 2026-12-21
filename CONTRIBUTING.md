@@ -122,15 +122,21 @@ This app supports 31 locales via ARB files in `lib/l10n/`.
 ## Releasing
 
 Releases are driven by release-please: merge the release PR and it bumps the
-`pubspec.yaml` version and build number, writes `CHANGELOG.md`, creates the
-`vMAJOR.MINOR.PATCH` tag and the GitHub Release. The tag runs
+`pubspec.yaml` version and build number, creates the `vMAJOR.MINOR.PATCH` tag and
+the GitHub Release. `release-please-config.json` sets `skip-changelog`, so
+`CHANGELOG.md` stays the curated, user-facing source of truth and is never
+replaced by release-please's commit list. The tag runs
 `.github/workflows/release.yml`, which validates the tag, re-runs the CI checks
 on the tagged commit, and only then publishes to the Play internal track and
 TestFlight by calling the reusable store workflows. Add a fine-grained PAT with
 contents and pull requests write access as the `RELEASE_PLEASE_TOKEN` repository
-secret so the tag triggers the release workflow. Store copy comes from
-`CHANGELOG.md` for `en-US`; entries in `release_notes.json` override it per
-locale.
+secret so the tag triggers the release workflow. Store copy lives in
+`release_notes.json` for every locale (Play allows 500 characters); if `en-US`
+is omitted, `tool/release_notes.dart` falls back to the newest `CHANGELOG.md`
+entry. Store workflows regenerate the fastlane metadata with
+`dart run tool/release_notes.dart`, and CI runs
+`dart run tool/release_notes.dart --check` so stale or missing locale copy fails
+before release.
 
 Each store can also be run on its own from the Actions tab with "Run workflow"
 on `Google Play` (`.github/workflows/play.yml`) or `Apple`
@@ -139,8 +145,12 @@ on `Google Play` (`.github/workflows/play.yml`) or `Apple`
 - `upload` (both, default `false`): `false` builds and signs without uploading,
   `true` publishes. A Play dry run still needs the upload keystore; an Apple dry
   run still needs `match` signing credentials.
-- Google Play `track`: `internal` (default) or `production`.
-- Apple `destination`: `testflight` (default) or `app-store`.
+- Google Play `track`: `internal` (default) or `production`. Play uploads the
+  per-locale changelog for the build number from
+  `android/fastlane/metadata/android/<locale>/changelogs/<build>.txt`.
+- Apple `destination`: `testflight` (default) or `app-store`. `testflight` sets
+  the en-US What to Test note; `app-store` uploads every localized
+  `release_notes.txt` from `ios/fastlane/metadata/`.
 
 Put the publishing secrets in a protected `Release` environment (Settings ->
 Environments) so required reviewers apply to both workflows. Secret names:
@@ -162,6 +172,31 @@ iOS privacy manifest (`ios/Runner/PrivacyInfo.xcprivacy`), which declares the
 required-reason codes `C617.1` and `CA92.1` and must keep
 `ITSAppUsesNonExemptEncryption` false, and the Play Data safety form on every
 dependency bump.
+
+### Release checklist
+
+Before merging a release PR:
+
+1. Add or refresh the curated `CHANGELOG.md` entry for the target version. The
+   in-app What's new page is generated from this file with
+   `dart run tool/build_changelog.dart`.
+2. Update `release_notes.json` for the target version in all store locales
+   (Play limit 500 characters). Include an explicit `en-US` entry when the
+   changelog is longer than 500 characters; otherwise `en-US` is generated from
+   the newest changelog entry.
+3. Run `dart run tool/build_changelog.dart`,
+   `dart run tool/release_notes.dart --check`, and the full CI gate locally.
+4. Push any changelog or release-note edits to `main` and let Release Please
+   refresh its PR, then merge the release PR once CI is green. Release Please
+   bumps `pubspec.yaml`, tags `vX.Y.Z` and creates the GitHub Release.
+5. Approve the `Release` environment deployments in the Release workflow and
+   confirm the generated changelog appears on the Play internal track and the
+   What to Test note in TestFlight.
+6. For production, run the Google Play workflow with `track: production` and
+   the Apple workflow with `destination: app-store` (or promote the builds in
+   the consoles). Those uploads carry the same localized release notes.
+7. If `release-please-config.json` pinned `release-as` for this version, remove
+   it after the release PR merges so later versions use normal semver bumps.
 
 ## Release Screenshots
 

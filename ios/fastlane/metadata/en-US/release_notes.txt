@@ -1,5 +1,5 @@
-What's new in 3.0.0:
-• Faster search.
-• Fixed a crash when deleting folders.
-• Improved startup reliability.
-• Additional bug fixes and performance improvements.
+What's new in Fox List 3.0.0:
+• New editor with checklists, headings, code blocks, links, images and autosave.
+• Nested folders, tags, reminders, trash, archive and faster search.
+• Export and import backups, with optional encryption.
+• Share notes, home-screen widgets and a theme that follows your system.

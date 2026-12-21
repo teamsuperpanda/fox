@@ -8,8 +8,9 @@ import 'package:fox/models/changelog_entry.dart';
 ///   dart run tool/build_changelog.dart          # write lib/services/changelog_data.dart
 ///   dart run tool/build_changelog.dart --check  # fail if stale or version missing
 ///
-/// `CHANGELOG.md` is the source of truth (release-please maintains it). The
-/// check also requires a non-empty section for the version in `pubspec.yaml`,
+/// `CHANGELOG.md` is the curated source of truth. Release-please is configured
+/// with `skip-changelog` so it bumps the version without replacing this copy.
+/// The check also requires a non-empty section for the version in `pubspec.yaml`,
 /// so a release PR without a changelog entry cannot merge once the CI job is a
 /// required check.
 Future<void> main(List<String> args) async {
@@ -42,7 +43,7 @@ Future<void> main(List<String> args) async {
   if (check && !currentHasItems) {
     stderr.writeln(
       'CHANGELOG.md has no non-empty entry for pubspec version $version. '
-      'Update the changelog (release-please normally does this in the release PR).',
+      'Add the curated changelog entry for this release before opening the release PR.',
     );
     exitCode = 1;
     return;

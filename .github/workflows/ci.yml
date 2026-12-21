@@ -37,6 +37,9 @@ jobs:
       - name: Verify the bundled changelog matches CHANGELOG.md
         run: dart run tool/build_changelog.dart --check
 
+      - name: Validate store release notes
+        run: dart run tool/release_notes.dart --check
+
   reuse:
     name: REUSE compliance
     runs-on: ubuntu-latest

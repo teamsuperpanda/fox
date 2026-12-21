@@ -1,5 +1,5 @@
-3.0.0 sürümündeki yenilikler:
-• Daha hızlı arama.
-• Klasör silinirken oluşan çökme hatası düzeltildi.
-• Başlangıç güvenilirliği iyileştirildi.
-• Ek hata düzeltmeleri ve performans iyileştirmeleri.
+Fox List 3.0.0 sürümündeki yenilikler:
+• Denetim listeleri, başlıklar, kod blokları, bağlantılar, resimler ve otomatik kaydetme özellikli yeni düzenleyici.
+• İç içe klasörler, etiketler, hatırlatıcılar, çöp kutusu, arşiv ve daha hızlı arama.
+• İsteğe bağlı şifrelemeyle yedekleri dışa ve içe aktarın.
+• Notları paylaşın, ana ekran bileşenleri ve sisteminizi izleyen bir tema.

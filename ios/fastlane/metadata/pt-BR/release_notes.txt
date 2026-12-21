@@ -1,5 +1,5 @@
-Novidades na versão 3.0.0:
-• Pesquisa mais rápida.
-• Correção de falha ao excluir pastas.
-• Confiabilidade de inicialização melhorada.
-• Correções de bugs adicionais e melhorias de desempenho.
+Novidades no Fox List 3.0.0:
+• Novo editor com listas de tarefas, títulos, blocos de código, links, imagens e salvamento automático.
+• Pastas aninhadas, tags, lembretes, lixeira, arquivo e pesquisa mais rápida.
+• Exporte e importe backups, com criptografia opcional.
+• Compartilhe notas, widgets da tela inicial e um tema que segue o sistema.

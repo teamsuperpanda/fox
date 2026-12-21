@@ -112,6 +112,7 @@ fox/
 │   └── fixtures/<version>/         # committed Hive boxes, copied to temp dirs by tests
 ├── tool/                   # Development tools
 │   ├── build_changelog.dart # Generates changelog data from CHANGELOG.md and checks it
+│   ├── release_notes.dart  # Generates store release notes and validates tags/copy
 │   ├── ci_test.sh          # CI test script
 │   └── store_screenshots_test.dart # Store screenshot generator (not run by flutter test)
 ├── flutter_test_config.dart # Font preloading, tolerant golden comparator
