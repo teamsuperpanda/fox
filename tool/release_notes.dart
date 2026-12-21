@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Generates store changelogs from `release_notes.json` and validates release
-/// tags and store copy.
+/// Generates store changelogs from `release_notes.json`, validates store
+/// metadata files and validates release tags and store copy.
 ///
 ///   dart run tool/release_notes.dart                          # write store files
-///   dart run tool/release_notes.dart --check                  # validate copy only
+///   dart run tool/release_notes.dart --check                  # validate copy and metadata
 ///   dart run tool/release_notes.dart --tag v2.1.1             # validate a tag
 ///   dart run tool/release_notes.dart --github-body body.md --prs prs.md
 ///
@@ -13,7 +13,8 @@ import 'dart:io';
 /// `android/fastlane/metadata/android/<locale>/changelogs/<build>.txt` and iOS
 /// notes to `ios/fastlane/metadata/<locale>/release_notes.txt`. The language
 /// codes come from `release_notes.json`; the build number comes from
-/// `pubspec.yaml`.
+/// `pubspec.yaml`. Listing copy lives beside them under each locale folder and
+/// is validated for required files, length limits and em dashes.
 Future<void> main(List<String> args) async {
   final root = _arg(args, '--root') ?? '.';
   final pubspecPath = _arg(args, '--pubspec') ?? '$root/pubspec.yaml';
@@ -42,15 +43,18 @@ Future<void> main(List<String> args) async {
     return;
   }
 
+  final iosMetadata = Directory('$root/ios/fastlane/metadata');
+  final androidMetadata = Directory('$root/android/fastlane/metadata/android');
+
   if (args.contains('--check')) {
     validateStoreNotes(
       notes,
       version: version.version,
-      androidLocales: _storeLocales(
-        Directory('$root/android/fastlane/metadata/android'),
-      ),
-      iosLocales: _storeLocales(Directory('$root/ios/fastlane/metadata')),
+      androidLocales: _storeLocales(androidMetadata),
+      iosLocales: _storeLocales(iosMetadata),
     );
+    validateIosMetadata(iosMetadata);
+    validateAndroidMetadata(androidMetadata);
     stdout.writeln(
       'Release notes OK: ${notes.length} locales for '
       '${version.version}+${version.build}.',
@@ -62,6 +66,10 @@ Future<void> main(List<String> args) async {
     notes,
     version: version.version,
   );
+  // release_notes.txt files are regenerated below, so only the static listing
+  // copy is required before writing.
+  validateIosMetadata(iosMetadata, requireReleaseNotes: false);
+  validateAndroidMetadata(androidMetadata);
 
   var written = 0;
   for (final entry in notes.entries) {
@@ -206,6 +214,86 @@ void validateStoreNotes(
   }
 }
 
+/// Validates every App Store metadata folder under [root].
+///
+/// Each locale folder must contain non-empty name, subtitle, description,
+/// keywords, support URL and privacy URL files, plus release notes unless
+/// [requireReleaseNotes] is false because they will be generated. Store copy
+/// must fit App Store limits and must not use em dashes.
+void validateIosMetadata(
+  Directory root, {
+  bool requireReleaseNotes = true,
+}) {
+  const emDash = '\u2014';
+  final fields = <({String name, int? maxLength})>[
+    (name: 'name.txt', maxLength: 30),
+    (name: 'subtitle.txt', maxLength: 30),
+    (name: 'description.txt', maxLength: 4000),
+    (name: 'keywords.txt', maxLength: 100),
+    (name: 'support_url.txt', maxLength: null),
+    (name: 'privacy_url.txt', maxLength: null),
+    if (requireReleaseNotes) (name: 'release_notes.txt', maxLength: 4000),
+  ];
+  for (final locale in _storeLocales(root)) {
+    for (final field in fields) {
+      _validateMetadataFile(
+        '${root.path}/$locale/${field.name}',
+        maxLength: field.maxLength,
+        emDash: emDash,
+      );
+    }
+  }
+}
+
+/// Validates every Google Play listing folder under [root].
+///
+/// Each locale folder must contain non-empty title, short description and full
+/// description files within Play limits, with no em dashes.
+void validateAndroidMetadata(Directory root) {
+  const emDash = '\u2014';
+  final fields = <({String name, int? maxLength})>[
+    (name: 'title.txt', maxLength: 30),
+    (name: 'short_description.txt', maxLength: 80),
+    (name: 'full_description.txt', maxLength: 4000),
+  ];
+  for (final locale in _storeLocales(root)) {
+    for (final field in fields) {
+      _validateMetadataFile(
+        '${root.path}/$locale/${field.name}',
+        maxLength: field.maxLength,
+        emDash: emDash,
+      );
+    }
+  }
+}
+
+void _validateMetadataFile(
+  String path, {
+  required int? maxLength,
+  required String emDash,
+}) {
+  final file = File(path);
+  if (!file.existsSync()) {
+    throw FormatException('Missing store metadata file: $path.');
+  }
+  final text = file.readAsStringSync().trim();
+  if (text.isEmpty) {
+    throw FormatException('Store metadata file is empty: $path.');
+  }
+  if (text.contains(emDash)) {
+    throw FormatException(
+      'Store metadata file contains an em dash (U+2014); use a hyphen, comma '
+      'or parentheses instead: $path.',
+    );
+  }
+  if (maxLength != null && text.length > maxLength) {
+    throw FormatException(
+      'Store metadata file is ${text.length} characters; limit is '
+      '$maxLength: $path.',
+    );
+  }
+}
+
 Iterable<String> _storeLocales(Directory root) {
   if (!root.existsSync()) return const [];
   final names = root
@@ -261,15 +349,25 @@ String truncateStoreNote(String text, {int maxLength = 500}) {
 String iosLocaleFor(String language) {
   const aliases = {
     'ar': 'ar-SA',
+    'cs-CZ': 'cs',
+    'da-DK': 'da',
     'es-419': 'es-MX',
+    'fi-FI': 'fi',
     'hi-IN': 'hi',
+    'hu-HU': 'hu',
     'it-IT': 'it',
+    'iw-IL': 'he',
     'ja-JP': 'ja',
     'ko-KR': 'ko',
+    'no-NO': 'no',
     'pl-PL': 'pl',
+    'ro': 'ro',
     'ru-RU': 'ru',
+    'sk': 'sk',
     'sv-SE': 'sv',
+    'th': 'th',
     'tr-TR': 'tr',
+    'uk': 'uk',
     'zh-CN': 'zh-Hans',
     'zh-TW': 'zh-Hant',
   };

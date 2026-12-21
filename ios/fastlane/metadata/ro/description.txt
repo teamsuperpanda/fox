@@ -1,0 +1,35 @@
+Fox List este o aplicație privată de note și liste de verificare care funcționează întâi local. Totul rămâne pe dispozitivul tău: fără cont, fără cloud și fără urmărire.
+
+SCRIE ÎNTR-UN EDITOR BOGAT
+• Liste de verificare pentru sarcini, cumpărături și bagaje
+• Titluri, text îngroșat și cursiv, liste cu buline și numerotate
+• Blocuri de cod pentru fragmente și comenzi
+• Linkuri și imagini în interiorul unei note
+• Salvare automată, ca cuvintele tale să fie în siguranță în timp ce scrii
+
+RĂMÂI ORGANIZAT
+• Dosare imbricate pentru proiecte și domenii
+• Etichete care grupează notele între dosare
+• Memento-uri care aduc o notă înapoi la momentul potrivit
+• Coș care păstrează notele șterse 30 de zile
+• Arhivă pentru notele pe care vrei să le scoți din cale
+• Căutare rapidă în titluri, text și etichete
+
+NOTELE TALE, COPIA TA DE SIGURANȚĂ
+• Exportă copii de siguranță într-un fișier și importă-le din nou
+• Adaugă o parolă pentru copiile criptate
+• Mută-ți notele între dispozitive după regulile tale
+
+FĂ-L AL TĂU
+• Partajează o notă ca Markdown, text simplu sau HTML
+• Widgeturi pe ecranul principal pentru captură rapidă și note recente
+• O temă care urmează setarea luminoasă sau întunecată a sistemului
+• Culori pentru a evidenția notele importante
+
+PRIVAT DIN CONSTRUCȚIE
+• Fără cont și fără înregistrare
+• Fără sincronizare în cloud
+• Fără analize, reclame sau urmărire
+• Funcționează offline, oriunde ai fi
+
+Fox List este gratuită și cu cod deschis. Notele tale rămân ale tale.

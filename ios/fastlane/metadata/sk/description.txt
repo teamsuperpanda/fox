@@ -1,0 +1,35 @@
+Fox List je súkromná aplikácia na poznámky a kontrolné zoznamy, ktorá pracuje predovšetkým lokálne. Všetko zostáva vo vašom zariadení: žiadny účet, žiadny cloud a žiadne sledovanie.
+
+PÍŠTE V BOHATOM EDITORE
+• Kontrolné zoznamy pre úlohy, nákupy a balenie
+• Nadpisy, tučný a kurzívny text, odrážkové a číslované zoznamy
+• Bloky kódu pre úryvky a príkazy
+• Odkazy a obrázky v poznámke
+• Automatické ukladanie, takže vaše slová sú pri písaní v bezpečí
+
+UDŽIAVAJTE PORIADOK
+• Vnorené priečinky pre projekty a oblasti
+• Štítky, ktoré zoskupujú poznámky naprieč priečinkami
+• Pripomienky, ktoré vrátia poznámku v správnom čase
+• Kôš, ktorý uchováva zmazané poznámky 30 dní
+• Archív pre poznámky, ktoré chcete mať z cesty
+• Rýchle vyhľadávanie v názvoch, texte a štítkoch
+
+VAŠE POZNÁMKY, VAŠA ZÁLOHA
+• Exportujte zálohy do súboru a znovu ich importujte
+• Pridajte heslo k šifrovaným zálohám
+• Presúvajte poznámky medzi zariadeniami podľa vlastných pravidiel
+
+PRISPÔSOBTE SI TO
+• Zdieľajte poznámku ako Markdown, obyčajný text alebo HTML
+• Widgety na domovskej obrazovke na rýchle zachytenie a nedávne poznámky
+• Motív, ktorý sleduje svetlé alebo tmavé nastavenie systému
+• Farby na zvýraznenie dôležitých poznámok
+
+SÚKROMIE OD ZÁKLADU
+• Žiadny účet a žiadna registrácia
+• Žiadna synchronizácia cez cloud
+• Žiadna analytika, reklamy ani sledovanie
+• Funguje offline, kdekoľvek ste
+
+Fox List je zadarmo a s otvoreným zdrojovým kódom. Vaše poznámky zostávajú vaše.

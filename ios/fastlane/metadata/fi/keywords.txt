@@ -1,0 +1,1 @@
+muistiinpanot,muistilista,tehtävä,offline,yksityinen,varmuuskopio,widget,muistutus,arkisto,tunniste

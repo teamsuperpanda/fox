@@ -1,0 +1,26 @@
+A Fox List egy gyors jegyzet- és ellenőrzőlista-alkalmazás, amely elsősorban helyben működik. Minden jegyzeted az eszközödön marad: nincs fiók, nincs felhő és nincs követés.
+
+Írj le bármit
+• Új szerkesztő ellenőrzőlistákkal, címsorokkal, kódblokkokkal, hivatkozásokkal és képekkel.
+• Az automatikus mentés gépelés közben is megőrzi a módosításaidat.
+• Formázott szöveg, jegyzetszínek és kitűzés.
+
+Maradj szervezett
+• Beágyazott mappák, címkék és emlékeztetők.
+• A kuka és az archívum tisztán tartja a fő listát.
+• A gyorsabb keresés bármelyik jegyzetet megtalálja.
+
+Készíts mentést és ossz meg
+• Biztonsági mentések exportálása és importálása, opcionális titkosítással.
+• Jegyzetek megosztása más alkalmazásokkal.
+
+Tedd a magadévá
+• Kezdőképernyős widgetek a gyors rögzítéshez és a legutóbbi jegyzetekhez.
+• Téma, amely követi a rendszer világos és sötét módját.
+
+Adatvédelemre tervezve
+• Nincs fiók, nincs felhő, nincs követés.
+• A jegyzetek helyben, az eszközödön tárolódnak.
+• Offline is működik, bárhol is vagy.
+
+A Fox List 3.0 elég egyszerű ahhoz, hogy ne álljon az utadba, és elég rugalmas a jegyzetekhez, feladatokhoz és mindenhez, ami közéjük esik.

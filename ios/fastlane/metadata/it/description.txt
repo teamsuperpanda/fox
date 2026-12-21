@@ -1,0 +1,35 @@
+Fox List è un'app di note e liste di controllo privata e locale. Tutto resta sul tuo dispositivo: nessun account, nessun cloud e nessun tracciamento.
+
+SCRIVERE CON UN EDITOR COMPLETO
+• Liste di controllo per impegni, spesa e valigie
+• Titoli, grassetto e corsivo, elenchi puntati e numerati
+• Blocchi di codice per frammenti e comandi
+• Link e immagini dentro una nota
+• Salvataggio automatico, così le tue parole sono al sicuro mentre scrivi
+
+RESTARE ORGANIZZATI
+• Cartelle annidate per progetti e aree
+• Tag per raggruppare le note tra le cartelle
+• Promemoria che riportano una nota al momento giusto
+• Cestino che conserva le note eliminate per 30 giorni
+• Archivio per le note che vuoi mettere da parte
+• Ricerca veloce in titoli, testo e tag
+
+LE TUE NOTE, I TUOI BACKUP
+• Esporta i backup in un file e importali di nuovo
+• Aggiungi una password per backup cifrati
+• Sposta le note tra i dispositivi come preferisci
+
+PERSONALIZZALA
+• Condividi una nota in Markdown, testo semplice o HTML
+• Widget della schermata principale per cattura rapida e note recenti
+• Un tema che segue la modalità chiara o scura del sistema
+• Colori per mettere in risalto le note importanti
+
+PRIVACY FIN DALLA PROGETTAZIONE
+• Nessun account e nessuna registrazione
+• Nessuna sincronizzazione cloud
+• Nessuna analisi, nessuna pubblicità e nessun tracciamento
+• Funziona offline, ovunque tu sia
+
+Fox List è gratuita e open source. Le tue note restano tue.

@@ -1,0 +1,26 @@
+Fox List är en snabb app för anteckningar och checklistor som först och främst arbetar lokalt. Alla dina anteckningar stannar på enheten: inget konto, inget moln och ingen spårning.
+
+Skriv vad som helst
+• Ny redigerare med checklistor, rubriker, kodblock, länkar och bilder.
+• Automatisk sparning behåller dina ändringar medan du skriver.
+• Formaterad text, anteckningsfärger och fästning.
+
+Håll ordning
+• Kapslade mappar, taggar och påminnelser.
+• Papperskorg och arkiv håller huvudlistan ren.
+• Snabbare sökning hittar vilken anteckning som helst.
+
+Säkerhetskopiera och dela
+• Exportera och importera säkerhetskopior, med valfri kryptering.
+• Dela anteckningar med andra appar.
+
+Gör den till din
+• Widgetar på hemskärmen för snabb fångst och senaste anteckningar.
+• Ett tema som följer systemets ljusa och mörka läge.
+
+Privat från början
+• Inget konto, inget moln, ingen spårning.
+• Anteckningarna lagras lokalt på din enhet.
+• Fungerar offline, var du än är.
+
+Fox List 3.0 är enkel nog att hålla sig ur vägen och flexibel nog för anteckningar, uppgifter och allt däremellan.

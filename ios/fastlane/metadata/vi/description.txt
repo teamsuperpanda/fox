@@ -1,0 +1,35 @@
+Fox List là ứng dụng ghi chú và danh sách kiểm riêng tư, ưu tiên lưu trữ trên thiết bị. Mọi thứ bạn viết đều ở lại thiết bị: không tài khoản, không đám mây và không theo dõi.
+
+VIẾT TRONG TRÌNH SOẠN THẢO ĐẦY ĐỦ
+• Danh sách kiểm cho việc cần làm, mua sắm và hành lý
+• Tiêu đề, chữ đậm và nghiêng, danh sách dấu đầu dòng và đánh số
+• Khối mã cho đoạn mã và lệnh
+• Liên kết và hình ảnh trong ghi chú
+• Tự động lưu để chữ của bạn luôn an toàn khi gõ
+
+GIỮ NGĂN NẮP
+• Thư mục lồng nhau cho dự án và lĩnh vực
+• Thẻ nhóm ghi chú xuyên thư mục
+• Nhắc nhở đưa ghi chú quay lại đúng lúc
+• Thùng rác giữ ghi chú đã xóa trong 30 ngày
+• Lưu trữ cho ghi chú muốn cất đi
+• Tìm kiếm nhanh trong tiêu đề, văn bản và thẻ
+
+GHI CHÚ CỦA BẠN, BẢN SAO LƯU CỦA BẠN
+• Xuất bản sao lưu ra tệp và nhập lại
+• Thêm mật khẩu cho bản sao lưu được mã hóa
+• Chuyển ghi chú giữa các thiết bị theo cách của bạn
+
+CÁ NHÂN HÓA
+• Chia sẻ ghi chú dưới dạng Markdown, văn bản thuần hoặc HTML
+• Tiện ích màn hình chính để ghi nhanh và xem ghi chú gần đây
+• Giao diện theo chế độ sáng hoặc tối của hệ thống
+• Màu sắc để làm nổi bật ghi chú quan trọng
+
+RIÊNG TƯ TỪ THIẾT KẾ
+• Không tài khoản và không đăng ký
+• Không đồng bộ đám mây
+• Không phân tích, không quảng cáo và không theo dõi
+• Hoạt động ngoại tuyến ở mọi nơi
+
+Fox List miễn phí và mã nguồn mở. Ghi chú của bạn vẫn là của bạn.

@@ -4,6 +4,14 @@
     "text": "الجديد في Fox List 3.0.0:\n• محرر جديد يدعم قوائم المهام والعناوين وكتل التعليمات البرمجية والروابط والصور والحفظ التلقائي.\n• مجلدات متداخلة ووسوم وتذكيرات وسلة محذوفات وأرشيف وبحث أسرع.\n• تصدير النسخ الاحتياطية واستيرادها مع خيار التشفير.\n• مشاركة الملاحظات وودجات الشاشة الرئيسية ومظهر يتبع نظامك."
   },
   {
+    "language": "cs-CZ",
+    "text": "Novinky ve Fox List 3.0.0:\n• Nový editor s kontrolními seznamy, nadpisy, bloky kódu, odkazy, obrázky a automatickým ukládáním.\n• Vnořené složky, štítky, připomínky, koš, archiv a rychlejší hledání.\n• Export a import záloh s volitelným šifrováním.\n• Sdílení poznámek, widgety na domovské obrazovce a motiv podle systému."
+  },
+  {
+    "language": "da-DK",
+    "text": "Nyt i Fox List 3.0.0:\n• Ny editor med tjeklister, overskrifter, kodeblokke, links, billeder og automatisk gem.\n• Indlejrede mapper, tags, påmindelser, papirkurv, arkiv og hurtigere søgning.\n• Eksportér og importér sikkerhedskopier, med valgfri kryptering.\n• Del noter, widgets på startskærmen og et tema, der følger systemet."
+  },
+  {
     "language": "de-DE",
     "text": "Neu in Fox List 3.0.0:\n• Neuer Editor mit Checklisten, Überschriften, Codeblöcken, Links, Bildern und Autospeichern.\n• Verschachtelte Ordner, Tags, Erinnerungen, Papierkorb, Archiv und schnellere Suche.\n• Sicherungen exportieren und importieren, optional verschlüsselt.\n• Notizen teilen, Homescreen-Widgets und ein Design, das dem System folgt."
   },
@@ -24,6 +32,10 @@
     "text": "Novedades de Fox List 3.0.0:\n• Nuevo editor con listas de tareas, encabezados, bloques de código, enlaces, imágenes y guardado automático.\n• Carpetas anidadas, etiquetas, recordatorios, papelera, archivo y búsqueda más rápida.\n• Exporta e importa copias de seguridad, con cifrado opcional.\n• Comparte notas, widgets de inicio y un tema que sigue tu sistema."
   },
   {
+    "language": "fi-FI",
+    "text": "Uutta Fox List 3.0.0 -versiossa:\n• Uusi muokkain, jossa tarkistuslistat, otsikot, koodilohkot, linkit, kuvat ja automaattinen tallennus.\n• Sisäkkäiset kansiot, tunnisteet, muistutukset, roskakori, arkisto ja nopeampi haku.\n• Vie ja tuo varmuuskopioita, halutessasi salattuna.\n• Jaa muistiinpanoja, aloitusnäytön widgetit ja järjestelmää seuraava teema."
+  },
+  {
     "language": "fr-FR",
     "text": "Nouveautés de Fox List 3.0.0 :\n• Nouvel éditeur avec listes de tâches, titres, blocs de code, liens, images et enregistrement automatique.\n• Dossiers imbriqués, étiquettes, rappels, corbeille, archives et recherche plus rapide.\n• Exporter et importer des sauvegardes, avec chiffrement en option.\n• Partager des notes, widgets d'écran d'accueil et un thème qui suit votre système."
   },
@@ -32,12 +44,20 @@
     "text": "Fox List 3.0.0 में नया:\n• चेकलिस्ट, हेडिंग, कोड ब्लॉक, लिंक, चित्रों और ऑटोसेव वाला नया एडिटर।\n• नेस्टेड फ़ोल्डर, टैग, रिमाइंडर, ट्रैश, आर्काइव और तेज़ खोज।\n• वैकल्पिक एन्क्रिप्शन के साथ बैकअप निर्यात और आयात करें।\n• नोट साझा करें, होम-स्क्रीन विजेट और सिस्टम का पालन करने वाली थीम।"
   },
   {
+    "language": "hu-HU",
+    "text": "Újdonságok a Fox List 3.0.0-ban:\n• Új szerkesztő ellenőrzőlistákkal, címsorokkal, kódblokkokkal, hivatkozásokkal, képekkel és automatikus mentéssel.\n• Beágyazott mappák, címkék, emlékeztetők, kuka, archívum és gyorsabb keresés.\n• Biztonsági mentések exportálása és importálása, opcionális titkosítással.\n• Jegyzetek megosztása, kezdőképernyős widgetek és rendszert követő téma."
+  },
+  {
     "language": "id",
     "text": "Yang baru di Fox List 3.0.0:\n• Editor baru dengan daftar centang, judul, blok kode, tautan, gambar, dan simpan otomatis.\n• Folder bertingkat, tag, pengingat, tempat sampah, arsip, dan pencarian lebih cepat.\n• Ekspor dan impor cadangan, dengan enkripsi opsional.\n• Bagikan catatan, widget layar utama, dan tema yang mengikuti sistem."
   },
   {
     "language": "it-IT",
     "text": "Novità in Fox List 3.0.0:\n• Nuovo editor con liste di controllo, titoli, blocchi di codice, link, immagini e salvataggio automatico.\n• Cartelle annidate, tag, promemoria, cestino, archivio e ricerca più veloce.\n• Esporta e importa backup, con cifratura opzionale.\n• Condividi note, widget della schermata principale e un tema che segue il sistema."
+  },
+  {
+    "language": "iw-IL",
+    "text": "החדשות ב-Fox List 3.0.0:\n• עורך חדש עם רשימות סימון, כותרות, בלוקי קוד, קישורים, תמונות ושמירה אוטומטית.\n• תיקיות מקוננות, תגיות, תזכורות, אשפה, ארכיון וחיפוש מהיר יותר.\n• ייצוא וייבוא גיבויים, עם הצפנה אופציונלית.\n• שיתוף פתקים, ווידג'טים למסך הבית וערכת נושא שעוקבת אחרי המערכת."
   },
   {
     "language": "ja-JP",
@@ -52,6 +72,10 @@
     "text": "Wat is nieuw in Fox List 3.0.0:\n• Nieuwe editor met checklists, koppen, codeblokken, links, afbeeldingen en automatisch opslaan.\n• Geneste mappen, tags, herinneringen, prullenbak, archief en sneller zoeken.\n• Back-ups exporteren en importeren, met optionele versleuteling.\n• Notities delen, widgets op het startscherm en een thema dat je systeem volgt."
   },
   {
+    "language": "no-NO",
+    "text": "Nyheter i Fox List 3.0.0:\n• Ny redigerer med sjekklister, overskrifter, kodeblokker, lenker, bilder og autolagring.\n• Nestede mapper, tagger, påminnelser, papirkurv, arkiv og raskere søk.\n• Eksporter og importer sikkerhetskopier, med valgfri kryptering.\n• Del notater, hjemmeskjerm-widgeter og et tema som følger systemet."
+  },
+  {
     "language": "pl-PL",
     "text": "Co nowego w Fox List 3.0.0:\n• Nowy edytor z listami zadań, nagłówkami, blokami kodu, linkami, obrazami i automatycznym zapisem.\n• Zagnieżdżone foldery, tagi, przypomnienia, kosz, archiwum i szybsze wyszukiwanie.\n• Eksportuj i importuj kopie zapasowe z opcjonalnym szyfrowaniem.\n• Udostępniaj notatki, widżety ekranu głównego i motyw zgodny z systemem."
   },
@@ -64,16 +88,32 @@
     "text": "Novidades no Fox List 3.0.0:\n• Novo editor com listas de verificação, títulos, blocos de código, links, imagens e gravação automática.\n• Pastas aninhadas, etiquetas, lembretes, lixo, arquivo e pesquisa mais rápida.\n• Exporte e importe cópias de segurança, com encriptação opcional.\n• Partilhe notas, widgets do ecrã principal e um tema que segue o sistema."
   },
   {
+    "language": "ro",
+    "text": "Ce este nou în Fox List 3.0.0:\n• Editor nou cu liste de verificare, titluri, blocuri de cod, linkuri, imagini și salvare automată.\n• Dosare imbricate, etichete, memento-uri, coș, arhivă și căutare mai rapidă.\n• Exportă și importă copii de siguranță, cu criptare opțională.\n• Partajează notițe, widgeturi pe ecranul principal și o temă care urmează sistemul."
+  },
+  {
     "language": "ru-RU",
     "text": "Что нового в Fox List 3.0.0:\n• Новый редактор с чек-листами, заголовками, блоками кода, ссылками, изображениями и автосохранением.\n• Вложенные папки, теги, напоминания, корзина, архив и более быстрый поиск.\n• Экспорт и импорт резервных копий с дополнительным шифрованием.\n• Общий доступ к заметкам, виджеты главного экрана и тема, следующая системе."
+  },
+  {
+    "language": "sk",
+    "text": "Čo je nové vo Fox List 3.0.0:\n• Nový editor s kontrolnými zoznamami, nadpismi, blokmi kódu, odkazmi, obrázkami a automatickým ukladaním.\n• Vnorené priečinky, štítky, pripomienky, kôš, archív a rýchlejšie vyhľadávanie.\n• Export a import záloh s voliteľným šifrovaním.\n• Zdieľanie poznámok, widgety na domovskej obrazovke a motív podľa systému."
   },
   {
     "language": "sv-SE",
     "text": "Nyheter i Fox List 3.0.0:\n• Ny redigerare med checklistor, rubriker, kodblock, länkar, bilder och automatisk sparning.\n• Kapslade mappar, taggar, påminnelser, papperskorg, arkiv och snabbare sökning.\n• Exportera och importera säkerhetskopior, med valfri kryptering.\n• Dela anteckningar, hemskärmswidgetar och ett tema som följer systemet."
   },
   {
+    "language": "th",
+    "text": "มีอะไรใหม่ใน Fox List 3.0.0:\n• ตัวแก้ไขใหม่พร้อมเช็กลิสต์ หัวข้อ บล็อกโค้ด ลิงก์ รูปภาพ และบันทึกอัตโนมัติ\n• โฟลเดอร์ซ้อนกัน แท็ก การเตือน ถังขยะ คลังเก็บ และการค้นหาที่เร็วขึ้น\n• ส่งออกและนำเข้าข้อมูลสำรอง พร้อมตัวเลือกการเข้ารหัส\n• แชร์บันทึก วิดเจ็ตหน้าจอหลัก และธีมที่ตามระบบ"
+  },
+  {
     "language": "tr-TR",
     "text": "Fox List 3.0.0 sürümündeki yenilikler:\n• Denetim listeleri, başlıklar, kod blokları, bağlantılar, resimler ve otomatik kaydetme özellikli yeni düzenleyici.\n• İç içe klasörler, etiketler, hatırlatıcılar, çöp kutusu, arşiv ve daha hızlı arama.\n• İsteğe bağlı şifrelemeyle yedekleri dışa ve içe aktarın.\n• Notları paylaşın, ana ekran bileşenleri ve sisteminizi izleyen bir tema."
+  },
+  {
+    "language": "uk",
+    "text": "Що нового у Fox List 3.0.0:\n• Новий редактор зі списками справ, заголовками, блоками коду, посиланнями, зображеннями й автозбереженням.\n• Вкладені папки, теги, нагадування, кошик, архів і швидший пошук.\n• Експорт та імпорт резервних копій, з додатковим шифруванням.\n• Обмін нотатками, віджети головного екрана й тема, що слідує системі."
   },
   {
     "language": "vi",

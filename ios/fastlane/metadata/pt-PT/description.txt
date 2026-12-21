@@ -1,0 +1,35 @@
+Fox List é uma app de notas e listas de verificação privada e local. Tudo fica no seu dispositivo: sem conta, sem nuvem e sem rastreio.
+
+ESCREVA NUM EDITOR COMPLETO
+• Listas de verificação para tarefas, compras e viagens
+• Títulos, negrito e itálico, listas com marcadores e numeradas
+• Blocos de código para trechos e comandos
+• Links e imagens dentro de uma nota
+• Gravação automática para as suas palavras ficarem seguras enquanto escreve
+
+MANTENHA A ORGANIZAÇÃO
+• Pastas aninhadas para projetos e áreas
+• Etiquetas que agrupam notas entre pastas
+• Lembretes que trazem uma nota de volta na hora certa
+• Lixo que guarda notas eliminadas durante 30 dias
+• Arquivo para notas que quer pôr de parte
+• Pesquisa rápida em títulos, texto e etiquetas
+
+AS SUAS NOTAS, AS SUAS CÓPIAS
+• Exporte cópias de segurança para um ficheiro e importe-as de novo
+• Adicione uma palavra-passe para cópias encriptadas
+• Mova as notas entre dispositivos à sua maneira
+
+DEIXE À SUA MANEIRA
+• Partilhe uma nota em Markdown, texto simples ou HTML
+• Widgets do ecrã principal para captura rápida e notas recentes
+• Um tema que segue o modo claro ou escuro do sistema
+• Cores para destacar as notas importantes
+
+PRIVACIDADE POR DESENHO
+• Sem conta e sem registo
+• Sem sincronização na nuvem
+• Sem análises, sem anúncios e sem rastreio
+• Funciona offline, onde quer que esteja
+
+O Fox List é gratuito e de código aberto. As suas notas continuam suas.

@@ -1,0 +1,26 @@
+Fox List este o aplicație rapidă de notițe și liste de verificare care funcționează în primul rând local. Toate notițele rămân pe dispozitivul tău: fără cont, fără cloud și fără urmărire.
+
+Scrie orice
+• Editor nou cu liste de verificare, titluri, blocuri de cod, linkuri și imagini.
+• Salvarea automată păstrează modificările în timp ce scrii.
+• Formatare de text bogat, culori pentru notițe și fixare.
+
+Rămâi organizat
+• Dosare imbricate, etichete și memento-uri.
+• Coșul și arhiva mențin lista principală curată.
+• Căutarea mai rapidă găsește orice notiță.
+
+Fă copii de siguranță și partajează
+• Exportă și importă copii de siguranță, cu criptare opțională.
+• Partajează notițe cu alte aplicații.
+
+Fă-o a ta
+• Widgeturi pe ecranul principal pentru captură rapidă și notițe recente.
+• O temă care urmează modul deschis și întunecat al sistemului.
+
+Privată prin design
+• Fără cont, fără cloud, fără urmărire.
+• Notițele sunt stocate local pe dispozitivul tău.
+• Funcționează offline, oriunde te-ai afla.
+
+Fox List 3.0 este suficient de simplă ca să nu te încurce și suficient de flexibilă pentru notițe, sarcini și orice între ele.

@@ -1,0 +1,5 @@
+Ce este nou în Fox List 3.0.0:
+• Editor nou cu liste de verificare, titluri, blocuri de cod, linkuri, imagini și salvare automată.
+• Dosare imbricate, etichete, memento-uri, coș, arhivă și căutare mai rapidă.
+• Exportă și importă copii de siguranță, cu criptare opțională.
+• Partajează notițe, widgeturi pe ecranul principal și o temă care urmează sistemul.

@@ -1,0 +1,26 @@
+Fox List è un'app veloce per note e checklist che funziona prima di tutto in locale. Tutte le note restano sul tuo dispositivo: nessun account, nessun cloud e nessun tracciamento.
+
+Scrivi qualsiasi cosa
+• Nuovo editor con checklist, titoli, blocchi di codice, link e immagini.
+• Il salvataggio automatico conserva le modifiche mentre digiti.
+• Formattazione del testo, colori delle note e fissaggio in cima.
+
+Resta organizzato
+• Cartelle annidate, tag e promemoria.
+• Cestino e archivio mantengono pulita la lista principale.
+• Ricerca più veloce per trovare qualsiasi nota.
+
+Fai backup e condividi
+• Esporta e importa backup, con cifratura opzionale.
+• Condividi note con altre app.
+
+Rendila tua
+• Widget della schermata principale per la cattura rapida e le note recenti.
+• Un tema che segue la modalità chiara o scura del sistema.
+
+Privata per progettazione
+• Nessun account, nessun cloud, nessun tracciamento.
+• Le note sono archiviate localmente sul tuo dispositivo.
+• Funziona offline, ovunque tu sia.
+
+Fox List 3.0 è abbastanza semplice da non intralciare e abbastanza flessibile per note, attività e tutto il resto.
