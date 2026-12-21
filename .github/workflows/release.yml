@@ -99,7 +99,7 @@ jobs:
     uses: ./.github/workflows/play.yml
     with:
       upload: true
-      track: internal
+      track: production
     secrets: inherit
 
   apple:
