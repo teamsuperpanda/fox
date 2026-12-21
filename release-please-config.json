@@ -5,6 +5,7 @@
   "include-component-in-tag": false,
   "release-as": "3.0.0",
   "skip-changelog": true,
+  "pull-request-footer": "## Release checklist\n\n- [ ] Curated `CHANGELOG.md` entry matches this release version\n- [ ] `release_notes.json` updated for every store locale (Play limit 500 chars)\n- [ ] `dart run tool/build_changelog.dart` and `dart run tool/release_notes.dart --check` pass\n- [ ] After merge: confirm the generated notes on Play internal and TestFlight, then run/promote the production uploads\n\nCI enforces the changelog and store-note checks; this list is the human reminder.",
   "packages": {
     ".": {}
   }
