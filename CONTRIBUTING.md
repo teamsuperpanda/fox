@@ -147,7 +147,9 @@ on `Google Play` (`.github/workflows/play.yml`) or `Apple`
   run still needs `match` signing credentials.
 - Google Play `track`: `internal` (default) or `production`. Play uploads the
   per-locale changelog for the build number from
-  `android/fastlane/metadata/android/<locale>/changelogs/<build>.txt`.
+  `android/fastlane/metadata/android/<locale>/changelogs/<build>.txt`, skipping
+  locales that have no store listing in the Play Console (Play rejects
+  changelogs for those languages).
 - Apple `destination`: `testflight` (default) or `app-store`. `testflight` sets
   the en-US What to Test note; `app-store` uploads every localized
   `release_notes.txt` from `ios/fastlane/metadata/`.
