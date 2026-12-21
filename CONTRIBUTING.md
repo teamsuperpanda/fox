@@ -16,6 +16,15 @@ flutter pub get
 > Hive adapters in `lib/models/` are handwritten. There is no `build_runner` step
 > and no `*.g.dart` files to generate.
 
+### iOS builds
+
+iOS uses Swift Package Manager for Flutter's plugins, enabled through Flutter. There is no
+CocoaPods install step and no `Podfile`. On a fresh checkout, the first
+`flutter build ios --no-codesign` migrates `ios/Runner.xcodeproj` to Swift Package Manager and
+resolves the packages, so run it before opening `ios/Runner.xcworkspace`. The CI and Apple
+workflows enable Swift Package Manager with `flutter config --enable-swift-package-manager`
+before `flutter pub get`.
+
 ## Running Tests
 
 ```bash

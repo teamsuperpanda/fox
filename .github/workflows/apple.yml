@@ -55,14 +55,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Cache CocoaPods
-        uses: actions/cache@v6
-        with:
-          path: ~/Library/Caches/CocoaPods
-          key: ${{ runner.os }}-pods-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -70,10 +62,10 @@ jobs:
           channel: stable
           cache: true
 
-      # Must run before pub get so .flutter-plugins-dependencies lists the
-      # plugin pods instead of Swift packages.
-      - name: Use CocoaPods, not Swift Package Manager
-        run: flutter config --no-enable-swift-package-manager
+      # Must run before pub get so .flutter-plugins-dependencies resolves
+      # plugins as Swift packages.
+      - name: Use Swift Package Manager
+        run: flutter config --enable-swift-package-manager
 
       - name: Install dependencies
         run: flutter pub get
@@ -84,10 +76,10 @@ jobs:
       - name: Generate store changelogs
         run: dart tool/release_notes.dart
 
-      # ios/Pods is gitignored and not checked in, so a fresh runner needs
-      # CocoaPods installed before fastlane builds the workspace.
-      - name: Install CocoaPods dependencies
-        run: cd ios && pod install
+      # Flutter's iOS build migrates Runner.xcodeproj to Swift Package
+      # Manager on a clean checkout.
+      - name: Build iOS without codesigning
+        run: flutter build ios --release --no-codesign
 
       - name: Build, sign and optionally upload
         env:

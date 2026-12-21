@@ -212,14 +212,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pub-
 
-      - name: Cache CocoaPods
-        uses: actions/cache@v6
-        with:
-          path: ~/Library/Caches/CocoaPods
-          key: ${{ runner.os }}-pods-${{ hashFiles('ios/Podfile.lock', 'ios/Podfile') }}
-          restore-keys: |
-            ${{ runner.os }}-pods-
-
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -227,11 +219,13 @@ jobs:
           channel: stable
           cache: true
 
+      # Must run before pub get so .flutter-plugins-dependencies resolves
+      # plugins as Swift packages.
+      - name: Use Swift Package Manager
+        run: flutter config --enable-swift-package-manager
+
       - name: Install dependencies
         run: flutter pub get
-
-      - name: Use CocoaPods, not Swift Package Manager
-        run: flutter config --no-enable-swift-package-manager
 
       - name: Generate localization
         run: flutter gen-l10n
