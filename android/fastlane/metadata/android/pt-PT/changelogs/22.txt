@@ -1,0 +1,5 @@
+Novidades no Fox List 3.0.0:
+• Novo editor com listas de verificação, títulos, blocos de código, links, imagens e gravação automática.
+• Pastas aninhadas, etiquetas, lembretes, lixo, arquivo e pesquisa mais rápida.
+• Exporte e importe cópias de segurança, com encriptação opcional.
+• Partilhe notas, widgets do ecrã principal e um tema que segue o sistema.

@@ -1,0 +1,5 @@
+Nouveautés de Fox List 3.0.0 :
+• Nouvel éditeur avec listes de tâches, titres, blocs de code, liens, images et enregistrement automatique.
+• Dossiers imbriqués, étiquettes, rappels, corbeille, archives et recherche plus rapide.
+• Exporter et importer des sauvegardes, avec chiffrement en option.
+• Partager des notes, widgets d'écran d'accueil et un thème qui suit votre système.

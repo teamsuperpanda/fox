@@ -99,6 +99,39 @@ jobs:
           fi
           printf '%s' "$PLAY_SERVICE_ACCOUNT_KEY_JSON" > play-service-account.json
 
+      # Play rejects changelogs for languages that have no store listing in the
+      # Play Console, so only keep the locales the app listing actually has.
+      - name: Keep changelogs for Play listing languages
+        if: ${{ inputs.upload }}
+        env:
+          PLAY_SERVICE_ACCOUNT_KEY: ${{ github.workspace }}/play-service-account.json
+        run: |
+          bundle exec ruby - <<'RUBY'
+          require "google/apis/androidpublisher_v3"
+          require "googleauth"
+          require "fileutils"
+
+          package_name = "com.teamsuperpanda.fox"
+          credentials = Google::Auth::ServiceAccountCredentials.make_creds(
+            json_key_io: File.open(ENV.fetch("PLAY_SERVICE_ACCOUNT_KEY")),
+            scope: "https://www.googleapis.com/auth/androidpublisher"
+          )
+          service = Google::Apis::AndroidpublisherV3::AndroidPublisherService.new
+          service.authorization = credentials
+          edit = service.insert_edit(package_name)
+          begin
+            languages = service.list_listings(package_name, edit.id).listings.keys
+          ensure
+            service.delete_edit(package_name, edit.id) rescue nil
+          end
+          root = File.expand_path("android/fastlane/metadata/android")
+          Dir.children(root).each do |locale|
+            next if languages.include?(locale)
+            FileUtils.rm_rf(File.join(root, locale))
+          end
+          puts "Play listing languages: #{languages.sort.join(", ")}"
+          RUBY
+
       - name: Build and optionally upload to Google Play
         env:
           UPLOAD: ${{ inputs.upload }}

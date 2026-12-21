@@ -1,0 +1,5 @@
+Có gì mới trong Fox List 3.0.0:
+• Trình soạn thảo mới với danh sách kiểm, tiêu đề, khối mã, liên kết, hình ảnh và tự động lưu.
+• Thư mục lồng nhau, thẻ, nhắc nhở, thùng rác, lưu trữ và tìm kiếm nhanh hơn.
+• Xuất và nhập bản sao lưu, có thể mã hóa tùy chọn.
+• Chia sẻ ghi chú, tiện ích màn hình chính và giao diện theo hệ thống.

@@ -146,5 +146,7 @@
 		<false/>
 		<key>NSCameraUsageDescription</key>
 		<string>Fox List uses the camera so you can take a photo and add it to a note. Photos are stored on this device only.</string>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Fox List lets you choose photos from your library to add to a note. Photos are stored on this device only.</string>
 	</dict>
 </plist>
