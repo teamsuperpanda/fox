@@ -127,8 +127,9 @@ the GitHub Release. `release-please-config.json` sets `skip-changelog`, so
 `CHANGELOG.md` stays the curated, user-facing source of truth and is never
 replaced by release-please's commit list. The tag runs
 `.github/workflows/release.yml`, which validates the tag, re-runs the CI checks
-on the tagged commit, and only then publishes to the Play internal track and
-TestFlight by calling the reusable store workflows. Add a fine-grained PAT with
+on the tagged commit, and only then publishes to the Play production track and
+TestFlight by calling the reusable store workflows. Google Play releases go to
+review automatically when the upload finishes. Add a fine-grained PAT with
 contents and pull requests write access as the `RELEASE_PLEASE_TOKEN` repository
 secret so the tag triggers the release workflow. Store copy lives in
 `release_notes.json` for every locale (Play allows 500 characters); if `en-US`
@@ -154,8 +155,8 @@ on `Google Play` (`.github/workflows/play.yml`) or `Apple`
   the en-US What to Test note; `app-store` uploads every localized
   `release_notes.txt` from `ios/fastlane/metadata/`.
 
-Put the publishing secrets in a protected `Release` environment (Settings ->
-Environments) so required reviewers apply to both workflows. Secret names:
+Put the publishing secrets in a `Release` environment (Settings ->
+Environments). Secret names:
 
 - Android: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`,
   and `PLAY_SERVICE_ACCOUNT_KEY` (only needed when `upload` is true).
@@ -191,12 +192,13 @@ Before merging a release PR:
 4. Push any changelog or release-note edits to `main` and let Release Please
    refresh its PR, then merge the release PR once CI is green. Release Please
    bumps `pubspec.yaml`, tags `vX.Y.Z` and creates the GitHub Release.
-5. Approve the `Release` environment deployments in the Release workflow and
-   confirm the generated changelog appears on the Play internal track and the
-   What to Test note in TestFlight.
-6. For production, run the Google Play workflow with `track: production` and
-   the Apple workflow with `destination: app-store` (or promote the builds in
-   the consoles). Those uploads carry the same localized release notes.
+5. Merging the release PR triggers the tag workflow, which builds and uploads
+   automatically: Google Play gets the production release with localized notes
+   (Play review then publishes it) and TestFlight gets the build with the What
+   to Test note. No environment approval is required.
+6. Apple App Store production is still manual: select the TestFlight build for
+   the App Store version, confirm the localized release notes, and submit for
+   review (or run the Apple workflow with `destination: app-store`).
 7. If `release-please-config.json` pinned `release-as` for this version, remove
    it after the release PR merges so later versions use normal semver bumps.
 
