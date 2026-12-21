@@ -1,0 +1,35 @@
+Fox List adalah aplikasi catatan dan daftar centang yang privat dan mengutamakan perangkat. Semua yang Anda tulis tetap di perangkat Anda: tanpa akun, tanpa cloud, dan tanpa pelacakan.
+
+MENULIS DI EDITOR LENGKAP
+• Daftar centang untuk tugas, belanja, dan perlengkapan
+• Judul, teks tebal dan miring, daftar berbutir dan bernomor
+• Blok kode untuk cuplikan dan perintah
+• Tautan dan gambar di dalam catatan
+• Simpan otomatis agar kata-kata Anda aman saat mengetik
+
+TETAP TERATUR
+• Folder bertingkat untuk proyek dan bidang
+• Tag untuk mengelompokkan catatan lintas folder
+• Pengingat yang memunculkan catatan pada waktu yang tepat
+• Tempat sampah yang menyimpan catatan terhapus selama 30 hari
+• Arsip untuk catatan yang ingin disingkirkan
+• Pencarian cepat di judul, teks, dan tag
+
+CATATAN ANDA, CADANGAN ANDA
+• Ekspor cadangan ke berkas dan impor kembali
+• Tambahkan kata sandi untuk cadangan terenkripsi
+• Pindahkan catatan antarperangkat sesuai keinginan Anda
+
+SESUAIKAN SELERA
+• Bagikan catatan sebagai Markdown, teks biasa, atau HTML
+• Widget layar utama untuk tangkapan cepat dan catatan terbaru
+• Tema yang mengikuti mode terang atau gelap sistem
+• Warna untuk menonjolkan catatan penting
+
+PRIVASI SEJAK AWAL
+• Tanpa akun dan tanpa pendaftaran
+• Tanpa sinkronisasi cloud
+• Tanpa analitik, tanpa iklan, dan tanpa pelacakan
+• Berfungsi offline di mana pun Anda berada
+
+Fox List gratis dan sumber terbuka. Catatan Anda tetap milik Anda.

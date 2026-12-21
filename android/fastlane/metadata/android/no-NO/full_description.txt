@@ -1,0 +1,26 @@
+Fox List er en rask app for notater og sjekklister som først og fremst jobber lokalt. Alle notatene dine blir på enheten: ingen konto, ingen sky og ingen sporing.
+
+Skriv hva som helst
+• Ny redigerer med sjekklister, overskrifter, kodeblokker, lenker og bilder.
+• Autolagring tar vare på endringene mens du skriver.
+• Formatert tekst, notatfarger og festing.
+
+Hold orden
+• Nestede mapper, tagger og påminnelser.
+• Papirkurv og arkiv holder hovedlisten ryddig.
+• Raskere søk finner ethvert notat.
+
+Ta sikkerhetskopi og del
+• Eksporter og importer sikkerhetskopier, med valgfri kryptering.
+• Del notater med andre apper.
+
+Gjør den til din
+• Hjemmeskjerm-widgeter for rask fangst og nylige notater.
+• Et tema som følger systemets lyse og mørke innstilling.
+
+Privat fra grunnen av
+• Ingen konto, ingen sky, ingen sporing.
+• Notater lagres lokalt på enheten din.
+• Virker offline, uansett hvor du er.
+
+Fox List 3.0 er enkel nok til å holde seg unna veien og fleksibel nok for notater, oppgaver og alt imellom.

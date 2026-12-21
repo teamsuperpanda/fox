@@ -1,0 +1,35 @@
+Fox List is a private, local-first notes and checklists app. Everything stays on your device: no account, no cloud and no tracking.
+
+WRITE IN A RICH EDITOR
+• Checklists for to-dos, shopping and packing lists
+• Headings, bold and italic text, bulleted and numbered lists
+• Code blocks for snippets and commands
+• Links and images inside a note
+• Autosave, so your words are safe as you type
+
+STAY ORGANISED
+• Nested folders for projects and areas
+• Tags that group notes across folders
+• Reminders that bring a note back at the right time
+• Trash that keeps deleted notes for 30 days
+• Archive for notes you want out of the way
+• Fast search across titles, text and tags
+
+YOUR NOTES, YOUR BACKUP
+• Export backups to a file and import them again
+• Add a password for encrypted backups
+• Move your notes between devices on your own terms
+
+MAKE IT YOURS
+• Share a note as Markdown, plain text or HTML
+• Home-screen widgets for quick capture and recent notes
+• A theme that follows your system light or dark setting
+• Colours to highlight the notes that matter
+
+PRIVATE BY DESIGN
+• No account and no sign-up
+• No cloud sync
+• No analytics, no ads and no tracking
+• Works offline, wherever you are
+
+Fox List is free and open source. Your notes stay yours.

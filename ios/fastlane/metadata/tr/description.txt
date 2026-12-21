@@ -1,0 +1,35 @@
+Fox List, yerel öncelikli, gizli bir not ve denetim listesi uygulamasıdır. Yazdığınız her şey cihazınızda kalır: hesap yok, bulut yok, izleme yok.
+
+ZENGİN DÜZENLEYİCİDE YAZIN
+• Yapılacaklar, alışveriş ve paketleme için denetim listeleri
+• Başlıklar, kalın ve italik metin, madde işaretli ve numaralı listeler
+• Kod parçaları ve komutlar için kod blokları
+• Notun içinde bağlantılar ve resimler
+• Yazarken sözleriniz güvende kalsın diye otomatik kaydetme
+
+DÜZENİ KORUYUN
+• Projeler ve alanlar için iç içe klasörler
+• Notları klasörler arasında gruplayan etiketler
+• Bir notu doğru zamanda geri getiren hatırlatıcılar
+• Silinen notları 30 gün saklayan çöp kutusu
+• Gözden uzak tutmak istediğiniz notlar için arşiv
+• Başlık, metin ve etiketlerde hızlı arama
+
+NOTLARINIZ, YEDEKLERİNİZ
+• Yedekleri bir dosyaya aktarın ve yeniden içe aktarın
+• Şifreli yedekler için parola ekleyin
+• Notlarınızı cihazlar arasında kendi yönteminizle taşıyın
+
+KENDİNİZE UYARLAYIN
+• Bir notu Markdown, düz metin veya HTML olarak paylaşın
+• Hızlı yakalama ve son notlar için ana ekran bileşenleri
+• Sistemin açık veya koyu modunu izleyen tema
+• Önemli notları öne çıkaran renkler
+
+TASARIMDAN GİZLİLİK
+• Hesap yok, kayıt yok
+• Bulut eşitleme yok
+• Analiz yok, reklam yok, izleme yok
+• Nerede olursanız olun çevrimdışı çalışır
+
+Fox List ücretsizdir ve açık kaynaktır. Notlarınız sizin kalır.

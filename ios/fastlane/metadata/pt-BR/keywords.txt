@@ -1,0 +1,1 @@
+notas,lista,tarefas,offline,privado,backup,criptografado,widget,lembrete,arquivo,tag,pasta

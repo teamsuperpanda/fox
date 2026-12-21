@@ -1,0 +1,5 @@
+Nyheter i Fox List 3.0.0:
+• Ny redigerer med sjekklister, overskrifter, kodeblokker, lenker, bilder og autolagring.
+• Nestede mapper, tagger, påminnelser, papirkurv, arkiv og raskere søk.
+• Eksporter og importer sikkerhetskopier, med valgfri kryptering.
+• Del notater, hjemmeskjerm-widgeter og et tema som følger systemet.

@@ -1,0 +1,1 @@
+notlar,liste,çevrimdışı,gizli,yedek,şifreli,bileşen,hatırlatıcı,arşiv,etiket,klasör,arama

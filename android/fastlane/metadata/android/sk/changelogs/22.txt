@@ -1,0 +1,5 @@
+Čo je nové vo Fox List 3.0.0:
+• Nový editor s kontrolnými zoznamami, nadpismi, blokmi kódu, odkazmi, obrázkami a automatickým ukladaním.
+• Vnorené priečinky, štítky, pripomienky, kôš, archív a rýchlejšie vyhľadávanie.
+• Export a import záloh s voliteľným šifrovaním.
+• Zdieľanie poznámok, widgety na domovskej obrazovke a motív podľa systému.

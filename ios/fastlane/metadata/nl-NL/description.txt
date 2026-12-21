@@ -1,0 +1,35 @@
+Fox List is een privé notitie- en checklistapp die lokaal werkt. Alles blijft op je apparaat: geen account, geen cloud en geen tracking.
+
+SCHRIJVEN IN EEN RIJKE EDITOR
+• Checklists voor to-do's, boodschappen en paklijsten
+• Koppen, vet en cursief, opsommingen en genummerde lijsten
+• Codeblokken voor snippets en opdrachten
+• Links en afbeeldingen in een notitie
+• Automatisch opslaan, zodat je woorden veilig zijn tijdens het typen
+
+ORDEN HOUDEN
+• Geneste mappen voor projecten en gebieden
+• Tags om notities over mappen heen te groeperen
+• Herinneringen die een notitie op het juiste moment terugbrengen
+• Prullenbak die verwijderde notities 30 dagen bewaart
+• Archief voor notities die uit de weg moeten
+• Snel zoeken in titels, tekst en tags
+
+JE NOTITIES, JE BACK-UP
+• Back-ups exporteren naar een bestand en weer importeren
+• Een wachtwoord instellen voor versleutelde back-ups
+• Notities op je eigen manier tussen apparaten verplaatsen
+
+MAAK HET VAN JOU
+• Een notitie delen als Markdown, platte tekst of HTML
+• Widgets op het startscherm voor snel vastleggen en recente notities
+• Een thema dat de lichte of donkere systeemstand volgt
+• Kleuren om belangrijke notities te markeren
+
+PRIVACY VANUIT HET ONTWERP
+• Geen account en geen registratie
+• Geen cloudsynchronisatie
+• Geen analytics, geen advertenties en geen tracking
+• Werkt offline, waar je ook bent
+
+Fox List is gratis en open source. Je notities blijven van jou.

@@ -1,0 +1,5 @@
+Újdonságok a Fox List 3.0.0-ban:
+• Új szerkesztő ellenőrzőlistákkal, címsorokkal, kódblokkokkal, hivatkozásokkal, képekkel és automatikus mentéssel.
+• Beágyazott mappák, címkék, emlékeztetők, kuka, archívum és gyorsabb keresés.
+• Biztonsági mentések exportálása és importálása, opcionális titkosítással.
+• Jegyzetek megosztása, kezdőképernyős widgetek és rendszert követő téma.

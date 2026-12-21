@@ -1,0 +1,26 @@
+Fox List, öncelikle yerel olarak çalışan hızlı bir not ve kontrol listesi uygulamasıdır. Tüm notlarınız cihazınızda kalır: hesap yok, bulut yok ve izleme yok.
+
+Her şeyi yazın
+• Kontrol listeleri, başlıklar, kod blokları, bağlantılar ve resimler içeren yeni düzenleyici.
+• Otomatik kaydetme, yazarken değişikliklerinizi korur.
+• Zengin metin biçimlendirme, not renkleri ve sabitleme.
+
+Düzenli kalın
+• İç içe klasörler, etiketler ve hatırlatıcılar.
+• Çöp kutusu ve arşiv ana listeyi temiz tutar.
+• Daha hızlı arama her notu bulur.
+
+Yedekleyin ve paylaşın
+• İsteğe bağlı şifrelemeyle yedekleri dışa ve içe aktarın.
+• Notları diğer uygulamalarla paylaşın.
+
+Size özel olsun
+• Hızlı yakalama ve son notlar için ana ekran bileşenleri.
+• Sistemin açık ve koyu modunu izleyen bir tema.
+
+Tasarımı gereği özel
+• Hesap yok, bulut yok, izleme yok.
+• Notlar cihazınızda yerel olarak saklanır.
+• Nerede olursanız olun çevrimdışı çalışır.
+
+Fox List 3.0, yolunuzdan çekilecek kadar basit; notlar, görevler ve aradaki her şey için yeterince esnektir.

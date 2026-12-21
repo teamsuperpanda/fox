@@ -1,0 +1,35 @@
+Fox List egy privát jegyzet- és ellenőrzőlista-alkalmazás, amely elsősorban helyben működik. Minden az eszközödön marad: nincs fiók, nincs felhő és nincs nyomkövetés.
+
+ÍRJ GAZDAG SZERKESZTŐVEL
+• Ellenőrzőlisták teendőkhöz, bevásárláshoz és csomagoláshoz
+• Címsorok, félkövér és dőlt szöveg, felsorolások és számozott listák
+• Kódblokkok részletekhez és parancsokhoz
+• Hivatkozások és képek a jegyzeten belül
+• Automatikus mentés, hogy a szavaid írás közben is biztonságban legyenek
+
+MARADJ RENDEZETT
+• Beágyazott mappák projektekhez és területekhez
+• Címkék, amelyek mappákon át csoportosítják a jegyzeteket
+• Emlékeztetők, amelyek a megfelelő időben hozzák vissza a jegyzetet
+• Kuka, amely 30 napig őrzi a törölt jegyzeteket
+• Archívum azoknak a jegyzeteknek, amelyeket félre szeretnél tenni
+• Gyors keresés címekben, szövegben és címkékben
+
+A JEGYZETEID, A BIZTONSÁGI MENTÉSEID
+• Exportáld a biztonsági mentéseket fájlba, és importáld vissza
+• Adj meg jelszót a titkosított biztonsági mentésekhez
+• Mozgasd a jegyzeteidet eszközök között a saját szabályaid szerint
+
+TEDD A TIÉDÉ
+• Oszd meg a jegyzetet Markdownként, egyszerű szövegként vagy HTML-ként
+• Főképernyős widgetek a gyors rögzítéshez és a legutóbbi jegyzetekhez
+• Téma, amely követi a rendszer világos vagy sötét beállítását
+• Színek a fontos jegyzetek kiemeléséhez
+
+ADATVÉDELEMRE TERVEZVE
+• Nincs fiók és nincs regisztráció
+• Nincs felhőszinkronizálás
+• Nincs analitika, reklám és nyomkövetés
+• Offline működik, bárhol vagy
+
+A Fox List ingyenes és nyílt forráskódú. A jegyzeteid a tieid maradnak.

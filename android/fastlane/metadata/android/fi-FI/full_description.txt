@@ -1,0 +1,26 @@
+Fox List on nopea muistiinpano- ja tarkistuslistasovellus, joka toimii ensisijaisesti paikallisesti. Kaikki muistiinpanosi pysyvät laitteellasi: ei tiliä, ei pilveä eikä seurantaa.
+
+Kirjoita mitä tahansa
+• Uusi muokkain, jossa tarkistuslistat, otsikot, koodilohkot, linkit ja kuvat.
+• Automaattinen tallennus säilyttää muutokset kirjoittaessasi.
+• Rikastekstin muotoilu, muistiinpanojen värit ja kiinnittäminen.
+
+Pysy järjestyksessä
+• Sisäkkäiset kansiot, tunnisteet ja muistutukset.
+• Roskakori ja arkisto pitävät pääluettelon siistinä.
+• Nopeampi haku löytää minkä tahansa muistiinpanon.
+
+Varmuuskopioi ja jaa
+• Vie ja tuo varmuuskopioita, halutessasi salattuna.
+• Jaa muistiinpanoja muihin sovelluksiin.
+
+Tee siitä omasi
+• Aloitusnäytön widgetit nopeaan tallennukseen ja viimeisimpiin muistiinpanoihin.
+• Teema, joka seuraa järjestelmän vaaleaa ja tummaa tilaa.
+
+Yksityinen alusta asti
+• Ei tiliä, ei pilveä, ei seurantaa.
+• Muistiinpanot tallennetaan paikallisesti laitteellesi.
+• Toimii offline-tilassa missä tahansa.
+
+Fox List 3.0 on tarpeeksi yksinkertainen pysyäkseen poissa tieltä ja tarpeeksi joustava muistiinpanoihin, tehtäviin ja kaikkeen siltä väliltä.

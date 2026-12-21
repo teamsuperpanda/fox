@@ -1,0 +1,5 @@
+Nyt i Fox List 3.0.0:
+• Ny editor med tjeklister, overskrifter, kodeblokke, links, billeder og automatisk gem.
+• Indlejrede mapper, tags, påmindelser, papirkurv, arkiv og hurtigere søgning.
+• Eksportér og importér sikkerhedskopier, med valgfri kryptering.
+• Del noter, widgets på startskærmen og et tema, der følger systemet.

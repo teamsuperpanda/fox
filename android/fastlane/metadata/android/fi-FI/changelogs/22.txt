@@ -1,0 +1,5 @@
+Uutta Fox List 3.0.0 -versiossa:
+• Uusi muokkain, jossa tarkistuslistat, otsikot, koodilohkot, linkit, kuvat ja automaattinen tallennus.
+• Sisäkkäiset kansiot, tunnisteet, muistutukset, roskakori, arkisto ja nopeampi haku.
+• Vie ja tuo varmuuskopioita, halutessasi salattuna.
+• Jaa muistiinpanoja, aloitusnäytön widgetit ja järjestelmää seuraava teema.

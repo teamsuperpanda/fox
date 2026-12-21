@@ -1,0 +1,26 @@
+Fox List là ứng dụng ghi chú và danh sách kiểm tra nhanh, ưu tiên hoạt động cục bộ. Mọi ghi chú đều ở lại trên thiết bị của bạn: không tài khoản, không đám mây và không theo dõi.
+
+Ghi bất cứ điều gì
+• Trình soạn thảo mới với danh sách kiểm, tiêu đề, khối mã, liên kết và hình ảnh.
+• Tự động lưu giữ lại thay đổi khi bạn gõ.
+• Định dạng văn bản phong phú, màu ghi chú và ghim ghi chú.
+
+Luôn ngăn nắp
+• Thư mục lồng nhau, thẻ và nhắc nhở.
+• Thùng rác và lưu trữ giữ danh sách chính gọn gàng.
+• Tìm kiếm nhanh hơn tìm thấy mọi ghi chú.
+
+Sao lưu và chia sẻ
+• Xuất và nhập bản sao lưu, có thể mã hóa tùy chọn.
+• Chia sẻ ghi chú với ứng dụng khác.
+
+Cá nhân hóa
+• Tiện ích màn hình chính để ghi nhanh và xem ghi chú gần đây.
+• Giao diện theo chế độ sáng và tối của hệ thống.
+
+Riêng tư ngay từ thiết kế
+• Không tài khoản, không đám mây, không theo dõi.
+• Ghi chú được lưu cục bộ trên thiết bị của bạn.
+• Hoạt động ngoại tuyến, dù bạn ở đâu.
+
+Fox List 3.0 đủ đơn giản để không làm phiền và đủ linh hoạt cho ghi chú, công việc và mọi thứ ở giữa.
