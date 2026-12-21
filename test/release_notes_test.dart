@@ -156,8 +156,19 @@ void main() {
 
     test('maps release-note locales to iOS metadata folders', () {
       expect(iosLocaleFor('ar'), 'ar-SA');
-      expect(iosLocaleFor('id'), 'id-ID');
-      expect(iosLocaleFor('vi'), 'vi-VN');
+      expect(iosLocaleFor('es-419'), 'es-MX');
+      expect(iosLocaleFor('hi-IN'), 'hi');
+      expect(iosLocaleFor('id'), 'id');
+      expect(iosLocaleFor('it-IT'), 'it');
+      expect(iosLocaleFor('ja-JP'), 'ja');
+      expect(iosLocaleFor('ko-KR'), 'ko');
+      expect(iosLocaleFor('pl-PL'), 'pl');
+      expect(iosLocaleFor('ru-RU'), 'ru');
+      expect(iosLocaleFor('sv-SE'), 'sv');
+      expect(iosLocaleFor('tr-TR'), 'tr');
+      expect(iosLocaleFor('vi'), 'vi');
+      expect(iosLocaleFor('zh-CN'), 'zh-Hans');
+      expect(iosLocaleFor('zh-TW'), 'zh-Hant');
       expect(iosLocaleFor('en-US'), 'en-US');
       expect(iosLocaleFor('pt-BR'), 'pt-BR');
     });

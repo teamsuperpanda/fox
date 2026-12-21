@@ -108,5 +108,5 @@ jobs:
     uses: ./.github/workflows/apple.yml
     with:
       upload: true
-      destination: testflight
+      destination: app-store
     secrets: inherit

@@ -256,9 +256,23 @@ String truncateStoreNote(String text, {int maxLength = 500}) {
   return '$trimmed…';
 }
 
-/// iOS metadata uses a few region-qualified locale codes.
+/// Maps Play locale codes from `release_notes.json` to App Store Connect
+/// locale shortcodes.
 String iosLocaleFor(String language) {
-  const aliases = {'ar': 'ar-SA', 'id': 'id-ID', 'vi': 'vi-VN'};
+  const aliases = {
+    'ar': 'ar-SA',
+    'es-419': 'es-MX',
+    'hi-IN': 'hi',
+    'it-IT': 'it',
+    'ja-JP': 'ja',
+    'ko-KR': 'ko',
+    'pl-PL': 'pl',
+    'ru-RU': 'ru',
+    'sv-SE': 'sv',
+    'tr-TR': 'tr',
+    'zh-CN': 'zh-Hans',
+    'zh-TW': 'zh-Hant',
+  };
   return aliases[language] ?? language;
 }
 

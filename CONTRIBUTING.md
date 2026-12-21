@@ -128,8 +128,10 @@ the GitHub Release. `release-please-config.json` sets `skip-changelog`, so
 replaced by release-please's commit list. The tag runs
 `.github/workflows/release.yml`, which validates the tag, re-runs the CI checks
 on the tagged commit, and only then publishes to the Play production track and
-TestFlight by calling the reusable store workflows. Google Play releases go to
-review automatically when the upload finishes. Add a fine-grained PAT with
+the App Store by calling the reusable store workflows. Google Play releases go
+to review automatically when the upload finishes; Apple uploads the build and
+localized release notes, submits the version for review, and releases it
+automatically after approval. Add a fine-grained PAT with
 contents and pull requests write access as the `RELEASE_PLEASE_TOKEN` repository
 secret so the tag triggers the release workflow. Store copy lives in
 `release_notes.json` for every locale (Play allows 500 characters); if `en-US`
@@ -152,8 +154,14 @@ on `Google Play` (`.github/workflows/play.yml`) or `Apple`
   locales that have no store listing in the Play Console (Play rejects
   changelogs for those languages).
 - Apple `destination`: `testflight` (default) or `app-store`. `testflight` sets
-  the en-US What to Test note; `app-store` uploads every localized
-  `release_notes.txt` from `ios/fastlane/metadata/`.
+  the en-US What to Test note; `app-store` uploads localized `release_notes.txt`
+  and `app-info` metadata for every App Store localization that already exists
+  on the app, submits the version for review and sets automatic release after
+  approval. iOS metadata folders use App Store Connect locale shortcodes
+  (`zh-Hans`, `es-MX`, `hi`, `id`, `vi`, ...), mapped from `release_notes.json`
+  by `tool/release_notes.dart`. To add a new App Store language, add the
+  localization in App Store Connect first; the next upload fills its release
+  notes automatically.
 
 Put the publishing secrets in a `Release` environment (Settings ->
 Environments). Secret names:
@@ -194,12 +202,10 @@ Before merging a release PR:
    bumps `pubspec.yaml`, tags `vX.Y.Z` and creates the GitHub Release.
 5. Merging the release PR triggers the tag workflow, which builds and uploads
    automatically: Google Play gets the production release with localized notes
-   (Play review then publishes it) and TestFlight gets the build with the What
-   to Test note. No environment approval is required.
-6. Apple App Store production is still manual: select the TestFlight build for
-   the App Store version, confirm the localized release notes, and submit for
-   review (or run the Apple workflow with `destination: app-store`).
-7. If `release-please-config.json` pinned `release-as` for this version, remove
+   (Play review then publishes it) and the App Store gets the build with
+   localized release notes, a review submission, and automatic release after
+   Apple approves. No manual store steps or environment approvals are required.
+6. If `release-please-config.json` pinned `release-as` for this version, remove
    it after the release PR merges so later versions use normal semver bumps.
 
 ## Release Screenshots
