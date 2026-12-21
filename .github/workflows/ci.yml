@@ -13,6 +13,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changelog:
+    name: Changelog up to date
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # CHANGELOG.md is the source of truth. This fails when the bundled
+      # lib/services/changelog_data.dart is stale or when the pubspec version
+      # has no non-empty changelog entry (for example a release PR without one).
+      - name: Verify the bundled changelog matches CHANGELOG.md
+        run: dart run tool/build_changelog.dart --check
+
   reuse:
     name: REUSE compliance
     runs-on: ubuntu-latest

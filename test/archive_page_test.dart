@@ -43,6 +43,27 @@ void main() {
     expect(find.text('No archived notes'), findsOneWidget);
   });
 
+  testWidgets('the help button explains what archive does', (tester) async {
+    final controller = NotesController(MemoryRepo());
+    await controller.load();
+
+    await tester.pumpWidget(buildTestApp(ArchivePage(controller: controller)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('About archived notes'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(
+      find.textContaining('hidden from the main list and search'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
   testWidgets('lists the newest archive first whatever the stored order',
       (tester) async {
     final controller = await _archiveController(MemoryRepo());

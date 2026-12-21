@@ -433,6 +433,12 @@ abstract class AppLocalizations {
   /// **'Close'**
   String get close;
 
+  /// No description provided for @whatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get whatsNew;
+
   /// No description provided for @deleteNote.
   ///
   /// In en, this message translates to:
@@ -697,12 +703,6 @@ abstract class AppLocalizations {
   /// **'This device cannot open that link.'**
   String get linkUnavailable;
 
-  /// No description provided for @saved.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved'**
-  String get saved;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -769,6 +769,12 @@ abstract class AppLocalizations {
   /// **'Show Tags'**
   String get showTags;
 
+  /// No description provided for @showTagFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Tag Filter'**
+  String get showTagFilter;
+
   /// No description provided for @showNotePreviews.
   ///
   /// In en, this message translates to:
@@ -834,6 +840,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A folder with this name already exists'**
   String get folderAlreadyExists;
+
+  /// No description provided for @tagAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A tag with this name already exists'**
+  String get tagAlreadyExists;
 
   /// No description provided for @searchLanguages.
   ///
@@ -1129,6 +1141,12 @@ abstract class AppLocalizations {
   /// **'Save note'**
   String get saveNote;
 
+  /// No description provided for @moreFormatting.
+  ///
+  /// In en, this message translates to:
+  /// **'More formatting'**
+  String get moreFormatting;
+
   /// No description provided for @noteColourRed.
   ///
   /// In en, this message translates to:
@@ -1423,6 +1441,12 @@ abstract class AppLocalizations {
   /// **'Source code'**
   String get repository;
 
+  /// No description provided for @github.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub'**
+  String get github;
+
   /// No description provided for @licence.
   ///
   /// In en, this message translates to:
@@ -1632,6 +1656,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No archived notes'**
   String get archiveEmpty;
+
+  /// No description provided for @archiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'About archived notes'**
+  String get archiveHelp;
+
+  /// No description provided for @archiveHelpMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived notes are hidden from the main list and search, but they stay on this device. Tap the restore button on a note to put it back in your list.'**
+  String get archiveHelpMessage;
 
   /// No description provided for @noteArchived.
   ///

@@ -292,3 +292,12 @@ class MockRepository implements NoteAndFolderRepository {
     folders.removeWhere((f) => f.id == id);
   }
 }
+
+/// The editor FAB's save tooltip (used for new and existing notes).
+final Finder newNoteSaveButton = find.byTooltip('Save note');
+
+/// Saves the open note by tapping its save FAB.
+Future<void> tapNoteSave(WidgetTester tester) async {
+  await tester.tap(newNoteSaveButton);
+  await tester.pump();
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 typedef LinkLauncher = Future<bool> Function(Uri uri);
@@ -20,20 +21,24 @@ Future<void> openNoteLink({
   final messenger = ScaffoldMessenger.maybeOf(context);
   final uri = Uri.tryParse(rawUrl.trim());
   if (uri == null || uri.scheme.isEmpty) {
-    messenger?.showSnackBar(SnackBar(content: Text(l10n.invalidUrl)));
+    const FeedbackService()
+        .message(context, l10n.invalidUrl, messenger: messenger);
     return;
   }
   if (!_isWeb(uri) && !await _confirm(context, l10n, rawUrl)) return;
+  if (!context.mounted) return;
   try {
     final opened = await (launcher ?? _launchExternal)(uri);
-    if (!opened) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.linkUnavailable)),
-      );
+    if (!opened && context.mounted) {
+      const FeedbackService()
+          .message(context, l10n.linkUnavailable, messenger: messenger);
     }
   } catch (e) {
-    messenger?.showSnackBar(
-      SnackBar(content: Text(l10n.errorOpeningLink(e.toString()))),
+    if (!context.mounted) return;
+    const FeedbackService().message(
+      context,
+      l10n.errorOpeningLink(e.toString()),
+      messenger: messenger,
     );
   }
 }

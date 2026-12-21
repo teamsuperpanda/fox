@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/app_info.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/widgets/app_version_text.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -169,7 +170,8 @@ class _LinksCard extends StatelessWidget {
       debugPrint('AboutPage: clipboard unavailable: $error');
       message = l10n.linkCopyFailed;
     }
-    messenger?.showSnackBar(SnackBar(content: Text(message)));
+    if (!context.mounted) return;
+    const FeedbackService().message(context, message, messenger: messenger);
   }
 
   /// Hands the link to the system browser; the app itself never makes a
@@ -186,8 +188,9 @@ class _LinksCard extends StatelessWidget {
     } catch (error) {
       debugPrint('AboutPage: could not open $url: $error');
     }
-    if (!opened) {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.linkOpenFailed)));
+    if (!opened && context.mounted) {
+      const FeedbackService()
+          .message(context, l10n.linkOpenFailed, messenger: messenger);
     }
   }
 }

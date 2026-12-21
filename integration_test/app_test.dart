@@ -78,13 +78,13 @@ void main() {
 
     // Create.
     await tester.tap(find.byIcon(Icons.add));
-    await pumpUntilVisible(tester, find.byIcon(Icons.save),
+    await pumpUntilVisible(tester, find.byTooltip('Save note'),
         reason: 'the note editor');
 
     await tester.enterText(find.byType(TextField).first, title);
     await tester.pump();
 
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byTooltip('Save note'));
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
         reason: 'the home page after saving');
     await pumpFrames(tester);
@@ -101,23 +101,18 @@ void main() {
         reason: 'the pinned state');
     await pumpFrames(tester, count: 3);
 
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byTooltip('Save note'));
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
         reason: 'the home page after saving the pin');
     await pumpFrames(tester);
 
-    // Delete.
-    await tester.tap(find.text(title));
-    await pumpUntilVisible(tester, find.byIcon(Icons.delete),
-        reason: 'the reopened note before deleting');
-
-    await tester.tap(find.byIcon(Icons.delete));
-    await pumpUntilVisible(tester, find.text('Delete'),
+    // Delete from the note list: swipe left opens the confirmation dialog.
+    await tester.drag(find.text(title), const Offset(-500, 0));
+    await pumpUntilVisible(tester, find.text('Delete Note?'),
         reason: 'the delete confirmation');
-
-    await tester.tap(find.text('Delete'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     // The undo snackbar is shown once the delete has resolved, so waiting for
-    // it is more reliable than a fixed number of frames after the pop.
+    // it is more reliable than a fixed number of frames after the swipe.
     await pumpUntilVisible(tester, find.text('Note deleted'),
         reason: 'the delete snackbar');
     await pumpUntilVisible(tester, find.byIcon(Icons.add),
@@ -134,15 +129,10 @@ void main() {
         reason: 'the restored note');
 
     // Delete again so the device database is left empty for the next run.
-    await tester.tap(find.text(title));
-    await pumpUntilVisible(tester, find.byIcon(Icons.delete),
-        reason: 'the reopened note before the final delete');
-
-    await tester.tap(find.byIcon(Icons.delete));
-    await pumpUntilVisible(tester, find.text('Delete'),
+    await tester.drag(find.text(title), const Offset(-500, 0));
+    await pumpUntilVisible(tester, find.text('Delete Note?'),
         reason: 'the final delete confirmation');
-
-    await tester.tap(find.text('Delete'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await pumpUntilVisible(tester, find.text('Note deleted'),
         reason: 'the final delete snackbar');
     await pumpUntilVisible(tester, find.byIcon(Icons.add),

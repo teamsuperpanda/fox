@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+/// Resolves a nullable preference that copyWith can also explicitly clear.
+String? _copyNullable(String? value, String? current, bool clear) =>
+    clear ? null : (value ?? current);
 
 class Settings {
   Settings({
-    required this.themeMode,
     this.locale,
     this.showTags = true,
+    this.showTagFilter = true,
     this.showContent = true,
     this.alternatingColors = false,
     this.fabAnimation = true,
@@ -18,15 +20,17 @@ class Settings {
     this.includeArchived = false,
     this.onboardingComplete = false,
     this.swipeHintShown = false,
+    this.standaloneTags = const <String>[],
   });
 
   /// Note list row density values.
   static const String comfortable = 'comfortable';
   static const String compact = 'compact';
-  final String themeMode; // 'system'|'light'|'dark'
-
   final String? locale;
   final bool showTags;
+
+  /// Whether the home list shows the tag filter chip row.
+  final bool showTagFilter;
   final bool showContent;
   final bool alternatingColors;
   final bool fabAnimation;
@@ -56,21 +60,16 @@ class Settings {
   /// Whether the swipe-to-pin/delete hint has been shown once.
   final bool swipeHintShown;
 
-  ThemeMode get theme {
-    return switch (themeMode) {
-      'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
-    };
-  }
+  /// Tags added in the tag manager that no note carries yet.
+  final List<String> standaloneTags;
 
   /// Sentinel used to explicitly clear the nullable [locale] field via
   /// [copyWith].  Pass `clearLocale: true` to set locale to `null`.
   Settings copyWith({
-    String? themeMode,
     String? locale,
     bool clearLocale = false,
     bool? showTags,
+    bool? showTagFilter,
     bool? showContent,
     bool? alternatingColors,
     bool? fabAnimation,
@@ -86,26 +85,28 @@ class Settings {
     bool? includeArchived,
     bool? onboardingComplete,
     bool? swipeHintShown,
+    List<String>? standaloneTags,
   }) {
     return Settings(
-      themeMode: themeMode ?? this.themeMode,
-      locale: clearLocale ? null : (locale ?? this.locale),
+      locale: _copyNullable(locale, this.locale, clearLocale),
       showTags: showTags ?? this.showTags,
+      showTagFilter: showTagFilter ?? this.showTagFilter,
       showContent: showContent ?? this.showContent,
       alternatingColors: alternatingColors ?? this.alternatingColors,
       fabAnimation: fabAnimation ?? this.fabAnimation,
       hapticsEnabled: hapticsEnabled ?? this.hapticsEnabled,
       sortBy: sortBy ?? this.sortBy,
-      accentColor: clearAccentColor ? null : (accentColor ?? this.accentColor),
+      accentColor:
+          _copyNullable(accentColor, this.accentColor, clearAccentColor),
       searchScope: searchScope ?? this.searchScope,
-      selectedFolderId: clearSelectedFolder
-          ? null
-          : (selectedFolderId ?? this.selectedFolderId),
+      selectedFolderId: _copyNullable(
+          selectedFolderId, this.selectedFolderId, clearSelectedFolder),
       folderSorts: folderSorts ?? this.folderSorts,
       density: density ?? this.density,
       includeArchived: includeArchived ?? this.includeArchived,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       swipeHintShown: swipeHintShown ?? this.swipeHintShown,
+      standaloneTags: standaloneTags ?? this.standaloneTags,
     );
   }
 }

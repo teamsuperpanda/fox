@@ -316,7 +316,7 @@ void main() {
       appVersion: '3.0.0+21',
       notes: [makeNote(id: 'note-1', title: 'Imported')],
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
     ).encode();
     final file = File('${tempDir.path}/fox-backup.json')
       ..writeAsStringSync(source);
@@ -467,7 +467,7 @@ void main() {
             appVersion: '3.0.0+21',
             notes: [makeNote(id: 'note-1')],
             folders: const [],
-            settings: Settings(themeMode: 'system'),
+            settings: Settings(),
           ).encode(),
         ),
         'correct horse battery',

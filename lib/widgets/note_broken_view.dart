@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
+import 'package:fox/services/feedback_service.dart';
 
 /// Read-only fallback for a note whose stored content will not parse.
 ///
@@ -59,9 +60,9 @@ class _CopyRawButton extends StatelessWidget {
       onPressed: () async {
         await Clipboard.setData(ClipboardData(text: text));
         if (!context.mounted) return;
-        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          SnackBar(
-              content: Text(AppLocalizations.of(context).rawContentCopied)),
+        const FeedbackService().message(
+          context,
+          AppLocalizations.of(context).rawContentCopied,
         );
       },
       icon: const Icon(Icons.copy),

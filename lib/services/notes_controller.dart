@@ -53,6 +53,7 @@ class NotesController extends ChangeNotifier {
   late final NotesMutations _mutations = NotesMutations(
     _repo,
     preferences: _preferences,
+    settingsRepository: _settingsRepository,
     imageStore: imageStore,
     onChanged: () {
       _updateView();
@@ -118,6 +119,8 @@ class NotesController extends ChangeNotifier {
   SortBy sortByFor(String? folderId) => _preferences.sortFor(folderId);
 
   bool get showTags => _preferences.showTags;
+
+  bool get showTagFilter => _settingsRepository.settings.showTagFilter;
 
   bool get showContent => _preferences.showContent;
 
@@ -220,15 +223,20 @@ class NotesController extends ChangeNotifier {
 
   /// Every tag in use on a live note, active or archived, mapped to the number
   /// of notes carrying it. Archived notes are included so the count and the
-  /// rename and delete sweeps below agree on what they cover. Ordered by
-  /// note count (descending) and then alphabetically, so the chip row and the
-  /// tag manager stay stable between rebuilds.
+  /// rename and delete sweeps below agree on what they cover. Tags added
+  /// directly in the tag manager but not yet used by a note are included with
+  /// a count of zero. Ordered by note count (descending) and then
+  /// alphabetically, so the chip row and the tag manager stay stable between
+  /// rebuilds.
   Map<String, int> get tagCounts {
     final counts = <String, int>{};
     for (final note in [..._unfilteredNotes, ..._mutations.archived]) {
       for (final tag in note.tags) {
         counts[tag] = (counts[tag] ?? 0) + 1;
       }
+    }
+    for (final tag in _mutations.standaloneTags) {
+      counts.putIfAbsent(tag, () => 0);
     }
     final entries = counts.entries.toList()
       ..sort((a, b) {
@@ -237,6 +245,12 @@ class NotesController extends ChangeNotifier {
       });
     return {for (final entry in entries) entry.key: entry.value};
   }
+
+  /// Tags to show in the home filter chip row: only tags carried by at least
+  /// one note, so a standalone tag added in the manager never offers a filter
+  /// that matches nothing.
+  Map<String, int> get filterTagCounts =>
+      Map<String, int>.of(tagCounts)..removeWhere((_, count) => count == 0);
 
   List<String> get allTags => tagCounts.keys.toList(growable: false);
 
@@ -273,10 +287,10 @@ class NotesController extends ChangeNotifier {
   }
 
   void _updateView() {
-    // A selected tag that no longer exists would hide every note with no way
-    // back, so drop the filter once its tag disappears.
+    // A selected tag that has no notes (or is hidden with the filter row)
+    // would hide every note with no visible chip to clear, so drop the filter.
     final tag = _preferences.selectedTag;
-    if (tag != null && !tagCounts.containsKey(tag)) {
+    if (tag != null && (!showTagFilter || (tagCounts[tag] ?? 0) <= 0)) {
       _preferences.selectTag(null);
     }
     final scopeToFolder =
@@ -322,6 +336,28 @@ class NotesController extends ChangeNotifier {
 
   Future<void> setShowTags(bool value) =>
       _persistPreference(_preferences.setShowTags(value));
+
+  Future<void> setShowTagFilter(bool value) async {
+    final previousTag = selectedTag;
+    final write = _settingsRepository.save(
+      _settingsRepository.settings.copyWith(showTagFilter: value),
+    );
+    if (!value && previousTag != null) {
+      _preferences.selectTag(null);
+      _updateView();
+    }
+    notifyListeners();
+    try {
+      await write;
+    } catch (e) {
+      if (!value && previousTag != null) {
+        _preferences.selectTag(previousTag);
+        _updateView();
+      }
+      notifyListeners();
+      rethrow;
+    }
+  }
 
   Future<void> setShowContent(bool value) =>
       _persistPreference(_preferences.setShowContent(value));

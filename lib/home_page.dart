@@ -6,6 +6,7 @@ import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/models/note.dart';
 import 'package:fox/note_detail_page.dart';
 import 'package:fox/providers/theme_provider.dart';
+import 'package:fox/services/app_info.dart';
 import 'package:fox/services/constants.dart';
 import 'package:fox/services/deep_links.dart';
 import 'package:fox/services/feedback_service.dart';
@@ -14,7 +15,7 @@ import 'package:fox/services/share_capture.dart';
 import 'package:fox/settings_page.dart';
 import 'package:fox/trash_page.dart';
 import 'package:fox/widgets/broken_notes_dialog.dart';
-import 'package:fox/widgets/dialogs.dart';
+import 'package:fox/widgets/changelog_flow.dart';
 import 'package:fox/widgets/empty_state.dart';
 import 'package:fox/widgets/folder_drop_bar.dart';
 import 'package:fox/widgets/folder_icon.dart';
@@ -24,6 +25,7 @@ import 'package:fox/widgets/note_list.dart';
 import 'package:fox/widgets/search_filters_bar.dart';
 import 'package:fox/widgets/tags_dialog.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -60,10 +62,15 @@ class _HomePageState extends State<HomePage>
   /// for a centred folder title either.
   static const _filterBreakWidth = 360.0;
 
-  /// At or below this width the app bar actions collapse into one overflow
-  /// menu. Eight 48 dp icons plus the 56 dp leading control leave the centred
-  /// title and the search field no room on a 360 dp to 470 dp phone.
-  static const _actionsBreakWidth = 472.0;
+  /// At or below this width the app bar pins Search/Clear and Theme as icons
+  /// beside a single overflow menu. Above it the full action row renders as
+  /// icons; each 48 dp action plus the 56 dp leading control and 32 dp slack
+  /// needs 48 dp more, so the threshold follows the visible action count.
+  static const double _leadingAndSlack = 88;
+  static const double _actionWidth = 48;
+
+  double _actionsBreakWidth(bool hasBrokenNotes) =>
+      _leadingAndSlack + (hasBrokenNotes ? 9 : 8) * _actionWidth;
 
   NotesController get controller => widget.controller;
   late AnimationController _animationController;
@@ -71,6 +78,7 @@ class _HomePageState extends State<HomePage>
   late Animation<double> _fabAnimation;
   bool _isSearching = false;
   bool _reduceMotion = false;
+  final ChangelogFlow _changelogFlow = ChangelogFlow();
   bool _fabWiggleStarted = false;
   bool _swipeHintShown = false;
 
@@ -258,9 +266,6 @@ class _HomePageState extends State<HomePage>
       return;
     }
     if (result != null && result.changed) {
-      if (result.deleted) {
-        showUndoDeleteSnackBar(context, controller);
-      }
       // A leftover query would hide the note that was just created.
       _clearSearch();
       setState(() {});
@@ -278,15 +283,11 @@ class _HomePageState extends State<HomePage>
     if (!controller.onboardingComplete || controller.swipeHintShown) return;
     _swipeHintShown = true;
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.swipeHint),
-        action: SnackBarAction(
-          label: l10n.gotIt,
-          onPressed: messenger.hideCurrentSnackBar,
-        ),
-      ),
+    const FeedbackService().action(
+      context,
+      message: l10n.swipeHint,
+      actionLabel: l10n.gotIt,
+      onAction: _noop,
     );
     unawaited(_markSwipeHintShown());
   }
@@ -348,11 +349,7 @@ class _HomePageState extends State<HomePage>
     );
     _openNoteRoutes[note.id] = route;
     try {
-      final result = await Navigator.of(context).push<NoteDetailResult>(route);
-      if (!mounted) return;
-      if (result != null && result.deleted) {
-        showUndoDeleteSnackBar(context, controller);
-      }
+      await Navigator.of(context).push<NoteDetailResult>(route);
     } finally {
       if (identical(_openNoteRoutes[note.id], route)) {
         _openNoteRoutes.remove(note.id);
@@ -380,7 +377,6 @@ class _HomePageState extends State<HomePage>
       _paneNote = null;
       _paneDraft = null;
     });
-    if (result.deleted) showUndoDeleteSnackBar(context, controller);
   }
 
   /// Opens the route a `fox://` link asks for. Deferred to the next frame
@@ -400,8 +396,9 @@ class _HomePageState extends State<HomePage>
         case OpenNoteAction(:final note):
           unawaited(_openNote(note));
         case NoteNotFoundAction():
-          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context).noteNotFound)),
+          const FeedbackService().message(
+            context,
+            AppLocalizations.of(context).noteNotFound,
           );
       }
     });
@@ -429,16 +426,13 @@ class _HomePageState extends State<HomePage>
     final move = await controller.mutations.moveToFolder(note.id, folderId);
     if (move == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
-        content: Text(l10n.noteMoved),
-        action: SnackBarAction(
-          label: l10n.undo,
-          // Undo this move, not whatever moved most recently: snackbars for
-          // earlier moves can still be on screen.
-          onPressed: () => controller.mutations.undoMove(move),
-        ),
-      ),
+    const FeedbackService().action(
+      context,
+      message: l10n.noteMoved,
+      actionLabel: l10n.undo,
+      // Undo this move, not whatever moved most recently: snackbars for
+      // earlier moves can still be on screen.
+      onAction: () => controller.mutations.undoMove(move),
     );
   }
 
@@ -480,8 +474,9 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  /// The empty list state, always carrying the action that clears the reason
-  /// the list is empty and, when every note is archived, the archive itself.
+  /// The empty list state. Search and filter empties carry the action that
+  /// clears them; a plain empty dashboard leaves the FAB as the only add
+  /// affordance, and an all-archived list offers the archive itself.
   Widget _emptyState(AppLocalizations l10n) {
     final searching = _isSearching || controller.searchTerm.isNotEmpty;
     final filtered = controller.filters.isActive;
@@ -499,12 +494,14 @@ class _HomePageState extends State<HomePage>
           ? l10n.clearSearch
           : filtered
               ? l10n.showAllNotes
-              : l10n.addNote,
+              : null,
+      // The FAB is the single add-note affordance on an empty dashboard, so
+      // only search and filter empties need an action here.
       onAction: searching
           ? () => _onEmptyStateAction(filtered)
           : filtered
               ? controller.clearFilters
-              : _addNote,
+              : null,
       onViewArchive: () => unawaited(_showArchive()),
     );
   }
@@ -524,23 +521,23 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  /// The app bar actions as menu entries, for a screen too narrow for the row.
-  /// Built lazily by the menu, so a note imported or broken after the last
-  /// build still gets the right entry.
-  List<HomeAction> _overflowActions(
-    AppLocalizations l10n,
-    IconData themeIcon,
-  ) =>
-      [
-        if (_isSearching)
-          _action(Icons.clear, l10n.clearSearch, () => setState(_clearSearch))
-        else
-          _action(
-            Icons.search,
-            l10n.search,
-            () => setState(() => _isSearching = true),
-            enabled: controller.hasNotes,
-          ),
+  /// The Search/Clear action, shared by the pinned narrow button and the wide
+  /// icon row so both layouts agree.
+  HomeAction _searchAction(AppLocalizations l10n) => _isSearching
+      ? _action(Icons.clear, l10n.clearSearch, () => setState(_clearSearch))
+      : _action(
+          Icons.search,
+          l10n.search,
+          () => setState(() => _isSearching = true),
+          enabled: controller.hasNotes,
+        );
+
+  HomeAction _themeAction(AppLocalizations l10n, IconData themeIcon) =>
+      _action(themeIcon, l10n.toggleTheme, _toggleTheme);
+
+  /// The actions that live in the overflow menu on a narrow bar. Search/Clear
+  /// and Theme are pinned as buttons there, so they are excluded here.
+  List<HomeAction> _menuActions(AppLocalizations l10n) => [
         if (controller.brokenNotes.isNotEmpty)
           _action(Icons.report_outlined, l10n.repairNotes, _showBrokenNotes),
         _action(Icons.label_outline, l10n.manageTags, _showTagsDialog),
@@ -548,51 +545,111 @@ class _HomePageState extends State<HomePage>
         _action(Icons.delete_outline, l10n.trash, _showTrash),
         _action(Icons.archive_outlined, l10n.archivedNotes, _showArchive),
         _action(Icons.tune, l10n.viewOptions, _showViewOptions),
-        _action(themeIcon, l10n.toggleTheme, () => _toggleTheme(l10n)),
+        _action(
+          Icons.campaign_outlined,
+          l10n.whatsNew,
+          () => unawaited(_changelogFlow.show(context)),
+        ),
+        _action(
+          Icons.code,
+          l10n.github,
+          () => unawaited(_openRepository()),
+        ),
       ];
 
-  Future<void> _toggleTheme(AppLocalizations l10n) async {
-    final saved = await context.read<ThemeProvider>().toggleTheme();
-    if (!saved && mounted) {
-      const FeedbackService().error(context, l10n.saveFailed);
+  Future<void> _openRepository() async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    var opened = false;
+    try {
+      opened = await launchUrl(
+        Uri.parse(AppInfo.repositoryUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (error) {
+      debugPrint('HomePage: could not open the repository link: $error');
+    }
+    if (!opened && mounted) {
+      const FeedbackService()
+          .message(context, l10n.linkOpenFailed, messenger: messenger);
     }
   }
 
-  /// The app bar actions: a single overflow menu on a phone, the same actions
-  /// as icon buttons above [_actionsBreakWidth], so both layouts agree.
+  /// Every action in the wide icon row, in reading order.
+  List<HomeAction> _wideActions(
+    AppLocalizations l10n,
+    IconData themeIcon,
+  ) =>
+      [
+        _searchAction(l10n),
+        ..._menuActions(l10n),
+        _themeAction(l10n, themeIcon),
+      ];
+
+  void _toggleTheme() {
+    context.read<ThemeProvider>().toggleTheme();
+  }
+
+  /// The app bar actions: pinned Search/Clear and Theme icons plus an overflow
+  /// menu on a narrow bar, or the full icon row above the action threshold, so
+  /// both layouts offer the same actions.
   ///
   /// Rebuilt on every controller change so a note imported or broken after
-  /// the last build updates the enabled Search entry or adds Repair notes.
+  /// the last build updates the enabled Search button and the Repair entry is
+  /// added lazily when the overflow menu opens.
   List<Widget> _appBarActions(
     BuildContext context,
     AppLocalizations l10n,
     IconData themeIcon,
+    double width,
   ) {
     return [
       AnimatedBuilder(
         animation: controller,
-        builder: (context, _) {
-          final actions = _overflowActions(l10n, themeIcon);
-          if (MediaQuery.sizeOf(context).width <= _actionsBreakWidth) {
-            return HomeActionsMenu(
-              actions: () => _overflowActions(l10n, themeIcon),
-              tooltip: l10n.moreActions,
-            );
-          }
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final action in actions)
-                IconButton(
-                  icon: Icon(action.icon),
-                  tooltip: action.label,
-                  onPressed: action.enabled ? action.onSelected : null,
-                ),
-            ],
-          );
-        },
+        builder: (context, _) =>
+            width <= _actionsBreakWidth(controller.brokenNotes.isNotEmpty)
+                ? _narrowActions(l10n, themeIcon)
+                : _wideIconRow(l10n, themeIcon),
       ),
     ];
+  }
+
+  Widget _narrowActions(AppLocalizations l10n, IconData themeIcon) {
+    final search = _searchAction(l10n);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: Icon(search.icon),
+          tooltip: search.label,
+          onPressed: search.enabled ? search.onSelected : null,
+        ),
+        IconButton(
+          icon: Icon(themeIcon),
+          tooltip: l10n.toggleTheme,
+          onPressed: _toggleTheme,
+        ),
+        HomeActionsMenu(
+          actions: () => _menuActions(l10n),
+          tooltip: l10n.moreActions,
+        ),
+      ],
+    );
+  }
+
+  Widget _wideIconRow(AppLocalizations l10n, IconData themeIcon) {
+    final actions = _wideActions(l10n, themeIcon);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final action in actions)
+          IconButton(
+            icon: Icon(action.icon),
+            tooltip: action.label,
+            onPressed: action.enabled ? action.onSelected : null,
+          ),
+      ],
+    );
   }
 
   @override
@@ -600,204 +657,218 @@ class _HomePageState extends State<HomePage>
     final l10n = AppLocalizations.of(context);
     final themeIcon = context.watch<ThemeProvider>().getThemeIcon();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: _isSearching
-            ? Semantics(
-                label: l10n.searchNotes,
-                child: TextField(
-                  controller: _searchController,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    hintText: l10n.search,
-                    border: InputBorder.none,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        return Scaffold(
+          appBar: AppBar(
+            title: _isSearching
+                ? Semantics(
+                    label: l10n.searchNotes,
+                    child: TextField(
+                      controller: _searchController,
+                      autofocus: true,
+                      decoration: InputDecoration(
+                        hintText: l10n.search,
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  )
+                : AnimatedBuilder(
+                    animation: controller,
+                    builder: (context, _) {
+                      final filter = _folderFilterTitle(l10n);
+                      // The folder name needs more room than the constant
+                      // title because the leading control and actions sit
+                      // either side, and the pane can be narrower than the
+                      // screen in two-pane layouts.
+                      final limit = filter == null
+                          ? _searchBreakWidth
+                          : _filterBreakWidth;
+                      if (width <= limit) return const SizedBox.shrink();
+                      return Text(
+                        filter ?? l10n.appTitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      );
+                    },
+                  ),
+            centerTitle: true,
+            leading: GestureDetector(
+              excludeFromSemantics: true,
+              onTap: _toggleRotation,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 16),
+                child: RotationTransition(
+                  turns: Tween<double>(begin: 0, end: 1)
+                      .animate(_animationController),
+                  child: Image.asset(
+                    'assets/images/icon/icon.png',
+                    cacheWidth: 64,
                   ),
                 ),
-              )
-            : AnimatedBuilder(
-                animation: controller,
-                builder: (context, _) {
-                  final width = MediaQuery.sizeOf(context).width;
-                  final filter = _folderFilterTitle(l10n);
-                  // The folder name needs more room than the constant title
-                  // because the leading icon and eight actions sit either side.
-                  final limit =
-                      filter == null ? _searchBreakWidth : _filterBreakWidth;
-                  if (width <= limit) return const SizedBox.shrink();
-                  return Text(
-                    filter ?? l10n.appTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  );
-                },
               ),
-        centerTitle: true,
-        leading: GestureDetector(
-          excludeFromSemantics: true,
-          onTap: _toggleRotation,
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 16),
-            child: RotationTransition(
-              turns:
-                  Tween<double>(begin: 0, end: 1).animate(_animationController),
-              child: Image.asset('assets/images/icon/icon.png', cacheWidth: 64),
+            ),
+            actions: _appBarActions(context, l10n, themeIcon, width),
+          ),
+          floatingActionButton: AnimatedBuilder(
+            animation: _fabAnimation,
+            builder: (context, child) => Transform.rotate(
+              angle: _fabAnimation.value,
+              child: child,
+            ),
+            child: FloatingActionButton(
+              onPressed: _addNote,
+              tooltip: l10n.addNote,
+              child: const Icon(Icons.add),
             ),
           ),
-        ),
-        actions: _appBarActions(context, l10n, themeIcon),
-      ),
-      floatingActionButton: AnimatedBuilder(
-        animation: _fabAnimation,
-        builder: (context, child) => Transform.rotate(
-          angle: _fabAnimation.value,
-          child: child,
-        ),
-        child: FloatingActionButton(
-          onPressed: _addNote,
-          tooltip: l10n.addNote,
-          child: const Icon(Icons.add),
-        ),
-      ),
-      body: AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) {
-          if (controller.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final notes = controller.notes;
-          final selectedFolder =
-              controller.findFolder(controller.selectedFolderId);
-          final list = Column(
-            children: [
-              FolderDropBar(
-                controller: controller,
-                onMove: _moveNote,
-              ),
-              // Tag filter chip row
-              if (controller.tagCounts.isNotEmpty)
-                Semantics(
-                  label: l10n.tagFilter,
-                  child: SizedBox(
-                    height: 44,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      children: [
-                        for (final entry in controller.tagCounts.entries)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: FilterChip(
-                              label: Text('${entry.key} (${entry.value})'),
-                              selected: controller.selectedTag == entry.key,
-                              onSelected: (selected) => controller
-                                  .setSelectedTag(selected ? entry.key : null),
-                            ),
-                          ),
-                      ],
-                    ),
+          body: AnimatedBuilder(
+            animation: controller,
+            builder: (context, _) {
+              if (controller.loading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final notes = controller.notes;
+              final selectedFolder =
+                  controller.findFolder(controller.selectedFolderId);
+              final list = Column(
+                children: [
+                  FolderDropBar(
+                    controller: controller,
+                    onMove: _moveNote,
                   ),
-                ),
-              // Folder filter chip bar
-              if (controller.selectedFolderId != null)
-                Semantics(
-                  label: l10n.folderFilter,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
-                    child: Row(
-                      children: [
-                        ActionChip(
-                          label: Text(l10n.allNotes),
-                          visualDensity: VisualDensity.compact,
-                          onPressed: _clearFolderFilter,
-                        ),
-                        const SizedBox(width: 8),
-                        if (selectedFolder != null)
-                          FolderIcon(
-                            selectedFolder,
-                            size: 16,
-                            fallbackColor:
-                                Theme.of(context).colorScheme.primary,
-                          )
-                        else
-                          Icon(
-                            Icons.folder,
-                            size: 16,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                        const SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            controller.selectedFolderId ==
-                                    AppConstants.unfiledFolderId
-                                ? l10n.unfiled
-                                : controller.getFolderName(
-                                      controller.selectedFolderId,
-                                    ) ??
-                                    l10n.unknown,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary,
+                  // Tag filter chip row
+                  if (controller.showTagFilter &&
+                      controller.filterTagCounts.isNotEmpty)
+                    Semantics(
+                      label: l10n.tagFilter,
+                      child: SizedBox(
+                        height: 44,
+                        child: ListView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          children: [
+                            for (final entry
+                                in controller.filterTagCounts.entries)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: FilterChip(
+                                  label: Text('${entry.key} (${entry.value})'),
+                                  selected: controller.selectedTag == entry.key,
+                                  onSelected: (selected) =>
+                                      controller.setSelectedTag(
+                                          selected ? entry.key : null),
                                 ),
-                          ),
+                              ),
+                          ],
                         ),
-                        const SizedBox(width: 4),
-                        IconButton(
-                          onPressed: _clearFolderFilter,
-                          icon: Icon(
-                            Icons.close,
-                            size: 16,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          tooltip: l10n.clearFolderFilter,
+                      ),
+                    ),
+                  // Folder filter chip bar
+                  if (controller.selectedFolderId != null)
+                    Semantics(
+                      label: l10n.folderFilter,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
                         ),
-                      ],
+                        child: Row(
+                          children: [
+                            ActionChip(
+                              label: Text(l10n.allNotes),
+                              visualDensity: VisualDensity.compact,
+                              onPressed: _clearFolderFilter,
+                            ),
+                            const SizedBox(width: 8),
+                            if (selectedFolder != null)
+                              FolderIcon(
+                                selectedFolder,
+                                size: 16,
+                                fallbackColor:
+                                    Theme.of(context).colorScheme.primary,
+                              )
+                            else
+                              Icon(
+                                Icons.folder,
+                                size: 16,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                controller.selectedFolderId ==
+                                        AppConstants.unfiledFolderId
+                                    ? l10n.unfiled
+                                    : controller.getFolderName(
+                                          controller.selectedFolderId,
+                                        ) ??
+                                        l10n.unknown,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelLarge
+                                    ?.copyWith(
+                                      color:
+                                          Theme.of(context).colorScheme.primary,
+                                    ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            IconButton(
+                              onPressed: _clearFolderFilter,
+                              icon: Icon(
+                                Icons.close,
+                                size: 16,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                              tooltip: l10n.clearFolderFilter,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  if (_isSearching ||
+                      controller.searchTerm.isNotEmpty ||
+                      controller.filters.isActive)
+                    SearchFiltersBar(controller: controller),
+                  Expanded(
+                    child: notes.isEmpty
+                        ? _emptyState(l10n)
+                        : NoteList(
+                            controller: controller,
+                            notes: notes,
+                            onNoteTap: _openNote,
+                          ),
+                  ),
+                ],
+              );
+              if (MediaQuery.sizeOf(context).shortestSide <
+                  AppConstants.twoPaneBreakWidth) {
+                return list;
+              }
+              return Row(
+                children: [
+                  Expanded(flex: 2, child: list),
+                  const VerticalDivider(width: 1),
+                  Expanded(
+                    flex: 3,
+                    child: NoteDetailPane(
+                      controller: controller,
+                      note: _paneNote,
+                      draft: _paneDraft,
+                      revision: _paneRevision,
+                      onClosed: _closePane,
                     ),
                   ),
-                ),
-              if (_isSearching ||
-                  controller.searchTerm.isNotEmpty ||
-                  controller.filters.isActive)
-                SearchFiltersBar(controller: controller),
-              Expanded(
-                child: notes.isEmpty
-                    ? _emptyState(l10n)
-                    : NoteList(
-                        controller: controller,
-                        notes: notes,
-                        onNoteTap: _openNote,
-                      ),
-              ),
-            ],
-          );
-          if (MediaQuery.sizeOf(context).shortestSide <
-              AppConstants.twoPaneBreakWidth) {
-            return list;
-          }
-          return Row(
-            children: [
-              Expanded(flex: 2, child: list),
-              const VerticalDivider(width: 1),
-              Expanded(
-                flex: 3,
-                child: NoteDetailPane(
-                  controller: controller,
-                  note: _paneNote,
-                  draft: _paneDraft,
-                  revision: _paneRevision,
-                  onClosed: _closePane,
-                ),
-              ),
-            ],
-          );
-        },
-      ),
+                ],
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -814,3 +885,5 @@ HomeAction _action(
       onSelected: onSelected,
       enabled: enabled,
     );
+
+Future<void> _noop() => Future<void>.value();

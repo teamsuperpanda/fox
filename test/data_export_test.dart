@@ -49,7 +49,7 @@ void main() {
       );
       await Hive.box<Settings>(BoxNames.settings).put(
         'app_settings',
-        Settings(themeMode: 'dark', locale: 'de'),
+        Settings(locale: 'de'),
       );
 
       final decoded =
@@ -78,7 +78,8 @@ void main() {
         folders.cast<Map<String, dynamic>>().map((f) => f['name']),
         containsAll(['Work', 'Clients']),
       );
-      expect(settings['themeMode'], 'dark');
+      expect(settings['themeMode'], 'system');
+      expect(settings['showTagFilter'], isTrue);
       expect(settings['density'], Settings.comfortable);
     });
 
@@ -88,7 +89,7 @@ void main() {
       await raw.put('good', makeNote(id: 'good', title: 'Readable'));
       // A Settings object in the notes box has typeId 2, so reading it as a
       // Note throws exactly like any record stored under the wrong type.
-      await raw.put('bad', Settings(themeMode: 'dark'));
+      await raw.put('bad', Settings());
       await raw.close();
       await Hive.openBox<Note>(BoxNames.notes);
 

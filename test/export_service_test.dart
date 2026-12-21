@@ -56,7 +56,10 @@ void main() {
     final result = await exporter.export(
       notes: notes,
       folders: folders,
-      settings: Settings(themeMode: 'dark'),
+      settings: Settings(
+        showTagFilter: false,
+        standaloneTags: const ['idea'],
+      ),
       outputDirectory: tempDir,
     );
 
@@ -81,7 +84,14 @@ void main() {
     );
     expect(envelope.notes, hasLength(2));
     expect(envelope.folders, hasLength(1));
-    expect(envelope.settings.themeMode, 'dark');
+    final exportedSettings = (jsonDecode(
+      utf8.decode(
+        archive.findFile(FoxExportArchive.jsonFileName)!.content,
+      ),
+    ) as Map<String, dynamic>)['settings'] as Map<String, dynamic>;
+    expect(exportedSettings, containsPair('themeMode', 'system'));
+    expect(exportedSettings, containsPair('showTagFilter', false));
+    expect(exportedSettings, containsPair('standaloneTags', ['idea']));
 
     final markdown = utf8.decode(
       archive.findFile('markdown/Home/Groceries.md')!.content,
@@ -108,7 +118,7 @@ void main() {
     await exporter.export(
       notes: notes,
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
       outputDirectory: tempDir,
     );
 
@@ -125,7 +135,7 @@ void main() {
     await exporter.export(
       notes: notes,
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
       outputDirectory: tempDir,
       onProgress: updates.add,
     );
@@ -143,7 +153,7 @@ void main() {
         makeNote(id: 'b', title: 'Same'),
       ],
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
       outputDirectory: tempDir,
     );
 
@@ -165,7 +175,7 @@ void main() {
     final result = await plain.export(
       notes: [makeNote(id: 'note-1')],
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
       outputDirectory: tempDir,
     );
 
@@ -186,7 +196,7 @@ void main() {
     final result = await exporter.export(
       notes: [makeNote(id: 'note-1')],
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
       outputDirectory: tempDir,
     );
 
@@ -212,7 +222,7 @@ void main() {
       exporter.export(
         notes: [makeNote(id: 'note-1')],
         folders: const [],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
       ),
       throwsA(isA<FileSystemException>()),
@@ -236,7 +246,7 @@ void main() {
       final result = await fastExporter.export(
         notes: [makeNote(id: 'note-1', title: 'Secret')],
         folders: const [],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
         passphrase: 'correct horse battery',
       );
@@ -258,7 +268,7 @@ void main() {
       final result = await fastExporter.export(
         notes: [makeNote(id: 'note-1')],
         folders: const [],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
         passphrase: 'correct horse battery',
       );
@@ -276,7 +286,7 @@ void main() {
       await fastExporter.export(
         notes: [makeNote(id: 'note-1')],
         folders: const [],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
         passphrase: 'correct horse battery',
       );
@@ -304,7 +314,7 @@ void main() {
           makeNote(id: 'b', title: 'Plan', folderId: 'f2'),
         ],
         folders: [folder('f1', 'Same'), folder('f2', 'Same')],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
       );
 
@@ -320,7 +330,7 @@ void main() {
           makeNote(id: 'b', title: 'No folder'),
         ],
         folders: [folder('f1', 'Unfiled')],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
       );
 
@@ -336,7 +346,7 @@ void main() {
           folder('parent', 'Work'),
           folder('child', 'Clients', parentId: 'parent'),
         ],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
       );
 
@@ -353,7 +363,7 @@ void main() {
           makeNote(id: 'b', title: 'plan'),
         ],
         folders: const [],
-        settings: Settings(themeMode: 'system'),
+        settings: Settings(),
         outputDirectory: tempDir,
       );
 
@@ -376,7 +386,7 @@ void main() {
     final result = await exporter.export(
       notes: [makeNote(id: 'note-1')],
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
       outputDirectory: tempDir,
     );
 
@@ -403,7 +413,7 @@ void main() {
     final result = await exporter.export(
       notes: notes,
       folders: const [],
-      settings: Settings(themeMode: 'system'),
+      settings: Settings(),
       outputDirectory: tempDir,
     );
     stopwatch.stop();

@@ -5,17 +5,46 @@ import 'package:fox/note_detail_page.dart';
 import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 
-/// Archived notes: restore one, or open it to edit and unarchive there.
+/// Archived notes: restore one, or open it to edit. Archive and restore live
+/// on this page; the editor only saves.
 class ArchivePage extends StatelessWidget {
   const ArchivePage({required this.controller, super.key});
 
   final NotesController controller;
 
+  Future<void> _showArchiveHelp(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.archivedNotes),
+        content: Text(l10n.archiveHelpMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.close),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.archivedNotes)),
+      appBar: AppBar(
+        title: Text(l10n.archivedNotes),
+        actions: [
+          IconButton(
+            tooltip: l10n.archiveHelp,
+            icon: const Icon(Icons.help_outline),
+            onPressed: () => _showArchiveHelp(context, l10n),
+          ),
+        ],
+      ),
       body: AnimatedBuilder(
         animation: controller,
         builder: (context, _) => _ArchiveBody(controller: controller),

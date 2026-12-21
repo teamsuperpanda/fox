@@ -35,29 +35,27 @@ void main() {
 
     test('can store and retrieve Settings object', () async {
       final box = Hive.box<Settings>(BoxNames.settings);
-      final settings = Settings(themeMode: 'dark', locale: 'en_US');
+      final settings = Settings(locale: 'en_US');
 
       await box.put('test_settings', settings);
 
       final retrieved = box.get('test_settings');
       expect(retrieved, isNotNull);
-      expect(retrieved!.themeMode, equals('dark'));
-      expect(retrieved.locale, equals('en_US'));
+      expect(retrieved!.locale, equals('en_US'));
     });
 
     test('adapter correctly serializes and deserializes Settings', () async {
       final box = Hive.box<Settings>(BoxNames.settings);
 
-      final fullSettings = Settings(themeMode: 'light', locale: 'fr_FR');
+      final fullSettings = Settings(locale: 'fr_FR');
       await box.put('full', fullSettings);
       final retrievedFull = box.get('full');
-      expect(retrievedFull!.themeMode, equals('light'));
-      expect(retrievedFull.locale, equals('fr_FR'));
+      expect(retrievedFull!.locale, equals('fr_FR'));
 
-      final partialSettings = Settings(themeMode: 'system');
+      final partialSettings = Settings();
       await box.put('partial', partialSettings);
       final retrievedPartial = box.get('partial');
-      expect(retrievedPartial!.themeMode, equals('system'));
+      expect(retrievedPartial!.density, Settings.comfortable);
       expect(retrievedPartial.locale, isNull);
     });
   });

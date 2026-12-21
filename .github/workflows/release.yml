@@ -30,8 +30,15 @@ jobs:
 
       # Fails fast with a clear message for anything that is not
       # vMAJOR.MINOR.PATCH matching pubspec.yaml. The build number stays there.
+      - name: Install dependencies
+        run: flutter pub get
+
       - name: Validate tag and pubspec version
         run: dart tool/release_notes.dart --tag "$GITHUB_REF_NAME"
+
+      # The tag must carry a changelog entry for the version it publishes.
+      - name: Verify the bundled changelog matches CHANGELOG.md
+        run: dart run tool/build_changelog.dart --check
 
   # Re-runs the main CI checks on the tagged commit, so a red commit cannot
   # publish even if CI was skipped, cancelled or never ran for the tag.

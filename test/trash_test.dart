@@ -252,8 +252,8 @@ void main() {
     });
 
     test('the schema version was bumped for the added fields', () {
-      expect(currentSchemaVersion, 8);
-      expect(schemaMigrations.keys, containsAll([2, 3, 4, 5, 6, 7]));
+      expect(currentSchemaVersion, 10);
+      expect(schemaMigrations.keys, containsAll([2, 3, 4, 5, 6, 7, 8, 9]));
       for (var version = 1; version < currentSchemaVersion; version++) {
         expect(schemaMigrations, contains(version));
       }

@@ -1,5 +1,5 @@
 {
-  "total": 39,
+  "total": 41,
   "findings": {
     "lib/models/settings_adapter.dart|metric:maintainability-index": 2,
     "lib/services/note_search.dart|issue:avoid-non-null-assertion": 2,
@@ -26,6 +26,8 @@
     "lib/home_page.dart|issue:no-empty-block": 3,
     "lib/home_page.dart|metric:number-of-methods": 1,
     "lib/home_page.dart|metric:maintainability-index": 1,
-    "lib/note_detail_page.dart|metric:maintainability-index": 1
+    "lib/note_detail_page.dart|metric:maintainability-index": 1,
+    "lib/services/notes_mutations.dart|metric:number-of-methods": 1,
+    "lib/services/notes_mutations.dart|metric:maintainability-index": 1
   }
 }

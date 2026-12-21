@@ -68,8 +68,7 @@ void main() {
       expect(folders.get('folder-1')?.name, 'Work');
       final storedSettings = settings.get('app_settings');
       expect(storedSettings, isNotNull);
-      expect(storedSettings!.themeMode, 'dark');
-      expect(storedSettings.locale, 'fr');
+      expect(storedSettings!.locale, 'fr');
       expect(storedSettings.sortBy, 'titleAsc');
     });
 

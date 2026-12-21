@@ -8,8 +8,11 @@ class SettingsAdapter extends TypeAdapter<Settings> {
   @override
   final int typeId = 2;
 
-  /// Number of fields written by this version. Append at this index next.
-  static const int fieldCount = 16;
+  /// Number of fields written by this version. Field 0 is the retired theme
+  /// mode: it is written as `system` so older builds can still read the
+  /// record, and ignored on read. Field 16 stores the standalone tags and
+  /// field 17 the tag filter visibility flag.
+  static const int fieldCount = 18;
 
   /// Reads the per-folder sort map without trusting its runtime type.
   Map<String, String> _readFolderSorts(Object? value) {
@@ -29,7 +32,6 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       fields[field] = reader.read();
     }
     return Settings(
-      themeMode: readString(fields[0]) ?? 'system',
       locale: readString(fields[1]),
       showTags: readBool(fields[2]) ?? true,
       alternatingColors: readBool(fields[3]) ?? false,
@@ -47,6 +49,8 @@ class SettingsAdapter extends TypeAdapter<Settings> {
       includeArchived: readBool(fields[13]) ?? false,
       onboardingComplete: readBool(fields[14]) ?? false,
       swipeHintShown: readBool(fields[15]) ?? false,
+      standaloneTags: readStringList(fields[16]),
+      showTagFilter: readBool(fields[17]) ?? true,
     );
   }
 
@@ -54,7 +58,7 @@ class SettingsAdapter extends TypeAdapter<Settings> {
   void write(BinaryWriter writer, Settings obj) {
     writer.writeByte(fieldCount);
     writer.writeByte(0);
-    writer.write(obj.themeMode);
+    writer.write('system');
     writer.writeByte(1);
     writer.write(obj.locale);
     writer.writeByte(2);
@@ -85,6 +89,10 @@ class SettingsAdapter extends TypeAdapter<Settings> {
     writer.write(obj.onboardingComplete);
     writer.writeByte(15);
     writer.write(obj.swipeHintShown);
+    writer.writeByte(16);
+    writer.write(obj.standaloneTags);
+    writer.writeByte(17);
+    writer.write(obj.showTagFilter);
   }
 
   @override

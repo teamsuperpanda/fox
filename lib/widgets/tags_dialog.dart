@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/input_counter.dart';
 
@@ -16,7 +17,35 @@ class TagsDialog extends StatefulWidget {
 }
 
 class _TagsDialogState extends State<TagsDialog> {
+  final _tagCtrl = TextEditingController();
+
   NotesController get controller => widget.controller;
+
+  @override
+  void dispose() {
+    _tagCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _addTag() async {
+    final l10n = AppLocalizations.of(context);
+    final tag = normalizeTag(_tagCtrl.text);
+    if (tag.isEmpty) return;
+    if (!isWithinLength(tag, AppConstants.maxTagLength)) {
+      const FeedbackService().message(
+        context,
+        l10n.tooLong(AppConstants.maxTagLength),
+      );
+      return;
+    }
+    if (controller.tagCounts.containsKey(tag)) {
+      const FeedbackService().message(context, l10n.tagAlreadyExists);
+      return;
+    }
+    if (!await controller.mutations.addTag(tag)) return;
+    if (!mounted) return;
+    setState(_tagCtrl.clear);
+  }
 
   Future<void> _renameTag(String tag) async {
     final l10n = AppLocalizations.of(context);
@@ -29,8 +58,10 @@ class _TagsDialogState extends State<TagsDialog> {
     if (!mounted) return;
     if (newName == null || newName.trim().isEmpty) return;
     if (!isWithinLength(newName.trim(), AppConstants.maxTagLength)) {
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.tooLong(AppConstants.maxTagLength))),
+      const FeedbackService().message(
+        context,
+        l10n.tooLong(AppConstants.maxTagLength),
+        messenger: messenger,
       );
       return;
     }
@@ -41,18 +72,16 @@ class _TagsDialogState extends State<TagsDialog> {
     setState(() {});
     // Hide any earlier rename snackbar so its Undo cannot revert this rename.
     messenger?.hideCurrentSnackBar();
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(l10n.tagRenamed(newName.trim().toLowerCase())),
-        action: SnackBarAction(
-          label: l10n.undo,
-          onPressed: () async {
-            await controller.mutations.undoRenameTag();
-            if (!mounted) return;
-            setState(() {});
-          },
-        ),
-      ),
+    const FeedbackService().action(
+      context,
+      message: l10n.tagRenamed(newName.trim().toLowerCase()),
+      actionLabel: l10n.undo,
+      onAction: () async {
+        await controller.mutations.undoRenameTag();
+        if (!mounted) return;
+        setState(() {});
+      },
+      messenger: messenger,
     );
   }
 
@@ -99,6 +128,22 @@ class _TagsDialogState extends State<TagsDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              TextField(
+                controller: _tagCtrl,
+                decoration: InputDecoration(
+                  hintText: l10n.newTag,
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.add),
+                    tooltip: l10n.newTag,
+                    onPressed: _addTag,
+                  ),
+                ),
+                onSubmitted: (_) => _addTag(),
+                maxLength: AppConstants.maxTagLength,
+                maxLengthEnforcement: MaxLengthEnforcement.none,
+                buildCounter: inputCounter,
+              ),
+              const SizedBox(height: 16),
               if (tagCounts.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
@@ -120,10 +165,16 @@ class _TagsDialogState extends State<TagsDialog> {
                       selected: controller.selectedTag == entry.key,
                       contentPadding: EdgeInsets.zero,
                       visualDensity: VisualDensity.compact,
-                      onTap: () {
-                        controller.setSelectedTag(entry.key);
-                        Navigator.of(context).pop();
-                      },
+                      onTap: entry.value == 0
+                          ? null
+                          : () {
+                              controller.setSelectedTag(
+                                controller.selectedTag == entry.key
+                                    ? null
+                                    : entry.key,
+                              );
+                              Navigator.of(context).pop();
+                            },
                       trailing: PopupMenuButton<String>(
                         itemBuilder: (_) => [
                           PopupMenuItem(
@@ -210,12 +261,17 @@ class NoteTagsDialog extends StatefulWidget {
     required this.tags,
     required this.onChanged,
     this.suggest,
+    this.allTags,
     super.key,
   });
 
   final List<String> tags;
   final ValueChanged<List<String>> onChanged;
   final List<String> Function(String query, List<String> exclude)? suggest;
+
+  /// Every known tag, shown as suggestions while the input is empty so a tag
+  /// added in the tag manager can be picked without typing.
+  final List<String> Function()? allTags;
 
   @override
   State<NoteTagsDialog> createState() => _NoteTagsDialogState();
@@ -232,19 +288,21 @@ class _NoteTagsDialogState extends State<NoteTagsDialog> {
     super.dispose();
   }
 
-  List<String> get _suggestions =>
-      widget.suggest?.call(_query, _tags) ?? const [];
+  List<String> get _suggestions {
+    if (_query.trim().isEmpty) {
+      final all = widget.allTags?.call() ?? const <String>[];
+      return all.where((tag) => !_tags.contains(tag)).toList(growable: false);
+    }
+    return widget.suggest?.call(_query, _tags) ?? const [];
+  }
 
   String? _normalizeTag(String raw) {
     final normalized = normalizeTag(raw);
     if (normalized.isEmpty || _tags.contains(normalized)) return null;
     if (!isWithinLength(normalized, AppConstants.maxTagLength)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            AppLocalizations.of(context).tooLong(AppConstants.maxTagLength),
-          ),
-        ),
+      const FeedbackService().message(
+        context,
+        AppLocalizations.of(context).tooLong(AppConstants.maxTagLength),
       );
       return null;
     }

@@ -1,9 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/settings.dart';
-import 'package:fox/services/box_names.dart';
 import 'package:fox/services/settings_service.dart';
-import 'package:hive_ce/hive.dart';
 
 import 'test_helpers.dart';
 
@@ -27,7 +24,6 @@ void main() {
     });
 
     test('defaults are correct', () {
-      expect(settingsService.getThemeMode(), equals(ThemeMode.system));
       expect(settingsService.getLocale(), isNull);
       expect(settingsService.getShowTags(), isTrue);
       expect(settingsService.getShowContent(), isTrue);
@@ -41,7 +37,6 @@ void main() {
     test('settings getter returns the whole stored value', () async {
       await settingsService.save(
         Settings(
-          themeMode: 'dark',
           locale: 'fr',
           showTags: false,
           showContent: false,
@@ -53,7 +48,6 @@ void main() {
       );
 
       final settings = settingsService.settings;
-      expect(settings.themeMode, 'dark');
       expect(settings.locale, 'fr');
       expect(settings.showTags, isFalse);
       expect(settings.showContent, isFalse);
@@ -64,13 +58,13 @@ void main() {
     });
 
     test('save replaces the stored value in one write', () async {
-      await settingsService.save(Settings(themeMode: 'light'));
+      await settingsService.save(Settings(locale: 'fr'));
       await settingsService.save(
-        Settings(themeMode: 'dark', showTags: false),
+        Settings(showTags: false, sortBy: 'titleAsc'),
       );
 
-      expect(settingsService.getThemeMode(), ThemeMode.dark);
       expect(settingsService.getShowTags(), isFalse);
+      expect(settingsService.getSortBy(), 'titleAsc');
       expect(settingsService.getLocale(), isNull);
     });
 
@@ -83,57 +77,6 @@ void main() {
       );
 
       expect(failing.getShowTags(), isTrue);
-    });
-
-    test('getThemeMode returns system by default', () {
-      final themeMode = settingsService.getThemeMode();
-      expect(themeMode, equals(ThemeMode.system));
-    });
-
-    test('setThemeMode stores and retrieves light theme', () async {
-      await settingsService.setThemeMode(ThemeMode.light);
-
-      final themeMode = settingsService.getThemeMode();
-      expect(themeMode, equals(ThemeMode.light));
-    });
-
-    test('setThemeMode stores and retrieves dark theme', () async {
-      await settingsService.setThemeMode(ThemeMode.dark);
-
-      final themeMode = settingsService.getThemeMode();
-      expect(themeMode, equals(ThemeMode.dark));
-    });
-
-    test('setThemeMode stores and retrieves system theme', () async {
-      await settingsService.setThemeMode(ThemeMode.system);
-
-      final themeMode = settingsService.getThemeMode();
-      expect(themeMode, equals(ThemeMode.system));
-    });
-
-    test('setThemeMode preserves existing locale', () async {
-      final box = Hive.box<Settings>(BoxNames.settings);
-      final initialSettings = Settings(themeMode: 'system', locale: 'en_US');
-      await box.put('app_settings', initialSettings);
-
-      await settingsService.setThemeMode(ThemeMode.dark);
-
-      expect(settingsService.getThemeMode(), ThemeMode.dark);
-      expect(settingsService.getLocale(), 'en_US');
-    });
-
-    test('Settings theme getter converts strings correctly', () {
-      final lightSettings = Settings(themeMode: 'light');
-      expect(lightSettings.theme, equals(ThemeMode.light));
-
-      final darkSettings = Settings(themeMode: 'dark');
-      expect(darkSettings.theme, equals(ThemeMode.dark));
-
-      final systemSettings = Settings(themeMode: 'system');
-      expect(systemSettings.theme, equals(ThemeMode.system));
-
-      final unknownSettings = Settings(themeMode: 'unknown');
-      expect(unknownSettings.theme, equals(ThemeMode.system));
     });
 
     test('getLocale returns null by default', () {
@@ -158,11 +101,11 @@ void main() {
       expect(settingsService.getLocale(), isNull);
     });
 
-    test('setLocale preserves theme mode', () async {
-      await settingsService.setThemeMode(ThemeMode.dark);
+    test('setLocale preserves other settings', () async {
+      await settingsService.setShowTags(false);
       await settingsService.setLocale('ja');
 
-      expect(settingsService.getThemeMode(), ThemeMode.dark);
+      expect(settingsService.getShowTags(), isFalse);
       expect(settingsService.getLocale(), 'ja');
     });
 
@@ -234,7 +177,6 @@ void main() {
 
     test('Settings.copyWith preserves all fields when no args', () {
       final s = Settings(
-        themeMode: 'dark',
         locale: 'ko',
         showTags: false,
         showContent: false,
@@ -247,7 +189,6 @@ void main() {
         folderSorts: const {'folder-1': 'titleAsc'},
       );
       final copy = s.copyWith();
-      expect(copy.themeMode, s.themeMode);
       expect(copy.locale, s.locale);
       expect(copy.showTags, s.showTags);
       expect(copy.showContent, s.showContent);
@@ -273,26 +214,25 @@ void main() {
     });
 
     test('setSearchScope preserves other settings', () async {
-      await settingsService.setThemeMode(ThemeMode.dark);
+      await settingsService.setShowTags(false);
       await settingsService.setSearchScope('folder');
 
-      expect(settingsService.getThemeMode(), ThemeMode.dark);
+      expect(settingsService.getShowTags(), isFalse);
       expect(settingsService.getSearchScope(), 'folder');
     });
 
     test('Settings.copyWith clearLocale sets locale to null', () {
-      final s = Settings(themeMode: 'system', locale: 'en');
+      final s = Settings(locale: 'en');
       final cleared = s.copyWith(clearLocale: true);
       expect(cleared.locale, isNull);
-      expect(cleared.themeMode, 'system');
     });
   });
 
   test('falls back to memory with a closed box source', () async {
     final service = SettingsService(boxes: const ClosedBoxSource());
 
-    await service.setThemeMode(ThemeMode.dark);
+    await service.setShowTags(false);
 
-    expect(service.getThemeMode(), ThemeMode.dark);
+    expect(service.getShowTags(), isFalse);
   });
 }

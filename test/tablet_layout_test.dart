@@ -49,6 +49,37 @@ final Finder _paneTitleField = find
 
 void main() {
   group('home layout breakpoint', () {
+    testWidgets('two-pane home app bar spans the screen-wide action row',
+        (tester) async {
+      _setScreen(tester, _tabletPortrait);
+      final controller = await _controllerWithNote();
+
+      await tester.pumpWidget(buildTestApp(_home(controller)));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      // The home app bar spans the window, so 1024 dp keeps the full row.
+      expect(find.byTooltip('Search...'), findsOneWidget);
+      expect(find.byTooltip('Toggle theme'), findsOneWidget);
+      expect(find.byTooltip('View options'), findsOneWidget);
+      expect(find.byTooltip('More actions'), findsNothing);
+    });
+
+    testWidgets('narrowest two-pane window fits the full home action row',
+        (tester) async {
+      _setScreen(tester, const Size(600, 900));
+      final controller = await _controllerWithNote();
+
+      await tester.pumpWidget(buildTestApp(_home(controller)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NoteDetailPage), findsNothing);
+      expect(find.text('Select a note to edit'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      expect(find.byTooltip('View options'), findsOneWidget);
+      expect(find.byTooltip('More actions'), findsNothing);
+    });
+
     testWidgets('phone in landscape stays single pane without overflow',
         (tester) async {
       _setScreen(tester, _phoneLandscape);

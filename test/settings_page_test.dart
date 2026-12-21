@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,6 +108,18 @@ void main() {
   });
 
   group('AppearanceSettingsSection', () {
+    Finder swatches() => find.descendant(
+          of: find.byType(AppearanceSettingsSection),
+          matching: find.byType(GestureDetector),
+        );
+
+    void setPhoneSize(WidgetTester tester) {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
+
     testWidgets('tapping a colour updates the theme provider', (tester) async {
       await tester.pumpWidget(
         _scaffold(
@@ -117,14 +130,102 @@ void main() {
           .element(find.byType(AppearanceSettingsSection))
           .read<ThemeProvider>();
 
-      final swatches = find.descendant(
-        of: find.byType(AppearanceSettingsSection),
-        matching: find.byType(GestureDetector),
-      );
-      await tester.tap(swatches.at(1));
+      await tester.tap(swatches().at(1));
       await tester.pumpAndSettle();
 
       expect(provider.accentColor, accentColorOptions[1]);
+    });
+
+    testWidgets('card is full width, matching the other settings cards',
+        (tester) async {
+      setPhoneSize(tester);
+      final controller = NotesController(MockRepository());
+      await tester.pumpWidget(
+        buildTestApp(SettingsPage(controller: controller)),
+      );
+
+      final appearanceCard = find.descendant(
+        of: find.byType(AppearanceSettingsSection),
+        matching: find.byType(Card),
+      );
+      final viewCard = find.descendant(
+        of: find.byType(ViewSettingsSection),
+        matching: find.byType(Card),
+      );
+
+      expect(tester.getSize(appearanceCard).width, 328);
+      expect(
+        tester.getSize(appearanceCard).width,
+        tester.getSize(viewCard).width,
+      );
+    });
+
+    testWidgets('lays out ten swatches as a compact 5x2 grid at 360 dp',
+        (tester) async {
+      setPhoneSize(tester);
+      final controller = NotesController(MockRepository());
+      await tester.pumpWidget(
+        buildTestApp(SettingsPage(controller: controller)),
+      );
+
+      expect(swatches(), findsNWidgets(accentColorOptions.length));
+      final topLefts = [
+        for (var i = 0; i < accentColorOptions.length; i++)
+          tester.getTopLeft(swatches().at(i)),
+      ];
+      final tops = topLefts.map((o) => o.dy).toSet();
+      expect(tops.length, 2, reason: 'ten swatches fit in two rows');
+      expect(topLefts.where((o) => o.dy == topLefts.first.dy).length, 5);
+
+      for (var i = 0; i < accentColorOptions.length; i++) {
+        final size = tester.getSize(swatches().at(i));
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('compact grid does not overflow at 2x text scale',
+        (tester) async {
+      setPhoneSize(tester);
+      await tester.pumpWidget(
+        buildTestApp(
+          Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: AppearanceSettingsSection(
+                accentColorOptions: accentColorOptions,
+              ),
+            ),
+          ),
+          textScaler: const TextScaler.linear(2),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(swatches(), findsNWidgets(accentColorOptions.length));
+      for (var i = 0; i < accentColorOptions.length; i++) {
+        final size = tester.getSize(swatches().at(i));
+        expect(size.width, greaterThanOrEqualTo(48));
+        expect(size.height, greaterThanOrEqualTo(48));
+      }
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('exposes a labelled, selected semantics button per swatch',
+        (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _scaffold(
+          AppearanceSettingsSection(accentColorOptions: accentColorOptions),
+        ),
+      );
+
+      expect(find.bySemanticsLabel('Sage green'), findsOneWidget);
+      final node = tester.getSemantics(find.bySemanticsLabel('Sage green'));
+      expect(node.flagsCollection.isSelected, Tristate.isTrue);
+      expect(node.flagsCollection.isButton, isTrue);
+      handle.dispose();
     });
   });
 
@@ -151,6 +252,22 @@ void main() {
       expect(_switchValue(tester, 'Show Tags'), isFalse);
       expect(controller.showTags, isFalse);
       expect(settings.getShowTags(), isFalse);
+    });
+
+    testWidgets('toggling the tag filter flips the rendered switch',
+        (tester) async {
+      await tester.pumpWidget(
+        _scaffold(ViewSettingsSection(controller: controller)),
+      );
+
+      expect(_switchValue(tester, 'Show Tag Filter'), isTrue);
+
+      await tester.tap(find.text('Show Tag Filter'));
+      await tester.pumpAndSettle();
+
+      expect(_switchValue(tester, 'Show Tag Filter'), isFalse);
+      expect(controller.showTagFilter, isFalse);
+      expect(settings.settings.showTagFilter, isFalse);
     });
 
     testWidgets('toggling note previews flips the rendered switch',

@@ -155,6 +155,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get close => '닫기';
 
   @override
+  String get whatsNew => 'What\'s new';
+
+  @override
   String get deleteNote => '노트를 삭제하시겠습니까?';
 
   @override
@@ -295,9 +298,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get linkUnavailable => 'This device cannot open that link.';
 
   @override
-  String get saved => 'Saved';
-
-  @override
   String get retry => 'Retry';
 
   @override
@@ -339,6 +339,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get showTags => '태그 표시';
 
   @override
+  String get showTagFilter => 'Show Tag Filter';
+
+  @override
   String get showNotePreviews => '미리보기 표시';
 
   @override
@@ -372,6 +375,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get folderAlreadyExists => 'A folder with this name already exists';
+
+  @override
+  String get tagAlreadyExists => 'A tag with this name already exists';
 
   @override
   String get searchLanguages => 'Search languages';
@@ -545,6 +551,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get saveNote => 'Save note';
+
+  @override
+  String get moreFormatting => 'More formatting';
 
   @override
   String get noteColourRed => 'Red';
@@ -724,6 +733,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get repository => 'Source code';
 
   @override
+  String get github => 'GitHub';
+
+  @override
   String get licence => 'Licence';
 
   @override
@@ -838,6 +850,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get archiveEmpty => 'No archived notes';
+
+  @override
+  String get archiveHelp => 'About archived notes';
+
+  @override
+  String get archiveHelpMessage =>
+      'Archived notes are hidden from the main list and search, but they stay on this device. Tap the restore button on a note to put it back in your list.';
 
   @override
   String get noteArchived => 'Note archived';

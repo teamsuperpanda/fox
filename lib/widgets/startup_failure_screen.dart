@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:fox/l10n/app_localizations.dart';
 import 'package:fox/services/data_export.dart';
+import 'package:fox/services/feedback_service.dart';
 
 /// Shown when startup fails, e.g. a migration error. Always offers retry and a
 /// copy of whatever data is still readable, so the user is never stuck.
@@ -36,9 +37,13 @@ class _StartupFailureScreenState extends State<StartupFailureScreen> {
     final messenger = ScaffoldMessenger.maybeOf(context);
     try {
       await Clipboard.setData(ClipboardData(text: DataExport.buildBackup()));
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.backupCopied)));
+      if (!mounted) return;
+      const FeedbackService()
+          .message(context, l10n.backupCopied, messenger: messenger);
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(l10n.backupFailed('$e'))));
+      if (!mounted) return;
+      const FeedbackService()
+          .message(context, l10n.backupFailed('$e'), messenger: messenger);
     }
   }
 

@@ -7,6 +7,7 @@ import 'package:fox/models/folder.dart';
 import 'package:fox/models/folder_appearance.dart';
 import 'package:fox/models/note_colors.dart';
 import 'package:fox/services/constants.dart';
+import 'package:fox/services/feedback_service.dart';
 import 'package:fox/services/notes_controller.dart';
 import 'package:fox/widgets/dialogs.dart';
 import 'package:fox/widgets/folder_icon.dart';
@@ -44,15 +45,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
     if (name.isEmpty) return;
     final l10n = AppLocalizations.of(context);
     if (name.characters.length > AppConstants.maxFolderNameLength) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.tooLong(AppConstants.maxFolderNameLength))),
-      );
+      const FeedbackService()
+          .message(context, l10n.tooLong(AppConstants.maxFolderNameLength));
       return;
     }
     if (controller.folderNameExists(name)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.folderAlreadyExists)),
-      );
+      const FeedbackService().message(context, l10n.folderAlreadyExists);
       return;
     }
     await controller.mutations.folderWrites.addFolder(name);
@@ -70,17 +68,12 @@ class _FoldersDialogState extends State<FoldersDialog> {
     if (!mounted) return;
     if (newName != null && newName.trim().isNotEmpty) {
       if (newName.trim().characters.length > AppConstants.maxFolderNameLength) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.tooLong(AppConstants.maxFolderNameLength)),
-          ),
-        );
+        const FeedbackService()
+            .message(context, l10n.tooLong(AppConstants.maxFolderNameLength));
         return;
       }
       if (controller.folderNameExists(newName, exceptId: id)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.folderAlreadyExists)),
-        );
+        const FeedbackService().message(context, l10n.folderAlreadyExists);
         return;
       }
       await controller.mutations.folderWrites.renameFolder(id, newName);
@@ -116,16 +109,13 @@ class _FoldersDialogState extends State<FoldersDialog> {
     );
     if (!mounted || name == null || name.trim().isEmpty) return;
     if (name.trim().characters.length > AppConstants.maxFolderNameLength) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.tooLong(AppConstants.maxFolderNameLength))),
-      );
+      const FeedbackService()
+          .message(context, l10n.tooLong(AppConstants.maxFolderNameLength));
       return;
     }
     // Match the top-level path: a duplicate name is rejected, not merged.
     if (controller.folderNameExists(name)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.folderAlreadyExists)),
-      );
+      const FeedbackService().message(context, l10n.folderAlreadyExists);
       return;
     }
     await controller.mutations.folderWrites
@@ -173,11 +163,9 @@ class _FoldersDialogState extends State<FoldersDialog> {
         await controller.mutations.folderWrites.deleteFolder(id);
       } catch (e) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(l10n.errorDeletingFolder(e.toString())),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+        const FeedbackService().error(
+          context,
+          l10n.errorDeletingFolder(e.toString()),
         );
         return;
       }

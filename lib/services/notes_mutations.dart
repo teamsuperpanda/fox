@@ -9,6 +9,7 @@ import 'package:fox/services/folder_mutations.dart';
 import 'package:fox/services/image_store.dart';
 import 'package:fox/services/repository_hive.dart';
 import 'package:fox/services/settings_service.dart';
+import 'package:fox/services/standalone_tags.dart';
 import 'package:fox/services/view_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -30,12 +31,16 @@ class NotesMutations {
   NotesMutations(
     this._repo, {
     ViewPreferences? preferences,
+    SettingsService? settingsRepository,
     ImageStore? imageStore,
     this.onChanged,
   })  : preferences = preferences ?? ViewPreferences(SettingsService()),
+        _settingsRepository = settingsRepository ?? SettingsService(),
         imageStore = imageStore ?? ImageStore();
 
   final NoteAndFolderRepository _repo;
+
+  final SettingsService _settingsRepository;
 
   /// View state a mutation has to keep in step: the selected folder, its sort
   /// override and the selected tag.
@@ -117,6 +122,11 @@ class NotesMutations {
 
   _TagRename? _lastTagRename;
 
+  final StandaloneTags _standaloneTags = StandaloneTags();
+
+  /// Standalone tag names, merged into the controller's tag counts.
+  Set<String> get standaloneTags => _standaloneTags.values;
+
   /// Reloads every note and folder and rebuilds the attachment index.
   Future<void> load() async {
     await _repo.init();
@@ -132,6 +142,9 @@ class NotesMutations {
       ..sort((a, b) => (b.deletedAt?.millisecondsSinceEpoch ?? 0)
           .compareTo(a.deletedAt?.millisecondsSinceEpoch ?? 0));
     await folderWrites.load();
+    _standaloneTags.replace(
+      _settingsRepository.settings.standaloneTags.toSet(),
+    );
     _imageRefCounts.clear();
     _notes.forEach(_index);
     _trashedNotes.forEach(_index);
@@ -349,14 +362,47 @@ class NotesMutations {
     onChanged?.call();
   }
 
-  /// Renames [from] to [to] across every note that carries it. Notes that
-  /// already have [to] are merged rather than duplicated. Returns whether any
-  /// note actually changed, so callers only offer undo after a real rename.
+  /// Adds a standalone tag that no note carries yet, so it is available for
+  /// future notes. Returns false when it is empty or already exists. Throws
+  /// [ArgumentError] when [tag] exceeds the tag length limit.
+  Future<bool> addTag(String tag) async {
+    final target = normalizeTag(tag);
+    if (target.isEmpty) return false;
+    _checkLength(target, AppConstants.maxTagLength, 'Tag');
+    if (_standaloneTags.contains(target) ||
+        [..._notes, ...archiveWrites.notes]
+            .any((note) => note.tags.contains(target))) {
+      return false;
+    }
+    final rename = _lastTagRename;
+    final addedToRename =
+        rename != null && !rename.previousStandalone.contains(target);
+    _standaloneTags.add(target);
+    if (addedToRename) rename.previousStandalone.add(target);
+    try {
+      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+    } catch (e) {
+      _standaloneTags.remove(target);
+      if (addedToRename) rename.previousStandalone.remove(target);
+      rethrow;
+    }
+    onChanged?.call();
+    return true;
+  }
+
+  /// Renames [from] to [to] across every note that carries it and any
+  /// standalone tag. Notes that already have [to] are merged rather than
+  /// duplicated. Returns whether anything actually changed, so callers only
+  /// offer undo after a real rename.
   Future<bool> renameTag(String from, String to) async {
     final source = normalizeTag(from);
     final target = normalizeTag(to);
     if (source.isEmpty || target.isEmpty || source == target) return false;
     _checkLength(target, AppConstants.maxTagLength, 'Tag');
+
+    final previousStandalone = _standaloneTags.snapshot();
+    final updatedStandalone = _standaloneTags.withRename(source, target);
+    final standaloneRenamed = previousStandalone.contains(source);
 
     // Both halves of the store: a tag on an archived note must rename too, or
     // restoring the note brings the old name back.
@@ -369,14 +415,34 @@ class NotesMutations {
       previous.add(note);
       updated.add(retagged);
     }
-    if (updated.isEmpty) return false;
+    if (updated.isEmpty && !standaloneRenamed) return false;
 
-    await _repo.upsertAll(updated);
+    // A target tag that a note now carries needs no standalone entry; keeping
+    // one would leave a phantom zero-count tag once the note drops it.
+    if (updatedStandalone.contains(target) &&
+        (updated.isNotEmpty ||
+            live.any((note) => note.tags.contains(target)))) {
+      updatedStandalone.remove(target);
+    }
+
+    if (updated.isNotEmpty) {
+      await _repo.upsertAll(updated);
+      _replaceNotes(_withNotesReplaced(live, updated));
+    }
+    if (!setEquals(previousStandalone, updatedStandalone)) {
+      _standaloneTags.replace(updatedStandalone);
+      try {
+        await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+      } catch (e) {
+        _standaloneTags.replace(previousStandalone);
+        rethrow;
+      }
+    }
     _lastTagRename = _TagRename(
       previous: previous,
       previousSelectedTag: preferences.selectedTag,
+      previousStandalone: previousStandalone,
     );
-    _replaceNotes(_withNotesReplaced(live, updated));
     if (preferences.selectedTag == source) preferences.selectTag(target);
     onChanged?.call();
     return true;
@@ -386,35 +452,68 @@ class NotesMutations {
   Future<void> undoRenameTag() async {
     final rename = _lastTagRename;
     if (rename == null) return;
-    await _repo.upsertAll(rename.previous);
-    _replaceNotes(
-      _withNotesReplaced([..._notes, ...archiveWrites.notes], rename.previous),
-    );
+    if (rename.previous.isNotEmpty) {
+      await _repo.upsertAll(rename.previous);
+      _replaceNotes(
+        _withNotesReplaced(
+            [..._notes, ...archiveWrites.notes], rename.previous),
+      );
+    }
+    final currentStandalone = _standaloneTags.snapshot();
+    _standaloneTags.replace(rename.previousStandalone);
+    try {
+      await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+    } catch (e) {
+      _standaloneTags.replace(currentStandalone);
+      rethrow;
+    }
     preferences.selectTag(rename.previousSelectedTag);
     if (identical(_lastTagRename, rename)) _lastTagRename = null;
     onChanged?.call();
   }
 
-  /// Removes [tag] from every note. The notes themselves are kept.
+  /// Removes [tag] from every note and from the standalone tags. The notes
+  /// themselves are kept.
   Future<void> deleteTag(String tag) async {
     final target = normalizeTag(tag);
     if (target.isEmpty) return;
 
+    final standaloneRemoved = _standaloneTags.contains(target);
     final live = [..._notes, ...archiveWrites.notes];
     final updated = <Note>[];
     for (final note in live) {
       if (!note.tags.contains(target)) continue;
       updated.add(_withoutTag(note, target));
     }
-    if (updated.isEmpty) return;
+    if (updated.isEmpty && !standaloneRemoved) return;
 
-    await _repo.upsertAll(updated);
+    if (updated.isNotEmpty) {
+      await _repo.upsertAll(updated);
+      _replaceNotes(_withNotesReplaced(live, updated));
+    }
+    if (standaloneRemoved) {
+      _standaloneTags.remove(target);
+      try {
+        await _saveStandaloneTags(_settingsRepository, _standaloneTags.values);
+      } catch (e) {
+        _standaloneTags.add(target);
+        rethrow;
+      }
+    }
     _lastTagRename = null;
-    _replaceNotes(_withNotesReplaced(live, updated));
     if (preferences.selectedTag == target) preferences.selectTag(null);
     onChanged?.call();
   }
 }
+
+/// Replaces the persisted standalone tags list in one settings write.
+Future<void> _saveStandaloneTags(
+  SettingsService settings,
+  Iterable<String> tags,
+) =>
+    settings.save(
+      settings.settings.copyWith(standaloneTags: tags.toList()..sort()),
+    );
 
 /// Purges trash older than [Note.trashRetention] before images are indexed.
 Future<void> _purgeExpired(NoteAndFolderRepository repo, List<Note> all) async {
@@ -448,10 +547,12 @@ class _TagRename {
   _TagRename({
     required this.previous,
     required this.previousSelectedTag,
+    required this.previousStandalone,
   });
 
   final List<Note> previous;
   final String? previousSelectedTag;
+  final Set<String> previousStandalone;
 }
 
 /// Grapheme-aware length guard. Stored values are never truncated; a write
