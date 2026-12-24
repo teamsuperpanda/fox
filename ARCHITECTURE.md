@@ -467,6 +467,11 @@ requests, no analytics and no telemetry at runtime.
 - **Platforms:** Android, iOS
 - **Code generation:** localization only (`flutter gen-l10n`). Hive adapters are
   handwritten.
+- **iOS dependencies:** Swift Package Manager, enabled with
+  `flutter config --enable-swift-package-manager` before `flutter pub get` in
+  `.github/workflows/ci.yml` and `.github/workflows/apple.yml`. There is no
+  `Podfile`; the first `flutter build ios` migrates `ios/Runner.xcodeproj` and
+  resolves the packages.
 - **Distribution:** Google Play, Apple App Store
 
 ## 8. Security Considerations

@@ -40,7 +40,6 @@ ios/Flutter/Generated.xcconfig
 macos/Flutter/ephemeral/
 linux/flutter/ephemeral/
 windows/flutter/ephemeral/
-**/ios/**/Pods/
 **/android/.gradle
 **/android/local.properties
 
