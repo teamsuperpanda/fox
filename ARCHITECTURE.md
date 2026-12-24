@@ -463,7 +463,7 @@ requests, no analytics and no telemetry at runtime.
 
 ## 7. Deployment and Infrastructure
 
-- **CI:** GitHub Actions, `.github/workflows/ci.yml` (format check, analyze, tests), `.github/workflows/release.yml` (tag validation, release gate, store upload via reusable `.github/workflows/play.yml` and `.github/workflows/apple.yml`, draft release publish; called by `.github/workflows/release_please.yml` or a `v*` tag), `.github/workflows/flutter_stable.yml` (weekly Flutter pin bump); Flutter version pinned in `.fvmrc`
+- **CI:** GitHub Actions, `.github/workflows/ci.yml` (format check, analyze, tests), `.github/workflows/release.yml` (tag validation, release gate, store upload via reusable `.github/workflows/play.yml` and `.github/workflows/apple.yml`, draft release publish; called by `.github/workflows/release_please.yml`, a `v*` tag or a manual dispatch), `.github/workflows/flutter_stable.yml` (weekly Flutter pin bump); Flutter version pinned in `.fvmrc`
 - **Platforms:** Android, iOS
 - **Code generation:** localization only (`flutter gen-l10n`). Hive adapters are
   handwritten.

@@ -147,8 +147,9 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           if gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --draft=false --latest
+            gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --draft=false
+            gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --latest
           else
             gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" \
-              --title "Fox ${RELEASE_TAG#v}" --generate-notes --verify-tag --latest
+              --title "$RELEASE_TAG" --generate-notes --verify-tag --latest
           fi
