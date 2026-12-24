@@ -132,17 +132,21 @@ This app supports 31 locales via ARB files in `lib/l10n/`.
 
 Releases are driven by release-please: merge the release PR and it bumps the
 `pubspec.yaml` version and build number, creates the `vMAJOR.MINOR.PATCH` tag and
-the GitHub Release. `release-please-config.json` sets `skip-changelog`, so
+a draft GitHub Release. `release-please-config.json` sets `skip-changelog`, so
 `CHANGELOG.md` stays the curated, user-facing source of truth and is never
-replaced by release-please's commit list. The tag runs
-`.github/workflows/release.yml`, which validates the tag, re-runs the CI checks
-on the tagged commit, and only then publishes to the Play production track and
-the App Store by calling the reusable store workflows. Google Play releases go
+replaced by release-please's commit list. The Release Please workflow runs with
+the repository `GITHUB_TOKEN` and calls `.github/workflows/release.yml` in the
+same run, which validates the tag, re-runs the CI checks on the tagged commit,
+and uploads to the Play production track and the App Store by calling the
+reusable store workflows. The GitHub Release stays a draft until both store
+uploads succeed, then the release workflow publishes it. Google Play releases go
 to review automatically when the upload finishes; Apple uploads the build and
 localized release notes, submits the version for review, and releases it
-automatically after approval. Add a fine-grained PAT with
-contents and pull requests write access as the `RELEASE_PLEASE_TOKEN` repository
-secret so the tag triggers the release workflow.
+automatically after approval. The release workflow also runs when a `v*` tag is
+pushed or when it is dispatched from the Actions tab with a tag input. No PAT
+secret is required. Because release-please uses `GITHUB_TOKEN`, GitHub holds the
+release PR's CI run for owner approval; approve it in the Actions tab and wait
+for green before merging the release PR.
 
 Store listings are localized beside the release copy: App Store folders in
 `ios/fastlane/metadata` hold `name.txt`, `subtitle.txt`, `description.txt`,
@@ -222,12 +226,13 @@ Before merging a release PR:
    `dart run tool/release_notes.dart --check`, and the full CI gate locally.
 4. Push any changelog or release-note edits to `main` and let Release Please
    refresh its PR, then merge the release PR once CI is green. Release Please
-   bumps `pubspec.yaml`, tags `vX.Y.Z` and creates the GitHub Release.
-5. Merging the release PR triggers the tag workflow, which builds and uploads
+   bumps `pubspec.yaml`, tags `vX.Y.Z` and creates a draft GitHub Release.
+5. Merging the release PR starts the release workflow, which builds and uploads
    automatically: Google Play gets the production release with localized notes
    (Play review then publishes it) and the App Store gets the build with
    localized release notes, a review submission, and automatic release after
-   Apple approves. No manual store steps or environment approvals are required.
+   Apple approves. The GitHub Release is published only after both store uploads
+   succeed. No manual store steps or environment approvals are required.
 6. If `release-please-config.json` pinned `release-as` for this version, remove
    it after the release PR merges so later versions use normal semver bumps.
 

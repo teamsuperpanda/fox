@@ -14,21 +14,27 @@ jobs:
     name: Release Please
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - name: Check release token
-        env:
-          RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-        run: |
-          if [ -z "$RELEASE_PLEASE_TOKEN" ]; then
-            echo "::error::RELEASE_PLEASE_TOKEN is not set. Create a fine-grained PAT with contents and pull requests write access and add it as a repository secret."
-            exit 1
-          fi
-
-      # The PAT is required: tags created with GITHUB_TOKEN do not trigger
-      # release.yml, so store releases would never start.
+      # Tags created with GITHUB_TOKEN do not trigger release.yml's tag push
+      # event, so the release job below starts it in the same run.
       - name: Release Please
+        id: release
         uses: googleapis/release-please-action@v5
         with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          token: ${{ github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+  release:
+    name: Release
+    needs: release_please
+    if: ${{ needs.release_please.outputs.release_created == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.release_please.outputs.tag_name }}
+    secrets: inherit

@@ -4,12 +4,24 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_call:
+    inputs:
+      tag:
+        description: 'Tag to release (vMAJOR.MINOR.PATCH)'
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (vMAJOR.MINOR.PATCH)'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -20,6 +32,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -34,7 +48,9 @@ jobs:
         run: flutter pub get
 
       - name: Validate tag and pubspec version
-        run: dart tool/release_notes.dart --tag "$GITHUB_REF_NAME"
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: dart tool/release_notes.dart --tag "$RELEASE_TAG"
 
       # The tag must carry a changelog entry for the version it publishes.
       - name: Verify the bundled changelog matches CHANGELOG.md
@@ -53,6 +69,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Cache Pub
         uses: actions/cache@v6
@@ -100,6 +118,7 @@ jobs:
     with:
       upload: true
       track: production
+      ref: ${{ inputs.tag || github.ref }}
     secrets: inherit
 
   apple:
@@ -109,4 +128,28 @@ jobs:
     with:
       upload: true
       destination: app-store
+      ref: ${{ inputs.tag || github.ref }}
     secrets: inherit
+
+  publish:
+    name: Publish GitHub Release
+    needs: [play, apple]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # Release Please creates the GitHub Release as a draft, so a failed store
+      # upload leaves it unpublished. Publish it only after both stores succeed.
+      - name: Publish the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --draft=false
+            gh release edit "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" --latest
+          else
+            gh release create "$RELEASE_TAG" -R "$GITHUB_REPOSITORY" \
+              --title "$RELEASE_TAG" --generate-notes --verify-tag --latest
+          fi
