@@ -559,6 +559,134 @@ void main() {
       ]);
     });
 
+    test('uses a fence longer than the longest backtick run in code', () {
+      final note = makeNote(
+        id: 'n',
+        title: '',
+        content: jsonEncode([
+          {'insert': 'before ``` inline'},
+          {
+            'insert': '\n',
+            'attributes': {'code-block': true},
+          },
+          {'insert': '````'},
+          {
+            'insert': '\n',
+            'attributes': {'code-block': true},
+          },
+          {'insert': 'after'},
+          {'insert': '\n'},
+        ]),
+      );
+
+      final markdown = MarkdownCodec.deltaToMarkdown(note);
+      expect(
+        markdown,
+        '`````\nbefore ``` inline\n````\n`````\nafter',
+      );
+
+      final restored = makeNote(
+        id: 'n',
+        title: '',
+        content: MarkdownCodec.markdownToDelta(markdown),
+      );
+      expect(MarkdownCodec.deltaToMarkdown(restored), markdown);
+    });
+
+    test('escapes a literal fence and round-trips it as text', () {
+      final note = makeNote(
+        id: 'n',
+        title: '',
+        content: jsonEncode([
+          {'insert': '``` not a fence'},
+          {'insert': '\n'},
+          {'insert': '```` also text'},
+          {'insert': '\n'},
+          {'insert': 'next paragraph'},
+          {'insert': '\n'},
+        ]),
+      );
+
+      final markdown = MarkdownCodec.deltaToMarkdown(note);
+      expect(
+        markdown,
+        '\\``` not a fence\n\\```` also text\nnext paragraph',
+      );
+
+      final delta = MarkdownCodec.markdownToDelta(markdown);
+      final ops = jsonDecode(delta) as List;
+      expect(
+        ops.whereType<Map<Object?, Object?>>().where(
+              (op) => (op['attributes'] as Map?)?['code-block'] == true,
+            ),
+        isEmpty,
+      );
+      final restored = makeNote(id: 'n', title: '', content: delta);
+      expect(MarkdownCodec.deltaToMarkdown(restored), markdown);
+    });
+
+    test('keeps code lines literal for both block attribute shapes', () {
+      const literal = 'a *b* _c_ ~~d~~ `e` [f](g)';
+      final inlineAttributes = <Map<String, Object?>>[
+        {'bold': true},
+        {'italic': true},
+        {'strike': true},
+        {'code': true},
+        {'link': 'https://example.com'},
+      ];
+      for (final inline in inlineAttributes) {
+        for (final onNewline in [true, false]) {
+          final textAttributes = {
+            if (!onNewline) 'code-block': true,
+            ...inline,
+          };
+          final note = makeNote(
+            id: 'n',
+            title: '',
+            content: jsonEncode([
+              {'insert': literal, 'attributes': textAttributes},
+              {
+                'insert': '\n',
+                if (onNewline) 'attributes': {'code-block': true},
+              },
+            ]),
+          );
+
+          expect(
+            MarkdownCodec.deltaToMarkdown(note),
+            '```\n$literal\n```',
+            reason: 'inline $inline, code-block on newline: $onNewline',
+          );
+        }
+      }
+    });
+
+    test('round-trips a paragraph starting with a heading marker', () {
+      final note = makeNote(
+        id: 'n',
+        title: '',
+        content: jsonEncode([
+          {'insert': '# 1 priority'},
+          {'insert': '\n'},
+          {'insert': 'body'},
+          {'insert': '\n'},
+        ]),
+      );
+
+      final markdown = MarkdownCodec.deltaToMarkdown(note);
+      expect(markdown, '\\# 1 priority\nbody');
+
+      final delta = MarkdownCodec.markdownToDelta(markdown);
+      expect(jsonDecode(delta), [
+        {'insert': '# 1 priority'},
+        {'insert': '\n'},
+        {'insert': 'body'},
+        {'insert': '\n'},
+      ]);
+      final restored = makeNote(id: 'n', title: '', content: delta);
+      expect(MarkdownCodec.deltaToMarkdown(restored), markdown);
+    });
+
     test('converts plain text to Delta content', () {
       final content = MarkdownCodec.plainTextToContent('first\nsecond');
       expect(jsonDecode(content), [
