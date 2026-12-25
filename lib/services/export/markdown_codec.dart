@@ -136,30 +136,84 @@ class MarkdownCodec {
 
   /// Parses the block structure [deltaToMarkdown] writes back into Delta JSON.
   ///
-  /// Restores H1-H3 headings and fenced code blocks. Everything else stays
-  /// literal text, so this reads an exported note's body, not full Markdown.
+  /// Restores H1-H3 headings and fenced code blocks and removes the backslash
+  /// escapes [deltaToMarkdown] adds to literal heading and fence lines.
+  /// Everything else stays literal text, so this reads an exported note's
+  /// body, not full Markdown.
   static String markdownToDelta(String markdown) {
     final ops = <Map<String, Object?>>[];
-    var inCode = false;
+    var fenceWidth = 0;
     for (final line in markdown.replaceAll('\r\n', '\n').split('\n')) {
-      if (line.startsWith('```')) {
-        inCode = !inCode;
+      if (fenceWidth > 0) {
+        if (_closesFence(line, fenceWidth)) {
+          fenceWidth = 0;
+        } else {
+          _addLine(ops, line, const {'code-block': true});
+        }
         continue;
       }
-      final header = inCode ? null : RegExp('^(#{1,3}) ').firstMatch(line);
-      final level = (header?.group(1) ?? '').length;
-      _addLine(
-        ops,
-        header != null ? line.substring(level + 1) : line,
-        level > 0
-            ? {'header': level}
-            : inCode
-                ? {'code-block': true}
-                : null,
-      );
+      final parsed = _parseLine(line);
+      if (parsed.fenceWidth > 0) {
+        fenceWidth = parsed.fenceWidth;
+      } else {
+        _addLine(ops, parsed.text, parsed.attributes);
+      }
     }
     if (ops.isEmpty) ops.add({'insert': '\n'});
     return jsonEncode(ops);
+  }
+
+  static ({int fenceWidth, String text, Map<String, Object?>? attributes})
+      _parseLine(String line) {
+    final unescaped = _unescape(line);
+    if (unescaped != null) {
+      return (fenceWidth: 0, text: unescaped, attributes: null);
+    }
+    final width = _leadingBackticks(line);
+    if (width >= 3) return (fenceWidth: width, text: '', attributes: null);
+    final header = RegExp('^(#{1,3}) ').firstMatch(line);
+    if (header == null) return (fenceWidth: 0, text: line, attributes: null);
+    final level = (header.group(1) ?? '').length;
+    return (
+      fenceWidth: 0,
+      text: line.substring(level + 1),
+      attributes: {'header': level},
+    );
+  }
+
+  static String? _unescape(String line) {
+    if (!line.startsWith(r'\') || line.length <= 1) return null;
+    final rest = line.substring(1);
+    if (!rest.startsWith(r'\') && !_isEscapable(rest)) return null;
+    return rest;
+  }
+
+  static int _leadingBackticks(String line) {
+    var count = 0;
+    while (count < line.length && line[count] == '`') {
+      count++;
+    }
+    return count;
+  }
+
+  /// A closing fence is a run of backticks at least as wide as the opening
+  /// one; a code line that merely starts with backticks stays inside.
+  static bool _closesFence(String line, int fenceWidth) {
+    final fence = line.trim();
+    if (fence.length < fenceWidth) return false;
+    for (var i = 0; i < fence.length; i++) {
+      if (fence[i] != '`') return false;
+    }
+    return true;
+  }
+
+  static bool _isEscapable(String line) {
+    return RegExp('^#{1,3} ').hasMatch(line) || line.startsWith('```');
+  }
+
+  static String _escapeLine(String line) {
+    if (line.startsWith(r'\') || _isEscapable(line)) return '\\$line';
+    return line;
   }
 
   static void _addLine(
@@ -265,7 +319,7 @@ class MarkdownCodec {
 class _MarkdownBuilder {
   final List<String> _lines = [];
   final List<String> _code = [];
-  StringBuffer _current = StringBuffer();
+  final List<({String text, Map<String, Object?> attributes})> _pieces = [];
   Map<String, Object?> _blockAttributes = const {};
 
   void addOp(Object? op) {
@@ -281,15 +335,11 @@ class _MarkdownBuilder {
     for (var i = 0; i < segments.length; i++) {
       if (i > 0) {
         _endLine(attrs);
-      } else if (_current.isEmpty && MarkdownCodec._hasBlockAttributes(attrs)) {
+      } else if (_pieces.isEmpty && MarkdownCodec._hasBlockAttributes(attrs)) {
         _blockAttributes = attrs;
       }
       if (segments[i].isNotEmpty) {
-        final isCode = attrs['code-block'] == true ||
-            _blockAttributes['code-block'] == true;
-        _current.write(
-          isCode ? segments[i] : MarkdownCodec._inline(segments[i], attrs),
-        );
+        _pieces.add((text: segments[i], attributes: attrs));
       }
     }
   }
@@ -300,37 +350,49 @@ class _MarkdownBuilder {
     final lineAttributes =
         MarkdownCodec._hasBlockAttributes(attrs) ? attrs : _blockAttributes;
     if (lineAttributes['code-block'] == true) {
-      _code.add(_current.toString());
+      _code.add(_pieces.map((piece) => piece.text).join());
     } else {
       _flushCode();
-      _lines
-          .add(MarkdownCodec._renderLine(_current.toString(), lineAttributes));
+      final inlined = _pieces
+          .map(
+            (piece) => MarkdownCodec._inline(piece.text, piece.attributes),
+          )
+          .join();
+      _appendLine(inlined, lineAttributes);
     }
-    _current = StringBuffer();
+    _pieces.clear();
     _blockAttributes = const {};
+  }
+
+  void _appendLine(String text, Map<String, Object?> lineAttributes) {
+    final header = lineAttributes['header'];
+    final isHeading = header is int && header > 0 && header <= 6;
+    final rendered = MarkdownCodec._renderLine(text, lineAttributes);
+    _lines.add(
+      isHeading ? rendered : MarkdownCodec._escapeLine(rendered),
+    );
   }
 
   /// One fence per run of code lines, as Markdown expects.
   void _flushCode() {
     if (_code.isEmpty) return;
+    var longestRun = 0;
+    for (final line in _code) {
+      for (final match in RegExp('`+').allMatches(line)) {
+        final run = match.end - match.start;
+        if (run > longestRun) longestRun = run;
+      }
+    }
+    final fence = '`' * (longestRun + 1 > 3 ? longestRun + 1 : 3);
     _lines
-      ..add('```')
+      ..add(fence)
       ..addAll(_code)
-      ..add('```');
+      ..add(fence);
     _code.clear();
   }
 
   String finish() {
-    if (_current.isNotEmpty) {
-      if (_blockAttributes['code-block'] == true) {
-        _code.add(_current.toString());
-      } else {
-        _flushCode();
-        _lines.add(
-          MarkdownCodec._renderLine(_current.toString(), _blockAttributes),
-        );
-      }
-    }
+    if (_pieces.isNotEmpty) _endLine(const {});
     _flushCode();
     while (_lines.isNotEmpty && _lines.last.trim().isEmpty) {
       _lines.removeLast();
