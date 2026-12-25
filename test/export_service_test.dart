@@ -687,6 +687,19 @@ void main() {
       expect(MarkdownCodec.deltaToMarkdown(restored), markdown);
     });
 
+    test('keeps a backtick-led code line inside the fence on import', () {
+      final content = MarkdownCodec.markdownToDelta(
+        '```\n```` not a closing fence\n```',
+      );
+      expect(jsonDecode(content), [
+        {'insert': '```` not a closing fence'},
+        {
+          'insert': '\n',
+          'attributes': {'code-block': true},
+        },
+      ]);
+    });
+
     test('converts plain text to Delta content', () {
       final content = MarkdownCodec.plainTextToContent('first\nsecond');
       expect(jsonDecode(content), [

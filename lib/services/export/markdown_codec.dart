@@ -136,14 +136,16 @@ class MarkdownCodec {
 
   /// Parses the block structure [deltaToMarkdown] writes back into Delta JSON.
   ///
-  /// Restores H1-H3 headings and fenced code blocks. Everything else stays
-  /// literal text, so this reads an exported note's body, not full Markdown.
+  /// Restores H1-H3 headings and fenced code blocks and removes the backslash
+  /// escapes [deltaToMarkdown] adds to literal heading and fence lines.
+  /// Everything else stays literal text, so this reads an exported note's
+  /// body, not full Markdown.
   static String markdownToDelta(String markdown) {
     final ops = <Map<String, Object?>>[];
     var fenceWidth = 0;
     for (final line in markdown.replaceAll('\r\n', '\n').split('\n')) {
       if (fenceWidth > 0) {
-        if (_leadingBackticks(line) >= fenceWidth) {
+        if (_closesFence(line, fenceWidth)) {
           fenceWidth = 0;
         } else {
           _addLine(ops, line, const {'code-block': true});
@@ -192,6 +194,17 @@ class MarkdownCodec {
       count++;
     }
     return count;
+  }
+
+  /// A closing fence is a run of backticks at least as wide as the opening
+  /// one; a code line that merely starts with backticks stays inside.
+  static bool _closesFence(String line, int fenceWidth) {
+    final fence = line.trim();
+    if (fence.length < fenceWidth) return false;
+    for (var i = 0; i < fence.length; i++) {
+      if (fence[i] != '`') return false;
+    }
+    return true;
   }
 
   static bool _isEscapable(String line) {
