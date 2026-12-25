@@ -37,7 +37,8 @@ val hasReleaseSigning = releaseKeystoreFile != null &&
 
 android {
     namespace = "com.teamsuperpanda.fox"
-    compileSdk = flutter.compileSdkVersion
+    // Pinned to 37: flutter_local_notifications 23 and androidx.core 1.19 require API 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
