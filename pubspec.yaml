@@ -3,7 +3,7 @@ display_name: "Fox List"
 description: "A simple, local-first notes application."
 
 publish_to: 'none'
-version: 3.0.0+22
+version: 3.1.0+23
 license: MIT
 repository: https://github.com/teamsuperpanda/fox
 issue_tracker: https://github.com/teamsuperpanda/fox/issues
