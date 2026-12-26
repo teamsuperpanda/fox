@@ -4,8 +4,7 @@ Copyright 2026 Team Super Panda
 
 This licence covers the Fox List name, the application icons in
 assets/images/icon/, the launch screen images in assets/images/launchscreen/,
-the repository banner in assets/images/github/, and all other logos and
-branding of the Fox List application.
+and all other logos and branding of the Fox List application.
 
 These assets are proprietary. They are not covered by the MIT License that
 covers the Fox List source code.

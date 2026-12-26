@@ -53,8 +53,7 @@ flutter:
   generate: true
   uses-material-design: true
   # Explicit files: a directory entry bundles every file in it, including
-  # assets only used by the icon or splash generators. banner.png is README
-  # only and is intentionally not bundled.
+  # assets only used by the icon or splash generators.
   assets:
     - assets/images/icon/icon.png
     - assets/images/launchscreen/logo_light.png

@@ -1,7 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/images/github/banner.png">
-  <img src="assets/images/github/banner.png" alt="Fox List">
-</picture>
+<p align="center">
+  <img src="assets/images/icon/icon.png" width="80" alt="Fox List">
+</p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>

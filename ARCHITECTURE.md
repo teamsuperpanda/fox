@@ -120,7 +120,7 @@ fox/
 │   └── app_test.dart
 ├── assets/                 # Static assets
 │   ├── fonts/              # Inter font family (4 weights)
-│   └── images/             # Icons, launch screen branding, GitHub banner
+│   └── images/             # Icons, launch screen branding
 ├── android/                # Android platform files (Gradle, Fastlane, res)
 ├── ios/                    # iOS platform files (Xcode, Fastlane, Runner, Share Extension)
 ├── .fvmrc                  # Pinned Flutter SDK version
