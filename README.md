@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License"></a>
-  <img src="https://img.shields.io/badge/Dart-3.6+-blue?logo=dart" alt="Dart">
-  <img src="https://img.shields.io/badge/Flutter-stable-blue?logo=flutter" alt="Flutter">
+  <img src="https://img.shields.io/badge/Dart-3.14+-blue?logo=dart" alt="Dart">
+  <img src="https://img.shields.io/badge/Flutter-3.50.4-blue?logo=flutter" alt="Flutter">
   <img src="https://img.shields.io/github/last-commit/teamsuperpanda/fox" alt="Last commit">
 </p>
 
@@ -32,7 +32,7 @@ Fox List is what happens when you strip a notes app down to what actually matter
 - **Dark mode** - follows the system light/dark setting, with a session-only
   toggle and ten accent colours. Your choice resets when you reopen the app.
 - **Reminders** - set a local reminder on any note; tapping it opens the note. No server and no network permission.
-- **31 languages** - English plus 30 translations, with a searchable language picker.
+- **32 locales** - including regional variants such as Brazilian Portuguese, with a searchable language picker.
 - **Offline-first** - it is a local app that happens to have an editor. Your notes live on your device, always available, no signal required.
 - **No accounts** - download it and start typing. There is no signup screen.
 - **No internet permission** - the release manifest does not request `android.permission.INTERNET`. The debug and profile builds add it for the Flutter tool, but the shipped app cannot reach the network.
@@ -64,7 +64,8 @@ No backend. No sync. No analytics. No app data leaves your device.
 
 ## Run it
 
-Requirements: Flutter stable, pinned in `.fvmrc`, with Dart 3.6.
+Requirements: the Flutter version pinned in `.fvmrc`, with the Dart SDK bundled with it. The
+committed `pubspec.lock` needs Dart 3.14 or newer.
 
 ```bash
 git clone https://github.com/teamsuperpanda/fox.git
@@ -93,8 +94,9 @@ committed.
 
 Fox List appears in the Android and iOS share sheets for text and links. Sharing
 opens the note editor prefilled: the shared text becomes the body, each shared
-item goes on its own line, and the first line becomes the title. Nothing is
-saved until you press save. The editor also offers "Add to existing note" to
+item goes on its own line, and the first line becomes the title. If you
+change nothing, nothing is saved until you press save. Once you edit the draft,
+it is saved automatically, like any other note. The editor also offers "Add to existing note" to
 append the shared text to a note you already have.
 
 ---
