@@ -169,23 +169,27 @@ class MarkdownCodec {
     if (unescaped != null) {
       return (fenceWidth: 0, text: unescaped, attributes: null);
     }
-    final width = _leadingBackticks(line);
+    final indent = _blockIndent(line);
+    final content = line.substring(indent.length);
+    final width = _leadingBackticks(content);
     if (width >= 3) return (fenceWidth: width, text: '', attributes: null);
-    final header = RegExp('^(#{1,3}) ').firstMatch(line);
+    final header = RegExp('^(#{1,3}) ').firstMatch(content);
     if (header == null) return (fenceWidth: 0, text: line, attributes: null);
     final level = (header.group(1) ?? '').length;
     return (
       fenceWidth: 0,
-      text: line.substring(level + 1),
+      text: content.substring(level + 1),
       attributes: {'header': level},
     );
   }
 
   static String? _unescape(String line) {
-    if (!line.startsWith(r'\') || line.length <= 1) return null;
-    final rest = line.substring(1);
+    final indent = _blockIndent(line);
+    final content = line.substring(indent.length);
+    if (!content.startsWith(r'\') || content.length <= 1) return null;
+    final rest = content.substring(1);
     if (!rest.startsWith(r'\') && !_isEscapable(rest)) return null;
-    return rest;
+    return '$indent$rest';
   }
 
   static int _leadingBackticks(String line) {
@@ -207,13 +211,27 @@ class MarkdownCodec {
     return true;
   }
 
-  static bool _isEscapable(String line) {
-    return RegExp('^#{1,3} ').hasMatch(line) || line.startsWith('```');
+  static bool _isEscapable(String content) {
+    return RegExp('^#{1,3} ').hasMatch(content) || content.startsWith('```');
   }
 
   static String _escapeLine(String line) {
-    if (line.startsWith(r'\') || _isEscapable(line)) return '\\$line';
+    final indent = _blockIndent(line);
+    final content = line.substring(indent.length);
+    if (content.startsWith(r'\') || _isEscapable(content)) {
+      return '$indent\\$content';
+    }
     return line;
+  }
+
+  /// GFM accepts up to three spaces before block syntax; four starts an
+  /// indented code block.
+  static String _blockIndent(String line) {
+    var count = 0;
+    while (count < 3 && count < line.length && line[count] == ' ') {
+      count++;
+    }
+    return line.substring(0, count);
   }
 
   static void _addLine(
