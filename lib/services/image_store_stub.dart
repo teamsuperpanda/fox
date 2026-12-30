@@ -25,6 +25,14 @@ class ImageStore {
 
   Future<void> commitPending(Set<String> referenced) => Future<void>.value();
 
+  Future<Map<String, List<int>>> readAttachments(
+    Iterable<String> relativePaths,
+  ) async =>
+      <String, List<int>>{};
+
+  Future<void> restoreAttachment(String relativePath, List<int> bytes) =>
+      Future<void>.value();
+
   Future<({int bytes, int count})> usage() async => (bytes: 0, count: 0);
 
   Future<void> sweep(Set<String> referenced) => Future<void>.value();

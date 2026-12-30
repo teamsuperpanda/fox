@@ -8,6 +8,7 @@ import 'package:fox/models/note.dart';
 import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_encryption.dart';
+import 'package:fox/services/image_store.dart';
 import 'package:fox/services/repository_hive.dart';
 
 /// PBKDF2 is CPU-bound, so it runs off the UI isolate.
@@ -18,16 +19,24 @@ Future<Uint8List> _unseal(Map<String, Object?> job) {
   );
 }
 
-Future<String> _jsonFromZip(List<int> zip) async {
-  final entry = ZipDecoder().decodeBytes(zip).findFile(
-        FoxExportArchive.jsonFileName,
-      );
+Future<Map<String, Object?>> _zipContents(List<int> zip) async {
+  final archive = ZipDecoder().decodeBytes(zip);
+  final entry = archive.findFile(FoxExportArchive.jsonFileName);
   if (entry == null) {
     throw const ExportFormatException(
       'This zip has no fox-backup.json inside it.',
     );
   }
-  return utf8.decode(entry.content);
+  final attachments = <String, List<int>>{};
+  const prefix = '${ImageStore.attachmentsDirectory}/';
+  for (final file in archive.files) {
+    if (!file.isFile || !file.name.startsWith(prefix)) continue;
+    attachments[file.name] = List<int>.from(file.content);
+  }
+  return <String, Object?>{
+    'source': utf8.decode(entry.content),
+    'attachments': attachments,
+  };
 }
 
 /// Counts and the backup path produced by one import.
@@ -61,15 +70,18 @@ class FoxImporter {
   FoxImporter({
     required NoteAndFolderRepository repository,
     required Directory backupDirectory,
+    ImageStore? imageStore,
     Settings Function()? settings,
     DateTime Function()? clock,
   })  : _repository = repository,
         _backupDirectory = backupDirectory,
+        _imageStore = imageStore,
         _settings = settings ?? Settings.new,
         _clock = clock ?? DateTime.now;
 
   final NoteAndFolderRepository _repository;
   final Directory _backupDirectory;
+  final ImageStore? _imageStore;
   final Settings Function() _settings;
   final DateTime Function() _clock;
 
@@ -90,10 +102,15 @@ class FoxImporter {
         <String, Object?>{'container': bytes, 'passphrase': pass},
       );
     }
-    final source = _looksLikeZip(payload)
-        ? await compute(_jsonFromZip, payload)
-        : utf8.decode(payload);
-    return await importJson(source);
+    if (!_looksLikeZip(payload)) {
+      return await importJson(utf8.decode(payload));
+    }
+    final contents = await compute(_zipContents, payload);
+    final archive = FoxExportArchive.decode(contents['source']! as String);
+    return await importArchive(
+      archive,
+      attachments: contents['attachments']! as Map<String, List<int>>,
+    );
   }
 
   static bool _looksLikeZip(List<int> bytes) {
@@ -115,7 +132,10 @@ class FoxImporter {
     return importArchive(archive);
   }
 
-  Future<ImportResult> importArchive(FoxExportArchive archive) async {
+  Future<ImportResult> importArchive(
+    FoxExportArchive archive, {
+    Map<String, List<int>> attachments = const {},
+  }) async {
     final existingNotes = await _repository.getAll();
     final existingFolders = await _repository.getAllFolders();
     final backup = await _writeBackup(existingNotes, existingFolders);
@@ -127,6 +147,12 @@ class FoxImporter {
       await _repository.upsertFolder(folder);
     }
     await _repository.upsertAll(notes.toWrite);
+    final imageStore = _imageStore;
+    if (imageStore != null) {
+      for (final entry in attachments.entries) {
+        await imageStore.restoreAttachment(entry.key, entry.value);
+      }
+    }
 
     return ImportResult(
       addedNotes: notes.added,

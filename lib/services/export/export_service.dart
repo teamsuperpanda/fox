@@ -8,6 +8,7 @@ import 'package:fox/models/settings.dart';
 import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/markdown_codec.dart';
+import 'package:fox/services/image_store.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 const String exportFilePrefix = 'fox-export-';
@@ -84,12 +85,15 @@ class FoxExporter {
   FoxExporter({
     DateTime Function()? clock,
     Future<String> Function()? appVersion,
+    ImageStore? imageStore,
     this.iterations = ExportEncryption.defaultIterations,
   })  : _clock = clock ?? DateTime.now,
-        _appVersion = appVersion ?? _installedAppVersion;
+        _appVersion = appVersion ?? _installedAppVersion,
+        _imageStore = imageStore;
 
   final DateTime Function() _clock;
   final Future<String> Function() _appVersion;
+  final ImageStore? _imageStore;
 
   /// PBKDF2 work factor stamped into an encrypted export's header.
   final int iterations;
@@ -153,10 +157,25 @@ class FoxExporter {
     return <ArchiveFile>[
       ArchiveFile.string(FoxExportArchive.jsonFileName, envelope.encode()),
       ...await _markdownFiles(notes, folders, onProgress),
+      ...await _attachmentFiles(notes),
       ArchiveFile.string(
         'README.txt',
         _readme(now: now, notes: notes.length, folders: folders.length),
       ),
+    ];
+  }
+
+  Future<List<ArchiveFile>> _attachmentFiles(List<Note> notes) async {
+    final store = _imageStore;
+    if (store == null) return const [];
+    final paths = {
+      for (final note in notes) ...note.embeddedImagePaths,
+    };
+    if (paths.isEmpty) return const [];
+    final files = await store.readAttachments(paths);
+    return [
+      for (final entry in files.entries)
+        ArchiveFile.bytes(entry.key, entry.value),
     ];
   }
 
@@ -286,6 +305,10 @@ markdown/
   pinned, optional tags, color and folder. The body is rendered from the
   note's rich text. These files open in Obsidian, Finder or any editor
   without Fox List.
+
+attachments/
+  Image files embedded in notes, under the same relative paths the notes
+  use. Import restores them alongside the note records.
 
 Your data is yours: this export is a copy. The app's own data is untouched.
 Import fox-backup.json from Settings > Data to merge this backup into Fox List.

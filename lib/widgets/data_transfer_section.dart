@@ -215,6 +215,7 @@ class _DataTransferSectionState extends State<DataTransferSection> {
       repository: widget.controller.repository,
       backupDirectory:
           await (widget.backupDirectoryProvider ?? _backupDirectory)(),
+      imageStore: widget.controller.imageStore,
       settings: () => widget.controller.settings,
     );
     final result = await importer.importBytes(
@@ -226,7 +227,8 @@ class _DataTransferSectionState extends State<DataTransferSection> {
   }
 
   Future<ExportResult> _runExport(String? passphrase) async {
-    final exporter = widget.exporter ?? FoxExporter();
+    final exporter = widget.exporter ??
+        FoxExporter(imageStore: widget.controller.imageStore);
     final directoryProvider =
         widget.outputDirectoryProvider ?? _defaultOutputDirectory;
     final directory = await directoryProvider();
