@@ -9,6 +9,7 @@ import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/markdown_codec.dart';
+import 'package:markdown/markdown.dart' as md;
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'test_helpers.dart';
@@ -31,6 +32,11 @@ void main() {
 
   Archive decodeArchive(ExportResult result) =>
       ZipDecoder().decodeBytes(result.bytes);
+
+  String renderGfm(String markdown) => md.markdownToHtml(
+        markdown,
+        extensionSet: md.ExtensionSet.gitHubWeb,
+      );
 
   test('writes the zip with JSON, Markdown and README', () async {
     final notes = [
@@ -623,6 +629,116 @@ void main() {
       );
       final restored = makeNote(id: 'n', title: '', content: delta);
       expect(MarkdownCodec.deltaToMarkdown(restored), markdown);
+    });
+
+    test('escapes literal fences indented by zero to three spaces', () {
+      for (var indent = 0; indent <= 3; indent++) {
+        final note = makeNote(
+          id: 'n',
+          title: '',
+          content: jsonEncode([
+            {'insert': '${' ' * indent}```'},
+            {'insert': '\n'},
+            {'insert': 'body after literal fence'},
+            {'insert': '\n'},
+          ]),
+        );
+
+        final markdown = MarkdownCodec.deltaToMarkdown(note);
+        expect(
+          markdown,
+          '${' ' * indent}\\```\nbody after literal fence',
+          reason: 'indent $indent',
+        );
+
+        final html = renderGfm(markdown);
+        expect(html, isNot(contains('<pre>')), reason: 'indent $indent');
+        expect(html, contains('```'), reason: 'indent $indent');
+        expect(
+          html,
+          contains('body after literal fence'),
+          reason: 'indent $indent',
+        );
+
+        final delta = MarkdownCodec.markdownToDelta(markdown);
+        final ops = jsonDecode(delta) as List;
+        expect(
+          ops.whereType<Map<Object?, Object?>>().where(
+                (op) => (op['attributes'] as Map?)?['code-block'] == true,
+              ),
+          isEmpty,
+          reason: 'indent $indent',
+        );
+        final restored = makeNote(id: 'n', title: '', content: delta);
+        expect(
+          MarkdownCodec.deltaToMarkdown(restored),
+          markdown,
+          reason: 'indent $indent',
+        );
+      }
+    });
+
+    test('escapes literal heading markers indented by zero to three spaces',
+        () {
+      for (var indent = 0; indent <= 3; indent++) {
+        final note = makeNote(
+          id: 'n',
+          title: '',
+          content: jsonEncode([
+            {'insert': '${' ' * indent}# not a heading'},
+            {'insert': '\n'},
+            {'insert': 'body'},
+            {'insert': '\n'},
+          ]),
+        );
+
+        final markdown = MarkdownCodec.deltaToMarkdown(note);
+        expect(
+          markdown,
+          '${' ' * indent}\\# not a heading\nbody',
+          reason: 'indent $indent',
+        );
+
+        final html = renderGfm(markdown);
+        expect(html, isNot(contains('<h1')), reason: 'indent $indent');
+        expect(html, contains('# not a heading'), reason: 'indent $indent');
+
+        final restored = makeNote(
+          id: 'n',
+          title: '',
+          content: MarkdownCodec.markdownToDelta(markdown),
+        );
+        expect(
+          MarkdownCodec.deltaToMarkdown(restored),
+          markdown,
+          reason: 'indent $indent',
+        );
+      }
+    });
+
+    test('renders Quill code blocks as fenced code in GFM', () {
+      final note = makeNote(
+        id: 'n',
+        title: '',
+        content: jsonEncode([
+          {'insert': 'run'},
+          {
+            'insert': '\n',
+            'attributes': {'code-block': true},
+          },
+          {'insert': '```'},
+          {
+            'insert': '\n',
+            'attributes': {'code-block': true},
+          },
+        ]),
+      );
+
+      final markdown = MarkdownCodec.deltaToMarkdown(note);
+      final html = renderGfm(markdown);
+      expect(html, contains('<pre><code>'));
+      expect(html, contains('run'));
+      expect(html, contains('```'));
     });
 
     test('keeps code lines literal for both block attribute shapes', () {
