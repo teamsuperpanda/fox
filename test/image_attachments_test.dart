@@ -142,6 +142,12 @@ void main() {
         completes,
       );
     });
+
+    test('restoreAttachment ignores paths outside attachments', () async {
+      await store.restoreAttachment(p.join('..', 'outside.jpg'), [1]);
+
+      expect(File(p.join(root.path, 'outside.jpg')).existsSync(), isFalse);
+    });
   });
 
   group('NotesController image cleanup', () {

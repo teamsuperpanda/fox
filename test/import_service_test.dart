@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fox/models/folder.dart';
 import 'package:fox/models/note.dart';
@@ -9,7 +10,9 @@ import 'package:fox/services/export/export_codec.dart';
 import 'package:fox/services/export/export_encryption.dart';
 import 'package:fox/services/export/export_service.dart';
 import 'package:fox/services/export/import_service.dart';
+import 'package:fox/services/image_store.dart';
 import 'package:fox/services/notes_controller.dart';
+import 'package:path/path.dart' as p;
 
 import 'test_helpers.dart';
 
@@ -110,6 +113,67 @@ void main() {
     );
     expect(folders.single.name, 'Home');
     expect(notes.single.folderId, folders.single.id);
+  });
+
+  test('round trip: exported images restore into a fresh attachment store',
+      () async {
+    final sourceRoot = Directory('${tempDir.path}/source');
+    final targetRoot = Directory('${tempDir.path}/target');
+    final sourceAttachments =
+        Directory(p.join(sourceRoot.path, ImageStore.attachmentsDirectory))
+          ..createSync(recursive: true);
+    File(p.join(sourceAttachments.path, 'photo.png'))
+        .writeAsBytesSync([1, 2, 3]);
+    final note = makeNote(
+      id: 'note-1',
+      title: 'Photo',
+      content: '[{"insert":{"image":"attachments/photo.png"}},'
+          r'{"insert":"\n"}]',
+    );
+    final export = await FoxExporter(
+      imageStore: ImageStore(rootPath: sourceRoot.path),
+      clock: () => DateTime.utc(2026, 11, 7),
+      appVersion: () async => '3.0.0+21',
+    ).export(
+      notes: [note],
+      folders: const [],
+      settings: Settings(),
+      outputDirectory: tempDir,
+    );
+
+    final archive = ZipDecoder().decodeBytes(export.bytes);
+    expect(archive.findFile('attachments/photo.png'), isNotNull);
+
+    final repo = MemoryRepo();
+    await repo.init();
+    final targetStore = ImageStore(rootPath: targetRoot.path);
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: Directory('${tempDir.path}/backups'),
+      imageStore: targetStore,
+    ).importBytes(export.bytes);
+
+    expect(result.addedNotes, 1);
+    final restored = File(p.join(targetRoot.path, 'attachments', 'photo.png'));
+    expect(restored.existsSync(), isTrue);
+    expect(restored.readAsBytesSync(), [1, 2, 3]);
+    expect(targetStore.imageProvider('attachments/photo.png'), isNotNull);
+  });
+
+  test('an older backup without image entries still imports', () async {
+    final repo = MemoryRepo();
+    await repo.init();
+    final store =
+        ImageStore(rootPath: Directory('${tempDir.path}/target').path);
+
+    final result = await FoxImporter(
+      repository: repo,
+      backupDirectory: tempDir,
+      imageStore: store,
+    ).importJson(buildArchive().encode());
+
+    expect(result.addedNotes, 1);
+    expect(await store.usage(), (bytes: 0, count: 0));
   });
 
   test('an archived note survives export and import', () async {

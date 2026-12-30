@@ -86,6 +86,32 @@ class ImageStore {
     }
   }
 
+  /// Reads the given attachments for a backup, skipping missing or outside paths.
+  Future<Map<String, List<int>>> readAttachments(
+    Iterable<String> relativePaths,
+  ) async {
+    if (_rootPath == null) return <String, List<int>>{};
+    final files = <String, List<int>>{};
+    for (final relativePath in relativePaths.toSet()) {
+      final normalized = p.normalize(relativePath);
+      if (!_isAttachmentPath(normalized)) continue;
+      final file = _fileFor(normalized);
+      if (!file.existsSync()) continue;
+      files[p.posix.joinAll(p.split(normalized))] = await file.readAsBytes();
+    }
+    return files;
+  }
+
+  /// Writes a backed-up attachment, ignoring paths outside attachments/.
+  Future<void> restoreAttachment(String relativePath, List<int> bytes) async {
+    final normalized = p.normalize(relativePath);
+    if (!_isAttachmentPath(normalized)) return;
+    await _attachmentsDir();
+    final file = _fileFor(normalized);
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(bytes, flush: true);
+  }
+
   /// Bytes and file count of the attachment store, for the settings readout.
   Future<({int bytes, int count})> usage() async {
     final root = _rootPath;
